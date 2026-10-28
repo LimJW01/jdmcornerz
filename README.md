@@ -36,10 +36,11 @@ npm run format   # tidy up code formatting
 src/
   assets/styles/   Colours for the light and dark themes (tokens.css) and site-wide styles (base.css)
   components/      Small reusable pieces, grouped by feature
-    common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState
+    common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState, BaseCard (the standard
+                   card: buttons always pinned to the bottom), CardMedia (coloured card header)
     layout/        Site frame: AppHeader, AppFooter, AppLogo (the JDM car logo), UserMenu (avatar
-                   menu), ThemeToggle (light/dark switch), AppBackdrop (the sunset and Mount Fuji
-                   scene behind every page)
+                   menu), ThemeToggle (light/dark switch), AppBackdrop (the touge sunset scene behind
+                   every page), LegendCar (the Big Three: RX-7, GT-R, Supra)
     home/          Home page pieces (HeroArt: the tachometer and car illustration)
     workshops/     WorkshopCard
     parts/         PartCard

@@ -1,6 +1,8 @@
 <script setup>
-import { CarFront } from 'lucide-vue-next'
+import { CarFront, Trash2 } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseCard from '@/components/common/BaseCard.vue'
+import CardMedia from '@/components/common/CardMedia.vue'
 
 defineProps({
   car: { type: Object, required: true },
@@ -11,29 +13,31 @@ defineEmits(['remove'])
 </script>
 
 <template>
-  <article class="garage-car-card">
-    <h3><CarFront :size="18" class="garage-car-card__icon" /> {{ car.name }}</h3>
-    <div class="garage-car-card__note">{{ car.note || 'No notes' }}</div>
-    <BaseButton variant="ghost" @click="$emit('remove', car.id)">Remove</BaseButton>
-  </article>
+  <BaseCard>
+    <template #media>
+      <CardMedia :tone="car.id + 1" :icon="CarFront" badge="In my garage" />
+    </template>
+
+    <h3 class="garage-name">{{ car.name }}</h3>
+    <p class="garage-note">{{ car.note || 'No notes yet' }}</p>
+
+    <template #footer>
+      <BaseButton variant="ghost" @click="$emit('remove', car.id)">
+        <Trash2 :size="15" /> Remove
+      </BaseButton>
+    </template>
+  </BaseCard>
 </template>
 
 <style scoped>
-.garage-car-card {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 14px;
+.garage-name {
+  margin: 0;
+  font-size: 18px;
 }
 
-h3 {
-  margin: 0 0 var(--space-1);
-  font-size: 17px;
-}
-
-.garage-car-card__note {
+.garage-note {
+  margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 </style>

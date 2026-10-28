@@ -33,7 +33,8 @@ function handleSaved(review) {
 
 <style scoped>
 .booking-review__done {
-  margin: var(--space-3) 0 0;
+  flex: 1 1 100%;
+  margin: 0;
   font-size: 14px;
   color: var(--color-success);
 }

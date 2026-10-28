@@ -73,11 +73,9 @@ async function handleSubmit() {
 
 <style scoped>
 .review-form {
+  flex: 1 1 100%;
   display: grid;
   gap: var(--space-2);
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-3);
 }
 
 .review-form__stars button {

@@ -61,13 +61,16 @@ function submitProposal() {
 </template>
 
 <style scoped>
+/* These buttons sit in a card footer, which already has the right spacing. */
 .actions {
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-3);
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 label {
+  flex: 1 1 100%;
   display: grid;
   gap: var(--space-1);
   font-size: 13px;
@@ -75,9 +78,9 @@ label {
 }
 
 .actions__proposal {
+  flex: 1 1 100%;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 </style>

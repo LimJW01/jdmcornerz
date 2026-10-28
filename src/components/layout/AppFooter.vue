@@ -37,7 +37,7 @@ const columns = [
     <div class="app-footer__inner">
       <div class="app-footer__brand">
         <RouterLink to="/" class="app-footer__logo" aria-label="JDM Cornerz, home">
-          <AppLogo size="lg" />
+          <AppLogo size="lg" tagline />
         </RouterLink>
         <p>
           Trusted workshops, hard-to-find parts and JDM cars, all in one place for car lovers in
@@ -61,7 +61,10 @@ const columns = [
 
 <style scoped>
 .app-footer {
+  position: relative;
   margin-top: var(--space-8);
+  /* A clear strip at the very bottom: the touge road and the Big Three drive past here. */
+  padding-bottom: 104px;
   border-top: 1px solid transparent;
   border-image: linear-gradient(
       90deg,
@@ -71,9 +74,23 @@ const columns = [
       transparent
     )
     1;
+}
+
+/* The footer's glass panel fades away towards the bottom so the scene shows through. */
+.app-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--header-bg);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent 100%);
+  pointer-events: none;
+}
+
+.app-footer > * {
+  position: relative;
 }
 
 .app-footer__inner {

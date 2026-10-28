@@ -56,41 +56,39 @@ function handleDelete(listing) {
     <div v-else-if="listings.length" class="card-grid listings-grid">
       <ListingCard v-for="listing in listings" :key="listing.id" :listing="listing" show-status>
         <template #actions>
-          <div>
-            <BaseButton :to="{ name: 'edit-listing', params: { id: listing.id } }" variant="ghost">
-              Edit
-            </BaseButton>
-            <BaseButton
-              v-if="listing.status === 'active'"
-              variant="ghost"
-              :disabled="busyId === listing.id"
-              @click="run(listing, () => setListingStatus(listing.id, 'sold'))"
-            >
-              Mark as sold
-            </BaseButton>
-            <BaseButton
-              v-else
-              variant="ghost"
-              :disabled="busyId === listing.id"
-              @click="run(listing, () => setListingStatus(listing.id, 'active'))"
-            >
-              Relist
-            </BaseButton>
-            <BaseButton
-              v-if="isExpired(listing)"
-              :disabled="busyId === listing.id"
-              @click="run(listing, () => renewListing(listing.id))"
-            >
-              Renew 60 days
-            </BaseButton>
-            <BaseButton
-              variant="ghost"
-              :disabled="busyId === listing.id"
-              @click="handleDelete(listing)"
-            >
-              Delete
-            </BaseButton>
-          </div>
+          <BaseButton :to="{ name: 'edit-listing', params: { id: listing.id } }" variant="ghost">
+            Edit
+          </BaseButton>
+          <BaseButton
+            v-if="listing.status === 'active'"
+            variant="ghost"
+            :disabled="busyId === listing.id"
+            @click="run(listing, () => setListingStatus(listing.id, 'sold'))"
+          >
+            Mark as sold
+          </BaseButton>
+          <BaseButton
+            v-else
+            variant="ghost"
+            :disabled="busyId === listing.id"
+            @click="run(listing, () => setListingStatus(listing.id, 'active'))"
+          >
+            Relist
+          </BaseButton>
+          <BaseButton
+            v-if="isExpired(listing)"
+            :disabled="busyId === listing.id"
+            @click="run(listing, () => renewListing(listing.id))"
+          >
+            Renew 60 days
+          </BaseButton>
+          <BaseButton
+            variant="ghost"
+            :disabled="busyId === listing.id"
+            @click="handleDelete(listing)"
+          >
+            Delete
+          </BaseButton>
         </template>
       </ListingCard>
     </div>

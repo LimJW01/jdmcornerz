@@ -68,10 +68,18 @@
   --scene-near: rgba(98, 110, 205, 0.26);
   --scene-fuji: rgba(84, 96, 200, 0.32);
   --scene-snow: rgba(255, 255, 255, 0.85);
-  --scene-grid: rgba(214, 40, 57, 0.32);
-  --scene-floor: rgba(120, 100, 220, 0.1);
   --scene-streak: rgba(214, 40, 57, 0.4);
   --scene-stars: 0;
+  /* the touge road, trees, guardrail and the Big Three cars */
+  --scene-pines: rgba(66, 76, 166, 0.5);
+  --scene-road: rgba(44, 48, 110, 0.72);
+  --scene-road-dash: rgba(255, 255, 255, 0.85);
+  --scene-guard: rgba(60, 68, 150, 0.6);
+  --scene-roadline: rgba(255, 255, 255, 0.7);
+  --scene-car: #262b6c;
+  --scene-car-edge: rgba(255, 255, 255, 0.5);
+  --scene-car-glass: rgba(255, 190, 150, 0.7);
+  --scene-beam: 0.18;
 
   /* Soft shadows make cards lift off the page; the glow is a coloured shadow */
   --shadow-card: 0 1px 2px rgba(22, 27, 51, 0.06), 0 6px 18px rgba(22, 27, 51, 0.06);
@@ -142,10 +150,17 @@
   --scene-near: rgba(36, 44, 118, 0.7);
   --scene-fuji: rgba(50, 60, 150, 0.8);
   --scene-snow: rgba(200, 210, 255, 0.6);
-  --scene-grid: rgba(255, 70, 150, 0.42);
-  --scene-floor: rgba(70, 30, 150, 0.3);
   --scene-streak: rgba(120, 170, 255, 0.6);
   --scene-stars: 0.9;
+  --scene-pines: #090d28;
+  --scene-road: #060818;
+  --scene-road-dash: rgba(255, 205, 90, 0.9);
+  --scene-guard: rgba(130, 150, 255, 0.45);
+  --scene-roadline: rgba(255, 190, 120, 0.8);
+  --scene-car: #070a1a;
+  --scene-car-edge: rgba(255, 90, 165, 0.85);
+  --scene-car-glass: rgba(120, 165, 255, 0.55);
+  --scene-beam: 0.55;
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
   --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);
