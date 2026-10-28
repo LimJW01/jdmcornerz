@@ -21,11 +21,18 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 1. **Step 0** Clean up the starter files. (done)
 2. **Step 1** Create a Supabase project (database + login + photo storage).
 3. **Step 2** Connect the site to Supabase (keys kept in a `.env` file, never saved in Git).
-4. **Step 3** Move the sample workshops and parts into real database tables.
-5. **Step 4** Accounts: sign up, log in, log out, with roles. Garage saved to the account.
+4. **Step 3** Move the sample workshops and parts into real database tables. (done)
+5. **Step 4** Accounts: sign up, log in, log out, with roles. Garage saved to the account. (done)
 6. **Step 5** Workshop bookings: owner requests, workshop confirms or proposes another time.
 7. **Step 6** Car listings: post with photos, browse, filter, contact the seller.
 8. **Step 7** Verified reviews (only after a completed booking), then deploy online.
+
+## Before launch checklist
+
+- Turn **Confirm email** back on in Supabase (Authentication > Sign In / Providers > Email) and set up a
+  proper email sender (custom SMTP), because the free built-in sender is heavily limited.
+- Add a way to grant Workshop / Dealer roles (for now: edit `role` in the `profiles` table).
+- Privacy policy and terms pages (PDPA).
 
 ## Later (not now)
 
