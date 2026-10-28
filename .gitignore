@@ -37,3 +37,8 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Local secrets (never commit real keys)
+.env
+.env.*
+!.env.example
