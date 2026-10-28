@@ -1,0 +1,28 @@
+/* Design tokens: the site's colours, spacing and sizes in one place.
+   Change a value here and the whole site updates. */
+:root {
+  --color-bg: #0f1115;
+  --color-surface: #1a1d24;
+  --color-surface-alt: #262a34;
+  --color-border: #2a2e38;
+  --color-text: #eef0f4;
+  --color-text-muted: #9aa1b0;
+  --color-accent: #e63946;
+  --color-success: #2ecc71;
+  --color-warning-bg: #2b2410;
+  --color-warning-border: #5c4a14;
+  --color-warning-text: #f1d27a;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 20px;
+
+  --page-max-width: 1000px;
+}
