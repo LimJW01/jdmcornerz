@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { REPORT_REASONS } from '@/constants/cars'
 import { reportListing } from '@/services/listingService'
@@ -59,9 +60,12 @@ async function handleSubmit() {
       </button>
 
       <form v-else class="report__form" @submit.prevent="handleSubmit">
-        <select v-model="reason" aria-label="Reason">
-          <option v-for="r in REPORT_REASONS" :key="r.value" :value="r.value">{{ r.label }}</option>
-        </select>
+        <BaseSelect
+          v-model="reason"
+          label="Reason"
+          :options="REPORT_REASONS"
+          :allow-empty="false"
+        />
         <textarea v-model="details" rows="3" maxlength="500" placeholder="Details (optional)" />
         <p v-if="errorMessage" class="report__error">{{ errorMessage }}</p>
         <div>

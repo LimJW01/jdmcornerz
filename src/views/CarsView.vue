@@ -19,6 +19,7 @@ const maxPrice = ref('')
 
 const brandOptions = computed(() => uniqueSorted(listings.value.map((l) => l.brand)))
 const stateOptions = computed(() => uniqueSorted(listings.value.map((l) => l.locationState)))
+const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ value, label }))
 
 const filteredListings = computed(() => {
   const query = searchText.value.toLowerCase().trim()
@@ -48,12 +49,7 @@ const filteredListings = computed(() => {
       <input v-model="searchText" type="text" placeholder="Search e.g. FD3S, Supra, RB26" />
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
-      <select v-model="selectedSeller" aria-label="Seller type">
-        <option value="">All sellers</option>
-        <option v-for="(label, value) in SELLER_TYPES" :key="value" :value="value">
-          {{ label }}
-        </option>
-      </select>
+      <BaseSelect v-model="selectedSeller" label="All sellers" :options="sellerOptions" />
       <input v-model="maxPrice" type="number" min="0" placeholder="Max price (RM)" />
     </div>
 

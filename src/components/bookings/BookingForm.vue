@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
 import { TIME_SLOTS } from '@/constants/bookings'
@@ -92,11 +93,12 @@ async function handleSubmit() {
       </label>
       <label>
         Time of day
-        <select v-model="preferredSlot">
-          <option v-for="slot in TIME_SLOTS" :key="slot.value" :value="slot.value">
-            {{ slot.label }}
-          </option>
-        </select>
+        <BaseSelect
+          v-model="preferredSlot"
+          label="Time of day"
+          :options="TIME_SLOTS"
+          :allow-empty="false"
+        />
       </label>
     </div>
 

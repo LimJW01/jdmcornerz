@@ -112,7 +112,13 @@ function handleSubmit() {
     <div class="listing-form__row">
       <label>
         Brand
-        <BaseSelect v-model="form.brand" label="Choose brand" :options="CAR_BRANDS" required />
+        <BaseSelect
+          v-model="form.brand"
+          label="Choose brand"
+          :options="CAR_BRANDS"
+          :allow-empty="false"
+          required
+        />
       </label>
       <label>
         Model
@@ -142,10 +148,13 @@ function handleSubmit() {
     <div class="listing-form__row">
       <label>
         Transmission
-        <select v-model="form.transmission" required>
-          <option value="" disabled>Choose transmission</option>
-          <option v-for="t in TRANSMISSIONS" :key="t.value" :value="t.value">{{ t.label }}</option>
-        </select>
+        <BaseSelect
+          v-model="form.transmission"
+          label="Choose transmission"
+          :options="TRANSMISSIONS"
+          :allow-empty="false"
+          required
+        />
       </label>
       <label>
         Location
@@ -153,6 +162,7 @@ function handleSubmit() {
           v-model="form.locationState"
           label="Choose state"
           :options="MALAYSIAN_STATES"
+          :allow-empty="false"
           required
         />
       </label>
