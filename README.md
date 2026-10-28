@@ -39,14 +39,26 @@ src/
     workshops/     WorkshopCard
     parts/         PartCard
     garage/        GarageCarCard
-  composables/     Reusable logic (useGarage: the saved-cars list)
-  data/            Sample data (replaced by a real database later)
+  composables/     Reusable logic (useGarage: saved cars, useAsyncData: loading state)
+  lib/             Connections to outside services (supabase.js)
+  services/        Code that reads/writes the database (workshopService, partService)
   router/          Which web address shows which page
   utils/           Small helper functions (price format, etc.)
   views/           Full pages: Home, Workshops, Parts, Garage, About, NotFound
   App.vue          The page frame that wraps every view
   main.js          Where the app starts
+supabase/
+  migrations/      SQL that creates/changes database tables (run in order, by date)
+  seed.sql         Made-up sample data to fill the tables
+docs/              Roadmap and project notes
 ```
+
+## Setting up your own database
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key
+   (Project Settings > API).
+3. In Supabase open **SQL Editor** and run each file in `supabase/migrations/`, then `supabase/seed.sql`.
 
 ## Naming rules
 

@@ -3,21 +3,26 @@ import { computed, ref } from 'vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import WorkshopCard from '@/components/workshops/WorkshopCard.vue'
-import { workshops } from '@/data/workshops'
+import { useAsyncData } from '@/composables/useAsyncData'
+import { fetchWorkshops } from '@/services/workshopService'
 import { uniqueSorted } from '@/utils/collections'
+
+// Loads the workshops from the database when the page opens.
+const { data: workshops, loading, error } = useAsyncData(fetchWorkshops)
 
 // What the user picked in each dropdown ('' means "no filter").
 const selectedBrand = ref('')
 const selectedSpecialty = ref('')
 const selectedState = ref('')
 
-const brandOptions = uniqueSorted(workshops.flatMap((w) => w.brands))
-const specialtyOptions = uniqueSorted(workshops.flatMap((w) => w.specialties))
-const stateOptions = uniqueSorted(workshops.map((w) => w.state))
+// Dropdown options are built from whatever the database returned.
+const brandOptions = computed(() => uniqueSorted(workshops.value.flatMap((w) => w.brands)))
+const specialtyOptions = computed(() => uniqueSorted(workshops.value.flatMap((w) => w.specialties)))
+const stateOptions = computed(() => uniqueSorted(workshops.value.map((w) => w.state)))
 
 // Recalculates automatically whenever a dropdown changes.
 const filteredWorkshops = computed(() =>
-  workshops.filter(
+  workshops.value.filter(
     (w) =>
       (!selectedBrand.value || w.brands.includes(selectedBrand.value)) &&
       (!selectedSpecialty.value || w.specialties.includes(selectedSpecialty.value)) &&
@@ -37,7 +42,9 @@ const filteredWorkshops = computed(() =>
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
     </div>
 
-    <div v-if="filteredWorkshops.length" class="card-grid">
+    <EmptyState v-if="loading">Loading workshops...</EmptyState>
+    <EmptyState v-else-if="error">Could not load workshops. Please try again later.</EmptyState>
+    <div v-else-if="filteredWorkshops.length" class="card-grid">
       <WorkshopCard v-for="workshop in filteredWorkshops" :key="workshop.id" :workshop="workshop" />
     </div>
     <EmptyState v-else>No workshop matches. Try changing the filters.</EmptyState>

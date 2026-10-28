@@ -3,17 +3,21 @@ import { computed, ref } from 'vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PartCard from '@/components/parts/PartCard.vue'
-import { parts } from '@/data/parts'
+import { useAsyncData } from '@/composables/useAsyncData'
+import { fetchParts } from '@/services/partService'
 import { uniqueSorted } from '@/utils/collections'
+
+// Loads the parts from the database when the page opens.
+const { data: parts, loading, error } = useAsyncData(fetchParts)
 
 const searchText = ref('')
 const selectedBrand = ref('')
 
-const brandOptions = uniqueSorted(parts.map((p) => p.brand))
+const brandOptions = computed(() => uniqueSorted(parts.value.map((p) => p.brand)))
 
 const filteredParts = computed(() => {
   const query = searchText.value.toLowerCase().trim()
-  return parts.filter(
+  return parts.value.filter(
     (p) =>
       (!selectedBrand.value || p.brand === selectedBrand.value) &&
       (!query || `${p.title} ${p.chassis} ${p.engine}`.toLowerCase().includes(query)),
@@ -33,7 +37,9 @@ const filteredParts = computed(() => {
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
     </div>
 
-    <div v-if="filteredParts.length" class="card-grid">
+    <EmptyState v-if="loading">Loading parts...</EmptyState>
+    <EmptyState v-else-if="error">Could not load parts. Please try again later.</EmptyState>
+    <div v-else-if="filteredParts.length" class="card-grid">
       <PartCard v-for="part in filteredParts" :key="part.id" :part="part" />
     </div>
     <EmptyState v-else>Nothing found. Try another chassis code or engine.</EmptyState>
