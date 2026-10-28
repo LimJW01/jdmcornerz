@@ -36,10 +36,10 @@ const { data: reviews } = useAsyncData(() => fetchWorkshopReviews(route.params.i
         >
       </p>
       <p>{{ workshop.description }}</p>
-      <BaseTag v-for="brand in workshop.brands" :key="brand">{{ brand }}</BaseTag>
-      <BaseTag v-for="specialty in workshop.specialties" :key="specialty"
-        >🔧 {{ specialty }}</BaseTag
-      >
+      <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
+      <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
+        🔧 {{ specialty }}
+      </BaseTag>
       <div>
         <BaseButton :to="{ name: 'book-workshop', params: { id: workshop.id } }">
           Book appointment

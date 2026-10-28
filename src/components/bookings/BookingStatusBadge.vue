@@ -20,22 +20,26 @@ const info = computed(() => BOOKING_STATUS[props.status] ?? { label: props.statu
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
-  border: 1px solid currentColor;
+  white-space: nowrap;
 }
 
 .status-badge--success {
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .status-badge--warning {
-  color: var(--color-warning-text);
+  background: var(--color-amber-soft);
+  color: var(--color-amber);
 }
 
 .status-badge--danger {
-  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
 }
 
 .status-badge--muted {
+  background: var(--color-surface-alt);
   color: var(--color-text-muted);
 }
 </style>

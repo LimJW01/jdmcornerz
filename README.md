@@ -32,14 +32,14 @@ npm run format   # tidy up code formatting
 
 ```
 src/
-  assets/styles/   Colours (tokens.css) and site-wide styles (base.css)
+  assets/styles/   Colours for the light and dark themes (tokens.css) and site-wide styles (base.css)
   components/      Small reusable pieces, grouped by feature
     common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState
-    layout/        Site frame: AppHeader
+    layout/        Site frame: AppHeader, ThemeToggle (light/dark switch)
     workshops/     WorkshopCard
     parts/         PartCard
     garage/        GarageCarCard
-  composables/     Reusable logic (useGarage: saved cars, useAsyncData: loading state)
+  composables/     Reusable logic (useAuth: login state, useTheme: light/dark, useAsyncData: loading state)
   lib/             Connections to outside services (supabase.js)
   services/        Code that reads/writes the database (workshopService, partService)
   router/          Which web address shows which page

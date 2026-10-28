@@ -17,7 +17,7 @@ const filled = computed(() => Math.min(5, Math.max(0, Math.round(props.value))))
 
 <style scoped>
 .stars {
-  color: var(--color-warning-text);
+  color: var(--color-star);
   letter-spacing: 1px;
 }
 

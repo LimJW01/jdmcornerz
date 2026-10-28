@@ -77,7 +77,9 @@ const whatsAppLink = computed(() =>
           <h2>Seller</h2>
           <p>
             {{ listing.sellerName }}
-            <BaseTag>{{ SELLER_TYPES[listing.sellerType] }}</BaseTag>
+            <BaseTag :tone="listing.sellerType === 'dealer' ? 'purple' : 'neutral'">
+              {{ SELLER_TYPES[listing.sellerType] }}
+            </BaseTag>
           </p>
           <a class="contact-link" :href="whatsAppLink" target="_blank" rel="noopener noreferrer">
             💬 WhatsApp
@@ -166,6 +168,7 @@ dd {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -176,7 +179,7 @@ dd {
   margin: 0 var(--space-2) var(--space-2) 0;
   border-radius: var(--radius-md);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   text-decoration: none;
   font-size: 14px;
 }

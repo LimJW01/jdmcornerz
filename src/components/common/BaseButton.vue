@@ -37,13 +37,23 @@ defineProps({
 
 .base-button--primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   border: 0;
+  font-weight: 600;
+}
+
+.base-button--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
 .base-button--ghost {
-  background: none;
+  background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.base-button--ghost:hover:not(:disabled) {
+  background: var(--color-surface-alt);
 }
 </style>

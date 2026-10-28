@@ -44,9 +44,13 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
         <br />
         📍 {{ listing.locationState }}
       </div>
-      <BaseTag>{{ SELLER_TYPES[listing.sellerType] }}</BaseTag>
-      <BaseTag v-if="listing.chassis">{{ listing.chassis }}</BaseTag>
-      <BaseTag v-if="showStatus">{{ statusText }}</BaseTag>
+      <BaseTag :tone="listing.sellerType === 'dealer' ? 'purple' : 'neutral'">
+        {{ SELLER_TYPES[listing.sellerType] }}
+      </BaseTag>
+      <BaseTag v-if="listing.chassis" tone="blue">{{ listing.chassis }}</BaseTag>
+      <BaseTag v-if="showStatus" :tone="statusText === 'Active' ? 'teal' : 'amber'">
+        {{ statusText }}
+      </BaseTag>
       <slot name="actions" />
     </div>
   </article>
@@ -57,7 +61,16 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.listing-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .listing-card__photo {

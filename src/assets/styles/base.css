@@ -10,15 +10,24 @@ body {
   font-family: system-ui, Arial, sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 h1 {
-  font-size: 24px;
+  font-size: 26px;
   margin: var(--space-2) 0;
 }
 
 a {
   color: inherit;
+}
+
+/* A clear outline when moving around with the keyboard (important for accessibility). */
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
 }
 
 select,
@@ -37,6 +46,14 @@ input[type='date'] {
   border-radius: var(--radius-md);
   font-size: 14px;
   font-family: inherit;
+}
+
+select:focus,
+textarea:focus,
+input:focus {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 0;
+  border-color: var(--color-blue);
 }
 
 textarea {

@@ -90,7 +90,7 @@ async function handleSubmit() {
 }
 
 .review-form__stars .review-form__star--on {
-  color: var(--color-warning-text);
+  color: var(--color-star);
 }
 
 .review-form__error {

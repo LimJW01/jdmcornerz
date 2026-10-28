@@ -31,8 +31,10 @@ defineProps({
       </template>
     </div>
     <p>{{ workshop.description }}</p>
-    <BaseTag v-for="brand in workshop.brands" :key="brand">{{ brand }}</BaseTag>
-    <BaseTag v-for="specialty in workshop.specialties" :key="specialty">🔧 {{ specialty }}</BaseTag>
+    <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
+    <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
+      🔧 {{ specialty }}
+    </BaseTag>
     <br />
     <BaseButton :to="{ name: 'book-workshop', params: { id: workshop.id } }">
       Book appointment
@@ -48,6 +50,7 @@ defineProps({
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   padding: 14px;
 }
 

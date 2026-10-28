@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import { useAuth } from '@/composables/useAuth'
 import { signOut } from '@/services/authService'
 
@@ -50,6 +51,8 @@ async function handleLogOut() {
   <header class="app-header">
     <RouterLink to="/" class="app-header__logo">JDM<span>Cornerz</span> 🇲🇾</RouterLink>
 
+    <ThemeToggle class="app-header__theme" />
+
     <button
       type="button"
       class="app-header__toggle"
@@ -76,7 +79,7 @@ async function handleLogOut() {
           <BaseButton variant="ghost" @click="handleLogOut">Log out</BaseButton>
         </template>
         <template v-else>
-          <RouterLink to="/login">Log in</RouterLink>
+          <RouterLink to="/login" class="app-header__login">Log in</RouterLink>
           <RouterLink to="/signup" class="app-header__signup">Sign up</RouterLink>
         </template>
       </div>
@@ -86,8 +89,13 @@ async function handleLogOut() {
 
 <style scoped>
 .app-header {
-  padding: 14px var(--space-4);
+  position: sticky; /* stays at the top while scrolling */
+  top: 0;
+  z-index: 10;
+  padding: 12px var(--space-4);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 2px 10px rgba(22, 27, 51, 0.05);
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -106,9 +114,8 @@ async function handleLogOut() {
 /* The menu button only appears on small screens (see the media query below). */
 .app-header__toggle {
   display: none;
-  margin-left: auto;
   padding: 8px 14px;
-  background: none;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   color: var(--color-text);
@@ -116,12 +123,17 @@ async function handleLogOut() {
   cursor: pointer;
 }
 
-/* Wide screens: logo, then the menu (centred), then the account buttons. */
+/* Wide screens, left to right: logo, menu (centred), account buttons, then the theme switch. */
 .app-header__panel {
   display: flex;
   flex: 1;
   align-items: center;
   gap: var(--space-4);
+  order: 1;
+}
+
+.app-header__theme {
+  order: 2;
 }
 
 .app-header__menu {
@@ -132,19 +144,27 @@ async function handleLogOut() {
 }
 
 .app-header__menu a {
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   color: var(--color-text-muted);
   padding: var(--space-2) 14px;
   border-radius: var(--radius-pill);
   font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.app-header__menu a:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
 }
 
 /* Vue Router adds this class to the link of the page you are on. */
 .app-header__menu a.router-link-active {
   background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .app-header__account {
@@ -166,18 +186,33 @@ async function handleLogOut() {
   white-space: nowrap;
 }
 
+.app-header__login {
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .app-header__signup {
   background: var(--color-accent);
-  color: #fff;
-  padding: 6px 12px;
+  color: var(--color-on-accent);
+  padding: 8px 14px;
   border-radius: var(--radius-md);
+  font-weight: 600;
   text-decoration: none;
+}
+
+.app-header__signup:hover {
+  background: var(--color-accent-hover);
 }
 
 /* Small screens: the menu hides behind the button and opens as a list under the logo. */
 @media (max-width: 900px) {
   .app-header {
     flex-wrap: wrap;
+  }
+
+  .app-header__theme {
+    order: 0;
+    margin-left: auto;
   }
 
   .app-header__toggle {
@@ -189,6 +224,7 @@ async function handleLogOut() {
     flex-basis: 100%;
     flex-direction: column;
     align-items: stretch;
+    order: 3;
   }
 
   .app-header__panel--open {
