@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { MessageCircle, Phone } from 'lucide-vue-next'
+import { MessageCircle, Phone, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -39,8 +39,10 @@ const whatsAppLink = computed(() =>
   <section>
     <p class="back-link"><RouterLink :to="{ name: 'cars' }">← All cars</RouterLink></p>
 
-    <EmptyState v-if="loading">Loading...</EmptyState>
-    <EmptyState v-else-if="error">Could not load this car. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load this car. Please try again later.
+    </EmptyState>
     <EmptyState v-else-if="!listing">
       This listing is not available. It may have been sold or removed.
     </EmptyState>

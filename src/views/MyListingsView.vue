@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { CarFront, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ListingCard from '@/components/listings/ListingCard.vue'
@@ -51,8 +51,10 @@ function handleDelete(listing) {
     <BaseButton :to="{ name: 'new-listing' }">Sell another car</BaseButton>
     <p v-if="actionError" class="listings-error">{{ actionError }}</p>
 
-    <EmptyState v-if="loading">Loading your listings...</EmptyState>
-    <EmptyState v-else-if="error">Could not load your listings. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading your listings...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load your listings. Please try again later.
+    </EmptyState>
     <div v-else-if="listings.length" class="card-grid listings-grid">
       <ListingCard v-for="listing in listings" :key="listing.id" :listing="listing" show-status>
         <template #actions>
@@ -92,8 +94,11 @@ function handleDelete(listing) {
         </template>
       </ListingCard>
     </div>
-    <EmptyState v-else>
-      You have not listed any car yet. <RouterLink to="/cars/new">Sell your first car</RouterLink>.
+    <EmptyState v-else :icon="CarFront" title="No listings yet">
+      You have not listed any car yet.
+      <template #actions>
+        <BaseButton to="/cars/new">Sell your first car</BaseButton>
+      </template>
     </EmptyState>
   </section>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import WorkshopBookingActions from '@/components/bookings/WorkshopBookingActions.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -65,8 +66,10 @@ async function run(booking, action) {
 
 <template>
   <section>
-    <EmptyState v-if="loading">Loading...</EmptyState>
-    <EmptyState v-else-if="error">Could not load the dashboard. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load the dashboard. Please try again later.
+    </EmptyState>
     <EmptyState v-else-if="!dashboard.workshop">
       This account does not manage a workshop yet.
     </EmptyState>
@@ -95,7 +98,9 @@ async function run(booking, action) {
           </template>
         </BookingCard>
       </div>
-      <EmptyState v-else>No booking requests yet.</EmptyState>
+      <EmptyState v-else :icon="Inbox" title="No booking requests yet">
+        New requests from customers will appear here.
+      </EmptyState>
     </template>
   </section>
 </template>

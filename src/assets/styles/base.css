@@ -129,6 +129,23 @@ textarea {
   margin-top: 0;
 }
 
+/* Section headings with a short brand-coloured bar in front */
+.section-title {
+  margin: 0 0 var(--space-4);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section-title::before {
+  content: '';
+  width: 5px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--gradient-brand);
+}
+
 .filter-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

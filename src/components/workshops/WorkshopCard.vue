@@ -7,21 +7,13 @@ import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
+import { toInitials } from '@/utils/format'
 
 const props = defineProps({
   workshop: { type: Object, required: true },
 })
 
-// A monogram from the first two words, e.g. "Rotary Garage KL" -> "RG".
-const initials = computed(() =>
-  props.workshop.name
-    .split(/\s+/)
-    .filter((word) => /[a-z0-9]/i.test(word))
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase(),
-)
+const initials = computed(() => toInitials(props.workshop.name))
 
 const detailRoute = computed(() => ({ name: 'workshop-detail', params: { id: props.workshop.id } }))
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.workshop.id } }))

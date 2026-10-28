@@ -1,17 +1,17 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
 import AuthForm from '@/components/auth/AuthForm.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
 
 const route = useRoute()
 </script>
 
 <template>
-  <section>
-    <h1>Create your account</h1>
-    <p class="page-subtitle">
+  <AuthLayout title="Create your account">
+    <template #switch>
       Already have an account?
       <RouterLink :to="{ name: 'login', query: route.query }">Log in</RouterLink>
-    </p>
+    </template>
     <AuthForm mode="signup" />
-  </section>
+  </AuthLayout>
 </template>

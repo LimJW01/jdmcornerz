@@ -341,23 +341,6 @@ const steps = [
   color: var(--color-text-muted);
 }
 
-/* ---------- Section titles ---------- */
-.section-title {
-  margin: 0 0 var(--space-4);
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.section-title::before {
-  content: '';
-  width: 5px;
-  height: 22px;
-  border-radius: 3px;
-  background: var(--gradient-brand);
-}
-
 /* ---------- Feature tiles ---------- */
 /* Four across on wide screens, two across on tablets, one on phones. */
 .tile-grid {

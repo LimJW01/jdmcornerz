@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ListingForm from '@/components/listings/ListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -37,8 +38,10 @@ async function handleSubmit({ fields }) {
 
 <template>
   <section>
-    <EmptyState v-if="loading">Loading...</EmptyState>
-    <EmptyState v-else-if="error">Could not load this listing. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load this listing. Please try again later.
+    </EmptyState>
     <EmptyState v-else-if="!listing || listing.userId !== user.id">Listing not found.</EmptyState>
 
     <template v-else>

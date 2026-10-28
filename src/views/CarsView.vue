@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { CarFront, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -53,13 +54,22 @@ const filteredListings = computed(() => {
       <input v-model="maxPrice" type="number" min="0" placeholder="Max price (RM)" />
     </div>
 
-    <EmptyState v-if="loading">Loading cars...</EmptyState>
-    <EmptyState v-else-if="error">Could not load the cars. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading cars...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load the cars. Please try again later.
+    </EmptyState>
     <div v-else-if="filteredListings.length" class="card-grid">
       <ListingCard v-for="listing in filteredListings" :key="listing.id" :listing="listing" />
     </div>
-    <EmptyState v-else-if="listings.length">No car matches. Try changing the filters.</EmptyState>
-    <EmptyState v-else>No cars listed yet. Be the first to sell yours!</EmptyState>
+    <EmptyState v-else-if="listings.length" :icon="SearchX" title="No matching cars">
+      Try a different search, or clear some filters.
+    </EmptyState>
+    <EmptyState v-else :icon="CarFront" title="No cars for sale yet">
+      Be the first to list your JDM car. It is free and takes a few minutes.
+      <template #actions>
+        <BaseButton :to="{ name: 'new-listing' }">Sell your car</BaseButton>
+      </template>
+    </EmptyState>
   </section>
 </template>
 

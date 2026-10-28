@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
+import { CalendarDays, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -70,8 +71,10 @@ function handleAccept(booking) {
     </p>
     <p v-if="actionError" class="bookings-error">{{ actionError }}</p>
 
-    <EmptyState v-if="loading">Loading your bookings...</EmptyState>
-    <EmptyState v-else-if="error">Could not load your bookings. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading your bookings...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load your bookings. Please try again later.
+    </EmptyState>
     <div v-else-if="bookings.length" class="card-grid">
       <BookingCard
         v-for="booking in bookings"
@@ -104,9 +107,11 @@ function handleAccept(booking) {
         </template>
       </BookingCard>
     </div>
-    <EmptyState v-else>
-      No bookings yet. <RouterLink to="/workshops">Find a workshop</RouterLink> to book your first
-      service.
+    <EmptyState v-else :icon="CalendarDays" title="No bookings yet">
+      Find a trusted workshop and book your first service.
+      <template #actions>
+        <BaseButton to="/workshops">Find a workshop</BaseButton>
+      </template>
     </EmptyState>
   </section>
 </template>

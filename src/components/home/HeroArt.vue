@@ -1,7 +1,8 @@
 <script setup>
-import { BadgeCheck, Cog, Star } from 'lucide-vue-next'
+import { BadgeCheck, CalendarCheck, Cog } from 'lucide-vue-next'
+import LegendCar from '@/components/layout/LegendCar.vue'
 
-// The hero illustration: a glowing tachometer with a sports car underneath.
+// The hero illustration: a glowing tachometer with an RX-7 driving underneath.
 // Everything is drawn with SVG shapes, so it stays sharp at any size and needs no image files.
 
 const CX = 260 // centre of the dial
@@ -175,39 +176,15 @@ const ticks = Array.from({ length: 33 }, (_, i) => {
         <line x1="10" y1="404" x2="110" y2="404" />
       </g>
 
-      <g transform="translate(115 322)">
-        <ellipse cx="150" cy="70" rx="150" ry="14" fill="url(#underglow)" filter="url(#soft)" />
-        <!-- body -->
-        <path
-          d="M6 58 C6 49 17 45 38 42 L84 22 C98 16 120 12 148 12 C176 12 200 19 218 31 L256 39 C278 43 294 49 294 58 L294 63 L6 63 Z"
-          fill="url(#body)"
-        />
-        <!-- windows -->
-        <path d="M92 27 C104 21 124 18 146 18 L146 38 L74 39 Z" fill="#5b21b6" opacity="0.65" />
-        <path d="M156 18 C176 19 194 25 206 34 L156 38 Z" fill="#5b21b6" opacity="0.65" />
-        <!-- stripe, headlight and tail light -->
-        <path
-          d="M30 52 L270 52"
-          stroke="#d62839"
-          stroke-width="3"
-          stroke-linecap="round"
-          opacity="0.85"
-        />
-        <path d="M272 46 L292 52 L272 54 Z" fill="#fff6c8" />
-        <path d="M8 50 L16 48 L16 54 L8 55 Z" fill="#ff4d5e" />
-        <!-- wheels -->
-        <g>
-          <circle cx="68" cy="63" r="17" fill="#1b1340" stroke="#fff" stroke-width="3" />
-          <circle cx="68" cy="63" r="7" fill="#fff" />
-          <circle cx="234" cy="63" r="17" fill="#1b1340" stroke="#fff" stroke-width="3" />
-          <circle cx="234" cy="63" r="7" fill="#fff" />
-        </g>
-      </g>
+      <ellipse cx="265" cy="394" rx="150" ry="14" fill="url(#underglow)" filter="url(#soft)" />
     </svg>
+
+    <!-- The FD3S RX-7, one of the Four Kings, driving under the dial -->
+    <LegendCar model="rx7" class="hero-art__car" />
 
     <!-- Floating glass labels -->
     <div class="chip chip--one"><BadgeCheck :size="16" /> Verified workshops</div>
-    <div class="chip chip--two"><Star :size="16" /> 4.9 customer rating</div>
+    <div class="chip chip--two"><CalendarCheck :size="16" /> Book online</div>
     <div class="chip chip--three"><Cog :size="16" /> Rare half-cut parts</div>
   </div>
 </template>
@@ -227,6 +204,17 @@ const ticks = Array.from({ length: 33 }, (_, i) => {
   display: block;
   overflow: visible;
   filter: drop-shadow(0 18px 30px rgba(40, 0, 70, 0.35));
+}
+
+/* the car sits on the glow under the dial (two classes, so it beats LegendCar's own width) */
+.hero-art .hero-art__car {
+  position: absolute;
+  left: 26%;
+  bottom: 1%;
+  width: 50%;
+  --scene-car-edge: rgba(255, 255, 255, 0.65);
+  --scene-beam: 0.45;
+  filter: drop-shadow(0 10px 16px rgba(30, 0, 60, 0.35));
 }
 
 .spin {
@@ -295,7 +283,7 @@ const ticks = Array.from({ length: 33 }, (_, i) => {
 }
 
 .chip--three {
-  bottom: 24%;
+  bottom: 32%;
   left: -4%;
   animation-delay: -4s;
 }

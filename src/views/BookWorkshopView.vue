@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
+import { TriangleAlert } from 'lucide-vue-next'
 import BookingForm from '@/components/bookings/BookingForm.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -17,8 +18,10 @@ const {
 
 <template>
   <section>
-    <EmptyState v-if="loading">Loading...</EmptyState>
-    <EmptyState v-else-if="error">Could not load this workshop. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load this workshop. Please try again later.
+    </EmptyState>
     <EmptyState v-else-if="!workshop">
       Workshop not found. <RouterLink to="/workshops">Back to workshops</RouterLink>
     </EmptyState>

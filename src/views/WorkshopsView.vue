@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { TriangleAlert } from 'lucide-vue-next'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import WorkshopCard from '@/components/workshops/WorkshopCard.vue'
@@ -42,8 +43,10 @@ const filteredWorkshops = computed(() =>
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
     </div>
 
-    <EmptyState v-if="loading">Loading workshops...</EmptyState>
-    <EmptyState v-else-if="error">Could not load workshops. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading workshops...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load workshops. Please try again later.
+    </EmptyState>
     <div v-else-if="filteredWorkshops.length" class="card-grid">
       <WorkshopCard v-for="workshop in filteredWorkshops" :key="workshop.id" :workshop="workshop" />
     </div>

@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { TriangleAlert, Warehouse } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import GarageCarCard from '@/components/garage/GarageCarCard.vue'
@@ -51,12 +52,16 @@ async function handleRemoveCar(id) {
     </div>
     <p v-if="actionError" class="garage-error">{{ actionError }}</p>
 
-    <EmptyState v-if="loading">Loading your garage...</EmptyState>
-    <EmptyState v-else-if="error">Could not load your garage. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading your garage...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load your garage. Please try again later.
+    </EmptyState>
     <div v-else-if="cars.length" class="card-grid">
       <GarageCarCard v-for="car in cars" :key="car.id" :car="car" @remove="handleRemoveCar" />
     </div>
-    <EmptyState v-else>Your garage is empty. Add your first car above.</EmptyState>
+    <EmptyState v-else :icon="Warehouse" title="Your garage is empty">
+      Add your first car above to keep its details and book services faster.
+    </EmptyState>
   </section>
 </template>
 

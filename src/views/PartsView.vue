@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PartCard from '@/components/parts/PartCard.vue'
@@ -37,11 +38,15 @@ const filteredParts = computed(() => {
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
     </div>
 
-    <EmptyState v-if="loading">Loading parts...</EmptyState>
-    <EmptyState v-else-if="error">Could not load parts. Please try again later.</EmptyState>
+    <EmptyState v-if="loading" loading>Loading parts...</EmptyState>
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load parts. Please try again later.
+    </EmptyState>
     <div v-else-if="filteredParts.length" class="card-grid">
       <PartCard v-for="part in filteredParts" :key="part.id" :part="part" />
     </div>
-    <EmptyState v-else>Nothing found. Try another chassis code or engine.</EmptyState>
+    <EmptyState v-else :icon="SearchX" title="Nothing found">
+      Try another chassis code or engine, or choose "All brands".
+    </EmptyState>
   </section>
 </template>
