@@ -2,8 +2,8 @@
 import LegendCar from '@/components/layout/LegendCar.vue'
 
 // The scene fixed behind every page: a touge (mountain pass) weekend drive at sunset.
-// "The Big Three" of JDM (Mazda RX-7 FD3S, Nissan Skyline GT-R R34, Toyota Supra A80) cruise in
-// convoy along the road while the scenery scrolls past in layers, nearest fastest (parallax).
+// "The Four Kings" of JDM (Nissan Skyline GT-R R34, Toyota Supra A80, Mazda RX-7 FD3S, Honda NSX
+// NA1) cruise in convoy while the scenery scrolls past in layers, nearest fastest (parallax).
 // In the distance, headlights climb the switchbacks of Mount Fuji.
 // It is only decoration: screen readers skip it (aria-hidden) and it never blocks clicks.
 
@@ -125,9 +125,10 @@ const TOUGE =
 
     <!-- The Big Three, cruising in convoy -->
     <div class="backdrop__convoy">
-      <LegendCar model="supra" class="backdrop__car backdrop__car--1" />
-      <LegendCar model="gtr" class="backdrop__car backdrop__car--2" />
+      <LegendCar model="gtr" class="backdrop__car backdrop__car--1" />
+      <LegendCar model="supra" class="backdrop__car backdrop__car--2" />
       <LegendCar model="rx7" class="backdrop__car backdrop__car--3" />
+      <LegendCar model="nsx" class="backdrop__car backdrop__car--4" />
     </div>
   </div>
 </template>
@@ -139,7 +140,9 @@ const TOUGE =
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  --car-w: clamp(100px, 16vw, 220px);
+  /* All four cars use the same width, so they keep their true size difference to each other. */
+  --car-w: clamp(84px, 19vw, 230px);
+  --drift: 14px;
 }
 
 /* ---------- Stars (dark mode only) ---------- */
@@ -357,43 +360,57 @@ const TOUGE =
 
 /* each car drifts a little back and forth, like cars keeping formation */
 .backdrop__car--1 {
-  left: 12%;
+  left: 2%;
   animation: drift-a 9s ease-in-out infinite alternate;
 }
 
 .backdrop__car--2 {
-  left: 38%;
+  left: 26%;
   animation: drift-b 11s ease-in-out infinite alternate;
 }
 
 .backdrop__car--3 {
-  left: 64%;
+  left: 50%;
   animation: drift-a 8s ease-in-out -3s infinite alternate;
+}
+
+.backdrop__car--4 {
+  left: 74%;
+  animation: drift-b 10s ease-in-out -5s infinite alternate;
 }
 
 @keyframes drift-a {
   to {
-    transform: translateX(22px);
+    transform: translateX(var(--drift));
   }
 }
 
 @keyframes drift-b {
   to {
-    transform: translateX(-26px);
+    transform: translateX(calc(var(--drift) * -1));
   }
 }
 
 @media (max-width: 700px) {
+  .backdrop {
+    --car-w: 23vw;
+    --drift: 4px;
+  }
+
   .backdrop__car--1 {
-    left: 4%;
+    left: 1%;
   }
 
   .backdrop__car--2 {
-    left: 35%;
+    left: 26%;
   }
 
   .backdrop__car--3 {
-    left: 66%;
+    left: 51%;
+  }
+
+  .backdrop__car--4 {
+    left: 76%;
   }
 
   .backdrop__streak--2 {

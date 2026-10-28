@@ -1,9 +1,10 @@
 <script setup>
 import { useId } from 'vue'
 
-// The JDM Cornerz logo. The idea: the letter J *is* a touge (mountain pass) road.
-// A bold J is drawn as a road bending through a corner, with a dashed centre line, and a small
-// rising-sun dot sits at its top. It is drawn with SVG shapes, so it is sharp at any size.
+// The JDM Cornerz "JC" monogram, built from two things you see on every race-track corner:
+//   C = a red-and-white racing kerb, curving round the corner
+//   J = the glowing racing line a driver takes through it, passing in front of the kerb
+// It is drawn with SVG shapes, so it is sharp at any size.
 //   size="md" for the header, size="lg" for bigger spots.
 defineProps({
   size: { type: String, default: 'md', validator: (v) => ['md', 'lg'].includes(v) },
@@ -13,59 +14,78 @@ defineProps({
 // Each logo on the page needs its own gradient names, or several logos would clash.
 const uid = useId()
 
-// The road: down the straight, round the corner, and out the hook of the J.
-const ROAD = 'M31 9 V26 C31 33.5 26.5 38 19.5 38 C14.5 38 11.5 35 10.5 31'
+// C: three-quarters of a circle (centre 41,32, radius 14), open on the right like a corner.
+const KERB = 'M50.9 22.1 A14 14 0 1 0 50.9 41.9'
+// the white track-limit line that runs just outside the kerb
+const EDGE = 'M54.4 18.6 A19 19 0 1 0 54.4 45.4'
+// J: down the straight, then hooking left round the corner.
+const LINE = 'M22 11 V35 C22 41.5 18 45.5 12.5 45.5 C9.6 45.5 7.6 44 7 41'
 </script>
 
 <template>
   <span class="logo" :class="`logo--${size}`">
-    <svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true">
+    <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient :id="`${uid}-road`" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stop-color="#ff5d73" />
-          <stop offset="60%" stop-color="#ff8a4c" />
-          <stop offset="100%" stop-color="#ffb347" />
-        </linearGradient>
         <linearGradient :id="`${uid}-tile`" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#1c2150" />
-          <stop offset="100%" stop-color="#0d1030" />
+          <stop offset="0%" stop-color="#1d2252" />
+          <stop offset="100%" stop-color="#0b0e2a" />
         </linearGradient>
+        <linearGradient :id="`${uid}-line`" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7cf3ff" />
+          <stop offset="100%" stop-color="#3b82f6" />
+        </linearGradient>
+        <filter :id="`${uid}-glow`" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
       </defs>
 
-      <!-- dark rounded tile -->
-      <rect width="48" height="48" rx="13" :fill="`url(#${uid}-tile)`" />
+      <!-- dark rounded tile with a fine edge -->
+      <rect width="64" height="64" rx="17" :fill="`url(#${uid}-tile)`" />
       <rect
         x="0.5"
         y="0.5"
-        width="47"
-        height="47"
-        rx="12.5"
+        width="63"
+        height="63"
+        rx="16.5"
         fill="none"
-        stroke="rgba(255,255,255,0.16)"
+        stroke="rgba(255,255,255,0.15)"
       />
 
-      <!-- the J-shaped road with a glow -->
+      <!-- C: the racing kerb (white base with short red blocks on top) and the track-limit line -->
+      <path :d="EDGE" fill="none" stroke="#f4f5ff" stroke-width="1.1" opacity="0.55" />
+      <path :d="KERB" fill="none" stroke="#f4f5ff" stroke-width="7.5" />
       <path
-        :d="ROAD"
+        :d="KERB"
         fill="none"
-        :stroke="`url(#${uid}-road)`"
-        stroke-width="8.5"
-        stroke-linecap="round"
-        opacity="0.28"
-        filter="blur(2.5px)"
+        stroke="#e11d48"
+        stroke-width="7.5"
+        stroke-dasharray="4.12 4.12"
       />
-      <path
-        :d="ROAD"
-        fill="none"
-        :stroke="`url(#${uid}-road)`"
-        stroke-width="8"
-        stroke-linecap="round"
-      />
-      <!-- dashed centre line -->
-      <path :d="ROAD" fill="none" stroke="#12163a" stroke-width="1.5" stroke-dasharray="2.4 3.4" />
 
-      <!-- rising-sun dot -->
-      <circle cx="14.5" cy="14.5" r="3.3" fill="#ffd27a" />
+      <!-- J: the racing line, with a dark outline so it sits clearly in front of the kerb -->
+      <path
+        :d="LINE"
+        fill="none"
+        :stroke="`url(#${uid}-tile)`"
+        stroke-width="11"
+        stroke-linecap="round"
+      />
+      <path
+        :d="LINE"
+        fill="none"
+        :stroke="`url(#${uid}-line)`"
+        stroke-width="6"
+        stroke-linecap="round"
+        opacity="0.7"
+        :filter="`url(#${uid}-glow)`"
+      />
+      <path
+        :d="LINE"
+        fill="none"
+        :stroke="`url(#${uid}-line)`"
+        stroke-width="6"
+        stroke-linecap="round"
+      />
     </svg>
 
     <span class="logo__text">
@@ -84,11 +104,11 @@ const ROAD = 'M31 9 V26 C31 33.5 26.5 38 19.5 38 C14.5 38 11.5 35 10.5 31'
 }
 
 .logo__mark {
-  height: 40px;
-  width: 40px;
+  height: 42px;
+  width: 42px;
   flex-shrink: 0;
   border-radius: 12px;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 30%, transparent);
+  box-shadow: 0 6px 16px rgba(29, 34, 82, 0.35);
 }
 
 .logo__text {
@@ -130,8 +150,8 @@ const ROAD = 'M31 9 V26 C31 33.5 26.5 38 19.5 38 C14.5 38 11.5 35 10.5 31'
 }
 
 .logo--lg .logo__mark {
-  height: 54px;
-  width: 54px;
+  height: 56px;
+  width: 56px;
   border-radius: 15px;
 }
 
