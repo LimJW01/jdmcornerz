@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import { TriangleAlert } from 'lucide-vue-next'
+import { MapPin, TriangleAlert } from 'lucide-vue-next'
 import BookingForm from '@/components/bookings/BookingForm.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -29,10 +29,10 @@ const {
     <template v-else>
       <h1>Book {{ workshop.name }}</h1>
       <p class="page-subtitle">
-        📍 {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm your request or
-        suggest another time.
+        <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm
+        your request or suggest another time.
       </p>
-      <BookingForm :workshop="workshop" />
+      <div class="form-panel"><BookingForm :workshop="workshop" /></div>
     </template>
   </section>
 </template>

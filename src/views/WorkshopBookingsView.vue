@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { Inbox, TriangleAlert } from 'lucide-vue-next'
+import { Inbox, Store, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import WorkshopBookingActions from '@/components/bookings/WorkshopBookingActions.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -70,8 +70,13 @@ async function run(booking, action) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the dashboard. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!dashboard.workshop">
-      This account does not manage a workshop yet.
+    <EmptyState
+      v-else-if="!dashboard.workshop"
+      :icon="Store"
+      title="No workshop linked to this account"
+    >
+      Workshop owners get a dashboard here to confirm, reschedule and complete bookings. Ask JDM
+      Cornerz to link your workshop to this account.
     </EmptyState>
 
     <template v-else>

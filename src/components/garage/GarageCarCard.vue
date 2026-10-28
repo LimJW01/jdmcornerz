@@ -1,5 +1,5 @@
 <script setup>
-import { CarFront, Trash2 } from 'lucide-vue-next'
+import { CalendarCheck, CarFront, Trash2 } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
@@ -22,6 +22,7 @@ defineEmits(['remove'])
     <p class="garage-note">{{ car.note || 'No notes yet' }}</p>
 
     <template #footer>
+      <BaseButton to="/workshops"><CalendarCheck :size="15" /> Book a service</BaseButton>
       <BaseButton variant="ghost" @click="$emit('remove', car.id)">
         <Trash2 :size="15" /> Remove
       </BaseButton>

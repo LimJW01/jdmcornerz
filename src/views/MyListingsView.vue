@@ -48,7 +48,7 @@ function handleDelete(listing) {
   <section>
     <h1>My listings</h1>
     <p class="page-subtitle">Cars you are selling. Listings stay up for 60 days.</p>
-    <BaseButton :to="{ name: 'new-listing' }">Sell another car</BaseButton>
+    <BaseButton v-if="listings.length" :to="{ name: 'new-listing' }">Sell another car</BaseButton>
     <p v-if="actionError" class="listings-error">{{ actionError }}</p>
 
     <EmptyState v-if="loading" loading>Loading your listings...</EmptyState>

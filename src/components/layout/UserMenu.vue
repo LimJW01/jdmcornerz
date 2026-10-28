@@ -50,6 +50,7 @@ watch(
     <button
       type="button"
       class="user-menu__button"
+      aria-label="Account menu"
       :aria-expanded="open"
       aria-haspopup="menu"
       @click="open = !open"

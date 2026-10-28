@@ -32,6 +32,8 @@ async function handleSubmit({ fields, files }) {
     <p class="page-subtitle">
       Your listing goes live straight away and stays up for 60 days. You can renew it later.
     </p>
-    <ListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
+    <div class="form-panel">
+      <ListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
+    </div>
   </section>
 </template>

@@ -46,12 +46,14 @@ async function handleSubmit({ fields }) {
 
     <template v-else>
       <h1>Edit listing</h1>
-      <ListingForm
-        :listing="listing"
-        :busy="busy"
-        :error-message="errorMessage"
-        @submit="handleSubmit"
-      />
+      <div class="form-panel">
+        <ListingForm
+          :listing="listing"
+          :busy="busy"
+          :error-message="errorMessage"
+          @submit="handleSubmit"
+        />
+      </div>
     </template>
   </section>
 </template>
