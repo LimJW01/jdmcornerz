@@ -31,6 +31,9 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 
 - Turn **Confirm email** back on in Supabase (Authentication > Sign In / Providers > Email) and set up a
   proper email sender (custom SMTP), because the free built-in sender is heavily limited.
+- Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
+  (`PrototypeBanner.vue` in `App.vue`) and `utils/prototype.js`.
+- After deploying: set Supabase Site URL and Redirect URLs to the live address.
 - Review reports: they are in the `listing_reports` table (Supabase Table Editor). No admin page yet.
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.

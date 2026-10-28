@@ -53,6 +53,19 @@ supabase/
 docs/              Roadmap and project notes
 ```
 
+## Putting the site online
+
+The site is a static website (`npm run build` creates a `dist/` folder), so any static host works.
+`vercel.json` (Vercel) and `public/_redirects` (Netlify, Cloudflare Pages) make page addresses like
+`/cars/5` work when someone opens them directly.
+
+1. Push the code to GitHub.
+2. On the host, import the repository (build command `npm run build`, output folder `dist`).
+3. Add two environment variables on the host: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
+   (same values as in `.env.local`).
+4. In Supabase: Authentication > URL Configuration, set **Site URL** to the live address and add it
+   under **Redirect URLs**.
+
 ## Setting up your own database
 
 1. Create a free project at [supabase.com](https://supabase.com).

@@ -6,12 +6,24 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import BookingReview from '@/components/reviews/BookingReview.vue'
 import { acceptProposedTime, cancelBooking, fetchMyBookings } from '@/services/bookingService'
+import { fetchMyReviews } from '@/services/reviewService'
 
 const route = useRoute()
 const { user } = useAuth()
 
 const { data: bookings, loading, error } = useAsyncData(() => fetchMyBookings(user.value.id))
+const { data: reviews } = useAsyncData(() => fetchMyReviews(user.value.id))
+
+// The review the user already wrote for a booking, or null.
+function reviewFor(booking) {
+  return reviews.value.find((review) => review.bookingId === booking.id) ?? null
+}
+
+function handleReviewed(review) {
+  reviews.value.push(review)
+}
 
 const justBooked = route.query.booked === '1'
 const busyId = ref(null)
@@ -83,6 +95,12 @@ function handleAccept(booking) {
           >
             Cancel booking
           </BaseButton>
+          <BookingReview
+            v-if="booking.status === 'completed'"
+            :booking-id="booking.id"
+            :review="reviewFor(booking)"
+            @reviewed="handleReviewed"
+          />
         </template>
       </BookingCard>
     </div>

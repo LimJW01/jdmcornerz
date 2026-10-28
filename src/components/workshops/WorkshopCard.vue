@@ -1,6 +1,8 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import StarRating from '@/components/reviews/StarRating.vue'
 
 defineProps({
   workshop: { type: Object, required: true },
@@ -9,12 +11,18 @@ defineProps({
 
 <template>
   <article class="workshop-card">
-    <h3>{{ workshop.name }}</h3>
+    <h3>
+      <RouterLink :to="{ name: 'workshop-detail', params: { id: workshop.id } }">
+        {{ workshop.name }}
+      </RouterLink>
+    </h3>
     <div class="workshop-card__meta">
-      📍 {{ workshop.area }}, {{ workshop.state }} · ⭐ {{ workshop.rating }} ({{
-        workshop.reviewCount
-      }}
-      reviews)
+      📍 {{ workshop.area }}, {{ workshop.state }}<br />
+      <template v-if="workshop.reviewCount > 0">
+        <StarRating :value="workshop.rating" /> {{ workshop.rating }} ({{ workshop.reviewCount }}
+        reviews)
+      </template>
+      <template v-else>No reviews yet</template>
       <template v-if="workshop.verified">
         <br />
         <span class="workshop-card__verified">✔ Verified workshop</span>
@@ -26,6 +34,9 @@ defineProps({
     <br />
     <BaseButton :to="{ name: 'book-workshop', params: { id: workshop.id } }">
       Book appointment
+    </BaseButton>
+    <BaseButton :to="{ name: 'workshop-detail', params: { id: workshop.id } }" variant="ghost">
+      Reviews
     </BaseButton>
   </article>
 </template>
@@ -41,6 +52,10 @@ defineProps({
 h3 {
   margin: 0 0 var(--space-1);
   font-size: 17px;
+}
+
+h3 a {
+  text-decoration: none;
 }
 
 .workshop-card__meta {

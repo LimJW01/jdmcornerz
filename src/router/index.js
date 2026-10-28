@@ -44,6 +44,11 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/workshops/:id(\\d+)',
+      name: 'workshop-detail',
+      component: () => import('@/views/WorkshopDetailView.vue'),
+    },
+    {
       path: '/workshops/:id/book',
       name: 'book-workshop',
       component: () => import('@/views/BookWorkshopView.vue'),
