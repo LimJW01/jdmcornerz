@@ -1,4 +1,5 @@
 <script setup>
+import { BadgeCheck } from 'lucide-vue-next'
 import StarRating from '@/components/reviews/StarRating.vue'
 import { formatDate } from '@/utils/format'
 
@@ -13,7 +14,7 @@ defineProps({
       <div class="review-list__top">
         <strong>{{ review.reviewerName }}</strong>
         <StarRating :value="review.rating" />
-        <span class="review-list__verified">✔ Verified customer</span>
+        <span class="review-list__verified"><BadgeCheck :size="14" /> Verified customer</span>
       </div>
       <p v-if="review.comment" class="review-list__comment">{{ review.comment }}</p>
       <small class="review-list__date">{{ formatDate(review.createdAt.slice(0, 10)) }}</small>
@@ -31,7 +32,7 @@ defineProps({
 }
 
 .review-list__item {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

@@ -1,4 +1,5 @@
 <script setup>
+import { CarFront } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 
 defineProps({
@@ -11,7 +12,7 @@ defineEmits(['remove'])
 
 <template>
   <article class="garage-car-card">
-    <h3>🚗 {{ car.name }}</h3>
+    <h3><CarFront :size="18" class="garage-car-card__icon" /> {{ car.name }}</h3>
     <div class="garage-car-card__note">{{ car.note || 'No notes' }}</div>
     <BaseButton variant="ghost" @click="$emit('remove', car.id)">Remove</BaseButton>
   </article>
@@ -19,7 +20,7 @@ defineEmits(['remove'])
 
 <style scoped>
 .garage-car-card {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

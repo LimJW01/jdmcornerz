@@ -1,3 +1,7 @@
+// Fonts are bundled with the site (not loaded from Google), which is faster and more private.
+import '@fontsource-variable/inter'
+import '@fontsource-variable/sora'
+
 import './assets/styles/tokens.css'
 import './assets/styles/base.css'
 

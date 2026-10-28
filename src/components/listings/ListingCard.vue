@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { CarFront, MapPin } from 'lucide-vue-next'
 import BaseTag from '@/components/common/BaseTag.vue'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { getPhotoUrl } from '@/services/photoService'
@@ -30,7 +31,7 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
   <article class="listing-card">
     <RouterLink :to="detailRoute" class="listing-card__photo">
       <img v-if="photoUrl" :src="photoUrl" :alt="listing.title" loading="lazy" />
-      <span v-else class="listing-card__no-photo">🚗</span>
+      <span v-else class="listing-card__no-photo"><CarFront :size="44" /></span>
     </RouterLink>
 
     <div class="listing-card__body">
@@ -42,7 +43,7 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
         {{ listing.year }} · {{ listing.mileageKm.toLocaleString('en-MY') }} km ·
         {{ transmissionLabel(listing.transmission) }}
         <br />
-        📍 {{ listing.locationState }}
+        <MapPin :size="14" /> {{ listing.locationState }}
       </div>
       <BaseTag :tone="listing.sellerType === 'dealer' ? 'purple' : 'neutral'">
         {{ SELLER_TYPES[listing.sellerType] }}
@@ -58,7 +59,7 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
 
 <style scoped>
 .listing-card {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

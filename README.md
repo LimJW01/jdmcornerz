@@ -10,6 +10,8 @@ Status: **prototype**. All data is made-up sample data.
 - [Vue 3](https://vuejs.org/) (plain JavaScript) with [Vite](https://vite.dev/)
 - [Vue Router](https://router.vuejs.org/) for pages
 - ESLint + Prettier for code quality and formatting
+- Fonts: Sora (headings) and Inter (text), bundled with the site via `@fontsource-variable`
+- Icons: [Lucide](https://lucide.dev/) (`lucide-vue-next`)
 
 ## Getting started
 
@@ -35,7 +37,8 @@ src/
   assets/styles/   Colours for the light and dark themes (tokens.css) and site-wide styles (base.css)
   components/      Small reusable pieces, grouped by feature
     common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState
-    layout/        Site frame: AppHeader, ThemeToggle (light/dark switch)
+    layout/        Site frame: AppHeader, AppFooter, ThemeToggle (light/dark switch)
+    home/          Home page pieces (HeroArt: the tachometer and car illustration)
     workshops/     WorkshopCard
     parts/         PartCard
     garage/        GarageCarCard

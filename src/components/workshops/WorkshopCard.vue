@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import { BadgeCheck, MapPin, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
@@ -17,7 +18,7 @@ defineProps({
       </RouterLink>
     </h3>
     <div class="workshop-card__meta">
-      📍 {{ workshop.area }}, {{ workshop.state }}<br />
+      <MapPin :size="14" /> {{ workshop.area }}, {{ workshop.state }}<br />
       <template v-if="workshop.reviewCount > 0">
         <StarRating :value="workshop.rating" /> {{ workshop.rating.toFixed(1) }} ({{
           workshop.reviewCount
@@ -27,13 +28,13 @@ defineProps({
       <template v-else>No reviews yet</template>
       <template v-if="workshop.verified">
         <br />
-        <span class="workshop-card__verified">✔ Verified workshop</span>
+        <span class="workshop-card__verified"><BadgeCheck :size="14" /> Verified workshop</span>
       </template>
     </div>
     <p>{{ workshop.description }}</p>
     <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
     <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
-      🔧 {{ specialty }}
+      <Wrench :size="11" /> {{ specialty }}
     </BaseTag>
     <br />
     <BaseButton :to="{ name: 'book-workshop', params: { id: workshop.id } }">
@@ -47,7 +48,7 @@ defineProps({
 
 <style scoped>
 .workshop-card {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

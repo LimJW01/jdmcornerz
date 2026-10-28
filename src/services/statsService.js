@@ -1,0 +1,20 @@
+import { supabase } from '@/lib/supabase'
+
+// Asks the database how many rows a table has, without downloading the rows themselves.
+async function countRows(table, filter) {
+  let query = supabase.from(table).select('*', { count: 'exact', head: true })
+  if (filter) query = filter(query)
+  const { count, error } = await query
+  if (error) throw error
+  return count
+}
+
+// The numbers shown on the home page.
+export async function fetchSiteStats() {
+  const [workshops, parts, cars] = await Promise.all([
+    countRows('workshops'),
+    countRows('parts'),
+    countRows('car_listings', (query) => query.eq('status', 'active')),
+  ])
+  return { workshops, parts, cars }
+}

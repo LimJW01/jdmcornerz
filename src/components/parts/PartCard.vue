@@ -1,4 +1,5 @@
 <script setup>
+import { Bell, MapPin } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { formatPrice } from '@/utils/format'
 import { notifyComingSoon } from '@/utils/prototype'
@@ -13,7 +14,7 @@ defineProps({
     <h3>{{ part.title }}</h3>
     <div class="part-card__meta">
       {{ part.chassis }} · {{ part.engine }} · {{ part.grade }}<br />
-      📍 {{ part.location }}
+      <MapPin :size="14" /> {{ part.location }}
     </div>
     <p>Includes: {{ part.includes }}</p>
     <div class="part-card__price">{{ formatPrice(part.price) }}</div>
@@ -21,14 +22,14 @@ defineProps({
       Contact seller
     </BaseButton>
     <BaseButton variant="ghost" @click="notifyComingSoon('a want-list alert will be created.')">
-      🔔 Alert me for similar
+      <Bell :size="15" /> Alert me for similar
     </BaseButton>
   </article>
 </template>
 
 <style scoped>
 .part-card {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

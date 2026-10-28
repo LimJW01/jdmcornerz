@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { MessageCircle, Phone } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -82,10 +83,10 @@ const whatsAppLink = computed(() =>
             </BaseTag>
           </p>
           <a class="contact-link" :href="whatsAppLink" target="_blank" rel="noopener noreferrer">
-            💬 WhatsApp
+            <MessageCircle :size="16" /> WhatsApp
           </a>
           <a class="contact-link contact-link--ghost" :href="toTelLink(listing.contactPhone)">
-            📞 {{ listing.contactPhone }}
+            <Phone :size="16" /> {{ listing.contactPhone }}
           </a>
           <p class="car-detail__safety">
             Stay safe: inspect the car in person, and never pay a deposit before seeing it.
@@ -165,7 +166,7 @@ dd {
 }
 
 .car-detail__seller {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -174,7 +175,10 @@ dd {
 }
 
 .contact-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
   padding: 9px 14px;
   margin: 0 var(--space-2) var(--space-2) 0;
   border-radius: var(--radius-md);

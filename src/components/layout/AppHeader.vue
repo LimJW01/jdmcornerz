@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { Gauge } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -49,7 +50,10 @@ async function handleLogOut() {
 
 <template>
   <header class="app-header">
-    <RouterLink to="/" class="app-header__logo">JDM<span>Cornerz</span> 🇲🇾</RouterLink>
+    <RouterLink to="/" class="app-header__logo">
+      <span class="app-header__mark"><Gauge :size="20" /></span>
+      <span>JDM<em>Cornerz</em></span>
+    </RouterLink>
 
     <ThemeToggle class="app-header__theme" />
 
@@ -93,22 +97,60 @@ async function handleLogOut() {
   top: 0;
   z-index: 10;
   padding: 12px var(--space-4);
-  background: var(--color-surface);
+  /* "Glass": see-through with the page blurred behind it */
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 2px 10px rgba(22, 27, 51, 0.05);
   display: flex;
   align-items: center;
   gap: var(--space-4);
 }
 
+/* A thin glowing colour line along the bottom edge of the header */
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    var(--color-purple),
+    var(--color-blue),
+    transparent
+  );
+  opacity: 0.7;
+}
+
 .app-header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 20px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
-.app-header__logo span {
+.app-header__logo em {
+  font-style: normal;
   color: var(--color-accent);
+}
+
+.app-header__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--gradient-brand);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 
 /* The menu button only appears on small screens (see the media query below). */
@@ -163,8 +205,9 @@ async function handleLogOut() {
 
 /* Vue Router adds this class to the link of the page you are on. */
 .app-header__menu a.router-link-active {
-  background: var(--color-accent);
+  background: var(--gradient-brand);
   color: var(--color-on-accent);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .app-header__account {
@@ -192,7 +235,7 @@ async function handleLogOut() {
 }
 
 .app-header__signup {
-  background: var(--color-accent);
+  background: var(--gradient-brand);
   color: var(--color-on-accent);
   padding: 8px 14px;
   border-radius: var(--radius-md);
@@ -201,7 +244,7 @@ async function handleLogOut() {
 }
 
 .app-header__signup:hover {
-  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-glow);
 }
 
 /* Small screens: the menu hides behind the button and opens as a list under the logo. */

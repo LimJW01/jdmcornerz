@@ -1,4 +1,5 @@
 <script setup>
+import { Clock, MapPin, MessageSquare, Phone } from 'lucide-vue-next'
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.vue'
 import { slotLabel } from '@/constants/bookings'
 import { formatDate } from '@/utils/format'
@@ -24,9 +25,11 @@ defineProps({
       <BookingStatusBadge :status="booking.status" />
     </header>
 
-    <p v-if="audience === 'workshop'" class="booking-card__meta">📞 {{ booking.contactPhone }}</p>
+    <p v-if="audience === 'workshop'" class="booking-card__meta">
+      <Phone :size="14" /> {{ booking.contactPhone }}
+    </p>
     <p v-else class="booking-card__meta">
-      📍 {{ booking.workshop.area }}, {{ booking.workshop.state }}
+      <MapPin :size="14" /> {{ booking.workshop.area }}, {{ booking.workshop.state }}
     </p>
 
     <dl class="booking-card__details">
@@ -39,11 +42,11 @@ defineProps({
     </dl>
 
     <p v-if="booking.status === 'rescheduled'" class="booking-card__proposal">
-      🕒 Workshop suggests:
+      <Clock :size="15" /> Workshop suggests:
       <strong>{{ formatDate(booking.proposedDate) }}, {{ slotLabel(booking.proposedSlot) }}</strong>
     </p>
     <p v-if="booking.workshopNote" class="booking-card__note">
-      💬 Workshop note: {{ booking.workshopNote }}
+      <MessageSquare :size="15" /> Workshop note: {{ booking.workshopNote }}
     </p>
 
     <slot name="actions" />
@@ -52,7 +55,7 @@ defineProps({
 
 <style scoped>
 .booking-card {
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);

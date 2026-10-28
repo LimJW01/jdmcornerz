@@ -21,13 +21,22 @@ defineProps({
 
 <style scoped>
 .base-button {
-  display: inline-block;
-  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
   border-radius: var(--radius-md);
   cursor: pointer;
+  font-family: inherit;
   font-size: 14px;
+  font-weight: 600;
   margin: var(--space-2) var(--space-2) 0 0;
   text-decoration: none;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
 }
 
 .base-button:disabled {
@@ -35,25 +44,31 @@ defineProps({
   cursor: not-allowed;
 }
 
+/* Main button: gradient with a soft coloured glow that grows on hover. */
 .base-button--primary {
-  background: var(--color-accent);
+  background: var(--gradient-brand);
   color: var(--color-on-accent);
   border: 0;
-  font-weight: 600;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .base-button--primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.base-button--primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .base-button--ghost {
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
-  font-weight: 600;
 }
 
 .base-button--ghost:hover:not(:disabled) {
   background: var(--color-surface-alt);
+  transform: translateY(-1px);
 }
 </style>

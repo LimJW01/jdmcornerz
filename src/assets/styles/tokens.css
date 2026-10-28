@@ -1,4 +1,4 @@
-/* Design tokens: the site's colours, spacing and sizes in one place.
+/* Design tokens: the site's colours, fonts, spacing and sizes in one place.
    Change a value here and the whole site updates.
 
    Two themes live here:
@@ -8,9 +8,14 @@
 :root {
   color-scheme: light; /* makes built-in controls (date picker, scrollbars) match the theme */
 
+  /* Fonts: Sora for headings (modern, techy), Inter for text. Both are loaded in main.js. */
+  --font-heading: 'Sora Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
   /* Surfaces and text */
-  --color-bg: #f4f6fb;
+  --color-bg: #f3f5fc;
   --color-surface: #ffffff;
+  --color-card: rgba(255, 255, 255, 0.86); /* slightly see-through "glass" cards */
   --color-surface-alt: #eceff8;
   --color-border: #dde2ef;
   --color-text: #161b33;
@@ -40,12 +45,24 @@
   --color-warning-border: #f2d587;
   --color-warning-text: #7a4b00;
 
-  /* Home page banner: deep rose to warm orange */
-  --gradient-hero: linear-gradient(120deg, #b3123f 0%, #d62839 50%, #d1450b 100%);
+  /* Gradients */
+  --gradient-hero: linear-gradient(125deg, #c8102e 0%, #d62839 28%, #a3195b 62%, #5b21b6 100%);
+  --gradient-brand: linear-gradient(120deg, #d62839 0%, #d1450b 100%); /* main buttons */
+  --gradient-cool: linear-gradient(120deg, #2457d6 0%, #6a3cd0 100%);
+  --gradient-title: linear-gradient(90deg, #161b33 0%, #3a2f9e 55%, #d62839 100%);
 
-  /* Soft shadows make cards lift off the page */
-  --shadow-card: 0 1px 2px rgba(22, 27, 51, 0.06), 0 4px 14px rgba(22, 27, 51, 0.06);
-  --shadow-card-hover: 0 2px 4px rgba(22, 27, 51, 0.08), 0 10px 24px rgba(22, 27, 51, 0.12);
+  /* Background glow blobs and the faint grid behind the whole site */
+  --glow-1: rgba(214, 40, 57, 0.13);
+  --glow-2: rgba(36, 87, 214, 0.14);
+  --glow-3: rgba(106, 60, 208, 0.1);
+  --grid-line: rgba(22, 27, 51, 0.05);
+
+  --header-bg: rgba(255, 255, 255, 0.78);
+
+  /* Soft shadows make cards lift off the page; the glow is a coloured shadow */
+  --shadow-card: 0 1px 2px rgba(22, 27, 51, 0.06), 0 6px 18px rgba(22, 27, 51, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(22, 27, 51, 0.08), 0 14px 34px rgba(22, 27, 51, 0.14);
+  --shadow-glow: 0 8px 26px rgba(214, 40, 57, 0.3);
 
   /* Spacing and shapes */
   --space-1: 4px;
@@ -53,22 +70,24 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
+  --space-8: 40px;
 
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
-  --radius-pill: 20px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
 
-  --page-max-width: 1000px;
+  --page-max-width: 1120px;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0e1120;
-  --color-surface: #171b2e;
-  --color-surface-alt: #222742;
-  --color-border: #2c3354;
+  --color-bg: #0b0e1d;
+  --color-surface: #151a2e;
+  --color-card: rgba(21, 26, 46, 0.78);
+  --color-surface-alt: #202643;
+  --color-border: #2a3152;
   --color-text: #eef0fb;
   --color-text-muted: #a0a8c6;
 
@@ -91,6 +110,17 @@
   --color-warning-border: #5c4a14;
   --color-warning-text: #f1d27a;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.4);
+  --gradient-hero: linear-gradient(125deg, #8a0b26 0%, #a4163a 30%, #6d1a6b 64%, #3b1a8f 100%);
+  --gradient-title: linear-gradient(90deg, #ffffff 0%, #c9d3ff 55%, #ff8a96 100%);
+
+  --glow-1: rgba(229, 56, 74, 0.2);
+  --glow-2: rgba(70, 110, 255, 0.22);
+  --glow-3: rgba(140, 90, 255, 0.16);
+  --grid-line: rgba(255, 255, 255, 0.05);
+
+  --header-bg: rgba(11, 14, 29, 0.74);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 8px 28px rgba(229, 56, 74, 0.35);
 }
