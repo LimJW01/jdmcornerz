@@ -19,8 +19,10 @@ defineProps({
     <div class="workshop-card__meta">
       📍 {{ workshop.area }}, {{ workshop.state }}<br />
       <template v-if="workshop.reviewCount > 0">
-        <StarRating :value="workshop.rating" /> {{ workshop.rating }} ({{ workshop.reviewCount }}
-        reviews)
+        <StarRating :value="workshop.rating" /> {{ workshop.rating.toFixed(1) }} ({{
+          workshop.reviewCount
+        }}
+        {{ workshop.reviewCount === 1 ? 'review' : 'reviews' }})
       </template>
       <template v-else>No reviews yet</template>
       <template v-if="workshop.verified">

@@ -48,8 +48,8 @@ const { data: reviews } = useAsyncData(() => fetchWorkshopReviews(route.params.i
 
       <h2>Reviews</h2>
       <p v-if="workshop.reviewCount > 0" class="rating-summary">
-        <StarRating :value="workshop.rating" /> {{ workshop.rating }} out of 5 ·
-        {{ workshop.reviewCount }} reviews
+        <StarRating :value="workshop.rating" /> {{ workshop.rating.toFixed(1) }} out of 5 ·
+        {{ workshop.reviewCount }} {{ workshop.reviewCount === 1 ? 'review' : 'reviews' }}
       </p>
       <p class="page-subtitle">Only customers with a completed booking can leave a review.</p>
 
