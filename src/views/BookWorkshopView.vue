@@ -1,0 +1,35 @@
+<script setup>
+import { RouterLink, useRoute } from 'vue-router'
+import BookingForm from '@/components/bookings/BookingForm.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
+import { useAsyncData } from '@/composables/useAsyncData'
+import { fetchWorkshopById } from '@/services/workshopService'
+
+const route = useRoute()
+
+// The address looks like /workshops/3/book, so route.params.id is "3".
+const {
+  data: workshop,
+  loading,
+  error,
+} = useAsyncData(() => fetchWorkshopById(route.params.id), null)
+</script>
+
+<template>
+  <section>
+    <EmptyState v-if="loading">Loading...</EmptyState>
+    <EmptyState v-else-if="error">Could not load this workshop. Please try again later.</EmptyState>
+    <EmptyState v-else-if="!workshop">
+      Workshop not found. <RouterLink to="/workshops">Back to workshops</RouterLink>
+    </EmptyState>
+
+    <template v-else>
+      <h1>Book {{ workshop.name }}</h1>
+      <p class="page-subtitle">
+        📍 {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm your request or
+        suggest another time.
+      </p>
+      <BookingForm :workshop="workshop" />
+    </template>
+  </section>
+</template>

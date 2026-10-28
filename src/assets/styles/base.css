@@ -22,9 +22,12 @@ a {
 }
 
 select,
+textarea,
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+input[type='tel'],
+input[type='date'] {
   width: 100%;
   padding: 10px;
   background: var(--color-surface);
@@ -32,6 +35,11 @@ input[type='password'] {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-size: 14px;
+  font-family: inherit;
+}
+
+textarea {
+  resize: vertical;
 }
 
 /* Shared layout helpers used by several pages */

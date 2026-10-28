@@ -1,17 +1,27 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { useAuth } from '@/composables/useAuth'
 import { signOut } from '@/services/authService'
 
 const router = useRouter()
-const { isLoggedIn, displayName } = useAuth()
+const { isLoggedIn, isWorkshop, displayName } = useAuth()
 
-const menuItems = [
-  { label: 'Workshops', to: '/workshops' },
-  { label: 'Half-Cut & Parts', to: '/parts' },
-  { label: 'My Garage', to: '/garage' },
-]
+// The menu changes with who is logged in.
+const menuItems = computed(() => {
+  const items = [
+    { label: 'Workshops', to: '/workshops' },
+    { label: 'Half-Cut & Parts', to: '/parts' },
+  ]
+  if (isLoggedIn.value) {
+    items.push({ label: 'My Garage', to: '/garage' }, { label: 'My Bookings', to: '/bookings' })
+  }
+  if (isWorkshop.value) {
+    items.push({ label: 'Workshop Dashboard', to: '/workshop/bookings' })
+  }
+  return items
+})
 
 async function handleLogOut() {
   await signOut()

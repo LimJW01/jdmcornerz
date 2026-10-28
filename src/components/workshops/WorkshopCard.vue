@@ -1,7 +1,6 @@
 <script setup>
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
-import { notifyComingSoon } from '@/utils/prototype'
 
 defineProps({
   workshop: { type: Object, required: true },
@@ -25,10 +24,8 @@ defineProps({
     <BaseTag v-for="brand in workshop.brands" :key="brand">{{ brand }}</BaseTag>
     <BaseTag v-for="specialty in workshop.specialties" :key="specialty">🔧 {{ specialty }}</BaseTag>
     <br />
-    <BaseButton
-      @click="notifyComingSoon(`a quote request form for ${workshop.name} will open here.`)"
-    >
-      Request quote
+    <BaseButton :to="{ name: 'book-workshop', params: { id: workshop.id } }">
+      Book appointment
     </BaseButton>
   </article>
 </template>
