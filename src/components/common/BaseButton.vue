@@ -1,11 +1,13 @@
 <script setup>
 defineProps({
   variant: { type: String, default: 'primary', validator: (v) => ['primary', 'ghost'].includes(v) },
+  // Use type="submit" for the button that sends a form.
+  type: { type: String, default: 'button' },
 })
 </script>
 
 <template>
-  <button class="base-button" :class="`base-button--${variant}`" type="button">
+  <button class="base-button" :class="`base-button--${variant}`" :type="type">
     <slot />
   </button>
 </template>
@@ -17,6 +19,11 @@ defineProps({
   cursor: pointer;
   font-size: 14px;
   margin: var(--space-2) var(--space-2) 0 0;
+}
+
+.base-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .base-button--primary {

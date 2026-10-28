@@ -1,34 +1,32 @@
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import * as garageService from '@/services/garageService'
 
-const STORAGE_KEY = 'jdmcornerz.garage'
-
-// Declared outside the function so every page shares the same garage list.
-const cars = ref(loadCars())
-
-function loadCars() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []
-  } catch {
-    return []
-  }
-}
-
-function saveCars() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cars.value))
-}
-
-// A "composable" is a reusable function holding some logic and data.
-// This one manages the user's saved cars (stored in their own browser for now).
+// Manages the logged-in user's saved cars, stored in the database (not in the browser).
 export function useGarage() {
-  function addCar({ name, note }) {
-    cars.value.push({ id: Date.now(), name, note })
-    saveCars()
+  const cars = ref([])
+  const loading = ref(true)
+  const error = ref(null)
+
+  onMounted(async () => {
+    try {
+      cars.value = await garageService.fetchCars()
+    } catch (err) {
+      console.error(err)
+      error.value = err
+    } finally {
+      loading.value = false
+    }
+  })
+
+  async function addCar(car) {
+    const saved = await garageService.addCar(car)
+    cars.value.unshift(saved)
   }
 
-  function removeCar(id) {
+  async function removeCar(id) {
+    await garageService.removeCar(id)
     cars.value = cars.value.filter((car) => car.id !== id)
-    saveCars()
   }
 
-  return { cars, addCar, removeCar }
+  return { cars, loading, error, addCar, removeCar }
 }

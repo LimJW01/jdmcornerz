@@ -1,11 +1,22 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import BaseButton from '@/components/common/BaseButton.vue'
+import { useAuth } from '@/composables/useAuth'
+import { signOut } from '@/services/authService'
+
+const router = useRouter()
+const { isLoggedIn, displayName } = useAuth()
 
 const menuItems = [
   { label: 'Workshops', to: '/workshops' },
   { label: 'Half-Cut & Parts', to: '/parts' },
   { label: 'My Garage', to: '/garage' },
 ]
+
+async function handleLogOut() {
+  await signOut()
+  router.push('/')
+}
 </script>
 
 <template>
@@ -16,6 +27,16 @@ const menuItems = [
         {{ item.label }}
       </RouterLink>
     </nav>
+    <div class="app-header__account">
+      <template v-if="isLoggedIn">
+        <span class="app-header__name">{{ displayName }}</span>
+        <BaseButton variant="ghost" @click="handleLogOut">Log out</BaseButton>
+      </template>
+      <template v-else>
+        <RouterLink to="/login">Log in</RouterLink>
+        <RouterLink to="/signup" class="app-header__signup">Sign up</RouterLink>
+      </template>
+    </div>
   </header>
 </template>
 
@@ -60,5 +81,32 @@ const menuItems = [
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: #fff;
+}
+
+.app-header__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+
+.app-header__account :deep(.base-button) {
+  margin: 0;
+}
+
+.app-header__name {
+  color: var(--color-text-muted);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__signup {
+  background: var(--color-accent);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
 }
 </style>
