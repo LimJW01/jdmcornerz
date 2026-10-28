@@ -41,7 +41,8 @@ src/
     layout/        Site frame: AppHeader, AppFooter, AppLogo (the turbocharger logo), UserMenu (avatar
                    menu), ThemeToggle (light/dark switch), AppBackdrop (the touge sunset scene behind
                    every page), LegendCar (the Four Kings of JDM - R34 GT-R, A80 Supra, FD3S RX-7,
-                   NA1 NSX - side profiles traced from a reference photo, scaled to real length)
+                   NA1 NSX; outlines in legendCarShapes.js were extracted from reference photos,
+                   scaled to real length)
     home/          Home page pieces (HeroArt: the tachometer and car illustration)
     workshops/     WorkshopCard
     parts/         PartCard
