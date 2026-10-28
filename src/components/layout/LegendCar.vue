@@ -100,7 +100,12 @@ const L = car.lengthPx
         />
 
         <!-- the body (its outline already includes the wing, mirror and wheel arches) -->
-        <path class="legend-car__paint" :d="car.body" :fill="`url(#${uid}-paint)`" />
+        <path
+          class="legend-car__paint"
+          :d="car.body"
+          :fill="`url(#${uid}-paint)`"
+          fill-rule="evenodd"
+        />
 
         <!-- windows with a reflection -->
         <path
