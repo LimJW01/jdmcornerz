@@ -13,9 +13,14 @@ const menuItems = computed(() => {
   const items = [
     { label: 'Workshops', to: '/workshops' },
     { label: 'Half-Cut & Parts', to: '/parts' },
+    { label: 'Cars for Sale', to: '/cars' },
   ]
   if (isLoggedIn.value) {
-    items.push({ label: 'My Garage', to: '/garage' }, { label: 'My Bookings', to: '/bookings' })
+    items.push(
+      { label: 'My Garage', to: '/garage' },
+      { label: 'My Bookings', to: '/bookings' },
+      { label: 'My Listings', to: '/listings/mine' },
+    )
   }
   if (isWorkshop.value) {
     items.push({ label: 'Workshop Dashboard', to: '/workshop/bookings' })

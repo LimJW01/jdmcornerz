@@ -19,6 +19,10 @@ import { RouterLink } from 'vue-router'
         <h3>🚗 Half-cut &amp; parts</h3>
         <p>Search used Japan parts by chassis code or engine.</p>
       </RouterLink>
+      <RouterLink to="/cars" class="home-tile">
+        <h3>🚙 Cars for sale</h3>
+        <p>Buy or sell JDM cars, from private sellers and dealers.</p>
+      </RouterLink>
       <RouterLink to="/garage" class="home-tile">
         <h3>📋 My garage</h3>
         <p>Keep a list of your cars and their modifications.</p>

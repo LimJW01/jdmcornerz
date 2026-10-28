@@ -12,6 +12,31 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/workshops', name: 'workshops', component: () => import('@/views/WorkshopsView.vue') },
     { path: '/parts', name: 'parts', component: () => import('@/views/PartsView.vue') },
+    { path: '/cars', name: 'cars', component: () => import('@/views/CarsView.vue') },
+    // "/cars/new" must come before "/cars/:id", and (\\d+) means the id must be a number.
+    {
+      path: '/cars/new',
+      name: 'new-listing',
+      component: () => import('@/views/NewListingView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/cars/:id(\\d+)',
+      name: 'car-detail',
+      component: () => import('@/views/CarDetailView.vue'),
+    },
+    {
+      path: '/listings/mine',
+      name: 'my-listings',
+      component: () => import('@/views/MyListingsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/listings/:id(\\d+)/edit',
+      name: 'edit-listing',
+      component: () => import('@/views/EditListingView.vue'),
+      meta: { requiresAuth: true },
+    },
     {
       path: '/garage',
       name: 'garage',
