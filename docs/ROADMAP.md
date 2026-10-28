@@ -23,7 +23,7 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 3. **Step 2** Connect the site to Supabase (keys kept in a `.env` file, never saved in Git).
 4. **Step 3** Move the sample workshops and parts into real database tables. (done)
 5. **Step 4** Accounts: sign up, log in, log out, with roles. Garage saved to the account. (done)
-6. **Step 5** Workshop bookings: owner requests, workshop confirms or proposes another time.
+6. **Step 5** Workshop bookings: owner requests, workshop confirms or proposes another time. (done)
 7. **Step 6** Car listings: post with photos, browse, filter, contact the seller.
 8. **Step 7** Verified reviews (only after a completed booking), then deploy online.
 
