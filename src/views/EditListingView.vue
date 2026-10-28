@@ -8,6 +8,8 @@ import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { fetchListingById, updateListing } from '@/services/listingService'
 
+// Lets a seller change one of their car listings.
+
 const route = useRoute()
 const router = useRouter()
 const { user } = useAuth()
@@ -46,7 +48,7 @@ async function handleSubmit({ fields }) {
 
     <template v-else>
       <h1>Edit listing</h1>
-      <div class="form-panel">
+      <div class="form-panel glass-card">
         <ListingForm
           :listing="listing"
           :busy="busy"

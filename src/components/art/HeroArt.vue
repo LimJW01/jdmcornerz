@@ -1,6 +1,6 @@
 <script setup>
 import { BadgeCheck, CalendarCheck, Cog } from 'lucide-vue-next'
-import LegendCar from '@/components/layout/LegendCar.vue'
+import LegendCar from '@/components/art/LegendCar.vue'
 
 // The hero illustration: a glowing tachometer with an RX-7 driving underneath.
 // Everything is drawn with SVG shapes, so it stays sharp at any size and needs no image files.
@@ -65,6 +65,7 @@ const ticks = Array.from({ length: 33 }, (_, i) => {
       />
       <circle
         class="spin"
+        :style="{ transformOrigin: `${CX}px ${CY}px` }"
         :cx="CX"
         :cy="CY"
         r="182"
@@ -218,14 +219,7 @@ const ticks = Array.from({ length: 33 }, (_, i) => {
 }
 
 .spin {
-  transform-origin: 260px 205px;
   animation: spin 80s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* The glowing arc fills up from empty. */

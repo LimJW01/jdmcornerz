@@ -1,5 +1,5 @@
 <script setup>
-import LegendCar from '@/components/layout/LegendCar.vue'
+import LegendCar from '@/components/art/LegendCar.vue'
 
 // The scene fixed behind every page: a touge (mountain pass) weekend drive at sunset.
 // "The Four Kings" of JDM (Nissan Skyline GT-R R34, Toyota Supra A80, Mazda RX-7 FD3S, Honda NSX
@@ -123,7 +123,7 @@ const TOUGE =
     <span class="backdrop__streak backdrop__streak--2"></span>
     <span class="backdrop__streak backdrop__streak--3"></span>
 
-    <!-- The Big Three, cruising in convoy -->
+    <!-- The Four Kings, cruising in convoy -->
     <div class="backdrop__convoy">
       <LegendCar model="gtr" class="backdrop__car backdrop__car--1" />
       <LegendCar model="supra" class="backdrop__car backdrop__car--2" />

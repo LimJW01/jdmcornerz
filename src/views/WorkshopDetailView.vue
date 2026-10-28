@@ -15,12 +15,13 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import RatingSummary from '@/components/reviews/RatingSummary.vue'
 import ReviewList from '@/components/reviews/ReviewList.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { fetchWorkshopReviews } from '@/services/reviewService'
 import { fetchWorkshopById } from '@/services/workshopService'
-import { toInitials } from '@/utils/format'
+import { formatReviewCount, toInitials } from '@/utils/format'
 
 const route = useRoute()
 
@@ -65,7 +66,7 @@ const HOW_IT_WORKS = [
 
     <template v-else>
       <!-- Header card -->
-      <article class="workshop-hero">
+      <article class="workshop-hero glass-card">
         <CardMedia
           class="workshop-hero__banner"
           :tone="workshop.id"
@@ -78,12 +79,7 @@ const HOW_IT_WORKS = [
           <h1>{{ workshop.name }}</h1>
           <div class="workshop-hero__meta">
             <span><MapPin :size="16" /> {{ workshop.area }}, {{ workshop.state }}</span>
-            <span v-if="workshop.reviewCount > 0" class="workshop-hero__rating">
-              <StarRating :value="workshop.rating" />
-              <strong>{{ workshop.rating.toFixed(1) }}</strong>
-              ({{ workshop.reviewCount }} {{ workshop.reviewCount === 1 ? 'review' : 'reviews' }})
-            </span>
-            <span v-else>No reviews yet</span>
+            <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
           </div>
           <p class="workshop-hero__description">{{ workshop.description }}</p>
         </div>
@@ -92,7 +88,7 @@ const HOW_IT_WORKS = [
       <div class="workshop-layout">
         <div class="workshop-main">
           <!-- What they work on -->
-          <section class="panel">
+          <section class="panel glass-card">
             <h2 class="section-title">What they work on</h2>
             <div class="panel__row">
               <span class="panel__label">Car brands</span>
@@ -116,14 +112,11 @@ const HOW_IT_WORKS = [
           <section>
             <h2 class="section-title">Reviews</h2>
 
-            <div v-if="reviews.length" class="rating-box">
+            <div v-if="reviews.length" class="rating-box glass-card">
               <div class="rating-box__score">
                 <strong>{{ workshop.rating.toFixed(1) }}</strong>
                 <StarRating :value="workshop.rating" />
-                <span>
-                  {{ workshop.reviewCount }}
-                  {{ workshop.reviewCount === 1 ? 'review' : 'reviews' }}
-                </span>
+                <span>{{ formatReviewCount(workshop.reviewCount) }}</span>
               </div>
               <ul class="rating-box__bars">
                 <li v-for="row in breakdown" :key="row.stars">
@@ -148,7 +141,7 @@ const HOW_IT_WORKS = [
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
-        <aside class="book-panel">
+        <aside class="book-panel glass-card">
           <h2>Book a service</h2>
           <p class="book-panel__free">Free to book. No payment online.</p>
           <ol class="book-panel__steps">
@@ -170,30 +163,10 @@ const HOW_IT_WORKS = [
   padding-bottom: var(--space-8);
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.back-link:hover {
-  color: var(--color-accent);
-}
-
 /* ---------- Header card ---------- */
 .workshop-hero {
   border-radius: 20px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   animation: fade-up 0.45s ease-out backwards;
 }
 
@@ -230,10 +203,6 @@ const HOW_IT_WORKS = [
   gap: 6px;
 }
 
-.workshop-hero__rating strong {
-  color: var(--color-text);
-}
-
 .workshop-hero__description {
   margin: var(--space-4) 0 0;
   max-width: 680px;
@@ -254,10 +223,6 @@ const HOW_IT_WORKS = [
 
 .panel {
   padding: 22px 24px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .panel .section-title {
@@ -290,10 +255,6 @@ const HOW_IT_WORKS = [
   align-items: center;
   padding: 20px 24px;
   margin-bottom: var(--space-3);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .rating-box__score {
@@ -357,12 +318,7 @@ const HOW_IT_WORKS = [
   position: sticky;
   top: 96px;
   padding: 22px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
   box-shadow: var(--shadow-card-hover);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .book-panel h2 {
@@ -399,7 +355,6 @@ const HOW_IT_WORKS = [
 
 .book-panel__button {
   width: 100%;
-  margin: 0;
   padding: 12px 16px;
   font-size: 15px;
 }

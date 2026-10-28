@@ -62,9 +62,9 @@ async function handleSubmit() {
       placeholder="How was the service? (optional)"
     />
 
-    <p v-if="errorMessage" class="review-form__error">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <div>
+    <div class="button-row">
       <BaseButton type="submit" :disabled="submitting">Post review</BaseButton>
       <BaseButton variant="ghost" @click="emit('cancel')">Cancel</BaseButton>
     </div>
@@ -89,11 +89,5 @@ async function handleSubmit() {
 
 .review-form__stars .review-form__star--on {
   color: var(--color-star);
-}
-
-.review-form__error {
-  margin: 0;
-  color: var(--color-accent);
-  font-size: 14px;
 }
 </style>

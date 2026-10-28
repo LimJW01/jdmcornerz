@@ -9,9 +9,11 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-vue-next'
-import BaseButton from '@/components/common/BaseButton.vue'
-import LegendCar from '@/components/layout/LegendCar.vue'
+import CallToAction from '@/components/common/CallToAction.vue'
+import LegendCar from '@/components/art/LegendCar.vue'
 import { useAuth } from '@/composables/useAuth'
+
+// The About page: why JDM Cornerz exists and what you can do on it.
 
 const { isLoggedIn } = useAuth()
 
@@ -81,9 +83,9 @@ const FEATURES = [
 
 <template>
   <div class="about">
-    <section class="about__hero">
+    <section class="about__hero brand-banner speed-lines">
       <div class="about__hero-copy">
-        <span class="about__eyebrow"><HeartHandshake :size="15" /> Built by JDM owners</span>
+        <span class="eyebrow"><HeartHandshake :size="15" /> Built by JDM owners</span>
         <h1>Keeping Japan's legends on Malaysian roads.</h1>
         <p>
           JDM Cornerz brings owners, trusted workshops and parts sellers together in one place, so
@@ -98,8 +100,12 @@ const FEATURES = [
 
     <section>
       <h2 class="section-title">Why we built it</h2>
-      <div class="about__grid about__grid--3">
-        <article v-for="item in PROBLEMS" :key="item.title" class="about-card">
+      <div class="about__grid">
+        <article
+          v-for="item in PROBLEMS"
+          :key="item.title"
+          class="about-card glass-card lift-on-hover"
+        >
           <component :is="item.icon" :size="22" class="about-card__icon" />
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
@@ -113,7 +119,7 @@ const FEATURES = [
         <article
           v-for="item in FEATURES"
           :key="item.title"
-          class="about-card"
+          class="about-card glass-card lift-on-hover"
           :style="{ '--tile-color': item.color, '--tile-soft': item.soft }"
         >
           <span class="about-card__badge"><component :is="item.icon" :size="20" /></span>
@@ -123,14 +129,12 @@ const FEATURES = [
       </div>
     </section>
 
-    <section class="about__cta">
-      <div>
-        <h2>Free for everyone, while we grow.</h2>
-        <p>Owners, workshops, dealers and parts sellers can all join at no cost.</p>
-      </div>
-      <BaseButton v-if="!isLoggedIn" to="/signup">Create a free account</BaseButton>
-      <BaseButton v-else to="/workshops">Find a workshop</BaseButton>
-    </section>
+    <CallToAction
+      title="Free for everyone, while we grow."
+      text="Owners, workshops, dealers and parts sellers can all join at no cost."
+      :to="{ name: isLoggedIn ? 'workshops' : 'signup' }"
+      :label="isLoggedIn ? 'Find a workshop' : 'Create a free account'"
+    />
   </div>
 </template>
 
@@ -149,48 +153,17 @@ const FEATURES = [
   gap: var(--space-6);
   padding: 40px 40px 36px;
   border-radius: 24px;
-  color: #fff;
-  background: var(--gradient-hero);
   box-shadow: var(--shadow-card-hover);
-  overflow: hidden;
   animation: fade-up 0.45s ease-out backwards;
-}
-
-.about__hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    -12deg,
-    transparent 0 26px,
-    rgba(255, 255, 255, 0.06) 26px 27px
-  );
-  pointer-events: none;
 }
 
 .about__hero-copy {
   position: relative;
 }
 
-.about__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* the page title is white on the banner, not the usual gradient text */
 .about__hero h1 {
   margin: var(--space-4) 0 var(--space-3);
   font-size: clamp(28px, 3.6vw, 40px);
-  background: none;
-  -webkit-text-fill-color: #fff;
-  color: #fff;
 }
 
 .about__hero p {
@@ -203,8 +176,6 @@ const FEATURES = [
   position: relative;
   display: grid;
   gap: var(--space-2);
-  --scene-car-edge: rgba(255, 255, 255, 0.6);
-  --scene-beam: 0.4;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
 }
 
@@ -221,10 +192,6 @@ const FEATURES = [
 
 .about-card {
   padding: 22px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .about-card h3 {
@@ -252,29 +219,6 @@ const FEATURES = [
   background: var(--tile-soft);
 }
 
-.about__cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 28px 32px;
-  border-radius: 20px;
-  color: #fff;
-  background: var(--gradient-cool);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.about__cta h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-}
-
-.about__cta p {
-  margin: 0;
-  opacity: 0.9;
-}
-
 @media (max-width: 760px) {
   .about__hero {
     grid-template-columns: 1fr;
@@ -283,10 +227,6 @@ const FEATURES = [
 
   .about__convoy {
     max-width: 360px;
-  }
-
-  .about__cta {
-    padding: 24px 22px;
   }
 }
 </style>

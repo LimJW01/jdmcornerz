@@ -19,26 +19,27 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 ## Build order
 
 1. **Step 0** Clean up the starter files. (done)
-2. **Step 1** Create a Supabase project (database + login + photo storage).
-3. **Step 2** Connect the site to Supabase (keys kept in a `.env` file, never saved in Git).
+2. **Step 1** Create a Supabase project (database + login + photo storage). (done)
+3. **Step 2** Connect the site to Supabase (keys kept in a `.env` file, never saved in Git). (done)
 4. **Step 3** Move the sample workshops and parts into real database tables. (done)
 5. **Step 4** Accounts: sign up, log in, log out, with roles. Garage saved to the account. (done)
 6. **Step 5** Workshop bookings: owner requests, workshop confirms or proposes another time. (done)
 7. **Step 6** Car listings: post with photos, browse, filter, contact the seller. (done)
-8. **Step 7** Verified reviews (only after a completed booking), then deploy online.
+8. **Step 7** Verified reviews (only after a completed booking). (done) Then deploy online.
 
 ## Before launch checklist
 
 - Turn **Confirm email** back on in Supabase (Authentication > Sign In / Providers > Email) and set up a
   proper email sender (custom SMTP), because the free built-in sender is heavily limited.
 - Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
-  (`PrototypeBanner.vue` in `App.vue`) and `utils/prototype.js`.
+  (`components/layout/PrototypeBanner.vue`, used in `App.vue`) and `utils/prototype.js`.
 - After deploying: set Supabase Site URL and Redirect URLs to the live address.
 - Review reports: they are in the `listing_reports` table (Supabase Table Editor). No admin page yet.
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
 - Let sellers change photos after posting; resize photos on upload to save storage.
-- Add a way to grant Workshop / Dealer roles (for now: edit `role` in the `profiles` table).
+- Add a way to grant Workshop / Dealer roles (for now: edit `role` in the `profiles` table, and set
+  `manager_id` in the `workshops` table to link a workshop to its account).
 - Privacy policy and terms pages (PDPA).
 
 ## Later (not now)

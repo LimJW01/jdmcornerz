@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <article class="base-card">
+  <article class="base-card glass-card lift-on-hover">
     <div v-if="$slots.media" class="base-card__media"><slot name="media" /></div>
     <div class="base-card__body"><slot /></div>
     <footer v-if="$slots.footer" class="base-card__footer"><slot name="footer" /></footer>
@@ -23,10 +23,6 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .base-card__body {
@@ -44,10 +40,9 @@
   padding: 0 var(--space-4) var(--space-4);
 }
 
-/* Buttons in a footer share the width equally and have no outside margin. */
+/* Buttons in a footer share the width equally. */
 .base-card__footer :deep(.base-button) {
   flex: 1 1 auto;
-  margin: 0;
 }
 
 /* A footer with nothing in it (for example, no buttons apply) takes no space. */

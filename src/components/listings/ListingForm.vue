@@ -1,4 +1,5 @@
 <script setup>
+import { X } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
@@ -25,6 +26,11 @@ const emit = defineEmits(['submit'])
 const { displayName } = useAuth()
 const isEdit = computed(() => props.listing !== null)
 
+const submitLabel = computed(() => {
+  if (props.busy) return 'Saving...'
+  return isEdit.value ? 'Save changes' : 'Post listing'
+})
+
 const form = reactive({
   title: props.listing?.title ?? '',
   brand: props.listing?.brand ?? '',
@@ -34,7 +40,7 @@ const form = reactive({
   mileageKm: props.listing?.mileageKm ?? '',
   price: props.listing?.price ?? '',
   transmission: props.listing?.transmission ?? '',
-  locationState: props.listing?.locationState ?? '',
+  state: props.listing?.state ?? '',
   description: props.listing?.description ?? '',
   sellerName: props.listing?.sellerName ?? displayName.value,
   contactPhone: props.listing?.contactPhone ?? '',
@@ -159,7 +165,7 @@ function handleSubmit() {
       <label>
         Location
         <BaseSelect
-          v-model="form.locationState"
+          v-model="form.state"
           label="Choose state"
           :options="MALAYSIAN_STATES"
           :allow-empty="false"
@@ -211,17 +217,19 @@ function handleSubmit() {
       <div v-if="photos.length" class="listing-form__previews">
         <div v-for="(photo, index) in photos" :key="photo.url" class="listing-form__preview">
           <img :src="photo.url" alt="Selected photo" />
-          <button type="button" aria-label="Remove photo" @click="removePhoto(index)">✕</button>
+          <button type="button" aria-label="Remove photo" @click="removePhoto(index)">
+            <X :size="14" />
+          </button>
         </div>
       </div>
-      <p v-if="photoError" class="listing-form__error">{{ photoError }}</p>
+      <p v-if="photoError" class="form-message form-message--error">{{ photoError }}</p>
     </section>
     <p v-else class="listing-form__hint">Photos cannot be changed after posting (coming later).</p>
 
-    <p v-if="errorMessage" class="listing-form__error">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
     <BaseButton type="submit" :disabled="busy">
-      {{ busy ? 'Saving...' : isEdit ? 'Save changes' : 'Post listing' }}
+      {{ submitLabel }}
     </BaseButton>
   </form>
 </template>
@@ -237,13 +245,6 @@ function handleSubmit() {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--space-3);
-}
-
-label {
-  display: grid;
-  gap: var(--space-1);
-  font-size: 14px;
-  color: var(--color-text-muted);
 }
 
 .listing-form__photos {
@@ -286,16 +287,12 @@ label {
   right: 4px;
   border: 0;
   border-radius: 50%;
+  display: grid;
+  place-items: center;
   width: 24px;
   height: 24px;
   background: rgba(0, 0, 0, 0.7);
   color: #fff;
   cursor: pointer;
-}
-
-.listing-form__error {
-  margin: 0;
-  color: var(--color-accent);
-  font-size: 14px;
 }
 </style>

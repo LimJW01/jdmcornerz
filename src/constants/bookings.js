@@ -19,3 +19,16 @@ export const BOOKING_STATUS = {
 export function slotLabel(value) {
   return TIME_SLOTS.find((slot) => slot.value === value)?.label ?? value
 }
+
+// A customer can cancel a booking until the workshop has declined it or the service is done.
+export const CANCELLABLE_STATUSES = ['pending', 'confirmed', 'rescheduled']
+
+// The order of bookings on the workshop dashboard: requests that need an answer come first.
+export const DASHBOARD_STATUS_ORDER = [
+  'pending',
+  'rescheduled',
+  'confirmed',
+  'completed',
+  'declined',
+  'cancelled',
+]

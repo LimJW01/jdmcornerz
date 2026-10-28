@@ -1,11 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { Inbox, Store, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import WorkshopBookingActions from '@/components/bookings/WorkshopBookingActions.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import { useRowAction } from '@/composables/useRowAction'
+import { DASHBOARD_STATUS_ORDER } from '@/constants/bookings'
 import {
   completeBooking,
   confirmBooking,
@@ -14,6 +16,7 @@ import {
   proposeNewTime,
 } from '@/services/bookingService'
 import { fetchManagedWorkshop } from '@/services/workshopService'
+import { replaceById } from '@/utils/collections'
 
 const { user } = useAuth()
 
@@ -33,35 +36,17 @@ const {
   bookings: [],
 })
 
-const busyId = ref(null)
-const actionError = ref('')
-
 // Requests that need an answer come first.
-const STATUS_ORDER = ['pending', 'rescheduled', 'confirmed', 'completed', 'declined', 'cancelled']
 const sortedBookings = computed(() =>
   [...dashboard.value.bookings].sort(
-    (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
+    (a, b) => DASHBOARD_STATUS_ORDER.indexOf(a.status) - DASHBOARD_STATUS_ORDER.indexOf(b.status),
   ),
 )
 
-function replaceBooking(updated) {
-  dashboard.value.bookings = dashboard.value.bookings.map((b) =>
-    b.id === updated.id ? updated : b,
-  )
-}
-
-async function run(booking, action) {
-  actionError.value = ''
-  busyId.value = booking.id
-  try {
-    replaceBooking(await action())
-  } catch (err) {
-    console.error(err)
-    actionError.value = 'That did not work. Please refresh the page and try again.'
-  } finally {
-    busyId.value = null
-  }
-}
+// Each action returns the updated booking, which then replaces the old one in the list.
+const { busyId, actionError, run } = useRowAction((updated) => {
+  dashboard.value.bookings = replaceById(dashboard.value.bookings, updated)
+})
 </script>
 
 <template>
@@ -82,7 +67,7 @@ async function run(booking, action) {
     <template v-else>
       <h1>Booking requests</h1>
       <p class="page-subtitle">{{ dashboard.workshop.name }}</p>
-      <p v-if="actionError" class="dashboard-error">{{ actionError }}</p>
+      <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
       <div v-if="sortedBookings.length" class="card-grid">
         <BookingCard
@@ -109,10 +94,3 @@ async function run(booking, action) {
     </template>
   </section>
 </template>
-
-<style scoped>
-.dashboard-error {
-  color: var(--color-accent);
-  font-size: 14px;
-}
-</style>

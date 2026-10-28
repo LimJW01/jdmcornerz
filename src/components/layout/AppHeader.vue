@@ -15,7 +15,7 @@ import {
   Wrench,
   X,
 } from 'lucide-vue-next'
-import AppLogo from '@/components/layout/AppLogo.vue'
+import AppLogo from '@/components/art/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import UserMenu from '@/components/layout/UserMenu.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -52,40 +52,49 @@ watch(
 
 // Links everyone sees in the middle of the bar.
 const mainLinks = [
-  { label: 'Workshops', to: '/workshops', icon: Wrench },
-  { label: 'Half-Cut & Parts', to: '/parts', icon: Cog },
-  { label: 'Cars for Sale', to: '/cars', icon: CarFront },
+  { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
+  { label: 'Half-Cut & Parts', to: { name: 'parts' }, icon: Cog },
+  { label: 'Cars for Sale', to: { name: 'cars' }, icon: CarFront },
 ]
 
 // Links inside the avatar menu (only for logged-in people).
 const accountLinks = computed(() => {
   const links = [
-    { label: 'My Garage', to: '/garage', icon: Warehouse },
-    { label: 'My Bookings', to: '/bookings', icon: CalendarCheck },
-    { label: 'My Listings', to: '/listings/mine', icon: ClipboardList },
+    { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
+    { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
+    { label: 'My Listings', to: { name: 'my-listings' }, icon: ClipboardList },
   ]
   if (isWorkshop.value) {
-    links.push({ label: 'Workshop Dashboard', to: '/workshop/bookings', icon: LayoutDashboard })
+    links.push({
+      label: 'Workshop Dashboard',
+      to: { name: 'workshop-dashboard' },
+      icon: LayoutDashboard,
+    })
   }
   return links
 })
 
 async function handleLogOut() {
-  await signOut()
+  try {
+    await signOut()
+  } catch (err) {
+    // Even if the server cannot be reached, the visitor is logged out on this device.
+    console.error(err)
+  }
   menuOpen.value = false
-  router.push('/')
+  router.push({ name: 'home' })
 }
 </script>
 
 <template>
   <header class="app-header" :class="{ 'app-header--scrolled': scrolled }">
     <div class="app-header__bar">
-      <RouterLink to="/" class="app-header__logo" aria-label="JDM Cornerz, home">
+      <RouterLink :to="{ name: 'home' }" class="app-header__logo" aria-label="JDM Cornerz, home">
         <AppLogo />
       </RouterLink>
 
       <nav class="app-header__nav" aria-label="Main">
-        <RouterLink v-for="link in mainLinks" :key="link.to" :to="link.to">
+        <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">
           <component :is="link.icon" :size="16" />
           {{ link.label }}
         </RouterLink>
@@ -102,8 +111,8 @@ async function handleLogOut() {
           @logout="handleLogOut"
         />
         <template v-else>
-          <RouterLink to="/login" class="app-header__login">Log in</RouterLink>
-          <RouterLink to="/signup" class="app-header__signup">Sign up</RouterLink>
+          <RouterLink :to="{ name: 'login' }" class="app-header__login">Log in</RouterLink>
+          <RouterLink :to="{ name: 'signup' }" class="app-header__signup">Sign up</RouterLink>
         </template>
 
         <button
@@ -121,7 +130,7 @@ async function handleLogOut() {
 
     <!-- Phone menu: every link in one list -->
     <div v-if="menuOpen" id="app-header-panel" class="app-header__panel">
-      <RouterLink v-for="link in mainLinks" :key="link.to" :to="link.to" class="app-header__row">
+      <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to" class="app-header__row">
         <component :is="link.icon" :size="19" /> {{ link.label }}
       </RouterLink>
 
@@ -129,7 +138,7 @@ async function handleLogOut() {
         <p class="app-header__section">{{ displayName }}</p>
         <RouterLink
           v-for="link in accountLinks"
-          :key="link.to"
+          :key="link.label"
           :to="link.to"
           class="app-header__row"
         >
@@ -140,8 +149,10 @@ async function handleLogOut() {
         </button>
       </template>
       <template v-else>
-        <RouterLink to="/login" class="app-header__row"><LogIn :size="19" /> Log in</RouterLink>
-        <RouterLink to="/signup" class="app-header__row app-header__row--cta">
+        <RouterLink :to="{ name: 'login' }" class="app-header__row"
+          ><LogIn :size="19" /> Log in</RouterLink
+        >
+        <RouterLink :to="{ name: 'signup' }" class="app-header__row app-header__row--cta">
           <UserPlus :size="19" /> Create free account
         </RouterLink>
       </template>

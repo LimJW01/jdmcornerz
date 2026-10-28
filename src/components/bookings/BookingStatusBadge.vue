@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { BOOKING_STATUS } from '@/constants/bookings'
 
+// A small coloured label with a booking's status, e.g. "Pending" (yellow) or "Confirmed" (green).
+
 const props = defineProps({
   status: { type: String, required: true },
 })

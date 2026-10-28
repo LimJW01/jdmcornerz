@@ -9,7 +9,7 @@ insert into public.workshops (name, area, state, brands, specialties, rating, re
   ('Classic AE86 Ipoh',   'Ipoh',        'Perak',        '{Toyota}',                        '{Restoration,Suspension}',             4.4, 32,  false, 'Hachiroku restorations, rust repair and bodywork.'),
   ('Gearbox Lab Klang',   'Klang',       'Selangor',     '{Nissan,Mazda,Toyota}',           '{Gearbox,"Clutch & LSD"}',             4.9, 143, true,  'Manual gearbox rebuilds: R154, Getrag, Mazda 5-speed.');
 
-insert into public.parts (title, chassis, brand, engine, grade, location, price, includes) values
+insert into public.parts (title, chassis, brand, engine, grade, state, price, includes) values
   ('FD3S RX-7 Half-Cut (Front)', 'FD3S',  'Mazda',      '13B-REW', 'Auction grade 4',   'Selangor',     18500, 'Engine, ECU, wiring, turbos, gearbox'),
   ('JZA80 Supra Half-Cut',       'JZA80', 'Toyota',     '2JZ-GTE', 'Auction grade 4.5', 'Johor',        24000, 'Engine, ECU, twin turbo, 6-speed'),
   ('S15 Silvia Half-Cut',        'S15',   'Nissan',     'SR20DET', 'Auction grade 4',   'Penang',        9800, 'Engine, ECU, gearbox, harness'),

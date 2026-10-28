@@ -6,6 +6,8 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import GarageCarCard from '@/components/garage/GarageCarCard.vue'
 import { useGarage } from '@/composables/useGarage'
 
+// My garage: the cars a user owns, saved to their account.
+
 const { cars, loading, error, addCar, removeCar } = useGarage()
 
 const carName = ref('')
@@ -48,7 +50,7 @@ async function handleRemoveCar(id) {
     <p class="page-subtitle">Your cars, saved to your account. Only you can see them.</p>
 
     <!-- A real form, so pressing Enter also adds the car -->
-    <form class="garage-form" @submit.prevent="handleAddCar">
+    <form class="garage-form glass-card" @submit.prevent="handleAddCar">
       <label>
         <span>Car</span>
         <input v-model="carName" type="text" maxlength="80" placeholder="e.g. Mazda RX-7 FD3S" />
@@ -59,7 +61,7 @@ async function handleRemoveCar(id) {
       </label>
       <BaseButton type="submit" class="garage-form__button"><Plus :size="16" /> Add car</BaseButton>
     </form>
-    <p v-if="actionError" class="garage-error">{{ actionError }}</p>
+    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
     <EmptyState v-if="loading" loading>Loading your garage...</EmptyState>
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
@@ -82,12 +84,6 @@ async function handleRemoveCar(id) {
   gap: var(--space-3);
   margin: var(--space-4) 0;
   padding: 18px 20px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .garage-form label {
@@ -98,7 +94,6 @@ async function handleRemoveCar(id) {
 }
 
 .garage-form__button {
-  margin: 0;
   padding: 11px 18px;
 }
 
@@ -106,10 +101,5 @@ async function handleRemoveCar(id) {
   .garage-form {
     grid-template-columns: 1fr;
   }
-}
-
-.garage-error {
-  color: var(--color-accent);
-  font-size: 14px;
 }
 </style>

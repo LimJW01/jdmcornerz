@@ -5,6 +5,8 @@ import ListingForm from '@/components/listings/ListingForm.vue'
 import { useAuth } from '@/composables/useAuth'
 import { createListing } from '@/services/listingService'
 
+// The "Sell your car" page.
+
 const router = useRouter()
 const { user } = useAuth()
 
@@ -32,7 +34,7 @@ async function handleSubmit({ fields, files }) {
     <p class="page-subtitle">
       Your listing goes live straight away and stays up for 60 days. You can renew it later.
     </p>
-    <div class="form-panel">
+    <div class="form-panel glass-card">
       <ListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>

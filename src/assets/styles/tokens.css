@@ -65,12 +65,11 @@
   --scene-sun-c: #b65bd8;
   --scene-sun-opacity: 0.55;
   --scene-far: rgba(120, 132, 220, 0.2);
-  --scene-near: rgba(98, 110, 205, 0.26);
   --scene-fuji: rgba(84, 96, 200, 0.32);
   --scene-snow: rgba(255, 255, 255, 0.85);
   --scene-streak: rgba(214, 40, 57, 0.16);
   --scene-stars: 0;
-  /* the touge road, trees, guardrail and the Big Three cars */
+  /* the touge road, trees, guardrail and the Four Kings cars */
   --scene-pines: rgba(66, 76, 166, 0.5);
   --scene-road: rgba(44, 48, 110, 0.72);
   --scene-road-dash: rgba(255, 255, 255, 0.85);
@@ -145,7 +144,6 @@
   --scene-sun-c: #7a3cff;
   --scene-sun-opacity: 0.6;
   --scene-far: rgba(60, 70, 170, 0.5);
-  --scene-near: rgba(36, 44, 118, 0.7);
   --scene-fuji: rgba(50, 60, 150, 0.8);
   --scene-snow: rgba(200, 210, 255, 0.6);
   --scene-streak: rgba(120, 170, 255, 0.3);

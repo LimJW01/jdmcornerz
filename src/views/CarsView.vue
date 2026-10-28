@@ -10,6 +10,8 @@ import { SELLER_TYPES } from '@/constants/cars'
 import { fetchLiveListings } from '@/services/listingService'
 import { uniqueSorted } from '@/utils/collections'
 
+// Cars for sale, with search and filters.
+
 const { data: listings, loading, error } = useAsyncData(fetchLiveListings)
 
 const searchText = ref('')
@@ -19,7 +21,7 @@ const selectedSeller = ref('')
 const maxPrice = ref('')
 
 const brandOptions = computed(() => uniqueSorted(listings.value.map((l) => l.brand)))
-const stateOptions = computed(() => uniqueSorted(listings.value.map((l) => l.locationState)))
+const stateOptions = computed(() => uniqueSorted(listings.value.map((l) => l.state)))
 const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ value, label }))
 
 const filteredListings = computed(() => {
@@ -28,7 +30,7 @@ const filteredListings = computed(() => {
   return listings.value.filter(
     (l) =>
       (!selectedBrand.value || l.brand === selectedBrand.value) &&
-      (!selectedState.value || l.locationState === selectedState.value) &&
+      (!selectedState.value || l.state === selectedState.value) &&
       (!selectedSeller.value || l.sellerType === selectedSeller.value) &&
       (!priceLimit || l.price <= priceLimit) &&
       (!query || `${l.title} ${l.model} ${l.chassis}`.toLowerCase().includes(query)),

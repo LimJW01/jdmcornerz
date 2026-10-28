@@ -1,30 +1,18 @@
-import { onMounted, ref } from 'vue'
-import * as garageService from '@/services/garageService'
+import { useAsyncData } from '@/composables/useAsyncData'
+import { createGarageCar, deleteGarageCar, fetchGarageCars } from '@/services/garageService'
 
-// Manages the logged-in user's saved cars, stored in the database (not in the browser).
+// The logged-in user's saved cars, stored in the database (not in the browser),
+// plus the two things a user can do with them: add and remove.
 export function useGarage() {
-  const cars = ref([])
-  const loading = ref(true)
-  const error = ref(null)
-
-  onMounted(async () => {
-    try {
-      cars.value = await garageService.fetchCars()
-    } catch (err) {
-      console.error(err)
-      error.value = err
-    } finally {
-      loading.value = false
-    }
-  })
+  const { data: cars, loading, error } = useAsyncData(fetchGarageCars)
 
   async function addCar(car) {
-    const saved = await garageService.addCar(car)
+    const saved = await createGarageCar(car)
     cars.value.unshift(saved)
   }
 
   async function removeCar(id) {
-    await garageService.removeCar(id)
+    await deleteGarageCar(id)
     cars.value = cars.value.filter((car) => car.id !== id)
   }
 

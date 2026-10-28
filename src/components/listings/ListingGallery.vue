@@ -1,4 +1,5 @@
 <script setup>
+import { CarFront } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { getPhotoUrl } from '@/services/photoService'
 
@@ -29,7 +30,7 @@ const urls = computed(() => props.photoPaths.map(getPhotoUrl))
       </button>
     </div>
   </div>
-  <div v-else class="gallery__empty">🚗 No photos</div>
+  <div v-else class="gallery__empty"><CarFront :size="28" /> No photos</div>
 </template>
 
 <style scoped>
@@ -73,6 +74,8 @@ const urls = computed(() => props.photoPaths.map(getPhotoUrl))
 .gallery__empty {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 6px;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-lg);
   background: var(--color-surface-alt);

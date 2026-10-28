@@ -6,7 +6,8 @@ import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { getPhotoUrl } from '@/services/photoService'
-import { formatPrice } from '@/utils/format'
+import { formatMileage, formatPrice } from '@/utils/format'
+import { isListingExpired } from '@/utils/listing'
 
 // One car in a list. The photo and title link to the car's page.
 // Pages can add buttons by filling the "actions" slot (used on My Listings).
@@ -21,7 +22,7 @@ const photoUrl = computed(() =>
 
 const statusText = computed(() => {
   if (props.listing.status === 'sold') return 'Sold'
-  if (new Date(props.listing.expiresAt) < new Date()) return 'Expired'
+  if (isListingExpired(props.listing)) return 'Expired'
   return 'Active'
 })
 
@@ -40,19 +41,19 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
       </RouterLink>
     </template>
 
-    <div class="listing-price">{{ formatPrice(listing.price) }}</div>
+    <div class="price">{{ formatPrice(listing.price) }}</div>
     <h3 class="listing-title">
       <RouterLink :to="detailRoute">{{ listing.title }}</RouterLink>
     </h3>
     <div class="listing-meta">
       <span>
-        {{ listing.year }} · {{ listing.mileageKm.toLocaleString('en-MY') }} km ·
+        {{ listing.year }} · {{ formatMileage(listing.mileageKm) }} ·
         {{ transmissionLabel(listing.transmission) }}
       </span>
-      <span><MapPin :size="14" /> {{ listing.locationState }}</span>
+      <span><MapPin :size="14" /> {{ listing.state }}</span>
     </div>
 
-    <div class="listing-tags">
+    <div class="listing-tags tag-row">
       <BaseTag :tone="listing.sellerType === 'dealer' ? 'purple' : 'neutral'">
         {{ SELLER_TYPES[listing.sellerType] }}
       </BaseTag>
@@ -109,13 +110,6 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
   background: rgba(10, 112, 102, 0.9);
 }
 
-.listing-price {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--color-accent);
-}
-
 .listing-title {
   margin: 0;
   min-height: 2.4em; /* room for two lines so cards line up */
@@ -142,9 +136,5 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.li
 .listing-tags {
   margin-top: auto;
   padding-top: var(--space-2);
-}
-
-.listing-tags :deep(.base-tag) {
-  margin: 0 6px 0 0;
 }
 </style>

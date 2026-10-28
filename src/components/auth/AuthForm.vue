@@ -45,6 +45,11 @@ function friendlyError(message = '') {
   return message || 'Something went wrong. Please try again.'
 }
 
+const submitLabel = computed(() => {
+  if (submitting.value) return 'Please wait...'
+  return isSignUp.value ? 'Create account' : 'Log in'
+})
+
 async function handleSubmit() {
   errorMessage.value = ''
   infoMessage.value = ''
@@ -134,15 +139,15 @@ async function handleSubmit() {
       </span>
     </label>
 
-    <p v-if="errorMessage" class="auth-form__message auth-form__message--error" role="alert">
+    <p v-if="errorMessage" class="form-message form-message--error" role="alert">
       {{ errorMessage }}
     </p>
-    <p v-if="infoMessage" class="auth-form__message auth-form__message--info" role="status">
+    <p v-if="infoMessage" class="form-message form-message--success" role="status">
       {{ infoMessage }}
     </p>
 
     <BaseButton type="submit" class="auth-form__submit" :disabled="submitting">
-      {{ submitting ? 'Please wait...' : isSignUp ? 'Create account' : 'Log in' }}
+      {{ submitLabel }}
     </BaseButton>
 
     <p v-if="isSignUp" class="auth-form__note">Free to join. No credit card needed.</p>
@@ -205,26 +210,9 @@ async function handleSubmit() {
   color: var(--color-text);
 }
 
-.auth-form__message {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-}
-
-.auth-form__message--error {
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.auth-form__message--info {
-  color: var(--color-success);
-  background: var(--color-success-soft);
-}
-
 .auth-form__submit {
   width: 100%;
-  margin: var(--space-1) 0 0;
+  margin-top: var(--space-1);
   padding: 12px 16px;
   font-size: 15px;
 }

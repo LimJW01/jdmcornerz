@@ -1,6 +1,6 @@
 <script setup>
 import { useId } from 'vue'
-import { LEGEND_CARS } from '@/components/layout/legendCarShapes'
+import { LEGEND_CARS } from '@/components/art/legendCarShapes'
 
 // One of "The Four Kings" of JDM (R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX), side-on, facing right.
 // The outline, windows and wheel positions come from legendCarShapes.js, which was extracted from
@@ -26,7 +26,7 @@ const car = LEGEND_CARS[props.model]
 const look = LOOKS[props.model]
 
 // Millimetres per photo-pixel for this car, so it ends up its real length.
-const k = car.length / car.lengthPx
+const mmPerPixel = car.length / car.lengthPx
 
 // Ground line and left margin inside the shared 5000 x 1600 mm drawing box.
 const GROUND = 1520
@@ -40,7 +40,8 @@ const wheels = car.wheels.map((w) => ({
   }),
 }))
 
-const L = car.lengthPx
+// The car's length in photo pixels (the drawing below is in photo pixels).
+const carLength = car.lengthPx
 </script>
 
 <template>
@@ -70,12 +71,12 @@ const L = car.lengthPx
 
     <!-- The car bobs gently. (This wrapper is animated; the one inside holds the scaled drawing.) -->
     <g class="legend-car__bob">
-      <g :transform="`translate(${MARGIN} ${GROUND}) scale(${k} ${-k})`">
+      <g :transform="`translate(${MARGIN} ${GROUND}) scale(${mmPerPixel} ${-mmPerPixel})`">
         <!-- shadow on the road -->
         <ellipse
-          :cx="L / 2"
+          :cx="carLength / 2"
           cy="-1"
-          :rx="L * 0.5"
+          :rx="carLength * 0.5"
           ry="7"
           fill="#000"
           opacity="0.28"
@@ -85,7 +86,7 @@ const L = car.lengthPx
         <!-- headlight beam (brighter at night) -->
         <path
           class="legend-car__beam"
-          :d="`M${L - 3} ${car.noseH} L${L + 280} ${car.noseH - 40} L${L + 280} ${car.noseH + 45} Z`"
+          :d="`M${carLength - 3} ${car.noseH} L${carLength + 280} ${car.noseH - 40} L${carLength + 280} ${car.noseH + 45} Z`"
           :fill="`url(#${uid}-beam)`"
         />
 
@@ -119,7 +120,7 @@ const L = car.lengthPx
         <rect class="legend-car__tail" x="0.5" :y="car.tailH - 9" width="4" height="7" rx="1" />
         <rect
           class="legend-car__head"
-          :x="L - 7"
+          :x="carLength - 7"
           :y="car.noseH - 1"
           width="6"
           height="5"
@@ -205,10 +206,10 @@ const L = car.lengthPx
 .legend-car__wheel {
   transform-box: fill-box;
   transform-origin: center;
-  animation: spin 0.45s linear infinite;
+  animation: wheel-roll 0.45s linear infinite;
 }
 
-@keyframes spin {
+@keyframes wheel-roll {
   to {
     transform: rotate(-360deg); /* the y axis is flipped in the drawing, so this turns forwards */
   }

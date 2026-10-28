@@ -1,27 +1,30 @@
 import { supabase } from '@/lib/supabase'
 
-// The database rules make sure each call only sees the logged-in user's own cars.
+// The cars a user keeps in "My garage".
+// The database rules make sure each call only sees and changes the logged-in user's own cars.
 
-export async function fetchCars() {
+const GARAGE_CAR_COLUMNS = 'id, name, note'
+
+export async function fetchGarageCars() {
   const { data, error } = await supabase
     .from('garage_cars')
-    .select('id, name, note')
+    .select(GARAGE_CAR_COLUMNS)
     .order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
 
-export async function addCar({ name, note }) {
+export async function createGarageCar({ name, note }) {
   const { data, error } = await supabase
     .from('garage_cars')
     .insert({ name, note })
-    .select('id, name, note')
+    .select(GARAGE_CAR_COLUMNS)
     .single()
   if (error) throw error
   return data
 }
 
-export async function removeCar(id) {
+export async function deleteGarageCar(id) {
   const { error } = await supabase.from('garage_cars').delete().eq('id', id)
   if (error) throw error
 }

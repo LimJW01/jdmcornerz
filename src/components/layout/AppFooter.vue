@@ -1,6 +1,8 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import AppLogo from '@/components/layout/AppLogo.vue'
+import AppLogo from '@/components/art/AppLogo.vue'
+
+// The footer at the bottom of every page: logo, link columns and copyright.
 
 const year = new Date().getFullYear()
 
@@ -8,25 +10,25 @@ const columns = [
   {
     title: 'Explore',
     links: [
-      { label: 'Trusted workshops', to: '/workshops' },
-      { label: 'Half-cut & parts', to: '/parts' },
-      { label: 'Cars for sale', to: '/cars' },
+      { label: 'Trusted workshops', to: { name: 'workshops' } },
+      { label: 'Half-cut & parts', to: { name: 'parts' } },
+      { label: 'Cars for sale', to: { name: 'cars' } },
     ],
   },
   {
     title: 'Your account',
     links: [
-      { label: 'My garage', to: '/garage' },
-      { label: 'My bookings', to: '/bookings' },
-      { label: 'My listings', to: '/listings/mine' },
+      { label: 'My garage', to: { name: 'garage' } },
+      { label: 'My bookings', to: { name: 'my-bookings' } },
+      { label: 'My listings', to: { name: 'my-listings' } },
     ],
   },
   {
     title: 'JDM Cornerz',
     links: [
-      { label: 'About us', to: '/about' },
-      { label: 'Log in', to: '/login' },
-      { label: 'Create account', to: '/signup' },
+      { label: 'About us', to: { name: 'about' } },
+      { label: 'Log in', to: { name: 'login' } },
+      { label: 'Create account', to: { name: 'signup' } },
     ],
   },
 ]
@@ -36,7 +38,7 @@ const columns = [
   <footer class="app-footer">
     <div class="app-footer__inner">
       <div class="app-footer__brand">
-        <RouterLink to="/" class="app-footer__logo" aria-label="JDM Cornerz, home">
+        <RouterLink :to="{ name: 'home' }" class="app-footer__logo" aria-label="JDM Cornerz, home">
           <AppLogo size="lg" tagline />
         </RouterLink>
         <p>
@@ -47,15 +49,13 @@ const columns = [
 
       <nav v-for="column in columns" :key="column.title" class="app-footer__column">
         <h3>{{ column.title }}</h3>
-        <RouterLink v-for="link in column.links" :key="link.to" :to="link.to">
+        <RouterLink v-for="link in column.links" :key="link.label" :to="link.to">
           {{ link.label }}
         </RouterLink>
       </nav>
     </div>
 
-    <div class="app-footer__bottom">
-      © {{ year }} JDM Cornerz. Made for JDM lovers in Malaysia. 🇲🇾
-    </div>
+    <div class="app-footer__bottom">© {{ year }} JDM Cornerz. Made for JDM lovers in Malaysia.</div>
   </footer>
 </template>
 
@@ -63,7 +63,7 @@ const columns = [
 .app-footer {
   position: relative;
   margin-top: var(--space-8);
-  /* A clear strip at the very bottom: the touge road and the Big Three drive past here. */
+  /* A clear strip at the very bottom: the touge road and the Four Kings drive past here. */
   padding-bottom: 104px;
   border-top: 1px solid transparent;
   border-image: linear-gradient(

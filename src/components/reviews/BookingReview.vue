@@ -1,4 +1,5 @@
 <script setup>
+import { CircleCheck } from 'lucide-vue-next'
 import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ReviewForm from '@/components/reviews/ReviewForm.vue'
@@ -23,7 +24,7 @@ function handleSaved(review) {
 
 <template>
   <p v-if="review" class="booking-review__done">
-    ✔ You reviewed this workshop: <StarRating :value="review.rating" />
+    <CircleCheck :size="15" /> You reviewed this workshop: <StarRating :value="review.rating" />
   </p>
   <template v-else>
     <BaseButton v-if="!open" @click="open = true">Write a review</BaseButton>

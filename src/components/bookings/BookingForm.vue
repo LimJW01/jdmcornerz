@@ -14,7 +14,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { user } = useAuth()
+const { displayName } = useAuth()
 const { cars } = useGarage() // used to suggest the owner's saved cars while typing
 
 const today = todayIsoDate()
@@ -23,7 +23,7 @@ const carName = ref('')
 const problem = ref('')
 const preferredDate = ref('')
 const preferredSlot = ref('morning')
-const customerName = ref(user.value?.user_metadata?.display_name ?? '')
+const customerName = ref(displayName.value)
 const contactPhone = ref('')
 
 const submitting = ref(false)
@@ -121,7 +121,7 @@ async function handleSubmit() {
       </label>
     </div>
 
-    <p v-if="errorMessage" class="booking-form__error">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
     <BaseButton type="submit" :disabled="submitting">
       {{ submitting ? 'Sending...' : 'Send booking request' }}
@@ -140,18 +140,5 @@ async function handleSubmit() {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-3);
-}
-
-label {
-  display: grid;
-  gap: var(--space-1);
-  font-size: 14px;
-  color: var(--color-text-muted);
-}
-
-.booking-form__error {
-  margin: 0;
-  color: var(--color-accent);
-  font-size: 14px;
 }
 </style>

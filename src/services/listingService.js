@@ -3,7 +3,7 @@ import { removePhotos, uploadPhotos } from '@/services/photoService'
 
 const LISTING_COLUMNS =
   'id, user_id, seller_type, seller_name, contact_phone, title, brand, model, chassis, year, ' +
-  'mileage_km, price, transmission, location_state, description, photo_paths, status, expires_at, created_at'
+  'mileage_km, price, transmission, state, description, photo_paths, status, expires_at, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toListing(row) {
@@ -21,7 +21,7 @@ function toListing(row) {
     mileageKm: row.mileage_km,
     price: row.price,
     transmission: row.transmission,
-    locationState: row.location_state,
+    state: row.state,
     description: row.description,
     photoPaths: row.photo_paths,
     status: row.status,
@@ -43,7 +43,7 @@ function toEditableColumns(fields) {
     mileage_km: fields.mileageKm,
     price: fields.price,
     transmission: fields.transmission,
-    location_state: fields.locationState,
+    state: fields.state,
     description: fields.description,
   }
 }

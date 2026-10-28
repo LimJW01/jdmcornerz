@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- JDM Cornerz turbo logo (a still copy of src/components/art/AppLogo.vue), used as the browser-tab icon -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d2252"/><stop offset="100%" stop-color="#0b0e2a"/></linearGradient>
+    <linearGradient id="housing" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#ff9a4a"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#8e1652"/></linearGradient>
+    <radialGradient id="inlet" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#1b2160"/><stop offset="100%" stop-color="#080a22"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#tile)"/>
+  <rect x="50.5" y="13" width="6.5" height="17" rx="1.6" fill="#ffb27a"/>
+  <path d="M28 16 H51.5 V27 H45.9 A20 20 0 1 1 28 16 Z" fill="url(#housing)"/>
+  <circle cx="28" cy="36" r="12.6" fill="url(#inlet)" stroke="#ffd2a8" stroke-width="1.4"/>
+  <g fill="none" stroke="#bff9ff" stroke-width="1.8" stroke-linecap="round"><path d="M31.80 36.00 Q35.90 40.31 33.67 45.89"/><path d="M30.37 38.97 Q29.55 44.87 23.81 46.60"/><path d="M27.15 39.70 Q22.04 42.74 17.10 39.33"/><path d="M24.58 37.65 Q19.01 35.54 18.60 29.55"/><path d="M24.58 34.35 Q22.76 28.69 27.18 24.63"/><path d="M27.15 32.30 Q30.45 27.34 36.38 28.27"/><path d="M30.37 33.03 Q36.30 32.52 39.27 37.73"/></g>
+  <circle cx="28" cy="36" r="3.3" fill="#eef1ff"/>
+</svg>

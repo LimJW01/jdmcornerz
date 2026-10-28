@@ -5,8 +5,10 @@ defineProps({
   variant: { type: String, default: 'primary', validator: (v) => ['primary', 'ghost'].includes(v) },
   // Use type="submit" for the button that sends a form.
   type: { type: String, default: 'button' },
-  // Give it a page address (`to`) and it becomes a link that looks like a button.
+  // Give it a page of this site (`to`) or an outside address (`href`) and it becomes a link that
+  // looks like a button.
   to: { type: [String, Object], default: null },
+  href: { type: String, default: null },
 })
 </script>
 
@@ -14,6 +16,9 @@ defineProps({
   <RouterLink v-if="to" :to="to" class="base-button" :class="`base-button--${variant}`">
     <slot />
   </RouterLink>
+  <a v-else-if="href" :href="href" class="base-button" :class="`base-button--${variant}`">
+    <slot />
+  </a>
   <button v-else class="base-button" :class="`base-button--${variant}`" :type="type">
     <slot />
   </button>
@@ -31,7 +36,6 @@ defineProps({
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-  margin: var(--space-2) var(--space-2) 0 0;
   text-decoration: none;
   transition:
     transform 0.15s,

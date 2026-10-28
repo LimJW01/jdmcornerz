@@ -1,9 +1,11 @@
 <script setup>
 import { RouterView } from 'vue-router'
-import PrototypeBanner from '@/components/common/PrototypeBanner.vue'
 import AppBackdrop from '@/components/layout/AppBackdrop.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import PrototypeBanner from '@/components/layout/PrototypeBanner.vue'
+
+// The frame around every page: background scene, header, prototype notice, the page itself, footer.
 </script>
 
 <template>

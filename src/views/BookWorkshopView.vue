@@ -23,7 +23,7 @@ const {
       Could not load this workshop. Please try again later.
     </EmptyState>
     <EmptyState v-else-if="!workshop">
-      Workshop not found. <RouterLink to="/workshops">Back to workshops</RouterLink>
+      Workshop not found. <RouterLink :to="{ name: 'workshops' }">Back to workshops</RouterLink>
     </EmptyState>
 
     <template v-else>
@@ -32,7 +32,7 @@ const {
         <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm
         your request or suggest another time.
       </p>
-      <div class="form-panel"><BookingForm :workshop="workshop" /></div>
+      <div class="form-panel glass-card"><BookingForm :workshop="workshop" /></div>
     </template>
   </section>
 </template>

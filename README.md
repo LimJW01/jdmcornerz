@@ -1,7 +1,7 @@
 # JDM Cornerz
 
-A one-stop website for JDM car owners in Malaysia: find trusted workshops by car brand and
-specialty, and find half-cut and used parts for old Japanese cars.
+A one-stop website for JDM car owners in Malaysia: find trusted workshops and book a service,
+read verified reviews, find half-cut and used parts, and buy or sell JDM cars.
 
 Status: **prototype**. All data is made-up sample data.
 
@@ -34,32 +34,51 @@ npm run format   # tidy up code formatting
 
 ```
 src/
-  assets/styles/   Colours for the light and dark themes (tokens.css) and site-wide styles (base.css)
-  components/      Small reusable pieces, grouped by feature
-    common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState, BaseCard (the standard
-                   card: buttons always pinned to the bottom), CardMedia (coloured card header)
-    layout/        Site frame: AppHeader, AppFooter, AppLogo (the turbocharger logo), UserMenu (avatar
-                   menu), ThemeToggle (light/dark switch), AppBackdrop (the touge sunset scene behind
-                   every page), LegendCar (the Four Kings of JDM - R34 GT-R, A80 Supra, FD3S RX-7,
-                   NA1 NSX; outlines in legendCarShapes.js were extracted from reference photos,
-                   scaled to real length)
-    home/          Home page pieces (HeroArt: the tachometer and car illustration)
-    workshops/     WorkshopCard
-    parts/         PartCard
-    garage/        GarageCarCard
-  composables/     Reusable logic (useAuth: login state, useTheme: light/dark, useAsyncData: loading state)
-  lib/             Connections to outside services (supabase.js)
-  services/        Code that reads/writes the database (workshopService, partService)
-  router/          Which web address shows which page
-  utils/           Small helper functions (price format, etc.)
-  views/           Full pages: Home, Workshops, Parts, Garage, About, NotFound
-  App.vue          The page frame that wraps every view
   main.js          Where the app starts
+  App.vue          The frame around every page (background, header, footer)
+  router/          Which web address shows which page, and which pages need a login
+  views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
+  components/      Smaller building blocks, grouped by feature:
+    common/        Used everywhere: BaseButton, BaseCard, BaseSelect, BaseTag, CardMedia (coloured
+                   card header), EmptyState (nothing-here / loading / error box), CallToAction
+    layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
+                   page), UserMenu, ThemeToggle, PrototypeBanner
+    art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
+                   Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
+    auth/          Log in / sign up form and its two-panel layout
+    workshops/  bookings/  reviews/  listings/  parts/  garage/
+                   One folder per feature, holding that feature's cards and forms
+  composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
+                   useAsyncData: loading state, useRowAction: buttons on list items, ...)
+  services/        The only place that talks to the database, one file per table
+                   (workshopService, bookingService, listingService, ...)
+  constants/       Fixed lists and labels (booking statuses, car brands, ...)
+  utils/           Small helper functions (formatPrice, formatDate, WhatsApp links, ...)
+  lib/             The connection to Supabase
+  assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes
+                   base.css:   site-wide styles and shared classes (glass-card, form-message, ...)
 supabase/
-  migrations/      SQL that creates/changes database tables (run in order, by date)
-  seed.sql         Made-up sample data to fill the tables
+  migrations/      SQL that creates and changes the database, run in date order
+  seed.sql         Made-up sample data
 docs/              Roadmap and project notes
+public/            Files served as they are (tab icon, redirect rules)
 ```
+
+## Database tables
+
+| Table | What it holds |
+|---|---|
+| `profiles` | One row per account: display name and role (`owner`, `workshop` or `dealer`) |
+| `workshops` | Workshops; `manager_id` is the account that runs it |
+| `bookings` | Service requests from owners to workshops |
+| `reviews` | Verified reviews, one per completed booking |
+| `parts` | Half-cut and used parts for sale |
+| `car_listings` | Cars for sale, photos in the `car-photos` storage bucket |
+| `listing_reports` | Reports of suspicious car listings |
+| `garage_cars` | The cars each owner keeps in "My garage" |
+
+Columns use `snake_case` in the database and `camelCase` in the website code; each service file
+converts between the two in one place.
 
 ## Putting the site online
 

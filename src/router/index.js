@@ -13,7 +13,7 @@ const router = createRouter({
     { path: '/workshops', name: 'workshops', component: () => import('@/views/WorkshopsView.vue') },
     { path: '/parts', name: 'parts', component: () => import('@/views/PartsView.vue') },
     { path: '/cars', name: 'cars', component: () => import('@/views/CarsView.vue') },
-    // "/cars/new" must come before "/cars/:id", and (\\d+) means the id must be a number.
+    // (\\d+) means the id must be a number, so "/cars/new" and "/cars/mine" never match "/cars/:id".
     {
       path: '/cars/new',
       name: 'new-listing',
@@ -26,13 +26,13 @@ const router = createRouter({
       component: () => import('@/views/CarDetailView.vue'),
     },
     {
-      path: '/listings/mine',
+      path: '/cars/mine',
       name: 'my-listings',
       component: () => import('@/views/MyListingsView.vue'),
       meta: { requiresAuth: true },
     },
     {
-      path: '/listings/:id(\\d+)/edit',
+      path: '/cars/:id(\\d+)/edit',
       name: 'edit-listing',
       component: () => import('@/views/EditListingView.vue'),
       meta: { requiresAuth: true },
@@ -49,7 +49,7 @@ const router = createRouter({
       component: () => import('@/views/WorkshopDetailView.vue'),
     },
     {
-      path: '/workshops/:id/book',
+      path: '/workshops/:id(\\d+)/book',
       name: 'book-workshop',
       component: () => import('@/views/BookWorkshopView.vue'),
       meta: { requiresAuth: true },
@@ -61,9 +61,9 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/workshop/bookings',
-      name: 'workshop-bookings',
-      component: () => import('@/views/WorkshopBookingsView.vue'),
+      path: '/dashboard',
+      name: 'workshop-dashboard',
+      component: () => import('@/views/WorkshopDashboardView.vue'),
       meta: { requiresAuth: true },
     },
     {

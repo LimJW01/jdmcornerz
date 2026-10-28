@@ -1,7 +1,7 @@
 <script setup>
 import { BadgeCheck, CalendarCheck, Car } from 'lucide-vue-next'
-import AppLogo from '@/components/layout/AppLogo.vue'
-import LegendCar from '@/components/layout/LegendCar.vue'
+import AppLogo from '@/components/art/AppLogo.vue'
+import LegendCar from '@/components/art/LegendCar.vue'
 
 // The shared frame for the Log in and Sign up pages: a brand panel on the left (hidden on phones)
 // and the form card on the right.
@@ -17,8 +17,8 @@ const PERKS = [
 </script>
 
 <template>
-  <section class="auth">
-    <aside class="auth__brand" aria-hidden="true">
+  <section class="auth glass-card">
+    <aside class="auth__brand brand-banner speed-lines" aria-hidden="true">
       <AppLogo class="auth__logo" />
       <p class="auth__tagline">Malaysia's home for JDM owners.</p>
       <ul class="auth__perks">
@@ -46,11 +46,7 @@ const PERKS = [
   margin: var(--space-6) auto var(--space-8);
   border-radius: 22px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-card-hover);
-  background: var(--color-card);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   animation: fade-up 0.45s ease-out backwards;
 }
 
@@ -60,22 +56,6 @@ const PERKS = [
   flex-direction: column;
   gap: var(--space-4);
   padding: 36px 32px 28px;
-  color: #fff;
-  background: var(--gradient-hero);
-  overflow: hidden;
-}
-
-/* faint speed lines across the brand panel */
-.auth__brand::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    -12deg,
-    transparent 0 26px,
-    rgba(255, 255, 255, 0.06) 26px 27px
-  );
-  pointer-events: none;
 }
 
 .auth__logo {
@@ -119,8 +99,6 @@ const PERKS = [
   position: relative;
   margin-top: auto;
   width: 100%;
-  --scene-car-edge: rgba(255, 255, 255, 0.6);
-  --scene-beam: 0.4;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
 }
 

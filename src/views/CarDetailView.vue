@@ -1,18 +1,21 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { MessageCircle, Phone, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, MessageCircle, Phone, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ListingGallery from '@/components/listings/ListingGallery.vue'
-import ReportListingButton from '@/components/listings/ReportListingButton.vue'
+import ReportListingForm from '@/components/listings/ReportListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { fetchListingById } from '@/services/listingService'
-import { formatPrice } from '@/utils/format'
+import { formatMileage, formatPrice } from '@/utils/format'
+import { isListingExpired } from '@/utils/listing'
 import { toTelLink, toWhatsAppLink } from '@/utils/phone'
+
+// One car for sale: photos, details, seller contact, and (for the seller) edit links.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -25,7 +28,7 @@ const {
 
 const isMine = computed(() => !!listing.value && listing.value.userId === user.value?.id)
 const isSold = computed(() => listing.value?.status === 'sold')
-const isExpired = computed(() => !!listing.value && new Date(listing.value.expiresAt) < new Date())
+const isExpired = computed(() => !!listing.value && isListingExpired(listing.value))
 
 const whatsAppLink = computed(() =>
   toWhatsAppLink(
@@ -37,7 +40,9 @@ const whatsAppLink = computed(() =>
 
 <template>
   <section>
-    <p class="back-link"><RouterLink :to="{ name: 'cars' }">← All cars</RouterLink></p>
+    <RouterLink :to="{ name: 'cars' }" class="back-link"
+      ><ArrowLeft :size="16" /> All cars</RouterLink
+    >
 
     <EmptyState v-if="loading" loading>Loading...</EmptyState>
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
@@ -48,15 +53,15 @@ const whatsAppLink = computed(() =>
     </EmptyState>
 
     <div v-else class="car-detail">
-      <p v-if="isSold" class="car-detail__notice">This car is marked as sold.</p>
-      <p v-else-if="isExpired" class="car-detail__notice">
+      <p v-if="isSold" class="notice car-detail__notice">This car is marked as sold.</p>
+      <p v-else-if="isExpired" class="notice car-detail__notice">
         This listing has expired and is hidden from other visitors.
       </p>
 
       <ListingGallery :photo-paths="listing.photoPaths" :title="listing.title" />
 
       <div class="car-detail__info">
-        <div class="car-detail__price">{{ formatPrice(listing.price) }}</div>
+        <div class="price car-detail__price">{{ formatPrice(listing.price) }}</div>
         <h1>{{ listing.title }}</h1>
 
         <dl class="car-detail__specs">
@@ -69,14 +74,14 @@ const whatsAppLink = computed(() =>
           <dt>Year</dt>
           <dd>{{ listing.year }}</dd>
           <dt>Mileage</dt>
-          <dd>{{ listing.mileageKm.toLocaleString('en-MY') }} km</dd>
+          <dd>{{ formatMileage(listing.mileageKm) }}</dd>
           <dt>Transmission</dt>
           <dd>{{ transmissionLabel(listing.transmission) }}</dd>
           <dt>Location</dt>
-          <dd>{{ listing.locationState }}</dd>
+          <dd>{{ listing.state }}</dd>
         </dl>
 
-        <section class="car-detail__seller">
+        <section class="car-detail__seller glass-card">
           <h2>Seller</h2>
           <p>
             {{ listing.sellerName }}
@@ -84,24 +89,26 @@ const whatsAppLink = computed(() =>
               {{ SELLER_TYPES[listing.sellerType] }}
             </BaseTag>
           </p>
-          <a class="contact-link" :href="whatsAppLink" target="_blank" rel="noopener noreferrer">
-            <MessageCircle :size="16" /> WhatsApp
-          </a>
-          <a class="contact-link contact-link--ghost" :href="toTelLink(listing.contactPhone)">
-            <Phone :size="16" /> {{ listing.contactPhone }}
-          </a>
+          <div class="button-row">
+            <BaseButton :href="whatsAppLink" target="_blank" rel="noopener noreferrer">
+              <MessageCircle :size="16" /> WhatsApp
+            </BaseButton>
+            <BaseButton :href="toTelLink(listing.contactPhone)" variant="ghost">
+              <Phone :size="16" /> {{ listing.contactPhone }}
+            </BaseButton>
+          </div>
           <p class="car-detail__safety">
             Stay safe: inspect the car in person, and never pay a deposit before seeing it.
           </p>
         </section>
 
-        <div v-if="isMine">
+        <div v-if="isMine" class="button-row">
           <BaseButton :to="{ name: 'edit-listing', params: { id: listing.id } }" variant="ghost">
             Edit listing
           </BaseButton>
           <BaseButton :to="{ name: 'my-listings' }" variant="ghost">My listings</BaseButton>
         </div>
-        <ReportListingButton v-else :listing-id="listing.id" />
+        <ReportListingForm v-else :listing-id="listing.id" />
       </div>
 
       <section v-if="listing.description" class="car-detail__description">
@@ -113,11 +120,6 @@ const whatsAppLink = computed(() =>
 </template>
 
 <style scoped>
-.back-link {
-  margin: 0 0 var(--space-3);
-  font-size: 14px;
-}
-
 .car-detail {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -127,19 +129,10 @@ const whatsAppLink = computed(() =>
 
 .car-detail__notice {
   grid-column: 1 / -1;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-warning-bg);
-  border: 1px solid var(--color-warning-border);
-  color: var(--color-warning-text);
-  font-size: 14px;
 }
 
 .car-detail__price {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--color-accent);
+  font-size: 28px;
 }
 
 h1 {
@@ -168,32 +161,8 @@ dd {
 }
 
 .car-detail__seller {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
-}
-
-.contact-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  padding: 9px 14px;
-  margin: 0 var(--space-2) var(--space-2) 0;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.contact-link--ghost {
-  background: none;
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
 }
 
 .car-detail__safety {

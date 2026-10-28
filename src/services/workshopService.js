@@ -1,14 +1,23 @@
 import { supabase } from '@/lib/supabase'
 
-// The columns the site shows. (owner_id is deliberately left out: it is internal.)
+// The columns the site shows. (manager_id is deliberately left out: it is internal.)
 const WORKSHOP_COLUMNS =
   'id, name, area, state, brands, specialties, rating, review_count, verified, description'
 
-// Database columns use snake_case (review_count). The rest of the site uses
-// camelCase (reviewCount), so we convert here, in one place only.
+// Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toWorkshop(row) {
-  const { review_count: reviewCount, ...rest } = row
-  return { ...rest, reviewCount }
+  return {
+    id: row.id,
+    name: row.name,
+    area: row.area,
+    state: row.state,
+    brands: row.brands,
+    specialties: row.specialties,
+    rating: row.rating,
+    reviewCount: row.review_count,
+    verified: row.verified,
+    description: row.description,
+  }
 }
 
 export async function fetchWorkshops() {
@@ -32,7 +41,7 @@ export async function fetchManagedWorkshop(userId) {
   const { data, error } = await supabase
     .from('workshops')
     .select('id, name, area, state')
-    .eq('owner_id', userId)
+    .eq('manager_id', userId)
     .limit(1)
     .maybeSingle()
   if (error) throw error

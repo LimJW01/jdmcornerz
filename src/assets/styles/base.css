@@ -54,7 +54,7 @@ h3 {
   line-height: 1.2;
 }
 
-/* Page titles get a gradient fill. (The home banner overrides this with plain white.) */
+/* Page titles get a gradient fill. (Pages with a red banner override this with plain white.) */
 h1 {
   font-size: 30px;
   margin: var(--space-2) 0;
@@ -84,7 +84,6 @@ svg.lucide {
 }
 
 /* ---------- Form fields ---------- */
-select,
 textarea,
 input[type='text'],
 input[type='email'],
@@ -105,13 +104,11 @@ input[type='date'] {
     box-shadow 0.15s;
 }
 
-select:hover,
 textarea:hover,
 input:hover {
   border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-border));
 }
 
-select:focus,
 textarea:focus,
 input:focus {
   outline: none;
@@ -121,6 +118,14 @@ input:focus {
 
 textarea {
   resize: vertical;
+}
+
+/* Inside forms, each label sits above its field. */
+form label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 14px;
+  color: var(--color-text-muted);
 }
 
 /* ---------- Shared layout helpers used by several pages ---------- */
@@ -146,17 +151,150 @@ textarea {
   background: var(--gradient-brand);
 }
 
-/* A glass card behind a long form, so it stays easy to read over the background scene */
+/* Prices in RM: big, bold and in the brand red */
+.price {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+/* A row of buttons or tags with even spacing between them */
+.button-row,
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tag-row {
+  gap: 6px;
+}
+
+/* The red brand banner (home, about, the login panel): white text, and the page title turns white
+   instead of the usual gradient. Cars from the Four Kings get a lighter outline on it. */
+.brand-banner {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--gradient-hero);
+  --scene-car-edge: rgba(255, 255, 255, 0.6);
+  --scene-beam: 0.4;
+}
+
+.brand-banner h1 {
+  color: #fff;
+  background: none;
+  -webkit-text-fill-color: #fff;
+}
+
+/* faint diagonal speed lines across a banner */
+.speed-lines::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -12deg,
+    transparent 0 26px,
+    rgba(255, 255, 255, 0.06) 26px 27px
+  );
+  pointer-events: none;
+}
+
+/* the small pill label above a banner title */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* A yellow notice, e.g. the prototype warning or "this car is marked as sold" */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 14px;
+}
+
+/* "<- All workshops" style link at the top of a detail page */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: var(--space-3);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-accent);
+}
+
+/* Feedback under a form or list: "form-message form-message--error" or "--success" */
+.form-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+/* on a page (not inside a form) it needs some space above and below */
+section > .form-message {
+  margin: var(--space-3) 0;
+}
+
+.form-message--error {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+/* The site's standard surface: a see-through "glass" card. Add class="glass-card" to any box. */
+.glass-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+/* Add "lift-on-hover" to cards you can click or act on: they rise a little under the mouse. */
+.lift-on-hover:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* The glass card behind a long form, so it stays easy to read over the background scene */
 .form-panel {
   max-width: 760px;
   margin-top: var(--space-4);
   padding: 24px 26px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 
 @media (max-width: 640px) {
@@ -178,22 +316,6 @@ textarea {
   gap: 16px;
 }
 
-/* ---------- Cards: every card (class ending in "-card") gets the same glass look and hover glow ---------- */
-[class$='-card'] {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s,
-    border-color 0.2s;
-}
-
-[class$='-card']:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
-  box-shadow: var(--shadow-card-hover);
-}
-
 /* ---------- Motion: cards fade up one after another ---------- */
 @keyframes fade-up {
   from {
@@ -206,24 +328,36 @@ textarea {
   }
 }
 
-.card-grid > * {
+/* Items in a card grid (or any element with class="stagger-in") fade up one after another. */
+:is(.card-grid, .stagger-in) > * {
   animation: fade-up 0.5s ease-out backwards;
 }
 
-.card-grid > *:nth-child(2) {
+:is(.card-grid, .stagger-in) > :nth-child(2) {
   animation-delay: 0.05s;
 }
-.card-grid > *:nth-child(3) {
+
+:is(.card-grid, .stagger-in) > :nth-child(3) {
   animation-delay: 0.1s;
 }
-.card-grid > *:nth-child(4) {
+
+:is(.card-grid, .stagger-in) > :nth-child(4) {
   animation-delay: 0.15s;
 }
-.card-grid > *:nth-child(5) {
+
+:is(.card-grid, .stagger-in) > :nth-child(5) {
   animation-delay: 0.2s;
 }
-.card-grid > *:nth-child(n + 6) {
+
+:is(.card-grid, .stagger-in) > :nth-child(n + 6) {
   animation-delay: 0.25s;
+}
+
+/* Turning on the spot: loading spinners and the slowly turning ring behind the home dial */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* People who ask their device for less motion get none. */

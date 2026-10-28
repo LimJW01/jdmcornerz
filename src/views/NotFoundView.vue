@@ -1,7 +1,9 @@
 <script setup>
 import { Car, Home, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
-import LegendCar from '@/components/layout/LegendCar.vue'
+import LegendCar from '@/components/art/LegendCar.vue'
+
+// Shown for any address that does not exist on the site.
 </script>
 
 <template>
@@ -13,9 +15,13 @@ import LegendCar from '@/components/layout/LegendCar.vue'
       This page does not exist, or it was moved. Let's get you back on the road.
     </p>
     <div class="not-found__actions">
-      <BaseButton to="/"><Home :size="16" /> Back to home</BaseButton>
-      <BaseButton to="/workshops" variant="ghost"><Wrench :size="16" /> Workshops</BaseButton>
-      <BaseButton to="/cars" variant="ghost"><Car :size="16" /> Cars for sale</BaseButton>
+      <BaseButton :to="{ name: 'home' }"><Home :size="16" /> Back to home</BaseButton>
+      <BaseButton :to="{ name: 'workshops' }" variant="ghost"
+        ><Wrench :size="16" /> Workshops</BaseButton
+      >
+      <BaseButton :to="{ name: 'cars' }" variant="ghost"
+        ><Car :size="16" /> Cars for sale</BaseButton
+      >
     </div>
   </section>
 </template>
@@ -56,5 +62,6 @@ import LegendCar from '@/components/layout/LegendCar.vue'
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: var(--space-2);
 }
 </style>

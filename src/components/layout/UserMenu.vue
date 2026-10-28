@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { ChevronDown, LogOut } from 'lucide-vue-next'
 
@@ -16,7 +16,8 @@ const route = useRoute()
 const open = ref(false)
 const root = ref(null)
 
-const initial = () => (props.name.trim()[0] ?? '?').toUpperCase()
+// The first letter of the name, shown in the round avatar.
+const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
 
 // Close when clicking elsewhere, pressing Escape, or moving to another page.
 function handleClickOutside(event) {
@@ -55,7 +56,7 @@ watch(
       aria-haspopup="menu"
       @click="open = !open"
     >
-      <span class="user-menu__avatar">{{ initial() }}</span>
+      <span class="user-menu__avatar">{{ initial }}</span>
       <span class="user-menu__name">{{ name }}</span>
       <ChevronDown
         :size="16"
@@ -66,7 +67,7 @@ watch(
 
     <div v-if="open" class="user-menu__panel" role="menu">
       <div class="user-menu__who">
-        <span class="user-menu__avatar user-menu__avatar--big">{{ initial() }}</span>
+        <span class="user-menu__avatar user-menu__avatar--big">{{ initial }}</span>
         <div>
           <small>Signed in as</small>
           <strong>{{ name }}</strong>
@@ -75,7 +76,7 @@ watch(
 
       <RouterLink
         v-for="link in links"
-        :key="link.to"
+        :key="link.label"
         :to="link.to"
         class="user-menu__item"
         role="menuitem"

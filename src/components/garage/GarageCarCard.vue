@@ -22,7 +22,9 @@ defineEmits(['remove'])
     <p class="garage-note">{{ car.note || 'No notes yet' }}</p>
 
     <template #footer>
-      <BaseButton to="/workshops"><CalendarCheck :size="15" /> Book a service</BaseButton>
+      <BaseButton :to="{ name: 'workshops' }"
+        ><CalendarCheck :size="15" /> Book a service</BaseButton
+      >
       <BaseButton variant="ghost" @click="$emit('remove', car.id)">
         <Trash2 :size="15" /> Remove
       </BaseButton>

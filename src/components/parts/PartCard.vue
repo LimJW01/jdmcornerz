@@ -7,6 +7,8 @@ import CardMedia from '@/components/common/CardMedia.vue'
 import { formatPrice } from '@/utils/format'
 import { notifyComingSoon } from '@/utils/prototype'
 
+// One half-cut or used part in the parts list.
+
 defineProps({
   part: { type: Object, required: true },
 })
@@ -28,14 +30,14 @@ defineProps({
 
     <div class="part-meta">
       <span>{{ part.brand }} · {{ part.engine }}</span>
-      <span><MapPin :size="14" /> {{ part.location }}</span>
+      <span><MapPin :size="14" /> {{ part.state }}</span>
     </div>
 
     <p class="part-includes"><strong>Includes:</strong> {{ part.includes }}</p>
 
     <div class="part-price">
       <BaseTag tone="amber">Half-cut</BaseTag>
-      <span>{{ formatPrice(part.price) }}</span>
+      <span class="price">{{ formatPrice(part.price) }}</span>
     </div>
 
     <template #footer>
@@ -83,16 +85,5 @@ defineProps({
   justify-content: space-between;
   margin-top: auto;
   padding-top: var(--space-2);
-}
-
-.part-price :deep(.base-tag) {
-  margin: 0;
-}
-
-.part-price span:last-child {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--color-accent);
 }
 </style>

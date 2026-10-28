@@ -3,6 +3,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import AuthForm from '@/components/auth/AuthForm.vue'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 
+// The Log in page.
+
 const route = useRoute()
 </script>
 

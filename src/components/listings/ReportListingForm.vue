@@ -1,4 +1,5 @@
 <script setup>
+import { Flag } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -46,7 +47,9 @@ async function handleSubmit() {
 
 <template>
   <div class="report">
-    <p v-if="sent" class="report__sent">Thank you. We will review this listing.</p>
+    <p v-if="sent" class="form-message form-message--success">
+      Thank you. We will review this listing.
+    </p>
 
     <template v-else-if="!isLoggedIn">
       <RouterLink :to="{ name: 'login', query: { redirect: route.fullPath } }">
@@ -56,7 +59,7 @@ async function handleSubmit() {
 
     <template v-else>
       <button v-if="!open" type="button" class="report__open" @click="open = true">
-        🚩 Report this listing
+        <Flag :size="14" /> Report this listing
       </button>
 
       <form v-else class="report__form" @submit.prevent="handleSubmit">
@@ -67,8 +70,8 @@ async function handleSubmit() {
           :allow-empty="false"
         />
         <textarea v-model="details" rows="3" maxlength="500" placeholder="Details (optional)" />
-        <p v-if="errorMessage" class="report__error">{{ errorMessage }}</p>
-        <div>
+        <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
+        <div class="button-row">
           <BaseButton type="submit" :disabled="submitting">Send report</BaseButton>
           <BaseButton variant="ghost" @click="open = false">Cancel</BaseButton>
         </div>
@@ -96,15 +99,5 @@ async function handleSubmit() {
   display: grid;
   gap: var(--space-2);
   max-width: 420px;
-}
-
-.report__sent {
-  color: var(--color-success);
-  margin: 0;
-}
-
-.report__error {
-  color: var(--color-accent);
-  margin: 0;
 }
 </style>

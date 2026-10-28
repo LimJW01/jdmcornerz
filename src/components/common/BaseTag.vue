@@ -20,7 +20,6 @@ defineProps({
   padding: 3px 8px;
   font-size: 12px;
   font-weight: 600;
-  margin: 2px 4px 2px 0;
 }
 
 .base-tag--neutral {

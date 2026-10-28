@@ -6,8 +6,10 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
-import StarRating from '@/components/reviews/StarRating.vue'
+import RatingSummary from '@/components/reviews/RatingSummary.vue'
 import { toInitials } from '@/utils/format'
+
+// One workshop in the workshops list, with buttons to book or read its reviews.
 
 const props = defineProps({
   workshop: { type: Object, required: true },
@@ -37,20 +39,12 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 
     <div class="workshop-meta">
       <span><MapPin :size="14" /> {{ workshop.area }}, {{ workshop.state }}</span>
-      <span v-if="workshop.reviewCount > 0" class="workshop-meta__rating">
-        <StarRating :value="workshop.rating" />
-        <strong>{{ workshop.rating.toFixed(1) }}</strong>
-        <span
-          >({{ workshop.reviewCount }}
-          {{ workshop.reviewCount === 1 ? 'review' : 'reviews' }})</span
-        >
-      </span>
-      <span v-else>No reviews yet</span>
+      <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
     </div>
 
     <p class="workshop-description">{{ workshop.description }}</p>
 
-    <div class="workshop-tags">
+    <div class="workshop-tags tag-row">
       <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
       <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
         {{ specialty }}
@@ -86,17 +80,6 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
   font-size: 13px;
 }
 
-.workshop-meta__rating {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.workshop-meta__rating strong {
-  color: var(--color-text);
-}
-
 /* Always two lines tall, so every card lines up whatever the description length. */
 .workshop-description {
   margin: 0;
@@ -111,13 +94,6 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 }
 
 .workshop-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin-top: var(--space-1);
-}
-
-.workshop-tags :deep(.base-tag) {
-  margin: 0;
 }
 </style>

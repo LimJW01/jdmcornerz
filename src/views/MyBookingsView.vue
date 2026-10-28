@@ -1,15 +1,17 @@
 <script setup>
-import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { CalendarDays, TriangleAlert } from 'lucide-vue-next'
+import { CalendarDays, CircleCheck, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import { useRowAction } from '@/composables/useRowAction'
+import { CANCELLABLE_STATUSES } from '@/constants/bookings'
 import BookingReview from '@/components/reviews/BookingReview.vue'
 import { acceptProposedTime, cancelBooking, fetchMyBookings } from '@/services/bookingService'
 import { fetchMyReviews } from '@/services/reviewService'
+import { replaceById } from '@/utils/collections'
 
 const route = useRoute()
 const { user } = useAuth()
@@ -27,29 +29,11 @@ function handleReviewed(review) {
 }
 
 const justBooked = route.query.booked === '1'
-const busyId = ref(null)
-const actionError = ref('')
 
-// A booking can be cancelled until the workshop has declined it or it is finished.
-const CANCELLABLE = ['pending', 'confirmed', 'rescheduled']
-
-function replaceBooking(updated) {
-  bookings.value = bookings.value.map((b) => (b.id === updated.id ? updated : b))
-}
-
-// Runs one action on a booking and shows the result, or an error message.
-async function run(booking, action) {
-  actionError.value = ''
-  busyId.value = booking.id
-  try {
-    replaceBooking(await action())
-  } catch (err) {
-    console.error(err)
-    actionError.value = 'That did not work. Please refresh the page and try again.'
-  } finally {
-    busyId.value = null
-  }
-}
+// Each action returns the updated booking, which then replaces the old one in the list.
+const { busyId, actionError, run } = useRowAction((updated) => {
+  bookings.value = replaceById(bookings.value, updated)
+})
 
 function handleCancel(booking) {
   if (!confirm('Cancel this booking?')) return
@@ -66,10 +50,10 @@ function handleAccept(booking) {
     <h1>My bookings</h1>
     <p class="page-subtitle">Your service appointment requests and their status.</p>
 
-    <p v-if="justBooked" class="bookings-success">
-      ✔ Request sent. The workshop will confirm or suggest another time.
+    <p v-if="justBooked" class="form-message form-message--success">
+      <CircleCheck :size="15" /> Request sent. The workshop will confirm or suggest another time.
     </p>
-    <p v-if="actionError" class="bookings-error">{{ actionError }}</p>
+    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
     <EmptyState v-if="loading" loading>Loading your bookings...</EmptyState>
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
@@ -91,7 +75,7 @@ function handleAccept(booking) {
             Accept new time
           </BaseButton>
           <BaseButton
-            v-if="CANCELLABLE.includes(booking.status)"
+            v-if="CANCELLABLE_STATUSES.includes(booking.status)"
             variant="ghost"
             :disabled="busyId === booking.id"
             @click="handleCancel(booking)"
@@ -110,20 +94,8 @@ function handleAccept(booking) {
     <EmptyState v-else :icon="CalendarDays" title="No bookings yet">
       Find a trusted workshop and book your first service.
       <template #actions>
-        <BaseButton to="/workshops">Find a workshop</BaseButton>
+        <BaseButton :to="{ name: 'workshops' }">Find a workshop</BaseButton>
       </template>
     </EmptyState>
   </section>
 </template>
-
-<style scoped>
-.bookings-success {
-  color: var(--color-success);
-  font-size: 14px;
-}
-
-.bookings-error {
-  color: var(--color-accent);
-  font-size: 14px;
-}
-</style>

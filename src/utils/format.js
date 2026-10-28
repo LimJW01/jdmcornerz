@@ -3,9 +3,15 @@ export function formatPrice(amount) {
   return `RM ${amount.toLocaleString('en-MY')}`
 }
 
-// Turns "2026-11-05" into "Thu, 5 Nov 2026".
+// Turns 85000 into "85,000 km".
+export function formatMileage(km) {
+  return `${km.toLocaleString('en-MY')} km`
+}
+
+// Turns a date ("2026-11-05") or a database timestamp ("2026-11-05T09:30:00+00:00")
+// into "Thu, 5 Nov 2026". Only the date part is used, so the day never shifts by time zone.
 export function formatDate(isoDate) {
-  return new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-MY', {
+  return new Date(`${isoDate.slice(0, 10)}T00:00:00`).toLocaleDateString('en-MY', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -30,4 +36,9 @@ export function toInitials(name) {
     .map((word) => word[0])
     .join('')
     .toUpperCase()
+}
+
+// Turns 1 into "1 review" and 3 into "3 reviews".
+export function formatReviewCount(count) {
+  return `${count} ${count === 1 ? 'review' : 'reviews'}`
 }
