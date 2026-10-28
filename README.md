@@ -37,7 +37,9 @@ src/
   assets/styles/   Colours for the light and dark themes (tokens.css) and site-wide styles (base.css)
   components/      Small reusable pieces, grouped by feature
     common/        Used everywhere: BaseButton, BaseSelect, BaseTag, EmptyState
-    layout/        Site frame: AppHeader, AppFooter, ThemeToggle (light/dark switch)
+    layout/        Site frame: AppHeader, AppFooter, AppLogo (the JDM car logo), UserMenu (avatar
+                   menu), ThemeToggle (light/dark switch), AppBackdrop (the sunset and Mount Fuji
+                   scene behind every page)
     home/          Home page pieces (HeroArt: the tachometer and car illustration)
     workshops/     WorkshopCard
     parts/         PartCard

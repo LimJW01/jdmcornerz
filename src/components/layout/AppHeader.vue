@@ -1,9 +1,23 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Gauge } from 'lucide-vue-next'
-import BaseButton from '@/components/common/BaseButton.vue'
+import {
+  CalendarCheck,
+  CarFront,
+  ClipboardList,
+  Cog,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  UserPlus,
+  Warehouse,
+  Wrench,
+  X,
+} from 'lucide-vue-next'
+import AppLogo from '@/components/layout/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import UserMenu from '@/components/layout/UserMenu.vue'
 import { useAuth } from '@/composables/useAuth'
 import { signOut } from '@/services/authService'
 
@@ -11,10 +25,24 @@ const route = useRoute()
 const router = useRouter()
 const { isLoggedIn, isWorkshop, displayName } = useAuth()
 
-// On phones the menu is hidden behind a button. This remembers whether it is open.
+// On phones the links are hidden behind a button. This remembers whether they are showing.
 const menuOpen = ref(false)
 
-// Close the menu after choosing a page.
+// Gets a stronger shadow once the page has been scrolled a little.
+const scrolled = ref(false)
+
+function handleScroll() {
+  scrolled.value = window.scrollY > 8
+}
+
+onMounted(() => {
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
+
+// Close the phone menu after choosing a page.
 watch(
   () => route.fullPath,
   () => {
@@ -22,271 +50,371 @@ watch(
   },
 )
 
-// The menu changes with who is logged in.
-const menuItems = computed(() => {
-  const items = [
-    { label: 'Workshops', to: '/workshops' },
-    { label: 'Half-Cut & Parts', to: '/parts' },
-    { label: 'Cars for Sale', to: '/cars' },
+// Links everyone sees in the middle of the bar.
+const mainLinks = [
+  { label: 'Workshops', to: '/workshops', icon: Wrench },
+  { label: 'Half-Cut & Parts', to: '/parts', icon: Cog },
+  { label: 'Cars for Sale', to: '/cars', icon: CarFront },
+]
+
+// Links inside the avatar menu (only for logged-in people).
+const accountLinks = computed(() => {
+  const links = [
+    { label: 'My Garage', to: '/garage', icon: Warehouse },
+    { label: 'My Bookings', to: '/bookings', icon: CalendarCheck },
+    { label: 'My Listings', to: '/listings/mine', icon: ClipboardList },
   ]
-  if (isLoggedIn.value) {
-    items.push(
-      { label: 'My Garage', to: '/garage' },
-      { label: 'My Bookings', to: '/bookings' },
-      { label: 'My Listings', to: '/listings/mine' },
-    )
-  }
   if (isWorkshop.value) {
-    items.push({ label: 'Workshop Dashboard', to: '/workshop/bookings' })
+    links.push({ label: 'Workshop Dashboard', to: '/workshop/bookings', icon: LayoutDashboard })
   }
-  return items
+  return links
 })
 
 async function handleLogOut() {
   await signOut()
+  menuOpen.value = false
   router.push('/')
 }
 </script>
 
 <template>
-  <header class="app-header">
-    <RouterLink to="/" class="app-header__logo">
-      <span class="app-header__mark"><Gauge :size="20" /></span>
-      <span>JDM<em>Cornerz</em></span>
-    </RouterLink>
+  <header class="app-header" :class="{ 'app-header--scrolled': scrolled }">
+    <div class="app-header__bar">
+      <RouterLink to="/" class="app-header__logo" aria-label="JDM Cornerz, home">
+        <AppLogo />
+      </RouterLink>
 
-    <ThemeToggle class="app-header__theme" />
-
-    <button
-      type="button"
-      class="app-header__toggle"
-      :aria-expanded="menuOpen"
-      aria-controls="app-header-panel"
-      @click="menuOpen = !menuOpen"
-    >
-      {{ menuOpen ? '✕ Close' : '☰ Menu' }}
-    </button>
-
-    <div
-      id="app-header-panel"
-      class="app-header__panel"
-      :class="{ 'app-header__panel--open': menuOpen }"
-    >
-      <nav class="app-header__menu">
-        <RouterLink v-for="item in menuItems" :key="item.to" :to="item.to">
-          {{ item.label }}
+      <nav class="app-header__nav" aria-label="Main">
+        <RouterLink v-for="link in mainLinks" :key="link.to" :to="link.to">
+          <component :is="link.icon" :size="16" />
+          {{ link.label }}
         </RouterLink>
       </nav>
-      <div class="app-header__account">
-        <template v-if="isLoggedIn">
-          <span class="app-header__name">{{ displayName }}</span>
-          <BaseButton variant="ghost" @click="handleLogOut">Log out</BaseButton>
-        </template>
+
+      <div class="app-header__actions">
+        <ThemeToggle />
+
+        <UserMenu
+          v-if="isLoggedIn"
+          class="app-header__user"
+          :name="displayName"
+          :links="accountLinks"
+          @logout="handleLogOut"
+        />
         <template v-else>
           <RouterLink to="/login" class="app-header__login">Log in</RouterLink>
           <RouterLink to="/signup" class="app-header__signup">Sign up</RouterLink>
         </template>
+
+        <button
+          type="button"
+          class="app-header__burger"
+          :aria-expanded="menuOpen"
+          aria-controls="app-header-panel"
+          :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+          @click="menuOpen = !menuOpen"
+        >
+          <component :is="menuOpen ? X : Menu" :size="20" />
+        </button>
       </div>
+    </div>
+
+    <!-- Phone menu: every link in one list -->
+    <div v-if="menuOpen" id="app-header-panel" class="app-header__panel">
+      <RouterLink v-for="link in mainLinks" :key="link.to" :to="link.to" class="app-header__row">
+        <component :is="link.icon" :size="19" /> {{ link.label }}
+      </RouterLink>
+
+      <template v-if="isLoggedIn">
+        <p class="app-header__section">{{ displayName }}</p>
+        <RouterLink
+          v-for="link in accountLinks"
+          :key="link.to"
+          :to="link.to"
+          class="app-header__row"
+        >
+          <component :is="link.icon" :size="19" /> {{ link.label }}
+        </RouterLink>
+        <button type="button" class="app-header__row" @click="handleLogOut">
+          <LogOut :size="19" /> Log out
+        </button>
+      </template>
+      <template v-else>
+        <RouterLink to="/login" class="app-header__row"><LogIn :size="19" /> Log in</RouterLink>
+        <RouterLink to="/signup" class="app-header__row app-header__row--cta">
+          <UserPlus :size="19" /> Create free account
+        </RouterLink>
+      </template>
     </div>
   </header>
 </template>
 
 <style scoped>
+/* The header is a floating, rounded glass bar that stays at the top while you scroll. */
 .app-header {
-  position: sticky; /* stays at the top while scrolling */
+  position: sticky;
   top: 0;
-  z-index: 10;
-  padding: 12px var(--space-4);
-  /* "Glass": see-through with the page blurred behind it */
-  background: var(--header-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  z-index: 20;
+  padding: 10px var(--space-4) 0;
+  pointer-events: none; /* the empty space around the bar does not block clicks */
 }
 
-/* A thin glowing colour line along the bottom edge of the header */
-.app-header::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-accent),
-    var(--color-purple),
-    var(--color-blue),
-    transparent
-  );
-  opacity: 0.7;
-}
-
-.app-header__logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-}
-
-.app-header__logo em {
-  font-style: normal;
-  color: var(--color-accent);
-}
-
-.app-header__mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 40%, transparent);
-}
-
-/* The menu button only appears on small screens (see the media query below). */
-.app-header__toggle {
-  display: none;
-  padding: 8px 14px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-/* Wide screens, left to right: logo, menu (centred), account buttons, then the theme switch. */
+.app-header__bar,
 .app-header__panel {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-4);
-  order: 1;
-}
-
-.app-header__theme {
-  order: 2;
-}
-
-.app-header__menu {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  pointer-events: auto;
+  max-width: var(--page-max-width);
   margin: 0 auto;
 }
 
-.app-header__menu a {
-  border: 1px solid transparent;
-  color: var(--color-text-muted);
-  padding: var(--space-2) 14px;
+.app-header__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px 12px 8px 16px;
+  border-radius: 22px;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow 0.25s,
+    padding 0.25s;
+}
+
+.app-header--scrolled .app-header__bar {
+  box-shadow:
+    0 10px 34px rgba(22, 27, 51, 0.16),
+    0 2px 6px rgba(22, 27, 51, 0.08);
+}
+
+/* A thin gradient edge whose colours slowly flow around the bar */
+.app-header__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    var(--color-accent),
+    var(--color-purple),
+    var(--color-blue),
+    var(--color-accent)
+  );
+  background-size: 300% 100%;
+  animation: edge-flow 10s linear infinite;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes edge-flow {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+.app-header__logo {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+/* ---------- Links in the middle ---------- */
+.app-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 auto;
+}
+
+.app-header__nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
   border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    color 0.15s,
+    background-color 0.15s;
 }
 
-.app-header__menu a:hover {
-  background: var(--color-surface-alt);
+.app-header__nav a:hover {
   color: var(--color-text);
+  background: var(--color-surface-alt);
 }
 
 /* Vue Router adds this class to the link of the page you are on. */
-.app-header__menu a.router-link-active {
+.app-header__nav a.router-link-active {
   background: var(--gradient-brand);
   color: var(--color-on-accent);
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 38%, transparent);
 }
 
-.app-header__account {
+/* ---------- Right side ---------- */
+.app-header__actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: 14px;
-}
-
-.app-header__account :deep(.base-button) {
-  margin: 0;
-}
-
-.app-header__name {
-  color: var(--color-text-muted);
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .app-header__login {
+  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.app-header__login:hover {
+  background: var(--color-surface-alt);
 }
 
 .app-header__signup {
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
   background: var(--gradient-brand);
   color: var(--color-on-accent);
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .app-header__signup:hover {
+  transform: translateY(-1px);
   box-shadow: var(--shadow-glow);
 }
 
-/* Small screens: the menu hides behind the button and opens as a list under the logo. */
+/* The menu button only appears on small screens. */
+.app-header__burger {
+  display: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* ---------- Phone menu ---------- */
+.app-header__panel {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding: var(--space-2);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-hover);
+  animation: panel-in 0.2s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.app-header__section {
+  margin: var(--space-2) var(--space-3) 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.app-header__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-header__row svg {
+  color: var(--color-text-muted);
+}
+
+.app-header__row:hover,
+.app-header__row.router-link-active {
+  background: var(--color-surface-alt);
+}
+
+.app-header__row.router-link-active svg {
+  color: var(--color-accent);
+}
+
+.app-header__row--cta {
+  margin-top: var(--space-2);
+  background: var(--gradient-brand);
+  color: var(--color-on-accent);
+}
+
+.app-header__row--cta svg {
+  color: var(--color-on-accent);
+}
+
+.app-header__row--cta:hover {
+  background: var(--gradient-brand);
+  filter: brightness(1.08);
+}
+
+/* ---------- Small screens ---------- */
 @media (max-width: 900px) {
-  .app-header {
-    flex-wrap: wrap;
-  }
-
-  .app-header__theme {
-    order: 0;
-    margin-left: auto;
-  }
-
-  .app-header__toggle {
-    display: block;
-  }
-
-  .app-header__panel {
+  .app-header__nav,
+  .app-header__login,
+  .app-header__signup,
+  .app-header__user {
     display: none;
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    order: 3;
   }
 
-  .app-header__panel--open {
-    display: flex;
+  .app-header__actions {
+    margin-left: auto;
+    gap: var(--space-2);
   }
 
-  .app-header__menu {
-    flex-direction: column;
-    margin: 0;
+  .app-header__bar {
+    gap: var(--space-2);
+    padding: 8px 10px 8px 12px;
   }
 
-  .app-header__menu a {
-    padding: 10px 14px;
-  }
-
-  .app-header__account {
-    justify-content: space-between;
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--space-3);
+  .app-header__burger {
+    display: grid;
   }
 }
 </style>

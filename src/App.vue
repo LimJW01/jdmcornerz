@@ -1,11 +1,13 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import PrototypeBanner from '@/components/common/PrototypeBanner.vue'
+import AppBackdrop from '@/components/layout/AppBackdrop.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 </script>
 
 <template>
+  <AppBackdrop />
   <div class="app-shell">
     <AppHeader />
     <main class="app-main">

@@ -59,6 +59,20 @@
 
   --header-bg: rgba(255, 255, 255, 0.78);
 
+  /* The scene behind the pages (AppBackdrop.vue): a sunset over Mount Fuji and a neon road */
+  --scene-sun-a: #ffc27a;
+  --scene-sun-b: #ff6f8e;
+  --scene-sun-c: #b65bd8;
+  --scene-sun-opacity: 0.55;
+  --scene-far: rgba(120, 132, 220, 0.2);
+  --scene-near: rgba(98, 110, 205, 0.26);
+  --scene-fuji: rgba(84, 96, 200, 0.32);
+  --scene-snow: rgba(255, 255, 255, 0.85);
+  --scene-grid: rgba(214, 40, 57, 0.32);
+  --scene-floor: rgba(120, 100, 220, 0.1);
+  --scene-streak: rgba(214, 40, 57, 0.4);
+  --scene-stars: 0;
+
   /* Soft shadows make cards lift off the page; the glow is a coloured shadow */
   --shadow-card: 0 1px 2px rgba(22, 27, 51, 0.06), 0 6px 18px rgba(22, 27, 51, 0.06);
   --shadow-card-hover: 0 2px 4px rgba(22, 27, 51, 0.08), 0 14px 34px rgba(22, 27, 51, 0.14);
@@ -119,6 +133,19 @@
   --grid-line: rgba(255, 255, 255, 0.05);
 
   --header-bg: rgba(11, 14, 29, 0.74);
+
+  --scene-sun-a: #ff9a5a;
+  --scene-sun-b: #ff3d7f;
+  --scene-sun-c: #7a3cff;
+  --scene-sun-opacity: 0.6;
+  --scene-far: rgba(60, 70, 170, 0.5);
+  --scene-near: rgba(36, 44, 118, 0.7);
+  --scene-fuji: rgba(50, 60, 150, 0.8);
+  --scene-snow: rgba(200, 210, 255, 0.6);
+  --scene-grid: rgba(255, 70, 150, 0.42);
+  --scene-floor: rgba(70, 30, 150, 0.3);
+  --scene-streak: rgba(120, 170, 255, 0.6);
+  --scene-stars: 0.9;
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
   --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);

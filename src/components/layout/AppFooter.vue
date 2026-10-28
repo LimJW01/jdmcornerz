@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { Gauge } from 'lucide-vue-next'
+import AppLogo from '@/components/layout/AppLogo.vue'
 
 const year = new Date().getFullYear()
 
@@ -36,9 +36,8 @@ const columns = [
   <footer class="app-footer">
     <div class="app-footer__inner">
       <div class="app-footer__brand">
-        <RouterLink to="/" class="app-footer__logo">
-          <span class="app-footer__mark"><Gauge :size="18" /></span>
-          JDM<span>Cornerz</span>
+        <RouterLink to="/" class="app-footer__logo" aria-label="JDM Cornerz, home">
+          <AppLogo size="lg" />
         </RouterLink>
         <p>
           Trusted workshops, hard-to-find parts and JDM cars, all in one place for car lovers in
@@ -87,27 +86,8 @@ const columns = [
 }
 
 .app-footer__logo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 18px;
+  display: inline-block;
   text-decoration: none;
-}
-
-.app-footer__logo > span:not(.app-footer__mark) {
-  color: var(--color-accent);
-}
-
-.app-footer__mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
 }
 
 .app-footer__brand p {
