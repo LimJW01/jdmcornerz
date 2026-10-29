@@ -6,7 +6,7 @@ import BaseCheckboxGroup from '@/components/common/BaseCheckboxGroup.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/constants/business'
-import { CAR_BRANDS, MALAYSIAN_STATES } from '@/constants/cars'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 
 // The form for applying to become a workshop or a dealer.
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -107,7 +107,7 @@ function handleSubmit() {
         <BaseSelect
           v-model="form.state"
           label="Choose state"
-          :options="MALAYSIAN_STATES"
+          :options="MALAYSIAN_STATE_OPTIONS"
           :allow-empty="false"
           required
         />
@@ -117,7 +117,7 @@ function handleSubmit() {
     <template v-if="isWorkshop">
       <div class="form-stack">
         <span class="form-label">Car brands you work on</span>
-        <BaseCheckboxGroup v-model="form.brands" :options="CAR_BRANDS" label="Car brands" />
+        <BaseCheckboxGroup v-model="form.brands" :options="CAR_BRAND_OPTIONS" label="Car brands" />
       </div>
       <div class="form-stack">
         <span class="form-label">What you specialise in</span>

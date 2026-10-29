@@ -1,17 +1,70 @@
 // Shared choices for car listings. (Photo rules are in photos.js.)
 
-export const CAR_BRANDS = [
-  'Toyota',
-  'Nissan',
-  'Honda',
-  'Mazda',
-  'Mitsubishi',
-  'Subaru',
-  'Suzuki',
-  'Daihatsu',
-  'Lexus',
-  'Isuzu',
-  'Other',
+// Car brands sold or driven in Malaysia, grouped by the brand's home country (Japan first,
+// as this is a JDM site, then Malaysia, then A to Z, and "Other" last). Brands are A to Z inside
+// each country.
+// Used as dropdown / chip options: each group shows as a small heading.
+export const CAR_BRAND_OPTIONS = [
+  {
+    group: 'Japan',
+    options: [
+      'Daihatsu',
+      'Honda',
+      'Infiniti',
+      'Isuzu',
+      'Lexus',
+      'Mazda',
+      'Mitsubishi',
+      'Nissan',
+      'Subaru',
+      'Suzuki',
+      'Toyota',
+    ],
+  },
+  { group: 'Malaysia', options: ['Perodua', 'Proton'] },
+  {
+    group: 'China',
+    options: [
+      'BYD',
+      'Chery',
+      'Denza',
+      'GAC',
+      'Geely',
+      'GWM',
+      'Jaecoo',
+      'Leapmotor',
+      'Neta',
+      'Omoda',
+      'Xpeng',
+      'Zeekr',
+    ],
+  },
+  { group: 'France', options: ['Citroën', 'Peugeot', 'Renault'] },
+  {
+    group: 'Germany',
+    options: ['Audi', 'BMW', 'Mercedes-Benz', 'Mini', 'Porsche', 'Smart', 'Volkswagen'],
+  },
+  {
+    group: 'Italy',
+    options: ['Abarth', 'Alfa Romeo', 'Ferrari', 'Fiat', 'Lamborghini', 'Maserati'],
+  },
+  { group: 'South Korea', options: ['Genesis', 'Hyundai', 'Kia', 'KGM SsangYong'] },
+  { group: 'Sweden', options: ['Polestar', 'Volvo'] },
+  {
+    group: 'United Kingdom',
+    options: [
+      'Aston Martin',
+      'Bentley',
+      'Jaguar',
+      'Land Rover',
+      'Lotus',
+      'McLaren',
+      'MG',
+      'Rolls-Royce',
+    ],
+  },
+  { group: 'United States', options: ['Cadillac', 'Chevrolet', 'Ford', 'Jeep', 'Tesla'] },
+  { group: 'Other', options: ['Other'] },
 ]
 
 export const TRANSMISSIONS = [
@@ -24,23 +77,13 @@ export const SELLER_TYPES = {
   individual: 'Private seller',
 }
 
-export const MALAYSIAN_STATES = [
-  'Johor',
-  'Kedah',
-  'Kelantan',
-  'Kuala Lumpur',
-  'Labuan',
-  'Melaka',
-  'Negeri Sembilan',
-  'Pahang',
-  'Penang',
-  'Perak',
-  'Perlis',
-  'Putrajaya',
-  'Sabah',
-  'Sarawak',
-  'Selangor',
-  'Terengganu',
+// Malaysia's 13 states and 3 federal territories, grouped by region (A to Z inside each).
+export const MALAYSIAN_STATE_OPTIONS = [
+  { group: 'Central', options: ['Kuala Lumpur', 'Putrajaya', 'Selangor'] },
+  { group: 'Northern', options: ['Kedah', 'Penang', 'Perak', 'Perlis'] },
+  { group: 'Southern', options: ['Johor', 'Melaka', 'Negeri Sembilan'] },
+  { group: 'East Coast', options: ['Kelantan', 'Pahang', 'Terengganu'] },
+  { group: 'East Malaysia (Borneo)', options: ['Labuan', 'Sabah', 'Sarawak'] },
 ]
 
 export const REPORT_REASONS = [

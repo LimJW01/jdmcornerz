@@ -7,7 +7,7 @@ import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import PhotoPicker from '@/components/common/PhotoPicker.vue'
 import { useAuth } from '@/composables/useAuth'
-import { CAR_BRANDS, MALAYSIAN_STATES } from '@/constants/cars'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { PART_CATEGORIES } from '@/constants/parts'
 
 // The form for posting a part (and for editing one: pass the existing `part`).
@@ -93,7 +93,7 @@ function handleSubmit() {
         <BaseSelect
           v-model="form.brand"
           label="Choose brand"
-          :options="CAR_BRANDS"
+          :options="CAR_BRAND_OPTIONS"
           :allow-empty="false"
           required
         />
@@ -131,7 +131,7 @@ function handleSubmit() {
         <BaseSelect
           v-model="form.state"
           label="Choose state"
-          :options="MALAYSIAN_STATES"
+          :options="MALAYSIAN_STATE_OPTIONS"
           :allow-empty="false"
           required
         />

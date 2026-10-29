@@ -9,9 +9,9 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarListingCard from '@/components/cars/CarListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
-import { SELLER_TYPES } from '@/constants/cars'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS, SELLER_TYPES } from '@/constants/cars'
 import { fetchCarListings } from '@/services/carListingService'
-import { uniqueSorted } from '@/utils/collections'
+import { groupLike } from '@/utils/collections'
 
 // Cars for sale, with search and filters.
 
@@ -23,8 +23,18 @@ const selectedState = ref('')
 const selectedSeller = ref('')
 const maxPrice = ref(null)
 
-const brandOptions = computed(() => uniqueSorted(cars.value.map((l) => l.brand)))
-const stateOptions = computed(() => uniqueSorted(cars.value.map((l) => l.state)))
+const brandOptions = computed(() =>
+  groupLike(
+    cars.value.map((l) => l.brand),
+    CAR_BRAND_OPTIONS,
+  ),
+)
+const stateOptions = computed(() =>
+  groupLike(
+    cars.value.map((l) => l.state),
+    MALAYSIAN_STATE_OPTIONS,
+  ),
+)
 const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ value, label }))
 
 const filteredCars = computed(() => {

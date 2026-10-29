@@ -6,8 +6,9 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import WorkshopCard from '@/components/workshops/WorkshopCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { fetchWorkshops } from '@/services/workshopService'
-import { uniqueSorted } from '@/utils/collections'
+import { groupLike, uniqueSorted } from '@/utils/collections'
 
 // Loads the workshops from the database when the page opens.
 const { data: workshops, loading, error } = useAsyncData(fetchWorkshops)
@@ -18,9 +19,19 @@ const selectedSpecialty = ref('')
 const selectedState = ref('')
 
 // Dropdown options are built from whatever the database returned.
-const brandOptions = computed(() => uniqueSorted(workshops.value.flatMap((w) => w.brands)))
+const brandOptions = computed(() =>
+  groupLike(
+    workshops.value.flatMap((w) => w.brands),
+    CAR_BRAND_OPTIONS,
+  ),
+)
 const specialtyOptions = computed(() => uniqueSorted(workshops.value.flatMap((w) => w.specialties)))
-const stateOptions = computed(() => uniqueSorted(workshops.value.map((w) => w.state)))
+const stateOptions = computed(() =>
+  groupLike(
+    workshops.value.map((w) => w.state),
+    MALAYSIAN_STATE_OPTIONS,
+  ),
+)
 
 // Recalculates automatically whenever a dropdown changes.
 const filteredWorkshops = computed(() =>

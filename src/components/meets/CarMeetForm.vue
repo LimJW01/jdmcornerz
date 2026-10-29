@@ -6,7 +6,7 @@ import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseTimePicker from '@/components/common/BaseTimePicker.vue'
 import { useAuth } from '@/composables/useAuth'
-import { MALAYSIAN_STATES } from '@/constants/cars'
+import { MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { MEET_TYPES } from '@/constants/meets'
 import { todayIsoDate, toIsoDate, toTimeOfDay } from '@/utils/dates'
 
@@ -122,7 +122,7 @@ function handleSubmit() {
         <BaseSelect
           v-model="form.state"
           label="Choose state"
-          :options="MALAYSIAN_STATES"
+          :options="MALAYSIAN_STATE_OPTIONS"
           :allow-empty="false"
           required
         />

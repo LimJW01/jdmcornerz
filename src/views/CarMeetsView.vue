@@ -7,9 +7,10 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarMeetCard from '@/components/meets/CarMeetCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { MEET_TYPES } from '@/constants/meets'
 import { fetchUpcomingCarMeets } from '@/services/carMeetService'
-import { uniqueSorted } from '@/utils/collections'
+import { groupLike } from '@/utils/collections'
 
 // Upcoming car meets, touge runs, track days and car shows, soonest first.
 
@@ -18,7 +19,12 @@ const { data: meets, loading, error } = useAsyncData(fetchUpcomingCarMeets)
 const selectedType = ref('')
 const selectedState = ref('')
 
-const stateOptions = computed(() => uniqueSorted(meets.value.map((m) => m.state)))
+const stateOptions = computed(() =>
+  groupLike(
+    meets.value.map((m) => m.state),
+    MALAYSIAN_STATE_OPTIONS,
+  ),
+)
 
 const filteredMeets = computed(() =>
   meets.value.filter(

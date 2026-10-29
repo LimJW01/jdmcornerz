@@ -73,7 +73,9 @@ src/
                    base.css:   site-wide styles and shared classes (glass-card, form-message, ...)
 supabase/
   migrations/      SQL that creates and changes the database, run in date order
-  seed.sql         Made-up sample data
+  seed.sql         Made-up sample workshops and parts (run once, after the migrations)
+  demo_data.sql    Made-up samples for every feature, owned by your account, to try things out
+                   (demo_data_remove.sql takes them away again)
 docs/              Roadmap and project notes
 public/            Files served as they are (tab icon, redirect rules)
 ```

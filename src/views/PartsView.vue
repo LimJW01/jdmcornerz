@@ -8,9 +8,10 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PartListingCard from '@/components/parts/PartListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { PART_CATEGORIES } from '@/constants/parts'
 import { fetchPartListings } from '@/services/partListingService'
-import { uniqueSorted } from '@/utils/collections'
+import { groupLike } from '@/utils/collections'
 
 // Half-cut and used parts for sale, with search and filters.
 
@@ -21,8 +22,18 @@ const selectedCategory = ref('')
 const selectedBrand = ref('')
 const selectedState = ref('')
 
-const brandOptions = computed(() => uniqueSorted(parts.value.map((p) => p.brand)))
-const stateOptions = computed(() => uniqueSorted(parts.value.map((p) => p.state)))
+const brandOptions = computed(() =>
+  groupLike(
+    parts.value.map((p) => p.brand),
+    CAR_BRAND_OPTIONS,
+  ),
+)
+const stateOptions = computed(() =>
+  groupLike(
+    parts.value.map((p) => p.state),
+    MALAYSIAN_STATE_OPTIONS,
+  ),
+)
 
 const filteredParts = computed(() => {
   const query = searchText.value.toLowerCase().trim()

@@ -7,7 +7,8 @@ import { useFloatingPanel } from '@/composables/useFloatingPanel'
 // The chosen value is shared with the parent via v-model.
 //
 //   label       placeholder text, e.g. "All brands" or "Choose brand"
-//   options     a list of strings, or of { value, label } objects
+//   options     a list of strings, or of { value, label } objects. Choices can be grouped under
+//               a small heading with { group: 'Japan', options: [...] } (e.g. brands by country)
 //   allowEmpty  true:  the label is also a choice that clears the value (good for filters)
 //               false: the label is only a placeholder (good for forms)
 //   required    the surrounding form will not submit until something is chosen
@@ -25,11 +26,16 @@ const selected = defineModel({ type: String, default: '' })
 
 const uid = useId()
 
+function toItem(option, group = '') {
+  return typeof option === 'string' ? { value: option, label: option, group } : { ...option, group }
+}
+
+// Every choice as { value, label, group }, in order. (Headings are drawn where the group changes.)
 const items = computed(() => {
-  const list = props.options.map((option) =>
-    typeof option === 'string' ? { value: option, label: option } : option,
+  const list = props.options.flatMap((option) =>
+    option.group ? option.options.map((choice) => toItem(choice, option.group)) : [toItem(option)],
   )
-  return props.allowEmpty ? [{ value: '', label: props.label }, ...list] : list
+  return props.allowEmpty ? [toItem({ value: '', label: props.label }), ...list] : list
 })
 
 const current = computed(() => items.value.find((item) => item.value === selected.value) ?? null)
@@ -160,26 +166,33 @@ function handleKeydown(event) {
         role="listbox"
         :style="panelStyle"
       >
-        <li
-          v-for="(item, index) in items"
-          :id="`${uid}-opt-${index}`"
-          :key="item.value"
-          :data-index="index"
-          role="option"
-          class="base-select__option"
-          :class="{
-            'base-select__option--active': index === activeIndex,
-            'base-select__option--selected': item.value === selected,
-            'base-select__option--empty': item.value === '',
-          }"
-          :aria-selected="item.value === selected"
-          @mouseenter="activeIndex = index"
-          @mousedown.prevent
-          @click="choose(item)"
-        >
-          <span>{{ item.label }}</span>
-          <Check v-if="item.value === selected" :size="16" />
-        </li>
+        <template v-for="(item, index) in items" :key="item.value">
+          <li
+            v-if="item.group && item.group !== items[index - 1]?.group"
+            class="base-select__group"
+            role="presentation"
+          >
+            {{ item.group }}
+          </li>
+          <li
+            :id="`${uid}-opt-${index}`"
+            :data-index="index"
+            role="option"
+            class="base-select__option"
+            :class="{
+              'base-select__option--active': index === activeIndex,
+              'base-select__option--selected': item.value === selected,
+              'base-select__option--empty': item.value === '',
+            }"
+            :aria-selected="item.value === selected"
+            @mouseenter="activeIndex = index"
+            @mousedown.prevent
+            @click="choose(item)"
+          >
+            <span>{{ item.label }}</span>
+            <Check v-if="item.value === selected" :size="16" />
+          </li>
+        </template>
       </ul>
     </Teleport>
   </div>
@@ -215,6 +228,21 @@ function handleKeydown(event) {
 
 .base-select__option--empty {
   color: var(--color-text-muted);
+}
+
+/* a group heading, e.g. "Japan" above Toyota, Nissan, Honda... */
+.base-select__group {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: 4px -6px 0;
+  padding: 8px 16px 4px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .base-select__option--active {
