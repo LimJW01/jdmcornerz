@@ -13,8 +13,10 @@
 - **Owner**: a normal user. Has a garage, books appointments, writes reviews, buys or sells a car.
 - **Workshop**: manages its profile, receives and answers bookings.
 - **Dealer**: posts many car listings (later: verified badge).
+- **Admin**: approves workshop and dealer applications and handles scam reports (the Admin page).
 
-One person can be an owner and also sell a car. A workshop or dealer account is requested and approved.
+One person can be an owner and also sell a car. A workshop or dealer account is requested on the
+"Register my business" page and approved by an admin.
 
 ## Build order
 
@@ -27,7 +29,8 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 7. **Step 6** Car listings: post with photos, browse, filter, contact the seller. (done)
 8. **Step 7** Verified reviews (only after a completed booking). (done)
 9. **Step 8** Parts for sale: post with photos, browse, filter, WhatsApp the seller, My parts. (done)
-10. **Step 9** Deploy online.
+10. **Step 9** Workshops and dealers apply themselves; admin page to approve them and handle reports. (done)
+11. **Step 10** Deploy online.
 
 ## Before launch checklist
 
@@ -36,14 +39,12 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 - Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
   (`components/layout/PrototypeBanner.vue`, used in `App.vue`).
 - After deploying: set Supabase Site URL and Redirect URLs to the live address.
-- Review reports: they are in the `car_listing_reports` table (Supabase Table Editor). No admin page yet.
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
 - Let sellers change photos after posting (cars and parts); resize photos on upload to save storage.
 - Let visitors report suspicious parts, like they can for cars.
 - Want-list alerts: tell a buyer when a part for their chassis code is posted.
-- Add a way to grant Workshop / Dealer roles (for now: edit `role` in the `profiles` table, and set
-  `manager_id` in the `workshops` table to link a workshop to its account).
+- Let a workshop edit its own page (description, brands, specialties) from its dashboard.
 - Privacy policy and terms pages (PDPA).
 
 ## Later (not now)

@@ -28,6 +28,7 @@ const columns = [
     title: 'JDM Cornerz',
     links: [
       { label: 'About us', to: { name: 'about' } },
+      { label: 'Register your business', to: { name: 'business-application' } },
       { label: 'Log in', to: { name: 'login' } },
       { label: 'Create account', to: { name: 'signup' } },
     ],

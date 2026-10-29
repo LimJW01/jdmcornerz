@@ -137,3 +137,25 @@ export async function reportCarListing({ carListingId, reason, details }) {
     .insert({ car_listing_id: carListingId, reason, details })
   if (error) throw error
 }
+
+// For admins: every report, newest first, with the reported car (null if it was already deleted).
+export async function fetchCarListingReports() {
+  const { data, error } = await supabase
+    .from('car_listing_reports')
+    .select(`id, reason, details, created_at, car_listings(${CAR_LISTING_COLUMNS})`)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data.map((row) => ({
+    id: row.id,
+    reason: row.reason,
+    details: row.details,
+    createdAt: row.created_at,
+    car: row.car_listings ? toCarListing(row.car_listings) : null,
+  }))
+}
+
+// For admins: close a report without removing the car (e.g. the report was a mistake).
+export async function dismissCarListingReport(id) {
+  const { error } = await supabase.from('car_listing_reports').delete().eq('id', id)
+  if (error) throw error
+}

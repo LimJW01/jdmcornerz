@@ -1,8 +1,8 @@
 <script setup>
 import { Clock, MapPin, MessageSquare, Phone } from 'lucide-vue-next'
-import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
-import { slotLabel } from '@/constants/bookings'
+import StatusBadge from '@/components/common/StatusBadge.vue'
+import { BOOKING_STATUS, slotLabel } from '@/constants/bookings'
 import { formatDate } from '@/utils/format'
 
 // Shows one booking. The page decides which buttons to show by filling the "actions" slot.
@@ -20,20 +20,20 @@ defineProps({
 
 <template>
   <BaseCard>
-    <header class="booking-header">
-      <h3 v-if="audience === 'customer'">{{ booking.workshop.name }}</h3>
-      <h3 v-else>{{ booking.customerName }}</h3>
-      <BookingStatusBadge :status="booking.status" />
+    <header class="title-row">
+      <h3 v-if="audience === 'customer'" class="card-title">{{ booking.workshop.name }}</h3>
+      <h3 v-else class="card-title">{{ booking.customerName }}</h3>
+      <StatusBadge :status="booking.status" :statuses="BOOKING_STATUS" />
     </header>
 
-    <p v-if="audience === 'workshop'" class="booking-meta">
+    <p v-if="audience === 'workshop'" class="card-meta">
       <Phone :size="14" /> {{ booking.contactPhone }}
     </p>
-    <p v-else class="booking-meta">
+    <p v-else class="card-meta">
       <MapPin :size="14" /> {{ booking.workshop.area }}, {{ booking.workshop.state }}
     </p>
 
-    <dl class="booking-details">
+    <dl class="spec-list booking-details">
       <dt>Car</dt>
       <dd>{{ booking.carName }}</dd>
       <dt>When</dt>
@@ -57,38 +57,11 @@ defineProps({
 </template>
 
 <style scoped>
-.booking-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-h3 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.booking-meta {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 13px;
-}
-
 .booking-details {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-1) var(--space-3);
   margin: var(--space-1) 0 0;
-  font-size: 14px;
 }
 
-dt {
-  color: var(--color-text-muted);
-}
-
-dd {
-  margin: 0;
+.booking-details dd {
   overflow-wrap: anywhere;
 }
 

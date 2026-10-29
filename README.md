@@ -41,15 +41,17 @@ src/
   components/      Smaller building blocks, grouped by feature:
     common/        Used everywhere: BaseButton, BaseCard, BaseSelect, BaseTag, CardMedia (coloured
                    card header), EmptyState (nothing-here / loading / error box), CallToAction,
-                   PhotoPicker / PhotoGallery (listing photos), SellerContact (WhatsApp / call box)
+                   PhotoPicker / PhotoGallery (listing photos), SellerContact (WhatsApp / call box),
+                   StatusBadge, BaseCheckboxGroup
     layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
                    page), UserMenu, ThemeToggle, PrototypeBanner
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
                    Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
     auth/          Log in / sign up form and its two-panel layout
-    workshops/  bookings/  reviews/  cars/  parts/  garage/
+    workshops/  bookings/  reviews/  cars/  parts/  garage/  business/  admin/
                    One folder per feature, holding that feature's cards and forms
-                   (cars/ and parts/ hold the car listing and part listing cards and forms)
+                   (cars/ and parts/ hold the car listing and part listing cards and forms,
+                   business/ the "Register my business" form, admin/ the admin page cards)
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
                    useAsyncData: loading state, useRowAction: buttons on list items, ...)
   services/        The only place that talks to the database, one file per table
@@ -70,7 +72,8 @@ public/            Files served as they are (tab icon, redirect rules)
 
 | Table | What it holds |
 |---|---|
-| `profiles` | One row per account: display name and role (`owner`, `workshop` or `dealer`) |
+| `profiles` | One row per account: display name and role (`owner`, `workshop`, `dealer` or `admin`) |
+| `business_applications` | Requests to become a workshop or dealer, approved or rejected by an admin |
 | `workshops` | Workshops; `manager_id` is the account that runs it |
 | `bookings` | Service requests from owners to workshops |
 | `reviews` | Verified reviews, one per completed booking |

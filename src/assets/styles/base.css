@@ -120,10 +120,15 @@ textarea {
   resize: vertical;
 }
 
-/* Inside forms, each label sits above its field. */
+/* Inside forms, each label sits above its field.
+   (.form-label is the same look for a heading above a group of fields, such as tick-boxes.) */
 form label {
   display: grid;
   gap: var(--space-1);
+}
+
+form label,
+.form-label {
   font-size: 14px;
   color: var(--color-text-muted);
 }
@@ -248,6 +253,14 @@ form label {
 
 .card-title a:hover {
   color: var(--color-accent);
+}
+
+/* a title with a status badge on the right */
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 /* the small grey lines under a card title (location, year, ...) */

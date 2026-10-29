@@ -51,6 +51,10 @@ export const REPORT_REASONS = [
   { value: 'other', label: 'Other' },
 ]
 
+export function reportReasonLabel(value) {
+  return REPORT_REASONS.find((reason) => reason.value === value)?.label ?? value
+}
+
 export function transmissionLabel(value) {
   return TRANSMISSIONS.find((t) => t.value === value)?.label ?? value
 }

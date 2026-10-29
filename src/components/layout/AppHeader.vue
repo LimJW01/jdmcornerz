@@ -10,6 +10,8 @@ import {
   LogIn,
   LogOut,
   Menu,
+  ShieldCheck,
+  Store,
   UserPlus,
   Warehouse,
   Wrench,
@@ -23,7 +25,7 @@ import { signOut } from '@/services/authService'
 
 const route = useRoute()
 const router = useRouter()
-const { isLoggedIn, isWorkshop, displayName } = useAuth()
+const { isLoggedIn, role, isWorkshop, isAdmin, displayName } = useAuth()
 
 // On phones the links are hidden behind a button. This remembers whether they are showing.
 const menuOpen = ref(false)
@@ -71,6 +73,12 @@ const accountLinks = computed(() => {
       to: { name: 'workshop-dashboard' },
       icon: LayoutDashboard,
     })
+  }
+  if (role.value === 'owner') {
+    links.push({ label: 'Register My Business', to: { name: 'business-application' }, icon: Store })
+  }
+  if (isAdmin.value) {
+    links.push({ label: 'Admin', to: { name: 'admin' }, icon: ShieldCheck })
   }
   return links
 })

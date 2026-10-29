@@ -5,6 +5,7 @@ import HomeView from '@/views/HomeView.vue'
 // Each route connects a web address (path) to a page (view).
 // Pages other than Home are loaded only when first visited, which keeps the site fast.
 //   meta.requiresAuth: only logged-in visitors may open the page
+//   meta.requiresAdmin: only admins may open the page
 //   meta.guestOnly:    only logged-out visitors (login / sign-up pages)
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -90,6 +91,18 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/business',
+      name: 'business-application',
+      component: () => import('@/views/BusinessApplicationView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
@@ -114,10 +127,13 @@ const router = createRouter({
 // Runs before every page change: sends visitors to the right place based on login status.
 router.beforeEach(async (to) => {
   await initAuth()
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, isAdmin } = useAuth()
 
   if (to.meta.requiresAuth && !isLoggedIn.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresAdmin && !isAdmin.value) {
+    return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } }
   }
   if (to.meta.guestOnly && isLoggedIn.value) {
     return { name: 'home' }

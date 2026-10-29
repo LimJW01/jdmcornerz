@@ -1,14 +1,14 @@
 <script setup>
 import { computed } from 'vue'
-import { BOOKING_STATUS } from '@/constants/bookings'
 
-// A small coloured label with a booking's status, e.g. "Pending" (yellow) or "Confirmed" (green).
-
+// A small coloured label with a status, e.g. "Pending" (yellow) or "Confirmed" (green).
+// `statuses` is the list of labels and colours, e.g. BOOKING_STATUS from constants/bookings.js.
 const props = defineProps({
   status: { type: String, required: true },
+  statuses: { type: Object, required: true },
 })
 
-const info = computed(() => BOOKING_STATUS[props.status] ?? { label: props.status, tone: 'muted' })
+const info = computed(() => props.statuses[props.status] ?? { label: props.status, tone: 'muted' })
 </script>
 
 <template>

@@ -39,8 +39,10 @@ export function initAuth() {
 
 export function useAuth() {
   const isLoggedIn = computed(() => user.value !== null)
-  const isWorkshop = computed(() => profile.value?.role === 'workshop')
+  const role = computed(() => profile.value?.role ?? null) // 'owner', 'workshop', 'dealer' or 'admin'
+  const isWorkshop = computed(() => role.value === 'workshop')
+  const isAdmin = computed(() => role.value === 'admin')
   const displayName = computed(() => profile.value?.displayName || user.value?.email || '')
 
-  return { user, isLoggedIn, isWorkshop, displayName }
+  return { user, isLoggedIn, role, isWorkshop, isAdmin, displayName }
 }
