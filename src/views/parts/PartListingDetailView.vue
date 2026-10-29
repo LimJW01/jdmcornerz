@@ -1,13 +1,26 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, TriangleAlert } from 'lucide-vue-next'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CarFront,
+  Clock,
+  Cog,
+  Gauge,
+  MapPin,
+  PackageCheck,
+  Pencil,
+  TriangleAlert,
+} from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTag from '@/components/common/BaseTag.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
+import SpecTiles from '@/components/common/SpecTiles.vue'
 import PartListingCover from '@/components/parts/PartListingCover.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -16,9 +29,10 @@ import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { fetchPartListingById } from '@/services/partListingService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
-import { formatPrice } from '@/utils/format'
+import { formatPrice, formatTimeAgo } from '@/utils/format'
 
-// One part for sale: photos, details, seller contact, and (for the seller) edit links.
+// One part for sale: photos, "At a glance" facts and the description on the left; the price,
+// seller contact and (for the seller) edit links on the right.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -31,6 +45,15 @@ const {
 usePageTitle(() => part.value?.title)
 
 const isMine = computed(() => !!part.value && part.value.userId === user.value?.id)
+
+const facts = computed(() => [
+  { icon: Cog, label: 'Type', value: partCategoryLabel(part.value.category) },
+  { icon: CarFront, label: 'Fits', value: `${part.value.brand} ${part.value.chassis}`.trim() },
+  { icon: Gauge, label: 'Engine', value: part.value.engine },
+  { icon: BadgeCheck, label: 'Grade', value: part.value.grade },
+  { icon: MapPin, label: 'Location', value: part.value.state },
+  { icon: PackageCheck, label: 'What is included', value: part.value.includes, wide: true },
+])
 </script>
 
 <template>
@@ -47,71 +70,74 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
       This part is not available. It may have been sold or removed.
     </EmptyState>
 
-    <div v-else class="detail-layout">
-      <p v-if="part.status === 'sold'" class="notice detail-layout__full">
+    <template v-else>
+      <p v-if="part.status === 'sold'" class="notice listing-notice">
         This part is marked as sold.
       </p>
 
-      <PhotoGallery
-        :bucket="PHOTO_BUCKETS.parts"
-        :photo-paths="part.photoPaths"
-        :title="part.title"
-      >
-        <template #empty><PartListingCover :part="part" /></template>
-      </PhotoGallery>
+      <div class="listing-layout">
+        <PhotoGallery
+          class="listing-layout__gallery"
+          :bucket="PHOTO_BUCKETS.parts"
+          :photo-paths="part.photoPaths"
+          :title="part.title"
+        >
+          <template #empty><PartListingCover :part="part" /></template>
+        </PhotoGallery>
 
-      <div class="detail-stack">
-        <section class="glass-card panel">
-          <div class="title-row">
-            <div class="price price--large">{{ formatPrice(part.price) }}</div>
-            <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />
-          </div>
-          <h1>{{ part.title }}</h1>
+        <aside class="listing-layout__aside">
+          <section class="glass-card panel price-card">
+            <div class="tag-row">
+              <BaseTag tone="amber"
+                ><Cog :size="12" /> {{ partCategoryLabel(part.category) }}</BaseTag
+              >
+              <BaseTag tone="blue">{{ part.brand }}</BaseTag>
+              <BaseTag v-if="part.chassis" tone="purple">{{ part.chassis }}</BaseTag>
+            </div>
+            <div class="title-row">
+              <div class="price price--large">{{ formatPrice(part.price) }}</div>
+              <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />
+            </div>
+            <h1>{{ part.title }}</h1>
+            <p class="price-card__meta">
+              <span><MapPin :size="14" /> {{ part.state }}</span>
+              <span title="When it was listed"
+                ><Clock :size="14" /> {{ formatTimeAgo(part.createdAt) }}</span
+              >
+            </p>
 
-          <dl class="spec-list">
-            <dt>Type</dt>
-            <dd>{{ partCategoryLabel(part.category) }}</dd>
-            <dt>Fits</dt>
-            <dd>{{ part.brand }} {{ part.chassis }}</dd>
-            <template v-if="part.engine">
-              <dt>Engine</dt>
-              <dd>{{ part.engine }}</dd>
-            </template>
-            <template v-if="part.grade">
-              <dt>Grade</dt>
-              <dd>{{ part.grade }}</dd>
-            </template>
-            <template v-if="part.includes">
-              <dt>Includes</dt>
-              <dd>{{ part.includes }}</dd>
-            </template>
-            <dt>Location</dt>
-            <dd>{{ part.state }}</dd>
-          </dl>
+            <div v-if="isMine" class="price-card__owner">
+              <BaseButton :to="{ name: 'edit-part-listing', params: { id: part.id } }">
+                <Pencil :size="15" /> Edit part
+              </BaseButton>
+              <BaseButton :to="{ name: 'my-part-listings' }" variant="ghost">
+                My part listings
+              </BaseButton>
+            </div>
+          </section>
+
+          <SellerContact
+            v-if="part.contactPhone"
+            :name="part.sellerName"
+            :phone="part.contactPhone"
+            :item-title="part.title"
+          />
+          <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
+        </aside>
+
+        <SpecTiles class="listing-layout__facts" :items="facts" />
+
+        <section v-if="part.description" class="glass-card panel listing-layout__description">
+          <h2>Description</h2>
+          <p class="seller-text">{{ part.description }}</p>
         </section>
-
-        <SellerContact
-          v-if="part.contactPhone"
-          :name="part.sellerName"
-          :phone="part.contactPhone"
-          :item-title="part.title"
-        />
-        <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
-
-        <div v-if="isMine" class="button-row">
-          <BaseButton :to="{ name: 'edit-part-listing', params: { id: part.id } }" variant="ghost">
-            Edit part
-          </BaseButton>
-          <BaseButton :to="{ name: 'my-part-listings' }" variant="ghost"
-            >My part listings</BaseButton
-          >
-        </div>
       </div>
-
-      <section v-if="part.description" class="glass-card panel detail-layout__full">
-        <h2>Description</h2>
-        <p class="seller-text">{{ part.description }}</p>
-      </section>
-    </div>
+    </template>
   </section>
 </template>
+
+<style scoped>
+.listing-notice {
+  margin-bottom: var(--space-4);
+}
+</style>

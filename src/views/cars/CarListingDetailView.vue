@@ -1,13 +1,26 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, TriangleAlert } from 'lucide-vue-next'
+import {
+  ArrowLeft,
+  CalendarDays,
+  CarFront,
+  Clock,
+  Cog,
+  Gauge,
+  Hash,
+  MapPin,
+  Pencil,
+  TriangleAlert,
+} from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTag from '@/components/common/BaseTag.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
+import SpecTiles from '@/components/common/SpecTiles.vue'
 import CarListingCover from '@/components/cars/CarListingCover.vue'
 import ReportCarListingForm from '@/components/cars/ReportCarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -17,10 +30,11 @@ import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { fetchCarListingById } from '@/services/carListingService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
-import { formatMileage, formatPrice } from '@/utils/format'
+import { formatMileage, formatPrice, formatTimeAgo } from '@/utils/format'
 import { isExpired } from '@/utils/expiry'
 
-// One car for sale: photos, details, seller contact, and (for the seller) edit links.
+// One car for sale: photos, "At a glance" facts and the description on the left; the price,
+// seller contact and (for the seller) edit links, or a report form for everyone else, on the right.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -31,6 +45,15 @@ usePageTitle(() => car.value?.title)
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
 const isSold = computed(() => car.value?.status === 'sold')
 const hasExpired = computed(() => !!car.value && isExpired(car.value))
+
+const facts = computed(() => [
+  { icon: CarFront, label: 'Brand / model', value: `${car.value.brand} ${car.value.model}` },
+  { icon: Hash, label: 'Chassis', value: car.value.chassis },
+  { icon: CalendarDays, label: 'Year', value: String(car.value.year) },
+  { icon: Gauge, label: 'Mileage', value: formatMileage(car.value.mileageKm) },
+  { icon: Cog, label: 'Transmission', value: transmissionLabel(car.value.transmission) },
+  { icon: MapPin, label: 'Location', value: car.value.state },
+])
 </script>
 
 <template>
@@ -47,63 +70,77 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
       This listing is not available. It may have been sold or removed.
     </EmptyState>
 
-    <div v-else class="detail-layout">
-      <p v-if="isSold" class="notice detail-layout__full">This car is marked as sold.</p>
-      <p v-else-if="hasExpired" class="notice detail-layout__full">
+    <template v-else>
+      <p v-if="isSold" class="notice listing-notice">This car is marked as sold.</p>
+      <p v-else-if="hasExpired" class="notice listing-notice">
         This listing has expired and is hidden from other visitors.
       </p>
 
-      <PhotoGallery :bucket="PHOTO_BUCKETS.cars" :photo-paths="car.photoPaths" :title="car.title">
-        <template #empty><CarListingCover :car="car" /></template>
-      </PhotoGallery>
+      <div class="listing-layout">
+        <PhotoGallery
+          class="listing-layout__gallery"
+          :bucket="PHOTO_BUCKETS.cars"
+          :photo-paths="car.photoPaths"
+          :title="car.title"
+        >
+          <template #empty><CarListingCover :car="car" /></template>
+        </PhotoGallery>
 
-      <div class="detail-stack">
-        <section class="glass-card panel">
-          <div class="title-row">
-            <div class="price price--large">{{ formatPrice(car.price) }}</div>
-            <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
-          </div>
-          <h1>{{ car.title }}</h1>
+        <aside class="listing-layout__aside">
+          <section class="glass-card panel price-card">
+            <div class="tag-row">
+              <BaseTag :tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'">
+                {{ SELLER_TYPES[car.sellerType] }}
+              </BaseTag>
+              <BaseTag tone="blue">{{ car.brand }}</BaseTag>
+              <BaseTag v-if="car.chassis" tone="amber">{{ car.chassis }}</BaseTag>
+            </div>
+            <div class="title-row">
+              <div class="price price--large">{{ formatPrice(car.price) }}</div>
+              <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
+            </div>
+            <h1>{{ car.title }}</h1>
+            <p class="price-card__meta">
+              <span><Gauge :size="14" /> {{ formatMileage(car.mileageKm) }}</span>
+              <span><MapPin :size="14" /> {{ car.state }}</span>
+              <span title="When it was listed">
+                <Clock :size="14" /> {{ formatTimeAgo(car.createdAt) }}
+              </span>
+            </p>
 
-          <dl class="spec-list">
-            <dt>Brand / model</dt>
-            <dd>{{ car.brand }} {{ car.model }}</dd>
-            <template v-if="car.chassis">
-              <dt>Chassis</dt>
-              <dd>{{ car.chassis }}</dd>
-            </template>
-            <dt>Year</dt>
-            <dd>{{ car.year }}</dd>
-            <dt>Mileage</dt>
-            <dd>{{ formatMileage(car.mileageKm) }}</dd>
-            <dt>Transmission</dt>
-            <dd>{{ transmissionLabel(car.transmission) }}</dd>
-            <dt>Location</dt>
-            <dd>{{ car.state }}</dd>
-          </dl>
+            <div v-if="isMine" class="price-card__owner">
+              <BaseButton :to="{ name: 'edit-car-listing', params: { id: car.id } }">
+                <Pencil :size="15" /> Edit listing
+              </BaseButton>
+              <BaseButton :to="{ name: 'my-car-listings' }" variant="ghost">
+                My car listings
+              </BaseButton>
+            </div>
+          </section>
+
+          <SellerContact
+            :name="car.sellerName"
+            :phone="car.contactPhone"
+            :item-title="car.title"
+            :label="SELLER_TYPES[car.sellerType]"
+            :label-tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'"
+          />
+          <ReportCarListingForm v-if="!isMine" :car-listing-id="car.id" />
+        </aside>
+
+        <SpecTiles class="listing-layout__facts" :items="facts" />
+
+        <section v-if="car.description" class="glass-card panel listing-layout__description">
+          <h2>Description</h2>
+          <p class="seller-text">{{ car.description }}</p>
         </section>
-
-        <SellerContact
-          :name="car.sellerName"
-          :phone="car.contactPhone"
-          :item-title="car.title"
-          :label="SELLER_TYPES[car.sellerType]"
-          :label-tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'"
-        />
-
-        <div v-if="isMine" class="button-row">
-          <BaseButton :to="{ name: 'edit-car-listing', params: { id: car.id } }" variant="ghost">
-            Edit listing
-          </BaseButton>
-          <BaseButton :to="{ name: 'my-car-listings' }" variant="ghost">My car listings</BaseButton>
-        </div>
-        <ReportCarListingForm v-else :car-listing-id="car.id" />
       </div>
-
-      <section v-if="car.description" class="glass-card panel detail-layout__full">
-        <h2>Description</h2>
-        <p class="seller-text">{{ car.description }}</p>
-      </section>
-    </div>
+    </template>
   </section>
 </template>
+
+<style scoped>
+.listing-notice {
+  margin-bottom: var(--space-4);
+}
+</style>
