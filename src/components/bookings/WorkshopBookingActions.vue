@@ -1,14 +1,15 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
-import BaseSelect from '@/components/common/BaseSelect.vue'
-import { TIME_SLOTS } from '@/constants/bookings'
-import { todayIsoDate } from '@/utils/dates'
+import TimeSlotPicker from '@/components/bookings/TimeSlotPicker.vue'
+import { fetchWorkshopTakenTimes } from '@/services/bookingService'
+import { reportError } from '@/services/errorReportService'
+import { addDays, todayIsoDate } from '@/utils/dates'
 
 // The buttons a workshop sees on a booking. It does not talk to the database itself:
 // it announces what the workshop chose, and the page does the saving.
-defineProps({
+const props = defineProps({
   booking: { type: Object, required: true },
   busy: { type: Boolean, default: false },
 })
@@ -17,12 +18,23 @@ const emit = defineEmits(['confirm', 'decline', 'propose', 'complete'])
 
 const note = ref('')
 const showProposal = ref(false)
-const proposedDate = ref('')
-const proposedSlot = ref('morning')
 const today = todayIsoDate()
+const proposedDate = ref(addDays(today, 1))
+const proposedTime = ref('')
+const takenTimes = ref([])
+
+// The workshop sees which of its own slots are already taken on the day it suggests.
+watch([showProposal, proposedDate], async ([shown, day]) => {
+  if (!shown || !day) return
+  try {
+    takenTimes.value = await fetchWorkshopTakenTimes(props.booking.workshopId, day)
+  } catch (err) {
+    reportError(err, 'WorkshopBookingActions: load taken times')
+  }
+})
 
 function submitProposal() {
-  emit('propose', { date: proposedDate.value, slot: proposedSlot.value, note: note.value.trim() })
+  emit('propose', { date: proposedDate.value, time: proposedTime.value, note: note.value.trim() })
 }
 </script>
 
@@ -48,12 +60,7 @@ function submitProposal() {
 
     <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
       <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
-      <BaseSelect
-        v-model="proposedSlot"
-        label="Proposed time of day"
-        :options="TIME_SLOTS"
-        :allow-empty="false"
-      />
+      <TimeSlotPicker v-model="proposedTime" :date="proposedDate" :taken="takenTimes" required />
       <BaseButton type="submit" :loading="busy">Send new time</BaseButton>
     </form>
   </div>
@@ -83,7 +90,6 @@ label {
 .actions__proposal {
   flex: 1 1 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 </style>

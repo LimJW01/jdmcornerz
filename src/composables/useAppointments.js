@@ -29,7 +29,9 @@ const serviceVisits = ref([])
 const loading = ref(false)
 let isWatching = false
 
-const byDate = (a, b) => a.preferredDate.localeCompare(b.preferredDate)
+// Soonest first: by day, then by time.
+const byDate = (a, b) =>
+  `${a.preferredDate} ${a.preferredTime}`.localeCompare(`${b.preferredDate} ${b.preferredTime}`)
 
 async function load(userId) {
   loading.value = true

@@ -1,9 +1,11 @@
 // Shared labels for bookings, so every page describes them the same way.
 
-export const TIME_SLOTS = [
-  { value: 'morning', label: 'Morning' },
-  { value: 'afternoon', label: 'Afternoon' },
-  { value: 'evening', label: 'Evening' },
+// The times a workshop booking can start, grouped for the time slot picker. 1 pm is lunch.
+// The database stores the exact time (bookings.preferred_time).
+export const WORKSHOP_TIME_SLOTS = [
+  { group: 'Morning', times: ['09:00', '10:00', '11:00', '12:00'] },
+  { group: 'Afternoon', times: ['14:00', '15:00', '16:00', '17:00'] },
+  { group: 'Evening', times: ['18:00'] },
 ]
 
 // "tone" decides the badge colour: success (green), warning (yellow), danger (red), muted (grey).
@@ -14,10 +16,6 @@ export const BOOKING_STATUS = {
   declined: { label: 'Declined', tone: 'danger' },
   cancelled: { label: 'Cancelled', tone: 'muted' },
   completed: { label: 'Completed', tone: 'success' },
-}
-
-export function slotLabel(value) {
-  return TIME_SLOTS.find((slot) => slot.value === value)?.label ?? value
 }
 
 // A customer can cancel a booking until the workshop has declined it or the service is done.

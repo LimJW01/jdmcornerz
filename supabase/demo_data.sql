@@ -42,8 +42,8 @@ insert into review_samples values
   ('Old School Honda JB','Wei Jie',       'Honda Civic EK9',       'VTEC not engaging.',                                12, 3, 'Fixed in the end, but took a week longer than promised.');
 
 with finished as (
-  insert into public.bookings (workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_slot, status)
-  select w.id, s.customer_name, '+60 12-000 0000', s.car_name, s.problem, current_date - s.days_ago, 'morning', 'completed'
+  insert into public.bookings (workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_time, status)
+  select w.id, s.customer_name, '+60 12-000 0000', s.car_name, s.problem, current_date - s.days_ago, time '09:00', 'completed'
   from review_samples s
   join public.workshops w on w.name = s.workshop
   returning id, problem
@@ -56,12 +56,12 @@ join review_samples s on s.problem = f.problem;
 
 
 -- ---------- Your bookings, one in each state you can act on ----------
-insert into public.bookings (workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_slot, status, proposed_date, proposed_slot, workshop_note)
-select w.id, coalesce(nullif(p.display_name, ''), 'JDM Cornerz'), '+60 12-000 0000', b.car_name, b.problem, current_date + b.in_days, b.slot, b.status, b.proposed_date, b.proposed_slot, b.note
+insert into public.bookings (workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_time, status, proposed_date, proposed_time, workshop_note)
+select w.id, coalesce(nullif(p.display_name, ''), 'JDM Cornerz'), '+60 12-000 0000', b.car_name, b.problem, current_date + b.in_days, b.slot::time, b.status, b.proposed_date, b.proposed_slot::time, b.note
 from (values
-  ('Gearbox Lab Klang',   'Honda Integra DC2', 'Clutch slipping above 6,000 rpm.',            5,  'morning',   'pending',     null::date,        null,        null),
-  ('Wire & ECU Penang',   'Nissan Silvia S15', 'Install a standalone ECU and base map.',      8,  'afternoon', 'rescheduled', current_date + 12, 'morning',   'Our dyno is booked that day. Can you come on this date instead?'),
-  ('Coastline Motorsport','Subaru WRX STI',    'Full service and check the transfer case.',   3,  'morning',   'confirmed',   null,              null,        'See you then. Please bring the car before 10am.')
+  ('Gearbox Lab Klang',   'Honda Integra DC2', 'Clutch slipping above 6,000 rpm.',            5,  '10:00',     'pending',     null::date,        null,        null),
+  ('Wire & ECU Penang',   'Nissan Silvia S15', 'Install a standalone ECU and base map.',      8,  '15:00',     'rescheduled', current_date + 12, '11:00',   'Our dyno is booked that day. Can you come on this date instead?'),
+  ('Coastline Motorsport','Subaru WRX STI',    'Full service and check the transfer case.',   3,  '09:00',     'confirmed',   null,              null,        'See you then. Please bring the car before 10am.')
 ) as b(workshop, car_name, problem, in_days, slot, status, proposed_date, proposed_slot, note)
 join public.workshops w on w.name = b.workshop
 left join public.profiles p on p.id = auth.uid();

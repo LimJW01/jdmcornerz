@@ -5,9 +5,10 @@ import { ArrowRight, CalendarCheck, CalendarX } from 'lucide-vue-next'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useAppointments } from '@/composables/useAppointments'
 import { useDropdown } from '@/composables/useDropdown'
-import { BOOKING_STATUS, slotLabel } from '@/constants/bookings'
+import { BOOKING_STATUS } from '@/constants/bookings'
 import { SERVICE_APPOINTMENT_STATUS } from '@/constants/carServices'
 import { RENTAL_BOOKING_STATUS } from '@/constants/rentals'
+import { formatTimeOfDay } from '@/utils/format'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
 // through the menu. Mechanics see the requests sent to their workshop, owners the rental requests
@@ -55,13 +56,13 @@ function dayParts(value) {
 function serviceRow(booking, title, to) {
   const rescheduled = booking.status === 'rescheduled'
   const date = rescheduled ? booking.proposedDate : booking.preferredDate
-  const slot = rescheduled ? booking.proposedSlot : booking.preferredSlot
+  const time = rescheduled ? booking.proposedTime : booking.preferredTime
   return {
     id: booking.id,
     to,
     date,
     title,
-    details: `${booking.carName} · ${dayParts(date).weekday}, ${slotLabel(slot).toLowerCase()}`,
+    details: `${booking.carName} · ${dayParts(date).weekday}, ${formatTimeOfDay(time)}`,
     status: BOOKING_STATUS[booking.status],
   }
 }

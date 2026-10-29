@@ -1,21 +1,20 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { CalendarClock, CarFront, UserRound } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
-import BaseSelect from '@/components/common/BaseSelect.vue'
 import FormProgress from '@/components/common/FormProgress.vue'
 import FormSection from '@/components/common/FormSection.vue'
+import TimeSlotPicker from '@/components/bookings/TimeSlotPicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
-import { TIME_SLOTS } from '@/constants/bookings'
 import { showToast } from '@/composables/useToast'
-import { createBooking } from '@/services/bookingService'
+import { createBooking, fetchWorkshopTakenTimes } from '@/services/bookingService'
 import { reportError } from '@/services/errorReportService'
-import { todayIsoDate } from '@/utils/dates'
+import { addDays, todayIsoDate } from '@/utils/dates'
 
 const props = defineProps({
   workshop: { type: Object, required: true },
@@ -29,8 +28,33 @@ const today = todayIsoDate()
 
 const carName = ref('')
 const problem = ref('')
-const preferredDate = ref('')
-const preferredSlot = ref('morning')
+const preferredDate = ref(addDays(today, 1))
+const preferredTime = ref('')
+
+// The slots already taken on the chosen day, loaded whenever the day changes.
+const takenTimes = ref([])
+const loadingTimes = ref(false)
+
+watch(
+  preferredDate,
+  async (day) => {
+    if (!day) return
+    loadingTimes.value = true
+    try {
+      takenTimes.value = await fetchWorkshopTakenTimes(props.workshop.id, day)
+      if (takenTimes.value.includes(preferredTime.value)) preferredTime.value = ''
+    } catch (err) {
+      reportError(err, 'BookingForm: load taken times')
+      takenTimes.value = []
+    } finally {
+      loadingTimes.value = false
+    }
+  },
+  { immediate: true },
+)
+
+// The database explains its refusals in plain words (e.g. "just taken"), with code P0001.
+const READABLE_ERROR_CODE = 'P0001'
 const customerName = ref(displayName.value)
 const contactPhone = ref(phone.value) // your saved number, see Account settings
 
@@ -54,13 +78,20 @@ async function handleSubmit() {
       carName: carName.value.trim(),
       problem: problem.value.trim(),
       preferredDate: preferredDate.value,
-      preferredSlot: preferredSlot.value,
+      preferredTime: preferredTime.value,
     })
     showToast('Request sent. The workshop will confirm or suggest another time.')
     router.push({ name: 'my-bookings' })
   } catch (err) {
-    reportError(err, 'BookingForm: handleSubmit')
-    errorMessage.value = 'Could not send your request. Please try again.'
+    if (err.code === READABLE_ERROR_CODE) {
+      // e.g. someone took the slot a moment ago: show it, and refresh the slots.
+      errorMessage.value = `${err.message}.`
+      takenTimes.value = await fetchWorkshopTakenTimes(props.workshop.id, preferredDate.value)
+      preferredTime.value = ''
+    } else {
+      reportError(err, 'BookingForm: handleSubmit')
+      errorMessage.value = 'Could not send your request. Please try again.'
+    }
   } finally {
     submitting.value = false
   }
@@ -118,23 +149,22 @@ async function handleSubmit() {
     <FormSection
       :step="2"
       title="When"
-      hint="The workshop confirms the exact time"
+      hint="Pick a free slot; the workshop confirms it"
       :icon="CalendarClock"
     >
-      <div class="form-row">
-        <label>
-          Preferred date
-          <BaseDatePicker v-model="preferredDate" required :min="today" />
-        </label>
-        <label>
-          Time of day
-          <BaseSelect
-            v-model="preferredSlot"
-            label="Time of day"
-            :options="TIME_SLOTS"
-            :allow-empty="false"
-          />
-        </label>
+      <label>
+        Preferred date
+        <BaseDatePicker v-model="preferredDate" required :min="today" />
+      </label>
+      <div class="form-stack">
+        <span class="form-label">Time slot</span>
+        <TimeSlotPicker
+          v-model="preferredTime"
+          :date="preferredDate"
+          :taken="takenTimes"
+          :loading="loadingTimes"
+          required
+        />
       </div>
     </FormSection>
 

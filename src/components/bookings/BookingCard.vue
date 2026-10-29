@@ -2,8 +2,8 @@
 import { Clock, MapPin, MessageSquare, Phone } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
-import { BOOKING_STATUS, slotLabel } from '@/constants/bookings'
-import { formatDate } from '@/utils/format'
+import { BOOKING_STATUS } from '@/constants/bookings'
+import { formatDate, formatTimeOfDay } from '@/utils/format'
 
 // Shows one booking. The page decides which buttons to show by filling the "actions" slot.
 //   audience="customer": the title is the workshop's name
@@ -37,14 +37,16 @@ defineProps({
       <dt>Car</dt>
       <dd>{{ booking.carName }}</dd>
       <dt>When</dt>
-      <dd>{{ formatDate(booking.preferredDate) }}, {{ slotLabel(booking.preferredSlot) }}</dd>
+      <dd>{{ formatDate(booking.preferredDate) }}, {{ formatTimeOfDay(booking.preferredTime) }}</dd>
       <dt>Problem</dt>
       <dd>{{ booking.problem }}</dd>
     </dl>
 
     <p v-if="booking.status === 'rescheduled'" class="booking-proposal">
       <Clock :size="15" /> Workshop suggests:
-      <strong>{{ formatDate(booking.proposedDate) }}, {{ slotLabel(booking.proposedSlot) }}</strong>
+      <strong
+        >{{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}</strong
+      >
     </p>
     <p v-if="booking.workshopNote" class="booking-note">
       <MessageSquare :size="15" /> Workshop note: {{ booking.workshopNote }}

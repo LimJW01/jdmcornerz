@@ -2,8 +2,11 @@ import { supabase } from '@/lib/supabase'
 
 // "workshops(...)" also fetches the name of the workshop each booking belongs to.
 const BOOKING_COLUMNS =
-  'id, workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_slot, ' +
-  'status, proposed_date, proposed_slot, workshop_note, created_at, workshops(name, area, state)'
+  'id, workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_time, ' +
+  'status, proposed_date, proposed_time, workshop_note, created_at, workshops(name, area, state)'
+
+// The database gives times as "10:00:00"; the site uses "10:00".
+const toShortTime = (time) => (time ? time.slice(0, 5) : null)
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toBooking(row) {
@@ -16,10 +19,10 @@ function toBooking(row) {
     carName: row.car_name,
     problem: row.problem,
     preferredDate: row.preferred_date,
-    preferredSlot: row.preferred_slot,
+    preferredTime: toShortTime(row.preferred_time),
     status: row.status,
     proposedDate: row.proposed_date,
-    proposedSlot: row.proposed_slot,
+    proposedTime: toShortTime(row.proposed_time),
     workshopNote: row.workshop_note,
     createdAt: row.created_at,
   }
@@ -49,6 +52,17 @@ export async function fetchWorkshopBookings(workshopId) {
   return data.map(toBooking)
 }
 
+// The time slots already taken at a workshop on one day, e.g. ["10:00", "15:00"]
+// (without saying who has them).
+export async function fetchWorkshopTakenTimes(workshopId, day) {
+  const { data, error } = await supabase.rpc('workshop_taken_times', {
+    workshop_id: workshopId,
+    day,
+  })
+  if (error) throw error
+  return data.map(toShortTime)
+}
+
 // ---------- Creating ----------
 
 export async function createBooking(booking) {
@@ -59,7 +73,7 @@ export async function createBooking(booking) {
     car_name: booking.carName,
     problem: booking.problem,
     preferred_date: booking.preferredDate,
-    preferred_slot: booking.preferredSlot,
+    preferred_time: booking.preferredTime,
   })
   if (error) throw error
 }
@@ -89,11 +103,11 @@ export const confirmBooking = (id, note) =>
 export const declineBooking = (id, note) =>
   updateBooking(id, { status: 'declined', ...withNote(note) })
 
-export const proposeNewTime = (id, { date, slot, note }) =>
+export const proposeNewTime = (id, { date, time, note }) =>
   updateBooking(id, {
     status: 'rescheduled',
     proposed_date: date,
-    proposed_slot: slot,
+    proposed_time: time,
     ...withNote(note),
   })
 
@@ -106,7 +120,7 @@ export const acceptProposedTime = (booking) =>
   updateBooking(booking.id, {
     status: 'confirmed',
     preferred_date: booking.proposedDate,
-    preferred_slot: booking.proposedSlot,
+    preferred_time: booking.proposedTime,
     proposed_date: null,
-    proposed_slot: null,
+    proposed_time: null,
   })
