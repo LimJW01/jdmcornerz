@@ -4,8 +4,11 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, CircleCheck, TriangleAlert, Users } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { meetTypeLabel } from '@/constants/meets'
 import {
   deleteCarMeet,
@@ -33,36 +36,42 @@ const isGoing = computed(() => myMeetIds.value.includes(meet.value?.id))
 const isOrganiser = computed(() => !!meet.value && meet.value.userId === user.value?.id)
 
 const busy = ref(false)
-const actionError = ref('')
 
 async function toggleGoing() {
-  actionError.value = ''
   busy.value = true
   try {
     if (isGoing.value) {
       await leaveCarMeet(meet.value.id, user.value.id)
+      showToast('You are no longer going')
     } else {
       await joinCarMeet(meet.value.id)
+      showToast('See you there!')
     }
     // reload both, so the count and the button always match the database
     meet.value = await fetchCarMeetById(meet.value.id)
     myMeetIds.value = await fetchMyCarMeetIds(user.value.id)
   } catch (err) {
     console.error(err)
-    actionError.value = 'That did not work. Please refresh the page and try again.'
+    showToast('That did not work. Please refresh the page and try again.', 'error')
   } finally {
     busy.value = false
   }
 }
 
 async function handleDelete() {
-  if (!confirm(`Delete "${meet.value.title}"? This cannot be undone.`)) return
+  const confirmed = await askConfirm({
+    title: `Delete ${meet.value.title}?`,
+    message: 'Everyone who said they are going will no longer see it. This cannot be undone.',
+    confirmLabel: 'Delete meet',
+  })
+  if (!confirmed) return
   try {
     await deleteCarMeet(meet.value.id)
+    showToast('Meet deleted')
     router.push({ name: 'car-meets' })
   } catch (err) {
     console.error(err)
-    actionError.value = 'Could not delete this meet. Please try again.'
+    showToast('Could not delete this meet. Please try again.', 'error')
   }
 }
 </script>
@@ -73,7 +82,7 @@ async function handleDelete() {
       <ArrowLeft :size="16" /> All meets
     </RouterLink>
 
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this meet. Please try again later.
     </EmptyState>
@@ -105,7 +114,6 @@ async function handleDelete() {
           </BaseButton>
         </div>
       </div>
-      <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
       <div class="detail-layout car-meet-detail">
         <section class="glass-card panel">

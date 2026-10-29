@@ -1,10 +1,11 @@
 <script setup>
-import { useRoute } from 'vue-router'
-import { CalendarDays, CircleCheck, TriangleAlert } from 'lucide-vue-next'
+import { CalendarDays, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { useRowAction } from '@/composables/useRowAction'
 import { CANCELLABLE_STATUSES } from '@/constants/bookings'
@@ -13,7 +14,6 @@ import { acceptProposedTime, cancelBooking, fetchMyBookings } from '@/services/b
 import { fetchMyReviews } from '@/services/reviewService'
 import { replaceById } from '@/utils/collections'
 
-const route = useRoute()
 const { user } = useAuth()
 
 const { data: bookings, loading, error } = useAsyncData(() => fetchMyBookings(user.value.id))
@@ -28,20 +28,23 @@ function handleReviewed(review) {
   reviews.value.push(review)
 }
 
-const justBooked = route.query.booked === '1'
-
 // Each action returns the updated booking, which then replaces the old one in the list.
-const { busyId, actionError, run } = useRowAction((updated) => {
+const { busyId, run } = useRowAction((updated) => {
   bookings.value = replaceById(bookings.value, updated)
 })
 
-function handleCancel(booking) {
-  if (!confirm('Cancel this booking?')) return
-  run(booking, () => cancelBooking(booking.id))
+async function handleCancel(booking) {
+  const confirmed = await askConfirm({
+    title: 'Cancel this booking?',
+    message: `${booking.workshop.name} will be told you are not coming.`,
+    confirmLabel: 'Cancel booking',
+  })
+  if (!confirmed) return
+  run(booking, () => cancelBooking(booking.id), 'Booking cancelled')
 }
 
 function handleAccept(booking) {
-  run(booking, () => acceptProposedTime(booking))
+  run(booking, () => acceptProposedTime(booking), 'New time accepted')
 }
 </script>
 
@@ -50,12 +53,7 @@ function handleAccept(booking) {
     <h1>My bookings</h1>
     <p class="page-subtitle">Your service appointment requests and their status.</p>
 
-    <p v-if="justBooked" class="form-message form-message--success">
-      <CircleCheck :size="15" /> Request sent. The workshop will confirm or suggest another time.
-    </p>
-    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
-
-    <EmptyState v-if="loading" loading>Loading your bookings...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your bookings. Please try again later.
     </EmptyState>

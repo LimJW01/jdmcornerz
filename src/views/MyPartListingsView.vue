@@ -2,8 +2,10 @@
 import { Cog, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PartListingCard from '@/components/parts/PartListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { useRowAction } from '@/composables/useRowAction'
 import {
@@ -18,13 +20,18 @@ const { user } = useAuth()
 const { data: parts, loading, error } = useAsyncData(() => fetchMyPartListings(user.value.id))
 
 // After each action, reload the list so the page shows the new state.
-const { busyId, actionError, run } = useRowAction(async () => {
+const { busyId, run } = useRowAction(async () => {
   parts.value = await fetchMyPartListings(user.value.id)
 })
 
-function handleDelete(part) {
-  if (!confirm(`Delete "${part.title}"? This cannot be undone.`)) return
-  run(part, () => deletePartListing(part))
+async function handleDelete(part) {
+  const confirmed = await askConfirm({
+    title: `Delete ${part.title}?`,
+    message: 'The listing and its photos are removed. This cannot be undone.',
+    confirmLabel: 'Delete',
+  })
+  if (!confirmed) return
+  run(part, () => deletePartListing(part), 'Part listing deleted')
 }
 </script>
 
@@ -39,9 +46,8 @@ function handleDelete(part) {
         >Sell another part</BaseButton
       >
     </div>
-    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
-    <EmptyState v-if="loading" loading>Loading your parts...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your parts. Please try again later.
     </EmptyState>
@@ -55,7 +61,7 @@ function handleDelete(part) {
             v-if="part.status === 'active'"
             variant="ghost"
             :disabled="busyId === part.id"
-            @click="run(part, () => setPartListingStatus(part.id, 'sold'))"
+            @click="run(part, () => setPartListingStatus(part.id, 'sold'), 'Marked as sold')"
           >
             Mark as sold
           </BaseButton>
@@ -63,7 +69,7 @@ function handleDelete(part) {
             v-else
             variant="ghost"
             :disabled="busyId === part.id"
-            @click="run(part, () => setPartListingStatus(part.id, 'active'))"
+            @click="run(part, () => setPartListingStatus(part.id, 'active'), 'Listed again')"
           >
             Relist
           </BaseButton>

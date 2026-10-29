@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
+import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
 import { todayIsoDate } from '@/utils/dates'
 
 // The form for adding one service or modification to a car's log.
@@ -19,8 +20,8 @@ const today = todayIsoDate()
 const EMPTY_FORM = {
   serviceDate: today,
   description: '',
-  mileageKm: '',
-  cost: '',
+  mileageKm: null,
+  cost: null,
   workshopName: '',
 }
 const form = reactive({ ...EMPTY_FORM })
@@ -34,9 +35,8 @@ function handleSubmit() {
     serviceDate: form.serviceDate,
     description: form.description.trim(),
     workshopName: form.workshopName.trim(),
-    // optional numbers: empty means "not given"
-    mileageKm: form.mileageKm === '' ? null : Number(form.mileageKm),
-    cost: form.cost === '' ? null : Number(form.cost),
+    mileageKm: form.mileageKm, // null when not given
+    cost: form.cost,
   })
 }
 
@@ -51,12 +51,12 @@ defineExpose({ reset })
         <BaseDatePicker v-model="form.serviceDate" required :max="today" />
       </label>
       <label>
-        Mileage (km, optional)
-        <input v-model="form.mileageKm" type="number" min="0" max="2000000" />
+        Mileage (optional)
+        <BaseNumberInput v-model="form.mileageKm" :max="2000000" suffix="km" />
       </label>
       <label>
-        Cost (RM, optional)
-        <input v-model="form.cost" type="number" min="0" max="10000000" />
+        Cost (optional)
+        <BaseNumberInput v-model="form.cost" :max="10000000" prefix="RM" />
       </label>
     </div>
     <div class="form-row">

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CarMeetForm from '@/components/meets/CarMeetForm.vue'
+import { showToast } from '@/composables/useToast'
 import { createCarMeet } from '@/services/carMeetService'
 
 // The "Post a meet" page.
@@ -16,6 +17,7 @@ async function handleSubmit(fields) {
   busy.value = true
   try {
     const id = await createCarMeet(fields)
+    showToast('Meet posted. Share it with your friends!')
     router.push({ name: 'car-meet-detail', params: { id } })
   } catch (err) {
     console.error(err)

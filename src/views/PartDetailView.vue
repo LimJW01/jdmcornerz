@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { ArrowLeft, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -33,7 +34,7 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
       <ArrowLeft :size="16" /> All parts
     </RouterLink>
 
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this part. Please try again later.
     </EmptyState>

@@ -2,8 +2,10 @@
 import { computed, ref } from 'vue'
 import { CarFront, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarListingCard from '@/components/cars/CarListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { SELLER_TYPES } from '@/constants/cars'
@@ -18,7 +20,7 @@ const searchText = ref('')
 const selectedBrand = ref('')
 const selectedState = ref('')
 const selectedSeller = ref('')
-const maxPrice = ref('')
+const maxPrice = ref(null)
 
 const brandOptions = computed(() => uniqueSorted(cars.value.map((l) => l.brand)))
 const stateOptions = computed(() => uniqueSorted(cars.value.map((l) => l.state)))
@@ -26,13 +28,12 @@ const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ va
 
 const filteredCars = computed(() => {
   const query = searchText.value.toLowerCase().trim()
-  const priceLimit = Number(maxPrice.value)
   return cars.value.filter(
     (l) =>
       (!selectedBrand.value || l.brand === selectedBrand.value) &&
       (!selectedState.value || l.state === selectedState.value) &&
       (!selectedSeller.value || l.sellerType === selectedSeller.value) &&
-      (!priceLimit || l.price <= priceLimit) &&
+      (!maxPrice.value || l.price <= maxPrice.value) &&
       (!query || `${l.title} ${l.model} ${l.chassis}`.toLowerCase().includes(query)),
   )
 })
@@ -53,10 +54,10 @@ const filteredCars = computed(() => {
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
       <BaseSelect v-model="selectedSeller" label="All sellers" :options="sellerOptions" />
-      <input v-model="maxPrice" type="number" min="0" placeholder="Max price (RM)" />
+      <BaseNumberInput v-model="maxPrice" prefix="RM" placeholder="Max price" />
     </div>
 
-    <EmptyState v-if="loading" loading>Loading cars...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the cars. Please try again later.
     </EmptyState>

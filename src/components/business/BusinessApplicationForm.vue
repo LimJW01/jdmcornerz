@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseCheckboxGroup from '@/components/common/BaseCheckboxGroup.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/constants/business'
@@ -84,14 +85,7 @@ function handleSubmit() {
       </label>
       <label>
         Business phone number
-        <input
-          v-model="form.contactPhone"
-          type="tel"
-          required
-          minlength="7"
-          maxlength="20"
-          placeholder="e.g. 03-1234 5678"
-        />
+        <BasePhoneInput v-model="form.contactPhone" required />
       </label>
     </div>
 

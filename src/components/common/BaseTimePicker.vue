@@ -129,12 +129,11 @@ function handleKeydown(event) {
     <!-- Invisible field so a "required" time takes part in the form's normal checks. -->
     <input
       v-if="required"
-      class="picker__validator"
+      class="validator-input"
       tabindex="-1"
       aria-hidden="true"
       :value="selected"
       required
-      @invalid="trigger?.focus()"
     />
 
     <Teleport to="body">

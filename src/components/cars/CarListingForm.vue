@@ -1,12 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import PhotoPicker from '@/components/common/PhotoPicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { CAR_BRANDS, MALAYSIAN_STATES, TRANSMISSIONS } from '@/constants/cars'
 
-// The form for posting a car (and for editing one: pass the existing `listing`).
+// The form for posting a car (and for editing one: pass the existing `car`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
 const props = defineProps({
   car: { type: Object, default: null },
@@ -17,7 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['submit'])
 
 const { displayName } = useAuth()
-const isEdit = computed(() => props.listing !== null)
+const isEdit = computed(() => props.car !== null)
 
 const submitLabel = computed(() => {
   if (props.busy) return 'Saving...'
@@ -29,9 +31,9 @@ const form = reactive({
   brand: props.car?.brand ?? '',
   model: props.car?.model ?? '',
   chassis: props.car?.chassis ?? '',
-  year: props.car?.year ?? '',
-  mileageKm: props.car?.mileageKm ?? '',
-  price: props.car?.price ?? '',
+  year: props.car?.year ?? null,
+  mileageKm: props.car?.mileageKm ?? null,
+  price: props.car?.price ?? null,
   transmission: props.car?.transmission ?? '',
   state: props.car?.state ?? '',
   description: props.car?.description ?? '',
@@ -41,15 +43,9 @@ const form = reactive({
 
 // Photos can only be chosen when posting a new car.
 const photos = ref([])
-const photoError = ref('')
 
 // ---------- Sending ----------
 function handleSubmit() {
-  photoError.value = ''
-  if (!isEdit.value && photos.value.length === 0) {
-    photoError.value = 'Please add at least one photo.'
-    return
-  }
   emit('submit', {
     fields: {
       ...form,
@@ -59,9 +55,6 @@ function handleSubmit() {
       description: form.description.trim(),
       sellerName: form.sellerName.trim(),
       contactPhone: form.contactPhone.trim(),
-      year: Number(form.year),
-      mileageKm: Number(form.mileageKm),
-      price: Number(form.price),
     },
     files: photos.value,
   })
@@ -106,15 +99,21 @@ function handleSubmit() {
     <div class="form-row">
       <label>
         Year
-        <input v-model="form.year" type="number" required min="1950" max="2100" />
+        <BaseNumberInput
+          v-model="form.year"
+          required
+          :min="1950"
+          :max="2100"
+          :group-digits="false"
+        />
       </label>
       <label>
-        Mileage (km)
-        <input v-model="form.mileageKm" type="number" required min="0" max="2000000" />
+        Mileage
+        <BaseNumberInput v-model="form.mileageKm" required :max="2000000" suffix="km" />
       </label>
       <label>
-        Price (RM)
-        <input v-model="form.price" type="number" required min="1" max="100000000" />
+        Price
+        <BaseNumberInput v-model="form.price" required :min="1" :max="100000000" prefix="RM" />
       </label>
     </div>
 
@@ -158,21 +157,11 @@ function handleSubmit() {
       </label>
       <label>
         Phone number (shown to everyone)
-        <input
-          v-model="form.contactPhone"
-          type="tel"
-          required
-          minlength="7"
-          maxlength="20"
-          placeholder="e.g. 012-345 6789"
-        />
+        <BasePhoneInput v-model="form.contactPhone" required />
       </label>
     </div>
 
-    <template v-if="!isEdit">
-      <PhotoPicker v-model="photos" />
-      <p v-if="photoError" class="form-message form-message--error">{{ photoError }}</p>
-    </template>
+    <PhotoPicker v-if="!isEdit" v-model="photos" required />
     <p v-else class="form-hint">Photos cannot be changed after posting (coming later).</p>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>

@@ -15,6 +15,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import RatingSummary from '@/components/reviews/RatingSummary.vue'
 import ReviewList from '@/components/reviews/ReviewList.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
@@ -55,7 +56,7 @@ const HOW_IT_WORKS = [
       <ArrowLeft :size="16" /> All workshops
     </RouterLink>
 
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this workshop. Please try again later.
     </EmptyState>

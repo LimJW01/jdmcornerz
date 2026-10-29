@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CarListingForm from '@/components/cars/CarListingForm.vue'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { createCarListing } from '@/services/carListingService'
 
 // The "Sell your car" page.
@@ -18,6 +19,7 @@ async function handleSubmit({ fields, files }) {
   busy.value = true
   try {
     const id = await createCarListing(user.value.id, fields, files)
+    showToast('Your car is now listed')
     router.push({ name: 'car-detail', params: { id } })
   } catch (err) {
     console.error(err)

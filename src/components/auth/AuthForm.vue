@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import { showToast } from '@/composables/useToast'
 import { signIn, signUp } from '@/services/authService'
 
 // One form used for both pages: mode="login" or mode="signup".
@@ -75,6 +76,7 @@ async function handleSubmit() {
     } else {
       await signIn({ email: email.value.trim(), password: password.value })
     }
+    showToast(isSignUp.value ? 'Welcome to JDM Cornerz!' : 'Welcome back!')
     router.push(getRedirectPath())
   } catch (err) {
     errorMessage.value = friendlyError(err.message)
@@ -88,7 +90,7 @@ async function handleSubmit() {
   <form class="auth-form" @submit.prevent="handleSubmit">
     <label v-if="isSignUp" class="auth-form__field">
       <span>Your name</span>
-      <span class="auth-form__input">
+      <span class="input-shell">
         <UserRound :size="17" />
         <input
           v-model="displayName"
@@ -103,7 +105,7 @@ async function handleSubmit() {
 
     <label class="auth-form__field">
       <span>Email</span>
-      <span class="auth-form__input">
+      <span class="input-shell">
         <Mail :size="17" />
         <input
           v-model="email"
@@ -117,7 +119,7 @@ async function handleSubmit() {
 
     <label class="auth-form__field">
       <span>Password</span>
-      <span class="auth-form__input">
+      <span class="input-shell">
         <Lock :size="17" />
         <input
           v-model="password"
@@ -140,7 +142,7 @@ async function handleSubmit() {
     </label>
 
     <!-- PDPA: people must agree to how we use their data before we collect it -->
-    <label v-if="isSignUp" class="auth-form__agree">
+    <label v-if="isSignUp" class="checkbox-field">
       <input type="checkbox" required />
       <span>
         I agree to the
@@ -179,32 +181,8 @@ async function handleSubmit() {
   color: var(--color-text);
 }
 
-/* the icon sits inside the box, on the left */
-.auth-form__input {
-  position: relative;
-  display: block;
-  color: var(--color-text-muted);
-}
-
-.auth-form__input > svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.auth-form__input input {
-  padding-left: 38px;
-  padding-right: 40px;
-  font-weight: 400;
-}
-
 .auth-form__eye {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  margin-right: -6px;
   display: grid;
   place-items: center;
   width: 30px;
@@ -226,25 +204,6 @@ async function handleSubmit() {
   margin-top: var(--space-1);
   padding: 12px 16px;
   font-size: 15px;
-}
-
-/* the tick-box sits next to its sentence, not above it */
-.auth-form__agree {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.auth-form__agree input {
-  margin-top: 2px;
-  accent-color: var(--color-accent);
-}
-
-.auth-form__agree a {
-  color: var(--color-accent);
-  font-weight: 600;
 }
 
 .auth-form__note {

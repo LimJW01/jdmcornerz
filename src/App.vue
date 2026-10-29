@@ -1,11 +1,14 @@
 <script setup>
 import { RouterView } from 'vue-router'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import ToastList from '@/components/common/ToastList.vue'
 import AppBackdrop from '@/components/layout/AppBackdrop.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import PrototypeBanner from '@/components/layout/PrototypeBanner.vue'
 
-// The frame around every page: background scene, header, prototype notice, the page itself, footer.
+// The frame around every page: background scene, header, prototype notice, the page itself, footer,
+// plus the "Are you sure?" box and the slide-in messages that any page can open.
 </script>
 
 <template>
@@ -18,6 +21,8 @@ import PrototypeBanner from '@/components/layout/PrototypeBanner.vue'
     </main>
     <AppFooter />
   </div>
+  <ConfirmDialog />
+  <ToastList />
 </template>
 
 <style scoped>

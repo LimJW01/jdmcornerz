@@ -5,11 +5,14 @@ import { ArrowLeft, ClipboardList, Trash2, TriangleAlert } from 'lucide-vue-next
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ServiceRecordForm from '@/components/garage/ServiceRecordForm.vue'
 import ServiceRecordList from '@/components/garage/ServiceRecordList.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { askConfirm } from '@/composables/useConfirm'
 import { useRowAction } from '@/composables/useRowAction'
+import { showToast } from '@/composables/useToast'
 import { GARAGE_REMINDERS } from '@/constants/garage'
 import {
   createGarageServiceRecord,
@@ -49,10 +52,10 @@ watch(car, (loaded) => {
 })
 
 const savingDetails = ref(false)
-const detailsMessage = ref(null) // { tone: 'success' | 'error', text }
+const detailsError = ref('')
 
 async function saveDetails() {
-  detailsMessage.value = null
+  detailsError.value = ''
   savingDetails.value = true
   try {
     await updateGarageCar(carId, {
@@ -61,24 +64,29 @@ async function saveDetails() {
       note: details.note.trim(),
     })
     car.value = await fetchGarageCarById(carId)
-    detailsMessage.value = { tone: 'success', text: 'Saved.' }
+    showToast('Details saved')
   } catch (err) {
     console.error(err)
-    detailsMessage.value = { tone: 'error', text: 'Could not save. Please try again.' }
+    detailsError.value = 'Could not save. Please try again.'
   } finally {
     savingDetails.value = false
   }
 }
 
 async function handleRemoveCar() {
-  if (!confirm(`Remove "${car.value.name}" and its whole service log? This cannot be undone.`))
-    return
+  const confirmed = await askConfirm({
+    title: `Remove ${car.value.name}?`,
+    message: 'Its whole service log and reminders are removed too. This cannot be undone.',
+    confirmLabel: 'Remove car',
+  })
+  if (!confirmed) return
   try {
     await deleteGarageCar(carId)
+    showToast('Car removed from your garage')
     router.push({ name: 'garage' })
   } catch (err) {
     console.error(err)
-    detailsMessage.value = { tone: 'error', text: 'Could not remove the car. Please try again.' }
+    showToast('Could not remove the car. Please try again.', 'error')
   }
 }
 
@@ -94,6 +102,7 @@ async function addRecord(fields) {
     await createGarageServiceRecord(carId, fields)
     records.value = await fetchGarageServiceRecords(carId)
     recordForm.value.reset()
+    showToast('Added to the service log')
   } catch (err) {
     console.error(err)
     recordError.value = 'Could not add this record. Please check the details and try again.'
@@ -103,17 +112,18 @@ async function addRecord(fields) {
 }
 
 // After removing a record, reload the log.
-const {
-  busyId: busyRecordId,
-  actionError: removeError,
-  run: runRecordAction,
-} = useRowAction(async () => {
+const { busyId: busyRecordId, run: runRecordAction } = useRowAction(async () => {
   records.value = await fetchGarageServiceRecords(carId)
 })
 
-function removeRecord(record) {
-  if (!confirm(`Remove "${record.description}" from the log?`)) return
-  runRecordAction(record, () => deleteGarageServiceRecord(record.id))
+async function removeRecord(record) {
+  const confirmed = await askConfirm({
+    title: 'Remove this record?',
+    message: `"${record.description}" will be removed from the service log.`,
+    confirmLabel: 'Remove',
+  })
+  if (!confirmed) return
+  runRecordAction(record, () => deleteGarageServiceRecord(record.id), 'Record removed')
 }
 </script>
 
@@ -123,7 +133,7 @@ function removeRecord(record) {
       <ArrowLeft :size="16" /> My garage
     </RouterLink>
 
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
@@ -163,13 +173,7 @@ function removeRecord(record) {
               <BaseDatePicker v-model="details[reminder.field]" label="Not set" />
             </label>
             <p class="form-hint">Clear a date to turn that reminder off.</p>
-            <p
-              v-if="detailsMessage"
-              class="form-message"
-              :class="`form-message--${detailsMessage.tone}`"
-            >
-              {{ detailsMessage.text }}
-            </p>
+            <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>
             <BaseButton type="submit" :disabled="savingDetails">
               {{ savingDetails ? 'Saving...' : 'Save details' }}
             </BaseButton>
@@ -181,7 +185,6 @@ function removeRecord(record) {
           <h2 class="section-title">Service log</h2>
           <ServiceRecordForm ref="recordForm" :busy="addingRecord" @submit="addRecord" />
           <p v-if="recordError" class="form-message form-message--error">{{ recordError }}</p>
-          <p v-if="removeError" class="form-message form-message--error">{{ removeError }}</p>
 
           <ServiceRecordList
             v-if="records.length"

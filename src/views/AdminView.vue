@@ -4,6 +4,8 @@ import { Flag, Store, TriangleAlert } from 'lucide-vue-next'
 import BusinessApplicationCard from '@/components/admin/BusinessApplicationCard.vue'
 import CarListingReportCard from '@/components/admin/CarListingReportCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import { askConfirm } from '@/composables/useConfirm'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useRowAction } from '@/composables/useRowAction'
 import {
@@ -39,35 +41,51 @@ const decidedApplications = computed(() =>
 )
 
 // After each action, reload that list so the page shows the new state.
-const {
-  busyId: busyApplicationId,
-  actionError: applicationError,
-  run: runApplicationAction,
-} = useRowAction(async () => {
+const { busyId: busyApplicationId, run: runApplicationAction } = useRowAction(async () => {
   applications.value = await fetchBusinessApplications()
 })
 
-const {
-  busyId: busyReportId,
-  actionError: reportError,
-  run: runReportAction,
-} = useRowAction(async () => {
+const { busyId: busyReportId, run: runReportAction } = useRowAction(async () => {
   reports.value = await fetchCarListingReports()
 })
 
-function handleApprove(application) {
-  if (!confirm(`Approve "${application.businessName}"?`)) return
-  runApplicationAction(application, () => approveBusinessApplication(application.id))
+async function handleApprove(application) {
+  const confirmed = await askConfirm({
+    title: `Approve ${application.businessName}?`,
+    message: 'Their business goes live on JDM Cornerz straight away.',
+    confirmLabel: 'Approve',
+    tone: 'question',
+  })
+  if (!confirmed) return
+  runApplicationAction(
+    application,
+    () => approveBusinessApplication(application.id),
+    `${application.businessName} approved`,
+  )
 }
 
-function handleReject(application, reason) {
-  if (!confirm(`Reject "${application.businessName}"?`)) return
-  runApplicationAction(application, () => rejectBusinessApplication(application.id, reason))
+async function handleReject(application, reason) {
+  const confirmed = await askConfirm({
+    title: `Reject ${application.businessName}?`,
+    message: 'They will see your note and can apply again.',
+    confirmLabel: 'Reject',
+  })
+  if (!confirmed) return
+  runApplicationAction(
+    application,
+    () => rejectBusinessApplication(application.id, reason),
+    `${application.businessName} rejected`,
+  )
 }
 
-function handleDeleteCar(report) {
-  if (!confirm(`Remove "${report.car.title}" for everyone? This cannot be undone.`)) return
-  runReportAction(report, () => deleteCarListing(report.car))
+async function handleDeleteCar(report) {
+  const confirmed = await askConfirm({
+    title: `Remove ${report.car.title}?`,
+    message: 'It disappears for everyone. This cannot be undone.',
+    confirmLabel: 'Remove listing',
+  })
+  if (!confirmed) return
+  runReportAction(report, () => deleteCarListing(report.car), 'Listing removed')
 }
 </script>
 
@@ -86,11 +104,7 @@ function handleDeleteCar(report) {
           {{ pendingApplications.length }} waiting
         </span>
       </h2>
-      <p v-if="applicationError" class="form-message form-message--error">
-        {{ applicationError }}
-      </p>
-
-      <EmptyState v-if="applicationsLoading" loading>Loading applications...</EmptyState>
+      <LoadingSkeleton v-if="applicationsLoading" />
       <EmptyState v-else-if="applicationsError" tone="error" :icon="TriangleAlert">
         Could not load applications. Is this account an admin?
       </EmptyState>
@@ -128,11 +142,7 @@ function handleDeleteCar(report) {
         Reported car listings
         <span v-if="reports.length" class="admin__count">{{ reports.length }} open</span>
       </h2>
-      <p v-if="reportError" class="form-message form-message--error">
-        {{ reportError }}
-      </p>
-
-      <EmptyState v-if="reportsLoading" loading>Loading reports...</EmptyState>
+      <LoadingSkeleton v-if="reportsLoading" />
       <EmptyState v-else-if="reportsError" tone="error" :icon="TriangleAlert">
         Could not load reports. Is this account an admin?
       </EmptyState>
@@ -143,7 +153,9 @@ function handleDeleteCar(report) {
           :report="report"
           :busy="busyReportId === report.id"
           @delete-car="handleDeleteCar(report)"
-          @dismiss="runReportAction(report, () => dismissCarListingReport(report.id))"
+          @dismiss="
+            runReportAction(report, () => dismissCarListingReport(report.id), 'Report dismissed')
+          "
         />
       </div>
       <EmptyState v-else :icon="Flag" title="No open reports">

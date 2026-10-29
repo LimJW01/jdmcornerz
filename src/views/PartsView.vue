@@ -4,6 +4,7 @@ import { Cog, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PartListingCard from '@/components/parts/PartListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { PART_CATEGORIES } from '@/constants/parts'
@@ -53,7 +54,7 @@ const filteredParts = computed(() => {
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
     </div>
 
-    <EmptyState v-if="loading" loading>Loading parts...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load parts. Please try again later.
     </EmptyState>

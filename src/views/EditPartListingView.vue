@@ -3,9 +3,11 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PartListingForm from '@/components/parts/PartListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { fetchPartListingById, updatePartListing } from '@/services/partListingService'
 
 // Lets a seller change one of their parts.
@@ -28,6 +30,7 @@ async function handleSubmit({ fields }) {
   busy.value = true
   try {
     await updatePartListing(part.value.id, fields)
+    showToast('Changes saved')
     router.push({ name: 'part-detail', params: { id: part.value.id } })
   } catch (err) {
     console.error(err)
@@ -40,7 +43,7 @@ async function handleSubmit({ fields }) {
 
 <template>
   <section>
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this part. Please try again later.
     </EmptyState>

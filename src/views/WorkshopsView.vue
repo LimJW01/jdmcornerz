@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { TriangleAlert } from 'lucide-vue-next'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import WorkshopCard from '@/components/workshops/WorkshopCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { fetchWorkshops } from '@/services/workshopService'
@@ -43,7 +44,7 @@ const filteredWorkshops = computed(() =>
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
     </div>
 
-    <EmptyState v-if="loading" loading>Loading workshops...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load workshops. Please try again later.
     </EmptyState>

@@ -2,8 +2,10 @@
 import { CarFront, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarListingCard from '@/components/cars/CarListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { useRowAction } from '@/composables/useRowAction'
 import {
@@ -21,13 +23,18 @@ const { user } = useAuth()
 const { data: cars, loading, error } = useAsyncData(() => fetchMyCarListings(user.value.id))
 
 // After each action, reload the list so the page shows the new state.
-const { busyId, actionError, run } = useRowAction(async () => {
+const { busyId, run } = useRowAction(async () => {
   cars.value = await fetchMyCarListings(user.value.id)
 })
 
-function handleDelete(car) {
-  if (!confirm(`Delete "${car.title}"? This cannot be undone.`)) return
-  run(car, () => deleteCarListing(car))
+async function handleDelete(car) {
+  const confirmed = await askConfirm({
+    title: `Delete ${car.title}?`,
+    message: 'The listing and its photos are removed. This cannot be undone.',
+    confirmLabel: 'Delete',
+  })
+  if (!confirmed) return
+  run(car, () => deleteCarListing(car), 'Car listing deleted')
 }
 </script>
 
@@ -40,9 +47,8 @@ function handleDelete(car) {
       </div>
       <BaseButton v-if="cars.length" :to="{ name: 'new-car-listing' }">Sell another car</BaseButton>
     </div>
-    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
-    <EmptyState v-if="loading" loading>Loading your cars...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your cars. Please try again later.
     </EmptyState>
@@ -56,7 +62,7 @@ function handleDelete(car) {
             v-if="car.status === 'active'"
             variant="ghost"
             :disabled="busyId === car.id"
-            @click="run(car, () => setCarListingStatus(car.id, 'sold'))"
+            @click="run(car, () => setCarListingStatus(car.id, 'sold'), 'Marked as sold')"
           >
             Mark as sold
           </BaseButton>
@@ -64,14 +70,14 @@ function handleDelete(car) {
             v-else
             variant="ghost"
             :disabled="busyId === car.id"
-            @click="run(car, () => setCarListingStatus(car.id, 'active'))"
+            @click="run(car, () => setCarListingStatus(car.id, 'active'), 'Listed again')"
           >
             Relist
           </BaseButton>
           <BaseButton
             v-if="isExpired(car)"
             :disabled="busyId === car.id"
-            @click="run(car, () => renewCarListing(car.id))"
+            @click="run(car, () => renewCarListing(car.id), 'Renewed for another 60 days')"
           >
             Renew 60 days
           </BaseButton>

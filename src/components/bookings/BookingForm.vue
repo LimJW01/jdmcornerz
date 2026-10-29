@@ -2,11 +2,13 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
 import { TIME_SLOTS } from '@/constants/bookings'
+import { showToast } from '@/composables/useToast'
 import { createBooking } from '@/services/bookingService'
 import { todayIsoDate } from '@/utils/dates'
 
@@ -49,7 +51,8 @@ async function handleSubmit() {
       preferredDate: preferredDate.value,
       preferredSlot: preferredSlot.value,
     })
-    router.push({ name: 'my-bookings', query: { booked: '1' } })
+    showToast('Request sent. The workshop will confirm or suggest another time.')
+    router.push({ name: 'my-bookings' })
   } catch (err) {
     console.error(err)
     errorMessage.value = 'Could not send your request. Please try again.'
@@ -110,15 +113,7 @@ async function handleSubmit() {
       </label>
       <label>
         Phone number
-        <input
-          v-model="contactPhone"
-          type="tel"
-          required
-          minlength="7"
-          maxlength="20"
-          autocomplete="tel"
-          placeholder="e.g. 012-345 6789"
-        />
+        <BasePhoneInput v-model="contactPhone" required />
       </label>
     </div>
 

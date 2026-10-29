@@ -3,9 +3,11 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarMeetForm from '@/components/meets/CarMeetForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { fetchCarMeetById, updateCarMeet } from '@/services/carMeetService'
 
 // Lets an organiser change one of their car meets.
@@ -24,6 +26,7 @@ async function handleSubmit(fields) {
   busy.value = true
   try {
     await updateCarMeet(meet.value.id, fields)
+    showToast('Changes saved')
     router.push({ name: 'car-meet-detail', params: { id: meet.value.id } })
   } catch (err) {
     console.error(err)
@@ -36,7 +39,7 @@ async function handleSubmit(fields) {
 
 <template>
   <section>
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this meet. Please try again later.
     </EmptyState>

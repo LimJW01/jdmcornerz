@@ -3,8 +3,10 @@ import { computed, ref } from 'vue'
 import { BellRing, Plus, TriangleAlert, Warehouse } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import GarageCarCard from '@/components/garage/GarageCarCard.vue'
 import { useGarage } from '@/composables/useGarage'
+import { showToast } from '@/composables/useToast'
 import { GARAGE_REMINDERS } from '@/constants/garage'
 import { needsAttention } from '@/utils/reminders'
 
@@ -22,17 +24,18 @@ const remindersDue = computed(
 
 const carName = ref('')
 const carNote = ref('')
-const actionError = ref('')
+const addError = ref('')
 
 async function handleAddCar() {
-  actionError.value = ''
+  addError.value = ''
   try {
     await addCar({ name: carName.value.trim(), note: carNote.value.trim() })
+    showToast(`${carName.value.trim()} added to your garage`)
     carName.value = ''
     carNote.value = ''
   } catch (err) {
     console.error(err)
-    actionError.value = 'Could not save your car. Please try again.'
+    addError.value = 'Could not save your car. Please try again.'
   }
 }
 </script>
@@ -75,9 +78,9 @@ async function handleAddCar() {
         <BaseButton type="submit"><Plus :size="16" /> Add car</BaseButton>
       </div>
     </form>
-    <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
+    <p v-if="addError" class="form-message form-message--error">{{ addError }}</p>
 
-    <EmptyState v-if="loading" loading>Loading your garage...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your garage. Please try again later.
     </EmptyState>

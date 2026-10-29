@@ -90,7 +90,8 @@ input[type='email'],
 input[type='password'],
 input[type='tel'],
 input[type='number'],
-.picker__trigger {
+.picker__trigger,
+.input-shell {
   width: 100%;
   padding: 11px 12px;
   background: var(--color-surface);
@@ -118,6 +119,140 @@ input:focus {
 
 textarea {
   resize: vertical;
+}
+
+/* ---------- A field with something inside the box ----------
+   An icon, a unit ("RM", "km", "+60") or a button next to the typing area.
+   The outer box looks like a field; the real input inside has no border of its own. */
+.input-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0;
+  color: var(--color-text-muted);
+}
+
+.input-shell:hover {
+  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-border));
+}
+
+.input-shell:focus-within {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 22%, transparent);
+}
+
+.input-shell > input,
+.input-shell > input:hover,
+.input-shell > input:focus {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.input-shell__unit {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Tick-boxes, in the brand colours ---------- */
+input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--color-text) 30%, var(--color-border));
+  border-radius: 5px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+input[type='checkbox']:hover {
+  border-color: var(--color-blue);
+}
+
+/* the white tick, drawn with a clip-path and popped in when ticked */
+input[type='checkbox']::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 0.15s ease-out;
+}
+
+input[type='checkbox']:checked {
+  border-color: transparent;
+  background: var(--gradient-brand);
+}
+
+input[type='checkbox']:checked::after {
+  transform: scale(1);
+}
+
+/* a tick-box next to its sentence (e.g. "I agree to the Terms of Use") */
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  margin-top: 1px;
+}
+
+.checkbox-field a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* ---------- Form mistakes (see plugins/formErrors.js) ---------- */
+textarea[aria-invalid='true'],
+input[aria-invalid='true']:not(.input-shell > input),
+.input-shell:has(> [aria-invalid='true']),
+.picker:has(> .validator-input[aria-invalid='true']) .picker__trigger {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent);
+  animation: fade-up 0.2s ease-out;
+}
+
+/* a small round "!" in front of the message */
+.field-error::before {
+  content: '!';
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 /* ---------- Pickers (BaseSelect and BaseDatePicker) ----------
@@ -165,8 +300,9 @@ textarea {
   color: var(--color-blue);
 }
 
-/* invisible field so a "required" picker takes part in the form's normal checks */
-.picker__validator {
+/* an invisible field inside a custom field (pickers, photo picker), so that "required"
+   takes part in the form's normal checks */
+.validator-input {
   position: absolute;
   left: 0;
   bottom: 0;

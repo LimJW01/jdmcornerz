@@ -22,6 +22,7 @@ import AppLogo from '@/components/art/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import UserMenu from '@/components/layout/UserMenu.vue'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { signOut } from '@/services/authService'
 
 const route = useRoute()
@@ -93,6 +94,7 @@ async function handleLogOut() {
     console.error(err)
   }
   menuOpen.value = false
+  showToast('You are logged out')
   router.push({ name: 'home' })
 }
 </script>

@@ -4,9 +4,11 @@ import { BadgeCheck, TriangleAlert } from 'lucide-vue-next'
 import BusinessApplicationForm from '@/components/business/BusinessApplicationForm.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
 import { APPLICATION_STATUS, businessTypeLabel } from '@/constants/business'
 import {
   createBusinessApplication,
@@ -43,6 +45,7 @@ async function handleSubmit(fields) {
   try {
     await createBusinessApplication(fields)
     applications.value = await fetchMyBusinessApplications(user.value.id)
+    showToast('Application sent. We will review it soon.')
   } catch (err) {
     console.error(err)
     errorMessage.value = 'Could not send your application. Please check the details and try again.'
@@ -59,7 +62,7 @@ async function handleSubmit(fields) {
       Run a workshop or sell cars? Get bookings and a verified badge on JDM Cornerz, free.
     </p>
 
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your application. Please try again later.
     </EmptyState>

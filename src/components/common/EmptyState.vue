@@ -1,12 +1,10 @@
 <script setup>
-// The box shown when a list has nothing to show, while something loads, or when loading failed.
-//   <EmptyState loading>Loading cars...</EmptyState>                 spinner + text
+// The box shown when a list has nothing to show, or when loading failed.
 //   <EmptyState :icon="CarFront" title="No cars yet">...</EmptyState> icon, title and text
 // Buttons or links for what to do next go in the #actions slot.
 defineProps({
   icon: { type: [Object, Function], default: null },
   title: { type: String, default: '' },
-  loading: { type: Boolean, default: false },
   tone: { type: String, default: 'neutral', validator: (v) => ['neutral', 'error'].includes(v) },
 })
 </script>
@@ -15,10 +13,9 @@ defineProps({
   <div
     class="empty-state"
     :class="`empty-state--${tone}`"
-    :role="tone === 'error' ? 'alert' : loading ? 'status' : undefined"
+    :role="tone === 'error' ? 'alert' : undefined"
   >
-    <span v-if="loading" class="empty-state__spinner" aria-hidden="true" />
-    <span v-else-if="icon" class="empty-state__icon"><component :is="icon" :size="26" /></span>
+    <span v-if="icon" class="empty-state__icon"><component :is="icon" :size="26" /></span>
     <strong v-if="title" class="empty-state__title">{{ title }}</strong>
     <div class="empty-state__text"><slot /></div>
     <div v-if="$slots.actions" class="empty-state__actions"><slot name="actions" /></div>
@@ -83,14 +80,5 @@ defineProps({
   justify-content: center;
   gap: var(--space-2);
   margin-top: var(--space-1);
-}
-
-.empty-state__spinner {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 3px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  animation: spin 0.8s linear infinite;
 }
 </style>

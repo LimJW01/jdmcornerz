@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ReviewForm from '@/components/reviews/ReviewForm.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
+import { showToast } from '@/composables/useToast'
 
 // The review area shown on a Completed booking: a "Write a review" button,
 // or the customer's existing review.
@@ -18,6 +19,7 @@ const open = ref(false)
 
 function handleSaved(review) {
   open.value = false
+  showToast('Thank you! Your review is live.')
   emit('reviewed', review)
 }
 </script>

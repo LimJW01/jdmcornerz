@@ -4,6 +4,7 @@ import { Inbox, Store, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import WorkshopBookingActions from '@/components/bookings/WorkshopBookingActions.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { useRowAction } from '@/composables/useRowAction'
@@ -44,14 +45,14 @@ const sortedBookings = computed(() =>
 )
 
 // Each action returns the updated booking, which then replaces the old one in the list.
-const { busyId, actionError, run } = useRowAction((updated) => {
+const { busyId, run } = useRowAction((updated) => {
   dashboard.value.bookings = replaceById(dashboard.value.bookings, updated)
 })
 </script>
 
 <template>
   <section>
-    <EmptyState v-if="loading" loading>Loading...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the dashboard. Please try again later.
     </EmptyState>
@@ -67,7 +68,6 @@ const { busyId, actionError, run } = useRowAction((updated) => {
     <template v-else>
       <h1>Booking requests</h1>
       <p class="page-subtitle">{{ dashboard.workshop.name }}</p>
-      <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
       <div v-if="sortedBookings.length" class="card-grid">
         <BookingCard
@@ -80,10 +80,21 @@ const { busyId, actionError, run } = useRowAction((updated) => {
             <WorkshopBookingActions
               :booking="booking"
               :busy="busyId === booking.id"
-              @confirm="(note) => run(booking, () => confirmBooking(booking.id, note))"
-              @decline="(note) => run(booking, () => declineBooking(booking.id, note))"
-              @propose="(proposal) => run(booking, () => proposeNewTime(booking.id, proposal))"
-              @complete="run(booking, () => completeBooking(booking.id))"
+              @confirm="
+                (note) => run(booking, () => confirmBooking(booking.id, note), 'Booking confirmed')
+              "
+              @decline="
+                (note) => run(booking, () => declineBooking(booking.id, note), 'Booking declined')
+              "
+              @propose="
+                (proposal) =>
+                  run(
+                    booking,
+                    () => proposeNewTime(booking.id, proposal),
+                    'New time sent to the customer',
+                  )
+              "
+              @complete="run(booking, () => completeBooking(booking.id), 'Marked as completed')"
             />
           </template>
         </BookingCard>

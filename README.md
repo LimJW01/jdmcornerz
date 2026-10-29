@@ -35,14 +35,18 @@ npm run format   # tidy up code formatting
 ```
 src/
   main.js          Where the app starts
-  App.vue          The frame around every page (background, header, footer)
+  App.vue          The frame around every page (background, header, footer, the "Are you sure?"
+                   box and the slide-in messages)
   router/          Which web address shows which page, and which pages need a login
   views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
   components/      Smaller building blocks, grouped by feature:
-    common/        Used everywhere: BaseButton, BaseCard, BaseDatePicker (calendar), BaseTimePicker,
-                   BaseSelect, BaseTag, CardMedia (coloured card header), EmptyState (nothing-here /
-                   loading / error box), CallToAction, PhotoPicker / PhotoGallery
-                   (listing photos), SellerContact (WhatsApp / call box), StatusBadge, BaseCheckboxGroup
+    common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
+                   BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), PhotoPicker,
+                   BaseCheckboxGroup. Feedback: ConfirmDialog ("Are you sure?"), ToastList
+                   (slide-in messages), LoadingSkeleton (shimmer while loading), EmptyState
+                   (nothing-here / error box). Others: BaseButton, BaseCard, BaseTag, CardMedia
+                   (coloured card header), CallToAction, PhotoGallery, SellerContact
+                   (WhatsApp / call box), StatusBadge
     layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
                    page), UserMenu, ThemeToggle, PrototypeBanner
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
@@ -53,13 +57,16 @@ src/
                    (cars/ and parts/ hold the car listing and part listing cards and forms,
                    business/ the "Register my business" form, admin/ the admin page cards)
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
-                   useAsyncData: loading state, useFloatingPanel: pop-up lists and calendars,
-                   useRowAction: buttons on list items, ...)
+                   useAsyncData: loading state, useConfirm: askConfirm(), useToast: showToast(),
+                   useFloatingPanel: pop-up lists and calendars, useRowAction: buttons on
+                   list items, ...)
+  plugins/         formErrors: our own message under a form field instead of the browser bubble
   services/        The only place that talks to the database, one file per table
                    (workshopService, bookingService, carListingService, partListingService, ...)
   constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)
   content/         Long texts shown on the site: the Privacy Policy and Terms of Use
-  utils/           Small helper functions (formatPrice, formatDate, date maths, reminders, WhatsApp links, ...)
+  utils/           Small helper functions (formatPrice, formatDate, date maths, reminders,
+                   Malaysian phone numbers and WhatsApp links, tidying typed numbers, ...)
   lib/             The connection to Supabase
   assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes
                    base.css:   site-wide styles and shared classes (glass-card, form-message, ...)

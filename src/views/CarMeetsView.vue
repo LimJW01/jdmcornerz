@@ -4,6 +4,7 @@ import { CalendarX, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import CarMeetCard from '@/components/meets/CarMeetCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { MEET_TYPES } from '@/constants/meets'
@@ -45,7 +46,7 @@ const filteredMeets = computed(() =>
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
     </div>
 
-    <EmptyState v-if="loading" loading>Loading meets...</EmptyState>
+    <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load meets. Please try again later.
     </EmptyState>

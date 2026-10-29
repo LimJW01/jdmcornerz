@@ -1,6 +1,8 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import PhotoPicker from '@/components/common/PhotoPicker.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -32,7 +34,7 @@ const form = reactive({
   chassis: props.part?.chassis ?? '',
   engine: props.part?.engine ?? '',
   grade: props.part?.grade ?? '',
-  price: props.part?.price ?? '',
+  price: props.part?.price ?? null,
   state: props.part?.state ?? '',
   includes: props.part?.includes ?? '',
   description: props.part?.description ?? '',
@@ -42,14 +44,8 @@ const form = reactive({
 
 // Photos can only be chosen when posting a new part.
 const photos = ref([])
-const photoError = ref('')
 
 function handleSubmit() {
-  photoError.value = ''
-  if (!isEdit.value && photos.value.length === 0) {
-    photoError.value = 'Please add at least one photo.'
-    return
-  }
   emit('submit', {
     fields: {
       ...form,
@@ -61,7 +57,6 @@ function handleSubmit() {
       description: form.description.trim(),
       sellerName: form.sellerName.trim(),
       contactPhone: form.contactPhone.trim(),
-      price: Number(form.price),
     },
     files: photos.value,
   })
@@ -128,8 +123,8 @@ function handleSubmit() {
 
     <div class="form-row">
       <label>
-        Price (RM)
-        <input v-model="form.price" type="number" required min="1" max="100000000" />
+        Price
+        <BaseNumberInput v-model="form.price" required :min="1" :max="100000000" prefix="RM" />
       </label>
       <label>
         Location
@@ -170,21 +165,11 @@ function handleSubmit() {
       </label>
       <label>
         Phone number (shown to everyone)
-        <input
-          v-model="form.contactPhone"
-          type="tel"
-          required
-          minlength="7"
-          maxlength="20"
-          placeholder="e.g. 012-345 6789"
-        />
+        <BasePhoneInput v-model="form.contactPhone" required />
       </label>
     </div>
 
-    <template v-if="!isEdit">
-      <PhotoPicker v-model="photos" />
-      <p v-if="photoError" class="form-message form-message--error">{{ photoError }}</p>
-    </template>
+    <PhotoPicker v-if="!isEdit" v-model="photos" required />
     <p v-else class="form-hint">Photos cannot be changed after posting (coming later).</p>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>

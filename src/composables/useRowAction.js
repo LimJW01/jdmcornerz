@@ -1,26 +1,26 @@
 import { ref } from 'vue'
+import { showToast } from '@/composables/useToast'
 
 // For lists where each item has its own buttons (cancel a booking, mark a car as sold...).
-// `run(item, action)` runs one action for one item and:
+// `run(item, action, successMessage)` runs one action for one item and:
 //   - remembers which item is busy, so the page can disable that item's buttons (busyId)
 //   - calls `onDone` with the action's result, so the page can update its list
-//   - shows a friendly message if it fails (actionError)
+//   - shows a slide-in message: `successMessage` when it worked, a friendly error when it failed
 export function useRowAction(onDone) {
   const busyId = ref(null)
-  const actionError = ref('')
 
-  async function run(item, action) {
-    actionError.value = ''
+  async function run(item, action, successMessage) {
     busyId.value = item.id
     try {
       await onDone(await action())
+      showToast(successMessage)
     } catch (err) {
       console.error(err)
-      actionError.value = 'That did not work. Please refresh the page and try again.'
+      showToast('That did not work. Please refresh the page and try again.', 'error')
     } finally {
       busyId.value = null
     }
   }
 
-  return { busyId, actionError, run }
+  return { busyId, run }
 }
