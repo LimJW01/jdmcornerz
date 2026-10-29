@@ -53,28 +53,30 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
         :title="part.title"
       />
 
-      <div>
-        <div class="price price--large">{{ formatPrice(part.price) }}</div>
-        <h1>{{ part.title }}</h1>
+      <div class="detail-stack">
+        <section class="glass-card panel">
+          <div class="price price--large">{{ formatPrice(part.price) }}</div>
+          <h1>{{ part.title }}</h1>
 
-        <dl class="spec-list">
-          <dt>Type</dt>
-          <dd>{{ partCategoryLabel(part.category) }}</dd>
-          <dt>Fits</dt>
-          <dd>{{ part.brand }} {{ part.chassis }}</dd>
-          <dt>Engine</dt>
-          <dd>{{ part.engine }}</dd>
-          <template v-if="part.grade">
-            <dt>Grade</dt>
-            <dd>{{ part.grade }}</dd>
-          </template>
-          <template v-if="part.includes">
-            <dt>Includes</dt>
-            <dd>{{ part.includes }}</dd>
-          </template>
-          <dt>Location</dt>
-          <dd>{{ part.state }}</dd>
-        </dl>
+          <dl class="spec-list">
+            <dt>Type</dt>
+            <dd>{{ partCategoryLabel(part.category) }}</dd>
+            <dt>Fits</dt>
+            <dd>{{ part.brand }} {{ part.chassis }}</dd>
+            <dt>Engine</dt>
+            <dd>{{ part.engine }}</dd>
+            <template v-if="part.grade">
+              <dt>Grade</dt>
+              <dd>{{ part.grade }}</dd>
+            </template>
+            <template v-if="part.includes">
+              <dt>Includes</dt>
+              <dd>{{ part.includes }}</dd>
+            </template>
+            <dt>Location</dt>
+            <dd>{{ part.state }}</dd>
+          </dl>
+        </section>
 
         <SellerContact
           v-if="part.contactPhone"
@@ -94,7 +96,7 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
         </div>
       </div>
 
-      <section v-if="part.description" class="detail-layout__full">
+      <section v-if="part.description" class="glass-card panel detail-layout__full">
         <h2>Description</h2>
         <p class="seller-text">{{ part.description }}</p>
       </section>

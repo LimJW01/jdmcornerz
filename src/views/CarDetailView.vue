@@ -50,26 +50,28 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
 
       <PhotoGallery :bucket="PHOTO_BUCKETS.cars" :photo-paths="car.photoPaths" :title="car.title" />
 
-      <div>
-        <div class="price price--large">{{ formatPrice(car.price) }}</div>
-        <h1>{{ car.title }}</h1>
+      <div class="detail-stack">
+        <section class="glass-card panel">
+          <div class="price price--large">{{ formatPrice(car.price) }}</div>
+          <h1>{{ car.title }}</h1>
 
-        <dl class="spec-list">
-          <dt>Brand / model</dt>
-          <dd>{{ car.brand }} {{ car.model }}</dd>
-          <template v-if="car.chassis">
-            <dt>Chassis</dt>
-            <dd>{{ car.chassis }}</dd>
-          </template>
-          <dt>Year</dt>
-          <dd>{{ car.year }}</dd>
-          <dt>Mileage</dt>
-          <dd>{{ formatMileage(car.mileageKm) }}</dd>
-          <dt>Transmission</dt>
-          <dd>{{ transmissionLabel(car.transmission) }}</dd>
-          <dt>Location</dt>
-          <dd>{{ car.state }}</dd>
-        </dl>
+          <dl class="spec-list">
+            <dt>Brand / model</dt>
+            <dd>{{ car.brand }} {{ car.model }}</dd>
+            <template v-if="car.chassis">
+              <dt>Chassis</dt>
+              <dd>{{ car.chassis }}</dd>
+            </template>
+            <dt>Year</dt>
+            <dd>{{ car.year }}</dd>
+            <dt>Mileage</dt>
+            <dd>{{ formatMileage(car.mileageKm) }}</dd>
+            <dt>Transmission</dt>
+            <dd>{{ transmissionLabel(car.transmission) }}</dd>
+            <dt>Location</dt>
+            <dd>{{ car.state }}</dd>
+          </dl>
+        </section>
 
         <SellerContact
           :name="car.sellerName"
@@ -88,7 +90,7 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
         <ReportCarListingForm v-else :car-listing-id="car.id" />
       </div>
 
-      <section v-if="car.description" class="detail-layout__full">
+      <section v-if="car.description" class="glass-card panel detail-layout__full">
         <h2>Description</h2>
         <p class="seller-text">{{ car.description }}</p>
       </section>

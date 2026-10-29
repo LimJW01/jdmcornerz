@@ -427,6 +427,12 @@ form label,
   grid-column: 1 / -1;
 }
 
+/* the side column next to the photos: the details card, the seller card and buttons, stacked */
+.detail-stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .detail-layout h1 {
   margin: var(--space-1) 0 var(--space-3);
 }
@@ -451,6 +457,10 @@ form label,
 
 .spec-list dd {
   margin: 0;
+}
+
+.spec-list:last-child {
+  margin-bottom: 0;
 }
 
 /* long text typed by a seller keeps its line breaks */

@@ -42,10 +42,6 @@ const whatsAppLink = computed(() =>
 </template>
 
 <style scoped>
-.seller-contact {
-  margin-bottom: var(--space-4);
-}
-
 .seller-contact h2 {
   margin: 0 0 var(--space-2);
   font-size: 16px;
