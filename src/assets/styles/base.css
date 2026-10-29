@@ -152,6 +152,24 @@ textarea {
   box-shadow: none;
 }
 
+/* ---------- Fields the browser filled in (saved logins, addresses) ----------
+   Browsers paint autofilled fields pale blue or yellow, ignoring the theme. The long delay keeps
+   their colour from ever showing, so the field keeps the site's look, and a soft tint in the
+   site's own colours shows what was filled in instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  transition: background-color 600000s 0s;
+}
+
+input:autofill:not(.input-shell > input),
+.input-shell:has(> input:autofill) {
+  border-color: color-mix(in srgb, var(--color-blue) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--color-blue) 6%, var(--color-surface));
+}
+
 .input-shell__unit {
   font-size: 13px;
   font-weight: 600;
