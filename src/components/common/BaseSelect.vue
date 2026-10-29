@@ -38,6 +38,15 @@ const items = computed(() => {
   return props.allowEmpty ? [toItem({ value: '', label: props.label }), ...list] : list
 })
 
+// How many choices each group has, shown as a small count on its heading.
+const groupSizes = computed(() =>
+  Object.fromEntries(
+    props.options
+      .filter((option) => option.group)
+      .map((option) => [option.group, option.options.length]),
+  ),
+)
+
 const current = computed(() => items.value.find((item) => item.value === selected.value) ?? null)
 const showsPlaceholder = computed(() => !current.value || current.value.value === '')
 
@@ -172,7 +181,8 @@ function handleKeydown(event) {
             class="base-select__group"
             role="presentation"
           >
-            {{ item.group }}
+            <span>{{ item.group }}</span>
+            <span class="base-select__group-count">{{ groupSizes[item.group] }}</span>
           </li>
           <li
             :id="`${uid}-opt-${index}`"
@@ -230,19 +240,45 @@ function handleKeydown(event) {
   color: var(--color-text-muted);
 }
 
-/* a group heading, e.g. "Japan" above Toyota, Nissan, Honda... */
+/* A group heading, e.g. "Japan" above Toyota, Nissan, Honda...: a tinted band with an accent bar
+   and the number of choices, which stays at the top while its group scrolls past. */
 .base-select__group {
   position: sticky;
   top: -6px;
   z-index: 1;
-  margin: 4px -6px 0;
-  padding: 8px 16px 4px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px -6px 4px;
+  padding: 9px 14px 9px 16px;
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.base-select__group::before {
+  content: '';
+  flex-shrink: 0;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--gradient-brand);
+}
+
+.base-select__group-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-align: center;
 }
 
 .base-select__option--active {
