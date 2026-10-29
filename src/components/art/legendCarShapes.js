@@ -1,13 +1,81 @@
 // Side-profile shapes of "The Four Kings" of JDM.
 //
-// How these were made: each car was first traced from a side-view reference photo of the real car,
-// then redrawn by hand on top of that tracing with a small number of carefully placed points, the
-// way a designer draws with a pen tool. Smooth curves join the points, real corners (bumper edges,
-// wing tips) stay sharp, and the wheel arches are true circles. This keeps the real proportions
-// without the bumps that photo tracing picks up from reflections and shadows.
+// How they are drawn: each car's outline is a short list of points, placed by hand over a
+// side-view reference photo of the real car, the way a designer draws with a pen tool.
+// carBodyPath() joins the points with smooth curves (every join is seamless, so there are no
+// kinks), except at points marked CORNER, which stay sharp (bumper edges, wing tips). The wheel
+// arches are true circles around each wheel, with the same gap all round.
 //
 // Units are the photo's pixels: x runs from the rear of the car (0) to the nose (lengthPx), and
 // y (height) runs UP from the ground (0). LegendCar.vue scales each car to its real length in mm.
+
+const CORNER = 'corner'
+const ARCH_GAP = 4 // space between a tyre and its wheel arch
+
+// ---------- Turning points into a smooth outline ----------
+
+const round = (n) => Math.round(n * 10) / 10
+
+// The direction the curve travels through a point: along the line from the point before it to
+// the point after it. Corners (and the two ends) have no direction, so the curve meets them sharp.
+function directionAt(points, i) {
+  const [prev, point, next] = [points[i - 1], points[i], points[i + 1]]
+  if (!prev || !next || point[2] === CORNER) return null
+  const dx = next[0] - prev[0]
+  const dy = next[1] - prev[1]
+  const length = Math.hypot(dx, dy)
+  return [dx / length, dy / length]
+}
+
+// Smooth curves through the points (the pen is already at the first point). Each curve's handles
+// are a third of the gap long, so the line never bulges past its points.
+function curveThrough(points) {
+  let path = ''
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x1, y1] = points[i]
+    const [x2, y2] = points[i + 1]
+    const reach = Math.hypot(x2 - x1, y2 - y1) / 3
+    const out = directionAt(points, i) ?? [(x2 - x1) / (3 * reach), (y2 - y1) / (3 * reach)]
+    const into = directionAt(points, i + 1) ?? [(x2 - x1) / (3 * reach), (y2 - y1) / (3 * reach)]
+    const handles = [
+      x1 + out[0] * reach,
+      y1 + out[1] * reach,
+      x2 - into[0] * reach,
+      y2 - into[1] * reach,
+    ]
+    path += ` C${handles.map(round).join(' ')} ${round(x2)} ${round(y2)}`
+  }
+  return path
+}
+
+// Where a wheel arch meets the bottom edge of the body: in front of and behind the wheel.
+function archEnds(wheel, sill) {
+  const radius = wheel.r + ARCH_GAP
+  const half = Math.sqrt(radius ** 2 - (wheel.h - sill) ** 2)
+  return { radius, rear: [wheel.x - half, sill], front: [wheel.x + half, sill] }
+}
+
+// The whole body: rear arch, the bottom edge, front arch, then the outline points all the way
+// round the nose, roof and tail, back to the rear arch.
+export function carBodyPath(car) {
+  const [rearArch, frontArch] = car.wheels.map((wheel) => archEnds(wheel, car.sill))
+  const arch = ({ radius, front }) =>
+    ` A${round(radius)} ${round(radius)} 0 1 0 ${front.map(round).join(' ')}`
+  return (
+    `M${rearArch.rear.map(round).join(' ')}` +
+    arch(rearArch) +
+    ` L${frontArch.rear.map(round).join(' ')}` +
+    arch(frontArch) +
+    curveThrough([frontArch.front, ...car.outline, rearArch.rear]) +
+    ' Z'
+  )
+}
+
+// ---------- The cars ----------
+//   sill     height of the body's bottom edge between the wheels
+//   wheels   rear and front wheel: centre x, height of the centre (h) and radius (r)
+//   outline  points from the front wheel arch, round the nose, roof and tail to the rear arch
+//   windows  the glass, drawn on top of the body
 
 export const LEGEND_CARS = {
   // Nissan Skyline GT-R (R34) - real length 4600 mm
@@ -16,11 +84,51 @@ export const LEGEND_CARS = {
     lengthPx: 476,
     noseH: 51,
     tailH: 67,
+    sill: 22,
     wheels: [
       { x: 95, r: 35, h: 35 },
       { x: 381, r: 35.5, h: 35.5 },
     ],
-    body: 'M5 34 C13.3 32.2 21.2 30.2 30 28.5 C38.8 26.8 48.6 25.5 57.9 24 A39 39 0 1 0 132.1 24 L137 21 L338 21 A41 41 0 1 0 419.5 23 C432.3 24.2 449.8 25.2 458 26.5 C466.3 27.8 465.3 29.5 469 31 C470.8 35.3 473.4 39.8 474.5 44 C475.6 48.2 475.2 52 475.5 56 C474 59.3 472.9 62 471 66 C469.1 70 466.3 75.3 464 80 C456 83.2 450.7 86.7 440 89.5 C429.3 92.3 416.2 94.6 400 97 C383.8 99.4 362 101.7 343 104 L311 100.5 C302 106 292.5 111.4 284 117 C275.5 122.6 266 129.8 260 134 C254 138.3 253.8 140.8 248 142.5 C242.2 144.3 236.3 144.1 225 144.5 C213.7 145 192.5 145.7 180 145.2 C167.5 144.7 157.3 143.7 150 141.5 C142.7 139.3 142.7 135.8 136 132 C129.3 128.2 117.7 122.3 110 118.5 C102.3 114.8 97.3 111.1 90 109.5 C82.7 107.9 74 109.2 66 109 L53 124 C47.3 125.5 43.8 128.1 36 128.5 C28.2 128.9 16 127.2 6 126.5 L4.5 121 L16 115 C13.7 110.7 10.6 108.5 9 102 C7.4 95.5 7.3 84.7 6.5 76 L1 66 C0.9 63 0.5 61.3 0.8 57 C1.1 52.7 2.3 43.8 3 40 C3.7 36.2 4.3 36 5 34 Z',
+    outline: [
+      [442, 24.5],
+      [459, 27],
+      [469, 31.5, CORNER], // front lip
+      [473.5, 42],
+      [475.5, 54],
+      [472.5, 64.5],
+      [466, 74.5],
+      [455, 83], // bumper and nose
+      [436, 89.5],
+      [400, 96.5],
+      [345, 101.5],
+      [320, 103, CORNER], // bonnet to windscreen
+      [287, 118],
+      [263, 134.5],
+      [247, 142.5],
+      [222, 145.2],
+      [186, 145.5],
+      [159, 143], // roof
+      [143, 137],
+      [126, 127.5],
+      [108, 117.5],
+      [91, 110.8],
+      [67, 109.5, CORNER], // rear window, boot
+      [55, 124, CORNER],
+      [42, 128],
+      [22, 128.6],
+      [7, 127.5, CORNER],
+      [5, 121.5, CORNER], // wing
+      [15.5, 115.5, CORNER],
+      [10.5, 104],
+      [8, 89],
+      [6.5, 75.5, CORNER], // tail lights
+      [2.5, 66],
+      [1, 54],
+      [2.5, 42],
+      [5, 34.5, CORNER],
+      [28, 28.5],
+      [46, 25], // rear bumper
+    ],
     windows: [
       'M138 104 L211 100.5 L211 136.5 C196.7 136 178.7 137.6 168 135 C157.3 132.4 152 126.2 147 121 C142 115.8 141 109.7 138 104 Z',
       'M217 100 L300 98.5 C290.7 105 280.8 112.2 272 118 C263.2 123.8 256.2 130.4 247 133.5 C237.8 136.6 227 135.5 217 136.5 L217 100 Z',
@@ -33,11 +141,49 @@ export const LEGEND_CARS = {
     lengthPx: 424,
     noseH: 38,
     tailH: 60,
+    sill: 22,
     wheels: [
       { x: 91.5, r: 31.5, h: 32.5 },
       { x: 343, r: 31.5, h: 30.5 },
     ],
-    body: 'M3 30 C12 29.3 21.1 29.3 30 28 C38.9 26.8 47.7 24.3 56.6 22.5 A36 36 0 1 0 126.4 22.5 L168 22.5 L169 26.5 L271 26.5 L272 20 L306.3 20 A38 38 0 1 0 379.7 20 C391.1 20.5 407.6 21.7 414 21.5 C420.4 21.3 416.7 19.8 418 19 C419 22 420.1 24.5 421 28 C421.9 31.5 423.1 36 423.5 40 C423.9 44 423.5 48 423.5 52 C419 56.3 415.9 60.6 410 65 C404.1 69.4 399 74.7 388 78.5 C377 82.3 358.7 86 344 88 C329.3 90 314.7 89.7 300 90.5 C293 92.5 286.5 93.5 279 96.5 C271.5 99.5 263.5 104.8 255 108.5 C246.5 112.3 235.8 116.3 228 119 C220.2 121.8 216.3 123.9 208 125 C199.7 126.1 189.3 125.7 178 125.6 C166.7 125.5 149.3 125.3 140 124.5 C130.7 123.7 129.5 122.6 122 121 C114.5 119.4 103.7 117 95 115 C86.3 113 78.3 111 70 109 L55 108 L47 122 C41.3 121.9 35.8 121.9 30 121.7 C24.3 121.5 18.3 121.2 12.5 121 L13.5 115.5 L20.5 105 C17.7 99.8 14.8 94 12 89.5 C9.3 85 6.7 81.8 4 78 C3 72.7 1.5 67.7 1 62 C0.5 56.3 0.8 48.7 1 44 C1.2 39.3 1.7 36.3 2 34 C2.3 31.7 2.7 31.3 3 30 Z',
+    outline: [
+      [397, 22.5],
+      [411, 23.5, CORNER], // front lip
+      [418, 27.5],
+      [421.5, 35],
+      [423.5, 44],
+      [423, 52.5],
+      [417, 60],
+      [406, 67.5], // round nose
+      [389, 76.5],
+      [366, 83.5],
+      [340, 88],
+      [305, 91, CORNER], // long bonnet to windscreen
+      [282, 97.5],
+      [256, 108.5],
+      [233, 118],
+      [213, 123.6],
+      [188, 125.6],
+      [160, 125.6], // roof
+      [137, 124],
+      [117, 119.8],
+      [95, 114.6],
+      [73, 109.4],
+      [58, 108, CORNER], // rear hatch
+      [50, 121.5, CORNER],
+      [33, 122],
+      [13, 121, CORNER],
+      [13.5, 115.5, CORNER], // hoop wing
+      [20, 106, CORNER],
+      [13.5, 93],
+      [7, 81.5],
+      [2.5, 67],
+      [1, 51],
+      [1.8, 37],
+      [3, 30, CORNER], // tail
+      [27, 28.4],
+      [45, 25.5], // rear bumper
+    ],
     windows: [
       'M125 90 L236 87 L240 96.5 C234 100.7 227.8 105.8 222 109 C216.2 112.3 212.8 114.5 205 116 C197.2 117.5 184.2 118.1 175 118 C165.8 117.9 157.5 117.2 150 115.5 C142.5 113.8 134.8 110.8 130 108 C125.2 105.3 121.8 102 121 99 C120.2 96 123.7 93 125 90 Z',
       'M222 115 C235.3 107.3 252.3 96.8 262 92 C271.7 87.2 275 86.4 280 86 C285 85.6 288 88.3 292 89.5 C285.3 91 280.7 90.9 272 94 C263.3 97.1 248.3 104.5 240 108 C231.7 111.5 228 112.7 222 115 Z',
@@ -51,11 +197,47 @@ export const LEGEND_CARS = {
     lengthPx: 446,
     noseH: 38,
     tailH: 53,
+    sill: 25,
     wheels: [
       { x: 103, r: 37, h: 36 },
       { x: 369, r: 37, h: 38 },
     ],
-    body: 'M6 41 C8.7 40 10.7 39.8 14 38 C17.3 36.3 22 33 26 30.5 L60.8 25 A43 43 0 1 0 145.2 25 L327.2 26 A43 43 0 1 0 410.8 26 L438 30.5 C440.2 34.3 443.3 38.4 444.5 42 C445.8 45.6 445.2 48.7 445.5 52 C442.3 56 440.3 60.3 436 64 C431.8 67.8 424.7 71.8 420 74.5 C415.3 77.2 416 78 408 80 C400 82 383.5 84.8 372 86.5 C360.5 88.3 350.3 88.8 339 90.5 C327.7 92.2 315.7 94.5 304 96.5 C296.7 99.7 290 102.2 282 106 C274 109.8 263.3 115.8 256 119.5 C248.7 123.2 244 125.8 238 128 C232 130.2 227.2 131.6 220 132.5 C212.8 133.4 204.2 133.3 195 133.3 C185.8 133.3 172.8 133.1 165 132.5 C157.2 132 153.5 131.2 148 130 C142.5 128.8 140 128 132 125.5 C124 123 110.3 118.6 100 115 C89.7 111.4 76.8 106.8 70 104 C63.2 101.2 62.7 100 59 98 C52.7 98.7 47.8 99.3 40 100 C32.2 100.7 21.3 101.3 12 102 L16 92.5 C15 90 13.7 88.1 13 85 C12.3 81.9 13.7 77.7 12 74 C10.3 70.3 6 66.7 3 63 C2.2 59.3 0.2 55.7 0.7 52 C1.2 48.3 4.2 44.7 6 41 Z',
+    outline: [
+      [424, 27.5],
+      [437, 31, CORNER], // front lip
+      [442.5, 39.5],
+      [445.3, 50],
+      [441.5, 58.5],
+      [433.5, 66],
+      [421, 73], // round nose
+      [404, 79.5],
+      [380, 85],
+      [346, 89.5],
+      [305, 96, CORNER], // bonnet to windscreen
+      [282, 106.5],
+      [258, 119],
+      [238, 128],
+      [218, 132.6],
+      [192, 133.6],
+      [166, 132.6], // bubble roof
+      [146, 129.5],
+      [124, 122.5],
+      [98, 114],
+      [74, 105.5],
+      [60, 99, CORNER], // rear glass
+      [38, 100.3],
+      [14, 102, CORNER],
+      [16, 93, CORNER], // rear spoiler
+      [12.8, 84.5],
+      [10, 75.5],
+      [5.5, 67],
+      [2, 58],
+      [2.5, 48.5],
+      [6, 41, CORNER], // tail
+      [16, 37],
+      [28, 31],
+      [46, 27.5], // rear bumper
+    ],
     windows: [
       'M150 96 L262 91 L273 91.5 C266 96.8 259.5 102.6 252 107.5 C244.5 112.4 235.3 117.8 228 121 C220.7 124.3 215 125.9 208 127 C201 128.1 193 127.9 186 127.5 C179 127.1 171.3 126.9 166 124.5 C160.7 122.1 156.9 116.6 154 113 C151.1 109.4 149.2 105.8 148.5 103 C147.8 100.2 149.5 98.3 150 96 Z',
       'M232 126 C240.7 120.7 249.5 115.8 258 110 C266.5 104.3 275.8 94.4 283 91.5 C290.2 88.6 295 92.2 301 92.5 C292.3 96.3 284.3 99.4 275 104 C265.7 108.6 252.2 116.3 245 120 C237.8 123.7 236.3 124 232 126 Z',
@@ -69,11 +251,40 @@ export const LEGEND_CARS = {
     lengthPx: 343,
     noseH: 28,
     tailH: 46,
+    sill: 16,
     wheels: [
       { x: 71.5, r: 23.5, h: 24.5 },
       { x: 274.5, r: 24, h: 23 },
     ],
-    body: 'M2 32 C4 30 4.2 27.8 8 26 C11.8 24.2 19.4 22.5 25 21 C30.7 19.5 36.3 18.3 41.9 17 A30 30 0 1 0 101.1 17 L245.1 16 A30 30 0 1 0 303.9 16 L338 16.5 C339.2 20 341.1 23.8 341.5 27 C341.9 30.2 340.8 32.7 340.5 35.5 C335 38.2 330.8 40.9 324 43.5 C317.3 46.1 308.2 48.8 300 51 C291.8 53.3 282.3 55.3 275 57 C267.7 58.8 263.2 59.8 256 61.5 C248.8 63.2 239.3 64.8 232 67 C224.7 69.2 217.8 71.8 212 74.5 C206.2 77.2 201.7 80.7 197 83 C192.3 85.3 191 87.4 184 88.5 C177 89.6 163.5 89.8 155 89.8 C146.5 89.8 138.8 89.5 133 88.3 C127.2 87.1 125.5 84.7 120 82.5 C114.5 80.3 105.7 76.8 100 75 C94.3 73.2 90.7 72.7 86 71.5 L7 72.7 L6 49 L1.5 47 C1.1 44.7 0.2 42.5 0.3 40 C0.4 37.5 1.4 34.7 2 32 Z',
+    outline: [
+      [321, 16.5],
+      [336.5, 18, CORNER], // front lip
+      [340.3, 25.5],
+      [340.8, 33],
+      [334, 38.5], // low pointed nose
+      [318, 44.5],
+      [296, 51],
+      [272, 57],
+      [250, 62],
+      [232, 67, CORNER], // bonnet to windscreen
+      [214, 74],
+      [200, 81.3],
+      [186, 87.6],
+      [160, 89.8],
+      [136, 88.6], // cockpit canopy
+      [121, 83.6],
+      [104, 76.6],
+      [88, 72, CORNER], // rear buttress
+      [7, 72.6, CORNER],
+      [5.5, 62],
+      [3.4, 52],
+      [1.3, 44], // long tail with its spoiler lip
+      [0.8, 38],
+      [1.8, 32.5],
+      [7, 26.5],
+      [19, 22],
+      [33, 18.6], // rear bumper
+    ],
     windows: [
       'M86 69.5 C107.3 67.2 128.5 64.5 150 62.5 C171.5 60.5 198 58 215 57.5 C232 57 239.7 58.8 252 59.5 C244.7 61.2 237 62.3 230 64.5 C223 66.7 215.3 69.7 210 72.5 C204.7 75.3 202.7 79.2 198 81.5 C193.3 83.8 190 85.5 182 86.5 C174 87.5 158.3 87.4 150 87.3 C141.7 87.2 137.3 87.3 132 86 C126.7 84.7 125.7 82.3 118 79.5 C110.3 76.8 96.7 72.8 86 69.5 Z',
       'M9 69.5 C12.7 68.7 11.2 67.5 20 67 C28.8 66.5 48 66.7 62 66.5 C53 67.2 42.3 67.9 35 68.5 C27.7 69.1 22.3 69.8 18 70 C13.7 70.2 12 69.7 9 69.5 Z',

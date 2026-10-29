@@ -1,10 +1,10 @@
 <script setup>
 import { useId } from 'vue'
-import { LEGEND_CARS } from '@/components/art/legendCarShapes'
+import { carBodyPath, LEGEND_CARS } from '@/components/art/legendCarShapes'
 
 // One of "The Four Kings" of JDM (R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX), side-on, facing right.
-// The outline, windows and wheel positions come from legendCarShapes.js, which was extracted from
-// reference photos of the real cars. Here we only add paint, glass, wheels, lights and motion.
+// The outline, windows and wheel positions come from legendCarShapes.js, drawn over reference
+// photos of the real cars. Here we only add paint, glass, wheels, lights and motion.
 const props = defineProps({
   model: {
     type: String,
@@ -24,6 +24,7 @@ const LOOKS = {
 const uid = useId()
 const car = LEGEND_CARS[props.model]
 const look = LOOKS[props.model]
+const bodyPath = carBodyPath(car)
 
 // Millimetres per photo-pixel for this car, so it ends up its real length.
 const mmPerPixel = car.length / car.lengthPx
@@ -100,13 +101,8 @@ const carLength = car.lengthPx
           fill="#0b0d1c"
         />
 
-        <!-- the body (its outline already includes the wing, mirror and wheel arches) -->
-        <path
-          class="legend-car__paint"
-          :d="car.body"
-          :fill="`url(#${uid}-paint)`"
-          fill-rule="evenodd"
-        />
+        <!-- the body (its outline already includes the wing and the wheel arches) -->
+        <path class="legend-car__paint" :d="bodyPath" :fill="`url(#${uid}-paint)`" />
 
         <!-- windows with a reflection -->
         <path
