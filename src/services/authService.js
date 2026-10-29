@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase'
+import { PHOTO_BUCKETS } from '@/constants/photos'
+import { removeAllPhotosOf } from '@/services/photoService'
 
 // Creates an account. If the project asks users to confirm their email first,
 // no session exists yet and `needsEmailConfirmation` is true.
@@ -20,4 +22,20 @@ export async function signIn({ email, password }) {
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
   if (error) throw error
+}
+
+export async function changePassword(newPassword) {
+  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  if (error) throw error
+}
+
+// Deletes the logged-in person's account for good: first their listing photos, then the account
+// itself (the database removes everything else they made with it), then logs them out.
+export async function deleteAccount(userId) {
+  for (const bucket of Object.values(PHOTO_BUCKETS)) {
+    await removeAllPhotosOf(bucket, userId)
+  }
+  const { error } = await supabase.rpc('delete_my_account')
+  if (error) throw error
+  await supabase.auth.signOut({ scope: 'local' })
 }

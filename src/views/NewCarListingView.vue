@@ -14,11 +14,11 @@ const { user } = useAuth()
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit({ fields, files }) {
+async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    const id = await createCarListing(user.value.id, fields, files)
+    const id = await createCarListing(user.value.id, fields, photos)
     showToast('Your car is now listed')
     router.push({ name: 'car-detail', params: { id } })
   } catch (err) {

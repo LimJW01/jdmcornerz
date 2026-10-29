@@ -33,7 +33,9 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 11. **Step 10** Privacy Policy and Terms of Use pages; sign-up asks people to agree to them. (done)
 12. **Step 11** Car meets & events with "I'm going"; garage service log with road tax, insurance and
     service reminders. (done)
-13. **Step 12** Deploy online.
+13. **Step 12** Change listing photos after posting; Account settings (name, phone that fills in
+    forms, password, delete account); Saved items (a heart on cars, parts and meets). (done)
+14. **Step 13** Deploy online.
 
 ## Before launch checklist
 

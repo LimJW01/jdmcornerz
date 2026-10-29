@@ -42,7 +42,8 @@ src/
   components/      Smaller building blocks, grouped by feature:
     common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                    BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), BaseSearchInput,
-                   BaseTextarea (grows, counts characters), PhotoPicker, BaseCheckboxGroup.
+                   BaseTextarea (grows, counts characters), PhotoPicker, BaseCheckboxGroup,
+                   SaveButton (the heart).
                    Feedback: ConfirmDialog ("Are you sure?"), ToastList (slide-in messages),
                    LoadingSkeleton (shimmer while loading), EmptyState (nothing-here / error box).
                    Others: BaseButton, BaseCard, BaseTag, CardMedia (coloured card header),
@@ -60,7 +61,7 @@ src/
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
                    useAsyncData: loading state, useConfirm: askConfirm(), useToast: showToast(),
                    useFloatingPanel: pop-up lists and calendars, usePageTitle: the browser
-                   tab title, useRowAction: buttons on list items, ...)
+                   tab title, useRowAction: buttons on list items, useSavedItems: hearts, ...)
   plugins/         formErrors: our own message under a form field instead of the browser bubble
   services/        The only place that talks to the database, one file per table
                    (workshopService, bookingService, carListingService, partListingService, ...)
@@ -84,7 +85,7 @@ public/            Files served as they are (tab icon, redirect rules)
 
 | Table | What it holds |
 |---|---|
-| `profiles` | One row per account: display name and role (`owner`, `workshop`, `dealer` or `admin`) |
+| `profiles` | One row per account: display name, phone and role (`owner`, `workshop`, `dealer` or `admin`) |
 | `business_applications` | Requests to become a workshop or dealer, approved or rejected by an admin |
 | `workshops` | Workshops; `manager_id` is the account that runs it |
 | `bookings` | Service requests from owners to workshops |
@@ -96,6 +97,7 @@ public/            Files served as they are (tab icon, redirect rules)
 | `garage_service_records` | Each garage car's service and modification log |
 | `car_meets` | Car meets, touge runs, track days and car shows |
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
+| `saved_items` | What each person saved with the heart: a car listing, a part listing or a car meet |
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
 converts between the two in one place.

@@ -5,6 +5,7 @@ import { ArrowLeft, CircleCheck, TriangleAlert, Users } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { askConfirm } from '@/composables/useConfirm'
@@ -18,6 +19,7 @@ import {
   joinCarMeet,
   leaveCarMeet,
 } from '@/services/carMeetService'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatDateTime } from '@/utils/format'
 
 // One car meet: when, where, what, how many are going, and an "I'm going" button.
@@ -99,6 +101,7 @@ async function handleDelete() {
           </p>
         </div>
         <div class="button-row">
+          <SaveButton :kind="SAVED_ITEM_KINDS.carMeet" :item-id="meet.id" with-label />
           <BaseButton
             v-if="!isLoggedIn"
             :to="{ name: 'login', query: { redirect: route.fullPath } }"

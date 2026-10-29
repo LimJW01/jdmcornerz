@@ -23,6 +23,8 @@ const columns = [
       { label: 'My bookings', to: { name: 'my-bookings' } },
       { label: 'My car listings', to: { name: 'my-car-listings' } },
       { label: 'My part listings', to: { name: 'my-part-listings' } },
+      { label: 'Saved', to: { name: 'saved-items' } },
+      { label: 'Account settings', to: { name: 'account-settings' } },
     ],
   },
   {

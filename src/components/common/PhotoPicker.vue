@@ -2,36 +2,53 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { ImagePlus, Star, X } from 'lucide-vue-next'
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES } from '@/constants/photos'
+import { getPhotoUrl } from '@/services/photoService'
 
-// Lets a seller add photos before posting: drag them onto the box (or click to choose),
+// Lets a seller choose a listing's photos: drag them onto the box (or click to choose),
 // see previews, drag previews to change the order, pick the cover photo, and remove photos.
-//   <PhotoPicker v-model="files" required />
-//   files: the chosen File objects, in order (the first one is the cover)
+// Works the same when posting and when editing (then the listing's current photos show first).
+//   <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
+//   photos: in order (the first one is the cover); each is either already stored (its path)
+//           or newly chosen (a File)
+//   bucket: where stored photos are kept, to show them
 //   required: the form will not submit without at least one photo
-defineProps({
+const props = defineProps({
+  bucket: { type: String, required: true },
   required: { type: Boolean, default: false },
 })
 
-const files = defineModel({ type: Array, required: true })
+const photos = defineModel({ type: Array, required: true })
 
-const photos = ref([]) // [{ file, url }] in the same order as `files`; url is a local preview
+// What is shown: [{ photo, url }] in the same order as `photos`.
+// The url of a new file is a local preview, made once and freed again when no longer needed.
+function toPreview(photo) {
+  const url =
+    typeof photo === 'string' ? getPhotoUrl(props.bucket, photo) : URL.createObjectURL(photo)
+  return { photo, url }
+}
+
+function freePreview(preview) {
+  if (typeof preview.photo !== 'string') URL.revokeObjectURL(preview.url)
+}
+
+const previews = ref(photos.value.map(toPreview))
 const errorMessage = ref('')
 const fileInput = ref(null)
 const isDraggingFiles = ref(false) // files from the computer are over the drop box
 const draggedIndex = ref(null) // the preview being dragged to a new place
 
-const isFull = computed(() => photos.value.length >= MAX_PHOTOS)
+const isFull = computed(() => previews.value.length >= MAX_PHOTOS)
 
-function setPhotos(list) {
-  photos.value = list
-  files.value = list.map((photo) => photo.file)
+function setPreviews(list) {
+  previews.value = list
+  photos.value = list.map((preview) => preview.photo)
 }
 
 function addFiles(chosenFiles) {
   errorMessage.value = ''
   const added = []
   for (const file of chosenFiles) {
-    if (photos.value.length + added.length >= MAX_PHOTOS) {
+    if (previews.value.length + added.length >= MAX_PHOTOS) {
       errorMessage.value = `You can add up to ${MAX_PHOTOS} photos.`
       break
     }
@@ -43,9 +60,9 @@ function addFiles(chosenFiles) {
       errorMessage.value = `"${file.name}" is bigger than 5 MB.`
       continue
     }
-    added.push({ file, url: URL.createObjectURL(file) })
+    added.push(toPreview(file))
   }
-  setPhotos([...photos.value, ...added])
+  setPreviews([...previews.value, ...added])
 }
 
 function handleChosen(event) {
@@ -64,10 +81,10 @@ function handleDropOnBox(event) {
 }
 
 function move(from, to) {
-  const list = [...photos.value]
-  const [photo] = list.splice(from, 1)
-  list.splice(to, 0, photo)
-  setPhotos(list)
+  const list = [...previews.value]
+  const [preview] = list.splice(from, 1)
+  list.splice(to, 0, preview)
+  setPreviews(list)
 }
 
 function handleDropOnPhoto(index) {
@@ -76,18 +93,18 @@ function handleDropOnPhoto(index) {
 }
 
 function remove(index) {
-  URL.revokeObjectURL(photos.value[index].url)
-  setPhotos(photos.value.filter((_, i) => i !== index))
+  freePreview(previews.value[index])
+  setPreviews(previews.value.filter((_, i) => i !== index))
 }
 
-onBeforeUnmount(() => photos.value.forEach((photo) => URL.revokeObjectURL(photo.url)))
+onBeforeUnmount(() => previews.value.forEach(freePreview))
 </script>
 
 <template>
   <section class="photo-picker">
     <div class="title-row">
       <span class="form-label">Photos</span>
-      <span class="photo-picker__count">{{ photos.length }}/{{ MAX_PHOTOS }}</span>
+      <span class="photo-picker__count">{{ previews.length }}/{{ MAX_PHOTOS }}</span>
     </div>
 
     <button
@@ -120,15 +137,15 @@ onBeforeUnmount(() => photos.value.forEach((photo) => URL.revokeObjectURL(photo.
       class="validator-input"
       tabindex="-1"
       aria-hidden="true"
-      :value="photos.length ? 'has photos' : ''"
+      :value="previews.length ? 'has photos' : ''"
       required
       data-required-message="Please add at least one photo."
     />
 
-    <ol v-if="photos.length" class="photo-picker__photos">
+    <ol v-if="previews.length" class="photo-picker__photos">
       <li
-        v-for="(photo, index) in photos"
-        :key="photo.url"
+        v-for="(preview, index) in previews"
+        :key="preview.url"
         class="photo-picker__photo"
         :class="{ 'photo-picker__photo--dragged': draggedIndex === index }"
         draggable="true"
@@ -137,7 +154,7 @@ onBeforeUnmount(() => photos.value.forEach((photo) => URL.revokeObjectURL(photo.
         @dragover.prevent
         @drop.prevent="handleDropOnPhoto(index)"
       >
-        <img :src="photo.url" :alt="`Photo ${index + 1}`" />
+        <img :src="preview.url" :alt="`Photo ${index + 1}`" />
         <span v-if="index === 0" class="photo-picker__label photo-picker__label--cover">
           <Star :size="12" /> Cover
         </span>
@@ -159,7 +176,7 @@ onBeforeUnmount(() => photos.value.forEach((photo) => URL.revokeObjectURL(photo.
         </button>
       </li>
     </ol>
-    <p v-if="photos.length > 1" class="form-hint">Drag the photos to change their order.</p>
+    <p v-if="previews.length > 1" class="form-hint">Drag the photos to change their order.</p>
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
   </section>
 </template>

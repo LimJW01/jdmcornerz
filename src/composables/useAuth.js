@@ -20,6 +20,9 @@ async function loadProfile() {
   }
 }
 
+// Loads the profile again, e.g. after it was changed on the Account settings page.
+export const refreshProfile = loadProfile
+
 // Checks once, when the site opens, whether the visitor is already logged in,
 // then keeps `user` and `profile` up to date after every login or logout.
 export function initAuth() {
@@ -43,6 +46,7 @@ export function useAuth() {
   const isWorkshop = computed(() => role.value === 'workshop')
   const isAdmin = computed(() => role.value === 'admin')
   const displayName = computed(() => profile.value?.displayName || user.value?.email || '')
+  const phone = computed(() => profile.value?.phone ?? '') // fills in contact fields of forms
 
-  return { user, isLoggedIn, role, isWorkshop, isAdmin, displayName }
+  return { user, isLoggedIn, role, isWorkshop, isAdmin, displayName, phone }
 }

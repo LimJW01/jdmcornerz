@@ -5,7 +5,9 @@ import { CalendarClock, Flag, MapPin, Mountain, Trophy, Users } from 'lucide-vue
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import { MEET_TYPES, meetTypeLabel } from '@/constants/meets'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatDateTime } from '@/utils/format'
 
 // One car meet in the list: a coloured header with the date, then where, when and how many going.
@@ -42,9 +44,12 @@ const tone = computed(() => MEET_TYPES.findIndex((type) => type.value === props.
       </RouterLink>
     </template>
 
-    <h3 class="card-title car-meet-card__title">
-      <RouterLink :to="detailRoute">{{ meet.title }}</RouterLink>
-    </h3>
+    <div class="title-row">
+      <h3 class="card-title car-meet-card__title">
+        <RouterLink :to="detailRoute">{{ meet.title }}</RouterLink>
+      </h3>
+      <SaveButton :kind="SAVED_ITEM_KINDS.carMeet" :item-id="meet.id" />
+    </div>
 
     <div class="card-meta">
       <span><CalendarClock :size="14" /> {{ formatDateTime(meet.startsAt) }}</span>

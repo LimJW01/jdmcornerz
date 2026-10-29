@@ -36,6 +36,11 @@ defineProps({
   background: linear-gradient(120deg, var(--from), var(--to));
 }
 
+/* inside a card's photo area (no photo yet), the header fills the whole space instead */
+.card-photo > .card-media {
+  height: 100%;
+}
+
 .card-media--0 {
   --from: #2457d6;
   --to: #6a3cd0;

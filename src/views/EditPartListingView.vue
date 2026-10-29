@@ -10,7 +10,7 @@ import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { fetchPartListingById, updatePartListing } from '@/services/partListingService'
 
-// Lets a seller change one of their parts.
+// Lets a seller change one of their part listings, including its photos.
 
 const route = useRoute()
 const router = useRouter()
@@ -25,11 +25,11 @@ const {
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit({ fields }) {
+async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updatePartListing(part.value.id, fields)
+    await updatePartListing(part.value, fields, photos)
     showToast('Changes saved')
     router.push({ name: 'part-detail', params: { id: part.value.id } })
   } catch (err) {

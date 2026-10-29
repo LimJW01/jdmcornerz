@@ -508,11 +508,6 @@ form label,
   height: 88px;
 }
 
-/* when there is no photo, the coloured card header fills the space instead */
-.card-photo > .card-media {
-  height: 100%;
-}
-
 /* "Active" / "Sold" label on top of a card photo */
 .status-pill {
   position: absolute;

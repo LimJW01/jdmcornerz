@@ -1,13 +1,13 @@
 import { supabase } from '@/lib/supabase'
 import { PHOTO_BUCKETS } from '@/constants/photos'
-import { removePhotos, uploadPhotos } from '@/services/photoService'
+import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
-const CAR_LISTING_COLUMNS =
+export const CAR_LISTING_COLUMNS =
   'id, user_id, seller_type, seller_name, contact_phone, title, brand, model, chassis, year, ' +
   'mileage_km, price, transmission, state, description, photo_paths, status, expires_at, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-function toCarListing(row) {
+export function toCarListing(row) {
   return {
     id: row.id,
     userId: row.user_id,
@@ -86,27 +86,33 @@ export async function fetchMyCarListings(userId) {
 
 // ---------- Creating, changing, removing ----------
 
-// Uploads the photos first, then saves the listing. If saving fails, the photos are removed again.
-export async function createCarListing(userId, fields, files) {
-  const photoPaths = await uploadPhotos(PHOTO_BUCKETS.cars, userId, files)
-  const { data, error } = await supabase
-    .from('car_listings')
-    .insert({ ...toEditableColumns(fields), photo_paths: photoPaths })
-    .select('id')
-    .single()
-  if (error) {
-    await removePhotos(PHOTO_BUCKETS.cars, photoPaths)
-    throw error
-  }
-  return data.id
+// `photos`: the photos in order, see saveWithPhotos in photoService.js. Returns the new id.
+export function createCarListing(userId, fields, photos) {
+  return saveWithPhotos(PHOTO_BUCKETS.cars, userId, photos, [], async (photoPaths) => {
+    const { data, error } = await supabase
+      .from('car_listings')
+      .insert({ ...toEditableColumns(fields), photo_paths: photoPaths })
+      .select('id')
+      .single()
+    if (error) throw error
+    return data.id
+  })
 }
 
-export async function updateCarListing(id, fields) {
-  const { error } = await supabase
-    .from('car_listings')
-    .update(toEditableColumns(fields))
-    .eq('id', id)
-  if (error) throw error
+export function updateCarListing(car, fields, photos) {
+  return saveWithPhotos(
+    PHOTO_BUCKETS.cars,
+    car.userId,
+    photos,
+    car.photoPaths,
+    async (photoPaths) => {
+      const { error } = await supabase
+        .from('car_listings')
+        .update({ ...toEditableColumns(fields), photo_paths: photoPaths })
+        .eq('id', car.id)
+      if (error) throw error
+    },
+  )
 }
 
 export async function setCarListingStatus(id, status) {

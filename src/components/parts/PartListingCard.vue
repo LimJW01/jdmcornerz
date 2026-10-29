@@ -6,9 +6,11 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatPrice } from '@/utils/format'
 import { toWhatsAppLink } from '@/utils/phone'
 
@@ -59,9 +61,12 @@ const whatsAppLink = computed(() =>
       </RouterLink>
     </template>
 
-    <h3 class="card-title part-listing-card__title">
-      <RouterLink :to="detailRoute">{{ part.title }}</RouterLink>
-    </h3>
+    <div class="title-row">
+      <h3 class="card-title part-listing-card__title">
+        <RouterLink :to="detailRoute">{{ part.title }}</RouterLink>
+      </h3>
+      <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" />
+    </div>
 
     <div class="card-meta">
       <span>{{ part.brand }} · {{ part.chassis }} · {{ part.engine }}</span>

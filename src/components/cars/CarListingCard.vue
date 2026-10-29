@@ -5,14 +5,16 @@ import { CalendarDays, CarFront, MapPin } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatMileage, formatPrice } from '@/utils/format'
 import { isExpired } from '@/utils/expiry'
 
 // One car in a list. The photo and title link to the car's page.
-// Pages can add buttons by filling the "actions" slot (used on My car cars).
+// Pages can add buttons by filling the "actions" slot (used on My car listings).
 const props = defineProps({
   car: { type: Object, required: true },
   showStatus: { type: Boolean, default: false },
@@ -54,7 +56,10 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.ca
       </RouterLink>
     </template>
 
-    <div class="price">{{ formatPrice(car.price) }}</div>
+    <div class="title-row">
+      <div class="price">{{ formatPrice(car.price) }}</div>
+      <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" />
+    </div>
     <h3 class="card-title car-listing-card__title">
       <RouterLink :to="detailRoute">{{ car.title }}</RouterLink>
     </h3>

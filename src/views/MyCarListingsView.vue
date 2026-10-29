@@ -16,7 +16,7 @@ import {
 } from '@/services/carListingService'
 import { isExpired } from '@/utils/expiry'
 
-// My car cars: the cars a user is selling, with buttons to edit, mark as sold, relist,
+// My car listings: the cars a user is selling, with buttons to edit, mark as sold, relist,
 // renew or delete.
 
 const { user } = useAuth()

@@ -10,7 +10,7 @@ import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { fetchCarListingById, updateCarListing } from '@/services/carListingService'
 
-// Lets a seller change one of their car cars.
+// Lets a seller change one of their car listings, including its photos.
 
 const route = useRoute()
 const router = useRouter()
@@ -21,11 +21,11 @@ const { data: car, loading, error } = useAsyncData(() => fetchCarListingById(rou
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit({ fields }) {
+async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updateCarListing(car.value.id, fields)
+    await updateCarListing(car.value, fields, photos)
     showToast('Changes saved')
     router.push({ name: 'car-detail', params: { id: car.value.id } })
   } catch (err) {

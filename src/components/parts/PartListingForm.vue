@@ -9,6 +9,7 @@ import PhotoPicker from '@/components/common/PhotoPicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 import { PART_CATEGORIES } from '@/constants/parts'
+import { PHOTO_BUCKETS } from '@/constants/photos'
 
 // The form for posting a part (and for editing one: pass the existing `part`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -20,7 +21,7 @@ const props = defineProps({
 
 const emit = defineEmits(['submit'])
 
-const { displayName } = useAuth()
+const { displayName, phone } = useAuth()
 const isEdit = computed(() => props.part !== null)
 
 const submitLabel = computed(() => {
@@ -39,11 +40,11 @@ const form = reactive({
   includes: props.part?.includes ?? '',
   description: props.part?.description ?? '',
   sellerName: props.part?.sellerName ?? displayName.value,
-  contactPhone: props.part?.contactPhone ?? '',
+  contactPhone: props.part?.contactPhone ?? phone.value, // your saved number, see Account settings
 })
 
-// Photos can only be chosen when posting a new part.
-const photos = ref([])
+// The photos in order: already stored ones (paths) and newly chosen ones (files).
+const photos = ref(props.part ? [...props.part.photoPaths] : [])
 
 function handleSubmit() {
   emit('submit', {
@@ -58,7 +59,7 @@ function handleSubmit() {
       sellerName: form.sellerName.trim(),
       contactPhone: form.contactPhone.trim(),
     },
-    files: photos.value,
+    photos: photos.value,
   })
 }
 </script>
@@ -169,8 +170,7 @@ function handleSubmit() {
       </label>
     </div>
 
-    <PhotoPicker v-if="!isEdit" v-model="photos" required />
-    <p v-else class="form-hint">Photos cannot be changed after posting (coming later).</p>
+    <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.parts" required />
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 

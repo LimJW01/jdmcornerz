@@ -1,15 +1,15 @@
 import { supabase } from '@/lib/supabase'
 import { PHOTO_BUCKETS } from '@/constants/photos'
-import { removePhotos, uploadPhotos } from '@/services/photoService'
+import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
 // Half-cut and used parts for sale. Works the same way as carListingService.js does for cars.
 
-const PART_LISTING_COLUMNS =
+export const PART_LISTING_COLUMNS =
   'id, user_id, seller_name, contact_phone, title, category, brand, chassis, engine, grade, ' +
   'state, price, includes, description, photo_paths, status, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-function toPartListing(row) {
+export function toPartListing(row) {
   return {
     id: row.id,
     userId: row.user_id,
@@ -85,27 +85,33 @@ export async function fetchMyPartListings(userId) {
 
 // ---------- Creating, changing, removing ----------
 
-// Uploads the photos first, then saves the part. If saving fails, the photos are removed again.
-export async function createPartListing(userId, fields, files) {
-  const photoPaths = await uploadPhotos(PHOTO_BUCKETS.parts, userId, files)
-  const { data, error } = await supabase
-    .from('part_listings')
-    .insert({ ...toEditableColumns(fields), photo_paths: photoPaths })
-    .select('id')
-    .single()
-  if (error) {
-    await removePhotos(PHOTO_BUCKETS.parts, photoPaths)
-    throw error
-  }
-  return data.id
+// `photos`: the photos in order, see saveWithPhotos in photoService.js. Returns the new id.
+export function createPartListing(userId, fields, photos) {
+  return saveWithPhotos(PHOTO_BUCKETS.parts, userId, photos, [], async (photoPaths) => {
+    const { data, error } = await supabase
+      .from('part_listings')
+      .insert({ ...toEditableColumns(fields), photo_paths: photoPaths })
+      .select('id')
+      .single()
+    if (error) throw error
+    return data.id
+  })
 }
 
-export async function updatePartListing(id, fields) {
-  const { error } = await supabase
-    .from('part_listings')
-    .update(toEditableColumns(fields))
-    .eq('id', id)
-  if (error) throw error
+export function updatePartListing(part, fields, photos) {
+  return saveWithPhotos(
+    PHOTO_BUCKETS.parts,
+    part.userId,
+    photos,
+    part.photoPaths,
+    async (photoPaths) => {
+      const { error } = await supabase
+        .from('part_listings')
+        .update({ ...toEditableColumns(fields), photo_paths: photoPaths })
+        .eq('id', part.id)
+      if (error) throw error
+    },
+  )
 }
 
 export async function setPartListingStatus(id, status) {

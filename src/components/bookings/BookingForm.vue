@@ -18,7 +18,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { displayName } = useAuth()
+const { displayName, phone } = useAuth()
 const { cars } = useGarage() // used to suggest the owner's saved cars while typing
 
 const today = todayIsoDate()
@@ -28,7 +28,7 @@ const problem = ref('')
 const preferredDate = ref('')
 const preferredSlot = ref('morning')
 const customerName = ref(displayName.value)
-const contactPhone = ref('')
+const contactPhone = ref(phone.value) // your saved number, see Account settings
 
 const submitting = ref(false)
 const errorMessage = ref('')

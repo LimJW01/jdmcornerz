@@ -7,10 +7,12 @@ import {
   CarFront,
   ClipboardList,
   Cog,
+  Heart,
   LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
+  Settings,
   ShieldCheck,
   Store,
   UserPlus,
@@ -69,6 +71,7 @@ const accountLinks = computed(() => {
     { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
     { label: 'My Car Listings', to: { name: 'my-car-listings' }, icon: ClipboardList },
     { label: 'My Part Listings', to: { name: 'my-part-listings' }, icon: Cog },
+    { label: 'Saved', to: { name: 'saved-items' }, icon: Heart },
   ]
   if (isWorkshop.value) {
     links.push({
@@ -83,6 +86,7 @@ const accountLinks = computed(() => {
   if (isAdmin.value) {
     links.push({ label: 'Admin', to: { name: 'admin' }, icon: ShieldCheck })
   }
+  links.push({ label: 'Account Settings', to: { name: 'account-settings' }, icon: Settings })
   return links
 })
 

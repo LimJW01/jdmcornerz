@@ -6,6 +6,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -13,6 +14,7 @@ import { useAuth } from '@/composables/useAuth'
 import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { fetchPartListingById } from '@/services/partListingService'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatPrice } from '@/utils/format'
 
 // One part for sale: photos, details, seller contact, and (for the seller) edit links.
@@ -57,7 +59,10 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
 
       <div class="detail-stack">
         <section class="glass-card panel">
-          <div class="price price--large">{{ formatPrice(part.price) }}</div>
+          <div class="title-row">
+            <div class="price price--large">{{ formatPrice(part.price) }}</div>
+            <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />
+          </div>
           <h1>{{ part.title }}</h1>
 
           <dl class="spec-list">

@@ -6,6 +6,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
+import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import ReportCarListingForm from '@/components/cars/ReportCarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -14,6 +15,7 @@ import { useAuth } from '@/composables/useAuth'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { fetchCarListingById } from '@/services/carListingService'
+import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatMileage, formatPrice } from '@/utils/format'
 import { isExpired } from '@/utils/expiry'
 
@@ -54,7 +56,10 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
 
       <div class="detail-stack">
         <section class="glass-card panel">
-          <div class="price price--large">{{ formatPrice(car.price) }}</div>
+          <div class="title-row">
+            <div class="price price--large">{{ formatPrice(car.price) }}</div>
+            <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
+          </div>
           <h1>{{ car.title }}</h1>
 
           <dl class="spec-list">

@@ -112,6 +112,18 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/saved',
+      name: 'saved-items',
+      component: () => import('@/views/SavedItemsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/account',
+      name: 'account-settings',
+      component: () => import('@/views/AccountView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/dashboard',
       name: 'workshop-dashboard',
       component: () => import('@/views/WorkshopDashboardView.vue'),
@@ -188,6 +200,8 @@ const PAGE_TITLES = {
   'car-meet-detail': 'Car meet',
   'edit-car-meet': 'Edit meet',
   'my-bookings': 'My bookings',
+  'saved-items': 'Saved',
+  'account-settings': 'Account settings',
   'workshop-dashboard': 'Booking requests',
   'business-application': 'Register your business',
   admin: 'Admin',

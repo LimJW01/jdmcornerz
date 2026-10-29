@@ -4,12 +4,12 @@ import { todayIsoDate } from '@/utils/dates'
 // Car meets & events, and who is going to them.
 
 // "car_meet_attendees(count)" also fetches how many people are going to each meet.
-const CAR_MEET_COLUMNS =
+export const CAR_MEET_COLUMNS =
   'id, user_id, organiser_name, meet_type, title, starts_at, venue, area, state, description, ' +
   'car_meet_attendees(count)'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-function toCarMeet(row) {
+export function toCarMeet(row) {
   return {
     id: row.id,
     userId: row.user_id,
