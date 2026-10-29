@@ -24,6 +24,14 @@ export default defineConfig([
   js.configs.recommended,
   ...pluginVue.configs['flat/essential'],
 
+  {
+    name: 'app/vue-rules',
+    rules: {
+      // A page that uses a name it never defines (e.g. after a rename) is a bug: report it.
+      'vue/no-undef-properties': 'error',
+    },
+  },
+
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,

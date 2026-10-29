@@ -44,7 +44,7 @@ async function handleSubmit({ fields, photos }) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!listing || car.userId !== user.id">Listing not found.</EmptyState>
+    <EmptyState v-else-if="!car || car.userId !== user.id">Car not found.</EmptyState>
 
     <template v-else>
       <h1>Edit listing</h1>
