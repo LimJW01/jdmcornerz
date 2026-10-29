@@ -28,6 +28,7 @@ erDiagram
   car_meets ||--o{ saved_items : ""
   auth_users ||--o{ business_applications : "applies with"
   auth_users ||--o{ error_reports : "problem log"
+  auth_users ||--o{ notifications : "bell"
 ```
 
 When an account is deleted, everything it owns is deleted with it (`on delete cascade`), except
@@ -51,6 +52,7 @@ workshops, which just lose their manager, and problem reports, which stay withou
 | `saved_items` | What each person saved with the heart | `savedItemService.js` |
 | `business_applications` | Requests to become a workshop or dealer | `businessApplicationService.js` |
 | `error_reports` | The problem log: errors from visitors' devices | `errorReportService.js` |
+| `notifications` | The bell in the top bar; written only by the `notify_*` triggers | `notificationService.js` |
 
 Each table has **one service file** in `src/services/` that adds, changes and deletes its rows, so to
 see everything the site does with a table, open that file. (`statsService.js` only counts rows for
@@ -69,6 +71,8 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
 | `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
+| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports` | Write a notification for the person who should hear about it (the `kind` column says which) |
+| `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
 
 ## Security
 

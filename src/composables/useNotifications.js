@@ -1,0 +1,110 @@
+import { computed, ref, watch } from 'vue'
+import { useAuth } from '@/composables/useAuth'
+import { showToast } from '@/composables/useToast'
+import { GARAGE_REMINDERS } from '@/constants/garage'
+import { reportError } from '@/services/errorReportService'
+import { fetchGarageCars } from '@/services/garageService'
+import {
+  NOTIFICATIONS_SHOWN,
+  fetchNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  watchNewNotifications,
+} from '@/services/notificationService'
+import { getReminderStatus, needsAttention } from '@/utils/reminders'
+
+// What the bell in the top bar shows, shared by the whole site:
+//   notifications  from the database, arriving live while the page is open
+//   reminders      My garage dates that are overdue or coming up (worked out here, not stored)
+// Loaded again whenever someone logs in or out.
+//   const { notifications, reminders, unreadCount, markRead, markAllRead } = useNotifications()
+
+const notifications = ref([])
+const reminders = ref([])
+const loading = ref(false)
+const ringCount = ref(0) // goes up each time a new notification arrives, so the bell can ring
+let stopWatching = null
+let isWatchingLogin = false
+
+// e.g. { id: 'roadTaxExpiry-6', title: 'Road tax: Honda Civic EK9', status: 'Due in 12 days', link: '/garage/6' }
+// The most urgent first.
+function toReminders(cars) {
+  return cars
+    .flatMap((car) =>
+      GARAGE_REMINDERS.filter(({ field }) => needsAttention(car[field])).map(
+        ({ field, label }) => ({
+          id: `${field}-${car.id}`,
+          date: car[field],
+          title: `${label}: ${car.name}`,
+          status: getReminderStatus(car[field]),
+          link: `/garage/${car.id}`,
+        }),
+      ),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
+function watchLogin() {
+  if (isWatchingLogin) return
+  isWatchingLogin = true
+  const { user } = useAuth()
+  watch(
+    () => user.value?.id,
+    async (userId) => {
+      stopWatching?.()
+      stopWatching = null
+      notifications.value = []
+      reminders.value = []
+      if (!userId) return
+
+      // Loaded side by side; if one fails, the other still shows.
+      loading.value = true
+      const [latest, cars] = await Promise.allSettled([fetchNotifications(), fetchGarageCars()])
+      loading.value = false
+      if (latest.status === 'fulfilled') notifications.value = latest.value
+      else reportError(latest.reason, 'useNotifications: load notifications')
+      if (cars.status === 'fulfilled') reminders.value = toReminders(cars.value)
+      else reportError(cars.reason, 'useNotifications: load garage reminders')
+
+      stopWatching = watchNewNotifications(userId, (notification) => {
+        notifications.value = [notification, ...notifications.value].slice(0, NOTIFICATIONS_SHOWN)
+        ringCount.value += 1
+        showToast(notification.title)
+      })
+    },
+    { immediate: true },
+  )
+}
+
+export function useNotifications() {
+  watchLogin()
+  const { user } = useAuth()
+
+  const unreadCount = computed(() => notifications.value.filter((n) => !n.readAt).length)
+
+  // Marked read on screen at once; the database follows.
+  async function markRead(notification) {
+    if (notification.readAt) return
+    notification.readAt = new Date().toISOString()
+    try {
+      await markNotificationRead(notification.id)
+    } catch (err) {
+      reportError(err, 'useNotifications: markRead')
+    }
+  }
+
+  async function markAllRead() {
+    const now = new Date().toISOString()
+    notifications.value.forEach((n) => {
+      n.readAt ??= now
+    })
+    try {
+      await markAllNotificationsRead(user.value.id)
+    } catch (err) {
+      reportError(err, 'useNotifications: markAllRead')
+      showToast('Could not mark them as read. Please try again.', 'error')
+    }
+  }
+
+  return { notifications, reminders, loading, unreadCount, ringCount, markRead, markAllRead }
+}

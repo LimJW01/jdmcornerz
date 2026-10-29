@@ -105,6 +105,7 @@ public/            Files served as they are (tab icon, redirect rules)
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
 | `saved_items` | What each person saved with the heart: a car listing, a part listing or a car meet |
 | `error_reports` | The problem log: unexpected errors from visitors' devices, read on the Admin page |
+| `notifications` | The bell in the top bar: booking replies, reviews, meet sign-ups, saves and admin alerts, written by the database itself and pushed live |
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
 converts between the two in one place.

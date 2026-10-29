@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { ChevronDown, LogOut } from 'lucide-vue-next'
+import { useDropdown } from '@/composables/useDropdown'
 
 // The round avatar with a drop-down menu for a logged-in user.
 // `links` is a list of { label, to, icon }. Choosing "Log out" announces it; the header does the work.
@@ -12,38 +13,11 @@ const props = defineProps({
 
 const emit = defineEmits(['logout'])
 
-const route = useRoute()
-const open = ref(false)
 const root = ref(null)
+const { open } = useDropdown(root)
 
 // The first letter of the name, shown in the round avatar.
 const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
-
-// Close when clicking elsewhere, pressing Escape, or moving to another page.
-function handleClickOutside(event) {
-  if (root.value && !root.value.contains(event.target)) open.value = false
-}
-
-function handleKey(event) {
-  if (event.key === 'Escape') open.value = false
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-  document.addEventListener('keydown', handleKey)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
-  document.removeEventListener('keydown', handleKey)
-})
-
-watch(
-  () => route.fullPath,
-  () => {
-    open.value = false
-  },
-)
 </script>
 
 <template>

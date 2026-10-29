@@ -31,6 +31,20 @@ export function formatDateTime(timestamp) {
   })
 }
 
+// Turns a database timestamp into how long ago it was: "Just now", "5 min ago", "3 h ago",
+// "Yesterday", "4 days ago", then the date ("Thu, 5 Nov 2026").
+export function formatTimeAgo(timestamp) {
+  const minutes = Math.floor((Date.now() - new Date(timestamp)) / 60000)
+  if (minutes < 1) return 'Just now'
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.floor(hours / 24)
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return `${days} days ago`
+  return formatDate(timestamp)
+}
+
 // Turns a time of day ("21:05") into "9:05 pm".
 export function formatTimeOfDay(time) {
   const [hours, minutes] = time.split(':').map(Number)
