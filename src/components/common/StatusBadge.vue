@@ -1,18 +1,20 @@
 <script setup>
-import { computed } from 'vue'
-
-// A small coloured label with a status, e.g. "Pending" (yellow) or "Confirmed" (green).
-// `statuses` is the list of labels and colours, e.g. BOOKING_STATUS from constants/bookings.js.
-const props = defineProps({
-  status: { type: String, required: true },
-  statuses: { type: Object, required: true },
+// A small coloured label, e.g. "Pending" (yellow) or "Confirmed" (green).
+// tone: success (green), warning (yellow), danger (red) or muted (grey).
+// Status lists keep both together, so a page can write:
+//   <StatusBadge v-bind="BOOKING_STATUS[booking.status]" />
+defineProps({
+  label: { type: String, required: true },
+  tone: {
+    type: String,
+    default: 'muted',
+    validator: (v) => ['success', 'warning', 'danger', 'muted'].includes(v),
+  },
 })
-
-const info = computed(() => props.statuses[props.status] ?? { label: props.status, tone: 'muted' })
 </script>
 
 <template>
-  <span class="status-badge" :class="`status-badge--${info.tone}`">{{ info.label }}</span>
+  <span class="status-badge" :class="`status-badge--${tone}`">{{ label }}</span>
 </template>
 
 <style scoped>

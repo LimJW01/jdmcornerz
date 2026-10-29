@@ -1,28 +1,33 @@
 <script setup>
-import { ref } from 'vue'
-import { Plus, TriangleAlert, Warehouse } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { BellRing, Plus, TriangleAlert, Warehouse } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import GarageCarCard from '@/components/garage/GarageCarCard.vue'
 import { useGarage } from '@/composables/useGarage'
+import { GARAGE_REMINDERS } from '@/constants/garage'
+import { needsAttention } from '@/utils/reminders'
 
-// My garage: the cars a user owns, saved to their account.
+// My garage: the cars a user owns, with their road tax, insurance and service reminders.
 
-const { cars, loading, error, addCar, removeCar } = useGarage()
+const { cars, loading, error, addCar } = useGarage()
+
+// How many reminders, across all cars, are overdue or due within 30 days.
+const remindersDue = computed(
+  () =>
+    cars.value
+      .flatMap((car) => GARAGE_REMINDERS.map(({ field }) => car[field]))
+      .filter(needsAttention).length,
+)
 
 const carName = ref('')
 const carNote = ref('')
 const actionError = ref('')
 
 async function handleAddCar() {
-  const name = carName.value.trim()
-  if (!name) {
-    actionError.value = 'Please type a car name first.'
-    return
-  }
   actionError.value = ''
   try {
-    await addCar({ name, note: carNote.value.trim() })
+    await addCar({ name: carName.value.trim(), note: carNote.value.trim() })
     carName.value = ''
     carNote.value = ''
   } catch (err) {
@@ -30,36 +35,45 @@ async function handleAddCar() {
     actionError.value = 'Could not save your car. Please try again.'
   }
 }
-
-async function handleRemoveCar(id) {
-  const car = cars.value.find((item) => item.id === id)
-  if (!confirm(`Remove "${car?.name}" from your garage?`)) return
-  actionError.value = ''
-  try {
-    await removeCar(id)
-  } catch (err) {
-    console.error(err)
-    actionError.value = 'Could not remove the car. Please try again.'
-  }
-}
 </script>
 
 <template>
   <section>
     <h1>My garage</h1>
-    <p class="page-subtitle">Your cars, saved to your account. Only you can see them.</p>
+    <p class="page-subtitle">
+      Your cars, their service history, and reminders for road tax, insurance and servicing.
+    </p>
+
+    <p v-if="remindersDue" class="notice garage__alert">
+      <BellRing :size="16" />
+      {{ remindersDue }} {{ remindersDue === 1 ? 'reminder needs' : 'reminders need' }} your
+      attention soon.
+    </p>
 
     <!-- A real form, so pressing Enter also adds the car -->
-    <form class="garage-form glass-card" @submit.prevent="handleAddCar">
-      <label>
-        <span>Car</span>
-        <input v-model="carName" type="text" maxlength="80" placeholder="e.g. Mazda RX-7 FD3S" />
-      </label>
-      <label>
-        <span>Note (optional)</span>
-        <input v-model="carNote" type="text" maxlength="120" placeholder="e.g. 13B rebuilt 2024" />
-      </label>
-      <BaseButton type="submit" class="garage-form__button"><Plus :size="16" /> Add car</BaseButton>
+    <form class="form-panel glass-card garage__add" @submit.prevent="handleAddCar">
+      <div class="form-row garage__add-row">
+        <label>
+          Car
+          <input
+            v-model="carName"
+            type="text"
+            required
+            maxlength="80"
+            placeholder="e.g. Mazda RX-7 FD3S"
+          />
+        </label>
+        <label>
+          Note (optional)
+          <input
+            v-model="carNote"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. 13B rebuilt 2024"
+          />
+        </label>
+        <BaseButton type="submit"><Plus :size="16" /> Add car</BaseButton>
+      </div>
     </form>
     <p v-if="actionError" class="form-message form-message--error">{{ actionError }}</p>
 
@@ -68,38 +82,26 @@ async function handleRemoveCar(id) {
       Could not load your garage. Please try again later.
     </EmptyState>
     <div v-else-if="cars.length" class="card-grid">
-      <GarageCarCard v-for="car in cars" :key="car.id" :car="car" @remove="handleRemoveCar" />
+      <GarageCarCard v-for="car in cars" :key="car.id" :car="car" />
     </div>
     <EmptyState v-else :icon="Warehouse" title="Your garage is empty">
-      Add your first car above to keep its details and book services faster.
+      Add your first car above to keep its service history and get reminders.
     </EmptyState>
   </section>
 </template>
 
 <style scoped>
-.garage-form {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr auto;
+.garage__alert {
+  margin-top: var(--space-3);
+}
+
+.garage__add {
+  max-width: none;
+  margin-bottom: var(--space-4);
+}
+
+/* the button lines up with the bottom of the two fields */
+.garage__add-row {
   align-items: end;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
-  padding: 18px 20px;
-}
-
-.garage-form label {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.garage-form__button {
-  padding: 11px 18px;
-}
-
-@media (max-width: 640px) {
-  .garage-form {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

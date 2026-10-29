@@ -31,7 +31,9 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 9. **Step 8** Parts for sale: post with photos, browse, filter, WhatsApp the seller, My parts. (done)
 10. **Step 9** Workshops and dealers apply themselves; admin page to approve them and handle reports. (done)
 11. **Step 10** Privacy Policy and Terms of Use pages; sign-up asks people to agree to them. (done)
-12. **Step 11** Deploy online.
+12. **Step 11** Car meets & events with "I'm going"; garage service log with road tax, insurance and
+    service reminders. (done)
+13. **Step 12** Deploy online.
 
 ## Before launch checklist
 
@@ -54,7 +56,8 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 
 - Escrow payments, listing fees, subscriptions, commission
 - Auction-sheet check, chassis/VIN lookup, scam reports
-- Want-list alerts, price guide, events, community forum
+- Want-list alerts, price guide, community forum
+- Reminder emails or phone notifications for road tax, insurance and services
 - Mobile app (the website is already built to fit phone screens)
 
 ## Malaysia notes

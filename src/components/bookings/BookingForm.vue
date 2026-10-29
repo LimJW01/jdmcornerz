@@ -7,7 +7,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
 import { TIME_SLOTS } from '@/constants/bookings'
 import { createBooking } from '@/services/bookingService'
-import { todayIsoDate } from '@/utils/format'
+import { todayIsoDate } from '@/utils/dates'
 
 const props = defineProps({
   workshop: { type: Object, required: true },

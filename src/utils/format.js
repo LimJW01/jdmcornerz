@@ -19,12 +19,16 @@ export function formatDate(isoDate) {
   })
 }
 
-// Today's date as "YYYY-MM-DD" in the visitor's own time zone (used for date pickers).
-export function todayIsoDate() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+// Turns a database timestamp into "Sat, 8 Nov 2026, 9:00 pm" in the visitor's own time zone.
+export function formatDateTime(timestamp) {
+  return new Date(timestamp).toLocaleString('en-MY', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 // A monogram from the first two words of a name, e.g. "Rotary Garage KL" becomes "RG".

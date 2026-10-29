@@ -1,46 +1,54 @@
 <script setup>
-import { CalendarCheck, CarFront, Trash2 } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { CalendarCheck, CarFront } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
+import StatusBadge from '@/components/common/StatusBadge.vue'
+import { GARAGE_REMINDERS } from '@/constants/garage'
+import { getReminderStatus } from '@/utils/reminders'
 
-defineProps({
+// One car in My garage, with its three reminders (road tax, insurance, next service).
+const props = defineProps({
   car: { type: Object, required: true },
 })
 
-// Tells the parent page "the user clicked Remove" so the page can do the removing.
-defineEmits(['remove'])
+const detailRoute = computed(() => ({ name: 'garage-car', params: { id: props.car.id } }))
 </script>
 
 <template>
   <BaseCard>
     <template #media>
-      <CardMedia :tone="car.id + 1" :icon="CarFront" badge="In my garage" />
+      <RouterLink :to="detailRoute" class="card-photo card-photo--short">
+        <CardMedia :tone="car.id + 1" :icon="CarFront" badge="In my garage" />
+      </RouterLink>
     </template>
 
-    <h3 class="garage-name">{{ car.name }}</h3>
-    <p class="garage-note">{{ car.note || 'No notes yet' }}</p>
+    <h3 class="card-title">
+      <RouterLink :to="detailRoute">{{ car.name }}</RouterLink>
+    </h3>
+    <p class="card-meta">{{ car.note || 'No notes yet' }}</p>
+
+    <dl class="spec-list garage-car-card__reminders">
+      <template v-for="reminder in GARAGE_REMINDERS" :key="reminder.field">
+        <dt>{{ reminder.label }}</dt>
+        <dd><StatusBadge v-bind="getReminderStatus(car[reminder.field])" /></dd>
+      </template>
+    </dl>
 
     <template #footer>
-      <BaseButton :to="{ name: 'workshops' }"
-        ><CalendarCheck :size="15" /> Book a service</BaseButton
-      >
-      <BaseButton variant="ghost" @click="$emit('remove', car.id)">
-        <Trash2 :size="15" /> Remove
+      <BaseButton :to="detailRoute" variant="ghost">Service log &amp; reminders</BaseButton>
+      <BaseButton :to="{ name: 'workshops' }">
+        <CalendarCheck :size="15" /> Book a service
       </BaseButton>
     </template>
   </BaseCard>
 </template>
 
 <style scoped>
-.garage-name {
-  margin: 0;
-  font-size: 18px;
-}
-
-.garage-note {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 14px;
+.garage-car-card__reminders {
+  align-items: center;
+  margin: var(--space-2) 0 0;
 }
 </style>

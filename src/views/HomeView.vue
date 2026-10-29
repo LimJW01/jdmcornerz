@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 import {
   ArrowRight,
   CalendarCheck,
+  CalendarDays,
   CarFront,
   Cog,
   Search,
@@ -56,10 +57,18 @@ const tiles = [
     soft: 'var(--color-accent-soft)',
   },
   {
+    to: { name: 'car-meets' },
+    icon: CalendarDays,
+    title: 'Meets & events',
+    text: 'JDM meets, touge runs, track days and car shows. Tap “I’m going” to join.',
+    color: 'var(--color-purple)',
+    soft: 'var(--color-purple-soft)',
+  },
+  {
     to: { name: 'garage' },
     icon: Warehouse,
     title: 'My garage',
-    text: 'Keep your cars and their modifications together, and book services in a tap.',
+    text: 'Service history for each car, plus road tax, insurance and service reminders.',
     color: 'var(--color-teal)',
     soft: 'var(--color-teal-soft)',
   },

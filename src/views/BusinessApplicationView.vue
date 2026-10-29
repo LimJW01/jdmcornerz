@@ -75,7 +75,7 @@ async function handleSubmit(fields) {
       <div v-else-if="latest" class="form-panel glass-card application-status">
         <div class="title-row">
           <strong>{{ latest.businessName }}</strong>
-          <StatusBadge :status="latest.status" :statuses="APPLICATION_STATUS" />
+          <StatusBadge v-bind="APPLICATION_STATUS[latest.status]" />
         </div>
         <p class="form-hint">
           {{ businessTypeLabel(latest.businessType) }} · sent {{ formatDate(latest.createdAt) }}

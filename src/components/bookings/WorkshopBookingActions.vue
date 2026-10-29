@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { TIME_SLOTS } from '@/constants/bookings'
-import { todayIsoDate } from '@/utils/format'
+import { todayIsoDate } from '@/utils/dates'
 
 // The buttons a workshop sees on a booking. It does not talk to the database itself:
 // it announces what the workshop chose, and the page does the saving.

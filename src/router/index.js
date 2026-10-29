@@ -70,6 +70,30 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/garage/:id(\\d+)',
+      name: 'garage-car',
+      component: () => import('@/views/GarageCarView.vue'),
+      meta: { requiresAuth: true },
+    },
+    { path: '/meets', name: 'car-meets', component: () => import('@/views/CarMeetsView.vue') },
+    {
+      path: '/meets/new',
+      name: 'new-car-meet',
+      component: () => import('@/views/NewCarMeetView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/meets/:id(\\d+)',
+      name: 'car-meet-detail',
+      component: () => import('@/views/CarMeetDetailView.vue'),
+    },
+    {
+      path: '/meets/:id(\\d+)/edit',
+      name: 'edit-car-meet',
+      component: () => import('@/views/EditCarMeetView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/workshops/:id(\\d+)',
       name: 'workshop-detail',
       component: () => import('@/views/WorkshopDetailView.vue'),

@@ -48,7 +48,7 @@ src/
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
                    Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
     auth/          Log in / sign up form and its two-panel layout
-    workshops/  bookings/  reviews/  cars/  parts/  garage/  business/  admin/
+    workshops/  bookings/  reviews/  cars/  parts/  meets/  garage/  business/  admin/
                    One folder per feature, holding that feature's cards and forms
                    (cars/ and parts/ hold the car listing and part listing cards and forms,
                    business/ the "Register my business" form, admin/ the admin page cards)
@@ -58,7 +58,7 @@ src/
                    (workshopService, bookingService, carListingService, partListingService, ...)
   constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)
   content/         Long texts shown on the site: the Privacy Policy and Terms of Use
-  utils/           Small helper functions (formatPrice, formatDate, WhatsApp links, ...)
+  utils/           Small helper functions (formatPrice, formatDate, date maths, reminders, WhatsApp links, ...)
   lib/             The connection to Supabase
   assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes
                    base.css:   site-wide styles and shared classes (glass-card, form-message, ...)
@@ -81,7 +81,10 @@ public/            Files served as they are (tab icon, redirect rules)
 | `car_listings` | Cars for sale, photos in the `car-photos` storage bucket |
 | `car_listing_reports` | Reports of suspicious car listings |
 | `part_listings` | Half-cut and used parts for sale, photos in the `part-photos` storage bucket |
-| `garage_cars` | The cars each owner keeps in "My garage" |
+| `garage_cars` | The cars each owner keeps in "My garage", with road tax, insurance and service reminder dates |
+| `garage_service_records` | Each garage car's service and modification log |
+| `car_meets` | Car meets, touge runs, track days and car shows |
+| `car_meet_attendees` | Who said "I'm going" to each car meet |
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
 converts between the two in one place.

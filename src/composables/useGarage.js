@@ -1,8 +1,8 @@
 import { useAsyncData } from '@/composables/useAsyncData'
-import { createGarageCar, deleteGarageCar, fetchGarageCars } from '@/services/garageService'
+import { createGarageCar, fetchGarageCars } from '@/services/garageService'
 
 // The logged-in user's saved cars, stored in the database (not in the browser),
-// plus the two things a user can do with them: add and remove.
+// and adding a new one. (Each car's own page handles editing and removing it.)
 export function useGarage() {
   const { data: cars, loading, error } = useAsyncData(fetchGarageCars)
 
@@ -11,10 +11,5 @@ export function useGarage() {
     cars.value.unshift(saved)
   }
 
-  async function removeCar(id) {
-    await deleteGarageCar(id)
-    cars.value = cars.value.filter((car) => car.id !== id)
-  }
-
-  return { cars, loading, error, addCar, removeCar }
+  return { cars, loading, error, addCar }
 }

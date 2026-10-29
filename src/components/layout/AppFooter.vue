@@ -13,6 +13,7 @@ const columns = [
       { label: 'Trusted workshops', to: { name: 'workshops' } },
       { label: 'Half-cut & parts', to: { name: 'parts' } },
       { label: 'Cars for sale', to: { name: 'cars' } },
+      { label: 'Car meets & events', to: { name: 'car-meets' } },
     ],
   },
   {

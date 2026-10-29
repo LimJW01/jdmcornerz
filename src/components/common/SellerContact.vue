@@ -21,7 +21,7 @@ const whatsAppLink = computed(() =>
 </script>
 
 <template>
-  <section class="seller-contact glass-card">
+  <section class="seller-contact glass-card panel">
     <h2>Seller</h2>
     <p class="seller-contact__name">
       {{ name }}
@@ -43,7 +43,6 @@ const whatsAppLink = computed(() =>
 
 <style scoped>
 .seller-contact {
-  padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
 

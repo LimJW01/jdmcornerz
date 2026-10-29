@@ -23,7 +23,7 @@ defineProps({
     <header class="title-row">
       <h3 v-if="audience === 'customer'" class="card-title">{{ booking.workshop.name }}</h3>
       <h3 v-else class="card-title">{{ booking.customerName }}</h3>
-      <StatusBadge :status="booking.status" :statuses="BOOKING_STATUS" />
+      <StatusBadge v-bind="BOOKING_STATUS[booking.status]" />
     </header>
 
     <p v-if="audience === 'workshop'" class="card-meta">

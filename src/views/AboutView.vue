@@ -104,7 +104,7 @@ const FEATURES = [
         <article
           v-for="item in PROBLEMS"
           :key="item.title"
-          class="about-card glass-card lift-on-hover"
+          class="about-card glass-card panel lift-on-hover"
         >
           <component :is="item.icon" :size="22" class="about-card__icon" />
           <h3>{{ item.title }}</h3>
@@ -119,7 +119,7 @@ const FEATURES = [
         <article
           v-for="item in FEATURES"
           :key="item.title"
-          class="about-card glass-card lift-on-hover"
+          class="about-card glass-card panel lift-on-hover"
           :style="{ '--tile-color': item.color, '--tile-soft': item.soft }"
         >
           <span class="about-card__badge"><component :is="item.icon" :size="20" /></span>
@@ -188,10 +188,6 @@ const FEATURES = [
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
-}
-
-.about-card {
-  padding: 22px;
 }
 
 .about-card h3 {

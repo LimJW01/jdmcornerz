@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   CalendarCheck,
+  CalendarDays,
   CarFront,
   ClipboardList,
   Cog,
@@ -57,6 +58,7 @@ const mainLinks = [
   { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
   { label: 'Half-Cut & Parts', to: { name: 'parts' }, icon: Cog },
   { label: 'Cars for Sale', to: { name: 'cars' }, icon: CarFront },
+  { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
 ]
 
 // Links inside the avatar menu (only for logged-in people).

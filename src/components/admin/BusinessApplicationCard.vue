@@ -25,7 +25,7 @@ const rejectReason = ref('')
   <BaseCard>
     <div class="title-row">
       <h3 class="card-title">{{ application.businessName }}</h3>
-      <StatusBadge :status="application.status" :statuses="APPLICATION_STATUS" />
+      <StatusBadge v-bind="APPLICATION_STATUS[application.status]" />
     </div>
 
     <div class="card-meta">

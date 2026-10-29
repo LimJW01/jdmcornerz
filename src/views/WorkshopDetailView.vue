@@ -88,7 +88,7 @@ const HOW_IT_WORKS = [
       <div class="workshop-layout">
         <div class="workshop-main">
           <!-- What they work on -->
-          <section class="panel glass-card">
+          <section class="glass-card panel">
             <h2 class="section-title">What they work on</h2>
             <div class="panel__row">
               <span class="panel__label">Car brands</span>
@@ -112,7 +112,7 @@ const HOW_IT_WORKS = [
           <section>
             <h2 class="section-title">Reviews</h2>
 
-            <div v-if="reviews.length" class="rating-box glass-card">
+            <div v-if="reviews.length" class="glass-card panel rating-box">
               <div class="rating-box__score">
                 <strong>{{ workshop.rating.toFixed(1) }}</strong>
                 <StarRating :value="workshop.rating" />
@@ -141,7 +141,7 @@ const HOW_IT_WORKS = [
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
-        <aside class="book-panel glass-card">
+        <aside class="glass-card panel book-panel">
           <h2>Book a service</h2>
           <p class="book-panel__free">Free to book. No payment online.</p>
           <ol class="book-panel__steps">
@@ -221,14 +221,6 @@ const HOW_IT_WORKS = [
   gap: var(--space-8);
 }
 
-.panel {
-  padding: 22px 24px;
-}
-
-.panel .section-title {
-  font-size: 18px;
-}
-
 .panel__row {
   display: grid;
   grid-template-columns: 110px 1fr;
@@ -253,7 +245,6 @@ const HOW_IT_WORKS = [
   grid-template-columns: 150px 1fr;
   gap: var(--space-6);
   align-items: center;
-  padding: 20px 24px;
   margin-bottom: var(--space-3);
 }
 
@@ -317,7 +308,6 @@ const HOW_IT_WORKS = [
 .book-panel {
   position: sticky;
   top: 96px;
-  padding: 22px;
   box-shadow: var(--shadow-card-hover);
 }
 
