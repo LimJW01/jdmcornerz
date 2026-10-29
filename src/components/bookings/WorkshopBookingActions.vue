@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { TIME_SLOTS } from '@/constants/bookings'
 import { todayIsoDate } from '@/utils/dates'
@@ -46,7 +47,7 @@ function submitProposal() {
     </BaseButton>
 
     <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
-      <input v-model="proposedDate" type="date" required :min="today" aria-label="Proposed date" />
+      <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
       <BaseSelect
         v-model="proposedSlot"
         label="Proposed time of day"

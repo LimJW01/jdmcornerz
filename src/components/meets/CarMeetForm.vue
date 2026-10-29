@@ -1,11 +1,12 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { MALAYSIAN_STATES } from '@/constants/cars'
-import { MEET_TYPES } from '@/constants/meets'
-import { toDateTimeInputValue } from '@/utils/dates'
+import { MEET_START_TIMES, MEET_TYPES } from '@/constants/meets'
+import { todayIsoDate, toIsoDate, toTimeOfDay } from '@/utils/dates'
 
 // The form for posting a car meet (and for editing one: pass the existing `meet`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -28,7 +29,8 @@ const submitLabel = computed(() => {
 const form = reactive({
   title: props.meet?.title ?? '',
   meetType: props.meet?.meetType ?? '',
-  startsAt: props.meet ? toDateTimeInputValue(props.meet.startsAt) : '',
+  startDate: props.meet ? toIsoDate(new Date(props.meet.startsAt)) : '',
+  startTime: props.meet ? toTimeOfDay(props.meet.startsAt) : '',
   venue: props.meet?.venue ?? '',
   area: props.meet?.area ?? '',
   state: props.meet?.state ?? '',
@@ -36,19 +38,20 @@ const form = reactive({
   organiserName: props.meet?.organiserName ?? displayName.value,
 })
 
-// The earliest time that can be picked: now.
-const now = toDateTimeInputValue(new Date())
+// A new meet cannot be in the past.
+const today = todayIsoDate()
 
 function handleSubmit() {
   emit('submit', {
-    ...form,
     title: form.title.trim(),
+    meetType: form.meetType,
     venue: form.venue.trim(),
     area: form.area.trim(),
+    state: form.state,
     description: form.description.trim(),
     organiserName: form.organiserName.trim(),
-    // the field gives local time ("2026-11-08T21:00"); the database stores an exact moment
-    startsAt: new Date(form.startsAt).toISOString(),
+    // the fields give local date and time; the database stores an exact moment
+    startsAt: new Date(`${form.startDate}T${form.startTime}`).toISOString(),
   })
 }
 </script>
@@ -67,24 +70,30 @@ function handleSubmit() {
       />
     </label>
 
+    <label>
+      Type of event
+      <BaseSelect
+        v-model="form.meetType"
+        label="Choose type"
+        :options="MEET_TYPES"
+        :allow-empty="false"
+        required
+      />
+    </label>
+
     <div class="form-row">
       <label>
-        Type of event
-        <BaseSelect
-          v-model="form.meetType"
-          label="Choose type"
-          :options="MEET_TYPES"
-          :allow-empty="false"
-          required
-        />
+        Date
+        <BaseDatePicker v-model="form.startDate" required :min="isEdit ? '' : today" />
       </label>
       <label>
-        Date and time
-        <input
-          v-model="form.startsAt"
-          type="datetime-local"
+        Start time
+        <BaseSelect
+          v-model="form.startTime"
+          label="Choose time"
+          :options="MEET_START_TIMES"
+          :allow-empty="false"
           required
-          :min="isEdit ? undefined : now"
         />
       </label>
     </div>

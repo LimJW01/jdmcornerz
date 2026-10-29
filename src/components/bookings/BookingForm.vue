@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
@@ -89,7 +90,7 @@ async function handleSubmit() {
     <div class="form-row">
       <label>
         Preferred date
-        <input v-model="preferredDate" type="date" required :min="today" />
+        <BaseDatePicker v-model="preferredDate" required :min="today" />
       </label>
       <label>
         Time of day

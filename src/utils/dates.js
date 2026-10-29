@@ -2,12 +2,23 @@
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
-// Today's date as "YYYY-MM-DD" in the visitor's own time zone (used for date pickers).
+const pad = (number) => String(number).padStart(2, '0')
+
+// A date written as "YYYY-MM-DD" in the visitor's own time zone (the format date pickers use).
+export function toIsoDate(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+// Today's date as "YYYY-MM-DD".
 export function todayIsoDate() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+  return toIsoDate(new Date())
+}
+
+// A "YYYY-MM-DD" date moved forward (or back, with a negative number) by some days.
+export function addDays(isoDate, days) {
+  const date = new Date(`${isoDate}T00:00:00`)
+  date.setDate(date.getDate() + days)
+  return toIsoDate(date)
 }
 
 // How many days from today until a "YYYY-MM-DD" date: 0 = today, negative = already passed.
@@ -17,13 +28,8 @@ export function daysUntil(isoDate) {
   return Math.round((target - today) / MS_PER_DAY)
 }
 
-// A timestamp written the way a "date and time" field expects it: "2026-11-08T21:00",
-// in the visitor's own time zone.
-export function toDateTimeInputValue(timestamp) {
+// The time of day of a timestamp as "21:00", in the visitor's own time zone.
+export function toTimeOfDay(timestamp) {
   const date = new Date(timestamp)
-  const pad = (number) => String(number).padStart(2, '0')
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  )
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }

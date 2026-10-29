@@ -39,8 +39,9 @@ src/
   router/          Which web address shows which page, and which pages need a login
   views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
   components/      Smaller building blocks, grouped by feature:
-    common/        Used everywhere: BaseButton, BaseCard, BaseSelect, BaseTag, CardMedia (coloured
-                   card header), EmptyState (nothing-here / loading / error box), CallToAction,
+    common/        Used everywhere: BaseButton, BaseCard, BaseDatePicker (calendar), BaseSelect,
+                   BaseTag, CardMedia (coloured card header), EmptyState (nothing-here / loading /
+                   error box), CallToAction,
                    PhotoPicker / PhotoGallery (listing photos), SellerContact (WhatsApp / call box),
                    StatusBadge, BaseCheckboxGroup
     layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
@@ -53,7 +54,8 @@ src/
                    (cars/ and parts/ hold the car listing and part listing cards and forms,
                    business/ the "Register my business" form, admin/ the admin page cards)
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
-                   useAsyncData: loading state, useRowAction: buttons on list items, ...)
+                   useAsyncData: loading state, useFloatingPanel: pop-up lists and calendars,
+                   useRowAction: buttons on list items, ...)
   services/        The only place that talks to the database, one file per table
                    (workshopService, bookingService, carListingService, partListingService, ...)
   constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)

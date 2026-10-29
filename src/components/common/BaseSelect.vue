@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import { Check, ChevronDown } from 'lucide-vue-next'
+import { useFloatingPanel } from '@/composables/useFloatingPanel'
 
 // A styled dropdown that replaces the browser's built-in one (which cannot be restyled).
 // The chosen value is shared with the parent via v-model.
@@ -34,26 +35,12 @@ const items = computed(() => {
 const current = computed(() => items.value.find((item) => item.value === selected.value) ?? null)
 const showsPlaceholder = computed(() => !current.value || current.value.value === '')
 
-const open = ref(false)
 const activeIndex = ref(-1)
 const trigger = ref(null)
 const panel = ref(null)
-const panelStyle = ref({})
-
-// The list is shown on top of the page (so a card's edge never cuts it off), placed right under
-// the button, or above it when there is not enough room below.
-function placePanel() {
-  const rect = trigger.value.getBoundingClientRect()
-  const roomBelow = window.innerHeight - rect.bottom
-  const openUp = roomBelow < 260 && rect.top > roomBelow
-  panelStyle.value = {
-    left: `${rect.left}px`,
-    width: `${rect.width}px`,
-    ...(openUp
-      ? { bottom: `${window.innerHeight - rect.top + 6}px` }
-      : { top: `${rect.bottom + 6}px` }),
-  }
-}
+const { open, panelStyle, openPanel, closePanel } = useFloatingPanel(trigger, panel, {
+  panelHeight: 260,
+})
 
 function scrollActiveIntoView() {
   panel.value
@@ -61,47 +48,20 @@ function scrollActiveIntoView() {
     ?.scrollIntoView({ block: 'nearest' })
 }
 
-function handleOutsidePointer(event) {
-  if (!trigger.value?.contains(event.target) && !panel.value?.contains(event.target)) {
-    closeList()
-  }
-}
-
-function addListeners() {
-  document.addEventListener('pointerdown', handleOutsidePointer)
-  window.addEventListener('resize', placePanel)
-  window.addEventListener('scroll', placePanel, true)
-}
-
-function removeListeners() {
-  document.removeEventListener('pointerdown', handleOutsidePointer)
-  window.removeEventListener('resize', placePanel)
-  window.removeEventListener('scroll', placePanel, true)
-}
-
 async function openList() {
   if (open.value) return
-  placePanel()
-  open.value = true
+  openPanel()
   activeIndex.value = Math.max(
     0,
     items.value.findIndex((item) => item.value === selected.value),
   )
-  addListeners()
   await nextTick()
   scrollActiveIntoView()
 }
 
-function closeList(returnFocus = false) {
-  if (!open.value) return
-  open.value = false
-  removeListeners()
-  if (returnFocus) trigger.value?.focus()
-}
-
 function choose(item) {
   selected.value = item.value
-  closeList(true)
+  closePanel(true)
 }
 
 function move(step) {
@@ -135,11 +95,11 @@ function handleKeydown(event) {
     case 'Escape':
       if (open.value) {
         event.preventDefault()
-        closeList(true)
+        closePanel(true)
       }
       break
     case 'Tab':
-      closeList()
+      closePanel()
       break
     default:
       // Typing a letter jumps to the next option that starts with it.
@@ -158,38 +118,33 @@ function handleKeydown(event) {
       }
   }
 }
-
-onBeforeUnmount(removeListeners)
 </script>
 
 <template>
-  <div class="base-select" :class="{ 'base-select--open': open }">
+  <div class="picker" :class="{ 'picker--open': open }">
     <button
       ref="trigger"
       type="button"
-      class="base-select__trigger"
+      class="picker__trigger"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-controls="`${uid}-list`"
       :aria-label="current && current.value !== '' ? `${label}: ${current.label}` : label"
       :aria-activedescendant="open && activeIndex >= 0 ? `${uid}-opt-${activeIndex}` : undefined"
-      @click="open ? closeList() : openList()"
+      @click="open ? closePanel() : openList()"
       @keydown="handleKeydown"
     >
-      <span
-        class="base-select__value"
-        :class="{ 'base-select__value--placeholder': showsPlaceholder }"
-      >
+      <span class="picker__value" :class="{ 'picker__value--placeholder': showsPlaceholder }">
         {{ current ? current.label : label }}
       </span>
-      <ChevronDown :size="17" class="base-select__chevron" />
+      <ChevronDown :size="17" class="picker__icon base-select__chevron" />
     </button>
 
     <!-- Invisible field so a "required" dropdown takes part in the form's normal checks. -->
     <input
       v-if="required"
-      class="base-select__validator"
+      class="picker__validator"
       tabindex="-1"
       aria-hidden="true"
       :value="selected"
@@ -202,7 +157,7 @@ onBeforeUnmount(removeListeners)
         v-if="open"
         :id="`${uid}-list`"
         ref="panel"
-        class="base-select__panel"
+        class="picker-panel base-select__list"
         role="listbox"
         :style="panelStyle"
       >
@@ -232,98 +187,19 @@ onBeforeUnmount(removeListeners)
 </template>
 
 <style scoped>
-.base-select {
-  position: relative;
-  width: 100%;
-}
-
-.base-select__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
-  padding: 11px 12px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-
-.base-select__trigger:hover {
-  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-border));
-}
-
-.base-select__trigger:focus-visible,
-.base-select--open .base-select__trigger {
-  outline: none;
-  border-color: var(--color-blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 22%, transparent);
-}
-
-.base-select__value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.base-select__value--placeholder {
-  color: var(--color-text-muted);
-}
-
 .base-select__chevron {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
   transition: transform 0.2s;
 }
 
-.base-select--open .base-select__chevron {
+.picker--open .base-select__chevron {
   transform: rotate(180deg);
-  color: var(--color-blue);
 }
 
-.base-select__validator {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* ---------- The open list (shown on top of the page) ---------- */
-.base-select__panel {
-  position: fixed;
-  z-index: 1000;
+.base-select__list {
   max-height: 280px;
-  margin: 0;
-  padding: 6px;
   overflow-y: auto;
   list-style: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  box-shadow:
-    var(--shadow-card-hover),
-    0 0 0 1px color-mix(in srgb, var(--color-blue) 8%, transparent);
-  font-family: var(--font-body);
-  animation: select-pop 0.14s ease-out;
   scrollbar-width: thin;
-}
-
-@keyframes select-pop {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
 }
 
 .base-select__option {

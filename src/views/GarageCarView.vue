@@ -3,6 +3,7 @@ import { reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ClipboardList, Trash2, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import ServiceRecordForm from '@/components/garage/ServiceRecordForm.vue'
@@ -159,9 +160,9 @@ function removeRecord(record) {
                 {{ reminder.label }}
                 <StatusBadge v-bind="getReminderStatus(car[reminder.field])" />
               </span>
-              <input v-model="details[reminder.field]" type="date" />
+              <BaseDatePicker v-model="details[reminder.field]" label="Not set" />
             </label>
-            <p class="form-hint">Leave a date empty to turn that reminder off.</p>
+            <p class="form-hint">Clear a date to turn that reminder off.</p>
             <p
               v-if="detailsMessage"
               class="form-message"

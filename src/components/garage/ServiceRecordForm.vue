@@ -2,6 +2,7 @@
 import { reactive } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import { todayIsoDate } from '@/utils/dates'
 
 // The form for adding one service or modification to a car's log.
@@ -47,7 +48,7 @@ defineExpose({ reset })
     <div class="form-row">
       <label>
         Date
-        <input v-model="form.serviceDate" type="date" required :max="today" />
+        <BaseDatePicker v-model="form.serviceDate" required :max="today" />
       </label>
       <label>
         Mileage (km, optional)
