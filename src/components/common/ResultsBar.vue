@@ -1,8 +1,9 @@
 <script setup>
+import { ArrowUpDown } from 'lucide-vue-next'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 
 // The line above a list of results: how many there are ("8 cars"), a "Clear filters" link when
-// filters are set, and an optional "Sort by" dropdown.
+// filters are set, and an optional "Sort by" dropdown, on a glass strip so it reads over the scene.
 //   <ResultsBar :count="cars.length" noun="car" v-model:sort="sortBy" :sort-options="CAR_LISTING_SORTS"
 //               :is-filtered="isFiltered" @clear="clearFilters" />
 const props = defineProps({
@@ -30,7 +31,7 @@ function nounFor(count) {
       </button>
     </p>
     <div v-if="sortOptions.length" class="results-bar__sort">
-      <span>Sort by</span>
+      <span class="results-bar__sort-label"><ArrowUpDown :size="15" /> Sort by</span>
       <BaseSelect v-model="sort" label="Sort by" :options="sortOptions" :allow-empty="false" />
     </div>
   </div>
@@ -44,6 +45,13 @@ function nounFor(count) {
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-4);
+  padding: 8px 8px 8px 16px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .results-bar__count {
@@ -76,9 +84,15 @@ function nounFor(count) {
   align-items: center;
   gap: var(--space-2);
   min-width: 240px;
-  font-size: 14px;
-  color: var(--color-text);
-  font-weight: 600;
   white-space: nowrap;
+}
+
+.results-bar__sort-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
 </style>
