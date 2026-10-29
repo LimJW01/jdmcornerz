@@ -3,22 +3,18 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
-import ListingForm from '@/components/listings/ListingForm.vue'
+import CarListingForm from '@/components/cars/CarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
-import { fetchListingById, updateListing } from '@/services/listingService'
+import { fetchCarListingById, updateCarListing } from '@/services/carListingService'
 
-// Lets a seller change one of their car listings.
+// Lets a seller change one of their car cars.
 
 const route = useRoute()
 const router = useRouter()
 const { user } = useAuth()
 
-const {
-  data: listing,
-  loading,
-  error,
-} = useAsyncData(() => fetchListingById(route.params.id), null)
+const { data: car, loading, error } = useAsyncData(() => fetchCarListingById(route.params.id), null)
 
 const busy = ref(false)
 const errorMessage = ref('')
@@ -27,8 +23,8 @@ async function handleSubmit({ fields }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updateListing(listing.value.id, fields)
-    router.push({ name: 'car-detail', params: { id: listing.value.id } })
+    await updateCarListing(car.value.id, fields)
+    router.push({ name: 'car-detail', params: { id: car.value.id } })
   } catch (err) {
     console.error(err)
     errorMessage.value = 'Could not save your changes. Please check the details and try again.'
@@ -42,15 +38,15 @@ async function handleSubmit({ fields }) {
   <section>
     <EmptyState v-if="loading" loading>Loading...</EmptyState>
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this listing. Please try again later.
+      Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!listing || listing.userId !== user.id">Listing not found.</EmptyState>
+    <EmptyState v-else-if="!listing || car.userId !== user.id">Listing not found.</EmptyState>
 
     <template v-else>
       <h1>Edit listing</h1>
       <div class="form-panel glass-card">
-        <ListingForm
-          :listing="listing"
+        <CarListingForm
+          :car="car"
           :busy="busy"
           :error-message="errorMessage"
           @submit="handleSubmit"

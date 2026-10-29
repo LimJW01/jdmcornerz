@@ -4,15 +4,15 @@ import { CarFront, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
-import ListingCard from '@/components/listings/ListingCard.vue'
+import CarListingCard from '@/components/cars/CarListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { SELLER_TYPES } from '@/constants/cars'
-import { fetchLiveListings } from '@/services/listingService'
+import { fetchCarListings } from '@/services/carListingService'
 import { uniqueSorted } from '@/utils/collections'
 
 // Cars for sale, with search and filters.
 
-const { data: listings, loading, error } = useAsyncData(fetchLiveListings)
+const { data: cars, loading, error } = useAsyncData(fetchCarListings)
 
 const searchText = ref('')
 const selectedBrand = ref('')
@@ -20,14 +20,14 @@ const selectedState = ref('')
 const selectedSeller = ref('')
 const maxPrice = ref('')
 
-const brandOptions = computed(() => uniqueSorted(listings.value.map((l) => l.brand)))
-const stateOptions = computed(() => uniqueSorted(listings.value.map((l) => l.state)))
+const brandOptions = computed(() => uniqueSorted(cars.value.map((l) => l.brand)))
+const stateOptions = computed(() => uniqueSorted(cars.value.map((l) => l.state)))
 const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ value, label }))
 
-const filteredListings = computed(() => {
+const filteredCars = computed(() => {
   const query = searchText.value.toLowerCase().trim()
   const priceLimit = Number(maxPrice.value)
-  return listings.value.filter(
+  return cars.value.filter(
     (l) =>
       (!selectedBrand.value || l.brand === selectedBrand.value) &&
       (!selectedState.value || l.state === selectedState.value) &&
@@ -40,12 +40,12 @@ const filteredListings = computed(() => {
 
 <template>
   <section>
-    <div class="cars-header">
+    <div class="page-header">
       <div>
         <h1>Cars for sale</h1>
         <p class="page-subtitle">JDM cars from private sellers and dealers across Malaysia.</p>
       </div>
-      <BaseButton :to="{ name: 'new-listing' }">Sell your car</BaseButton>
+      <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
     </div>
 
     <div class="filter-row">
@@ -60,27 +60,17 @@ const filteredListings = computed(() => {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the cars. Please try again later.
     </EmptyState>
-    <div v-else-if="filteredListings.length" class="card-grid">
-      <ListingCard v-for="listing in filteredListings" :key="listing.id" :listing="listing" />
+    <div v-else-if="filteredCars.length" class="card-grid">
+      <CarListingCard v-for="car in filteredCars" :key="car.id" :car="car" />
     </div>
-    <EmptyState v-else-if="listings.length" :icon="SearchX" title="No matching cars">
+    <EmptyState v-else-if="cars.length" :icon="SearchX" title="No matching cars">
       Try a different search, or clear some filters.
     </EmptyState>
     <EmptyState v-else :icon="CarFront" title="No cars for sale yet">
       Be the first to list your JDM car. It is free and takes a few minutes.
       <template #actions>
-        <BaseButton :to="{ name: 'new-listing' }">Sell your car</BaseButton>
+        <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
       </template>
     </EmptyState>
   </section>
 </template>
-
-<style scoped>
-.cars-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-</style>

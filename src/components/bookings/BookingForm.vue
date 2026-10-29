@@ -59,7 +59,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <form class="booking-form" @submit.prevent="handleSubmit">
+  <form class="form-stack" @submit.prevent="handleSubmit">
     <label>
       Your car
       <input
@@ -86,7 +86,7 @@ async function handleSubmit() {
       />
     </label>
 
-    <div class="booking-form__row">
+    <div class="form-row">
       <label>
         Preferred date
         <input v-model="preferredDate" type="date" required :min="today" />
@@ -102,7 +102,7 @@ async function handleSubmit() {
       </label>
     </div>
 
-    <div class="booking-form__row">
+    <div class="form-row">
       <label>
         Your name
         <input v-model="customerName" type="text" required maxlength="60" autocomplete="name" />
@@ -128,17 +128,3 @@ async function handleSubmit() {
     </BaseButton>
   </form>
 </template>
-
-<style scoped>
-.booking-form {
-  max-width: 520px;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.booking-form__row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-3);
-}
-</style>

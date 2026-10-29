@@ -6,10 +6,10 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { REPORT_REASONS } from '@/constants/cars'
-import { reportListing } from '@/services/listingService'
+import { reportCarListing } from '@/services/carListingService'
 
 const props = defineProps({
-  listingId: { type: Number, required: true },
+  carListingId: { type: Number, required: true },
 })
 
 const route = useRoute()
@@ -26,18 +26,18 @@ async function handleSubmit() {
   errorMessage.value = ''
   submitting.value = true
   try {
-    await reportListing({
-      listingId: props.listingId,
+    await reportCarListing({
+      carListingId: props.carListingId,
       reason: reason.value,
       details: details.value.trim(),
     })
     sent.value = true
   } catch (err) {
     console.error(err)
-    // 23505 means this person already reported this listing.
+    // 23505 means this person already reported this car.
     errorMessage.value =
       err.code === '23505'
-        ? 'You have already reported this listing.'
+        ? 'You have already reported this car.'
         : 'Could not send your report. Please try again.'
   } finally {
     submitting.value = false
@@ -48,7 +48,7 @@ async function handleSubmit() {
 <template>
   <div class="report">
     <p v-if="sent" class="form-message form-message--success">
-      Thank you. We will review this listing.
+      Thank you. We will review this car.
     </p>
 
     <template v-else-if="!isLoggedIn">

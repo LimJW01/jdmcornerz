@@ -1,8 +1,4 @@
-// Shared choices and limits for car listings.
-
-export const MAX_PHOTOS = 8
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024 // 5 MB
-export const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+// Shared choices for car listings. (Photo rules are in photos.js.)
 
 export const CAR_BRANDS = [
   'Toyota',

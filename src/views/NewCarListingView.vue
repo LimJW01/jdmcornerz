@@ -1,9 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import ListingForm from '@/components/listings/ListingForm.vue'
+import CarListingForm from '@/components/cars/CarListingForm.vue'
 import { useAuth } from '@/composables/useAuth'
-import { createListing } from '@/services/listingService'
+import { createCarListing } from '@/services/carListingService'
 
 // The "Sell your car" page.
 
@@ -17,11 +17,11 @@ async function handleSubmit({ fields, files }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    const id = await createListing(user.value.id, fields, files)
+    const id = await createCarListing(user.value.id, fields, files)
     router.push({ name: 'car-detail', params: { id } })
   } catch (err) {
     console.error(err)
-    errorMessage.value = 'Could not post your listing. Please check the details and try again.'
+    errorMessage.value = 'Could not post your car. Please check the details and try again.'
   } finally {
     busy.value = false
   }
@@ -35,7 +35,7 @@ async function handleSubmit({ fields, files }) {
       Your listing goes live straight away and stays up for 60 days. You can renew it later.
     </p>
     <div class="form-panel glass-card">
-      <ListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
+      <CarListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>
 </template>

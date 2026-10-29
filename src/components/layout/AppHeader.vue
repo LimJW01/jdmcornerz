@@ -62,7 +62,8 @@ const accountLinks = computed(() => {
   const links = [
     { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
     { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
-    { label: 'My Listings', to: { name: 'my-listings' }, icon: ClipboardList },
+    { label: 'My Car Listings', to: { name: 'my-car-listings' }, icon: ClipboardList },
+    { label: 'My Part Listings', to: { name: 'my-part-listings' }, icon: Cog },
   ]
   if (isWorkshop.value) {
     links.push({

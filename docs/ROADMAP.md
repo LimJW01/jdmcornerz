@@ -25,19 +25,23 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 5. **Step 4** Accounts: sign up, log in, log out, with roles. Garage saved to the account. (done)
 6. **Step 5** Workshop bookings: owner requests, workshop confirms or proposes another time. (done)
 7. **Step 6** Car listings: post with photos, browse, filter, contact the seller. (done)
-8. **Step 7** Verified reviews (only after a completed booking). (done) Then deploy online.
+8. **Step 7** Verified reviews (only after a completed booking). (done)
+9. **Step 8** Parts for sale: post with photos, browse, filter, WhatsApp the seller, My parts. (done)
+10. **Step 9** Deploy online.
 
 ## Before launch checklist
 
 - Turn **Confirm email** back on in Supabase (Authentication > Sign In / Providers > Email) and set up a
   proper email sender (custom SMTP), because the free built-in sender is heavily limited.
 - Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
-  (`components/layout/PrototypeBanner.vue`, used in `App.vue`) and `utils/prototype.js`.
+  (`components/layout/PrototypeBanner.vue`, used in `App.vue`).
 - After deploying: set Supabase Site URL and Redirect URLs to the live address.
-- Review reports: they are in the `listing_reports` table (Supabase Table Editor). No admin page yet.
+- Review reports: they are in the `car_listing_reports` table (Supabase Table Editor). No admin page yet.
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
-- Let sellers change photos after posting; resize photos on upload to save storage.
+- Let sellers change photos after posting (cars and parts); resize photos on upload to save storage.
+- Let visitors report suspicious parts, like they can for cars.
+- Want-list alerts: tell a buyer when a part for their chassis code is posted.
 - Add a way to grant Workshop / Dealer roles (for now: edit `role` in the `profiles` table, and set
   `manager_id` in the `workshops` table to link a workshop to its account).
 - Privacy policy and terms pages (PDPA).

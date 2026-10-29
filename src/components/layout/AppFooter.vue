@@ -20,7 +20,8 @@ const columns = [
     links: [
       { label: 'My garage', to: { name: 'garage' } },
       { label: 'My bookings', to: { name: 'my-bookings' } },
-      { label: 'My listings', to: { name: 'my-listings' } },
+      { label: 'My car listings', to: { name: 'my-car-listings' } },
+      { label: 'My part listings', to: { name: 'my-part-listings' } },
     ],
   },
   {

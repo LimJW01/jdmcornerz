@@ -33,16 +33,16 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
       />
     </template>
 
-    <h3 class="workshop-name">
+    <h3 class="card-title">
       <RouterLink :to="detailRoute">{{ workshop.name }}</RouterLink>
     </h3>
 
-    <div class="workshop-meta">
+    <div class="card-meta">
       <span><MapPin :size="14" /> {{ workshop.area }}, {{ workshop.state }}</span>
       <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
     </div>
 
-    <p class="workshop-description">{{ workshop.description }}</p>
+    <p class="two-lines">{{ workshop.description }}</p>
 
     <div class="workshop-tags tag-row">
       <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
@@ -59,40 +59,6 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 </template>
 
 <style scoped>
-.workshop-name {
-  margin: 0;
-  font-size: 18px;
-}
-
-.workshop-name a {
-  text-decoration: none;
-}
-
-.workshop-name a:hover {
-  color: var(--color-accent);
-}
-
-.workshop-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--color-text-muted);
-  font-size: 13px;
-}
-
-/* Always two lines tall, so every card lines up whatever the description length. */
-.workshop-description {
-  margin: 0;
-  min-height: 3em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 .workshop-tags {
   margin-top: var(--space-1);
 }

@@ -1,0 +1,41 @@
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import PartListingForm from '@/components/parts/PartListingForm.vue'
+import { useAuth } from '@/composables/useAuth'
+import { createPartListing } from '@/services/partListingService'
+
+// The "Sell a part" page.
+
+const router = useRouter()
+const { user } = useAuth()
+
+const busy = ref(false)
+const errorMessage = ref('')
+
+async function handleSubmit({ fields, files }) {
+  errorMessage.value = ''
+  busy.value = true
+  try {
+    const id = await createPartListing(user.value.id, fields, files)
+    router.push({ name: 'part-detail', params: { id } })
+  } catch (err) {
+    console.error(err)
+    errorMessage.value = 'Could not post your part. Please check the details and try again.'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <section>
+    <h1>Sell a part</h1>
+    <p class="page-subtitle">
+      Your part goes live straight away. Buyers contact you directly on WhatsApp or by phone.
+    </p>
+    <div class="form-panel glass-card">
+      <PartListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
+    </div>
+  </section>
+</template>

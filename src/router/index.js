@@ -11,13 +11,36 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView },
     { path: '/workshops', name: 'workshops', component: () => import('@/views/WorkshopsView.vue') },
+    // (\\d+) means the id must be a number, so "/parts/new" or "/cars/mine" never match ":id".
     { path: '/parts', name: 'parts', component: () => import('@/views/PartsView.vue') },
+    {
+      path: '/parts/new',
+      name: 'new-part-listing',
+      component: () => import('@/views/NewPartListingView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/parts/:id(\\d+)',
+      name: 'part-detail',
+      component: () => import('@/views/PartDetailView.vue'),
+    },
+    {
+      path: '/parts/mine',
+      name: 'my-part-listings',
+      component: () => import('@/views/MyPartListingsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/parts/:id(\\d+)/edit',
+      name: 'edit-part-listing',
+      component: () => import('@/views/EditPartListingView.vue'),
+      meta: { requiresAuth: true },
+    },
     { path: '/cars', name: 'cars', component: () => import('@/views/CarsView.vue') },
-    // (\\d+) means the id must be a number, so "/cars/new" and "/cars/mine" never match "/cars/:id".
     {
       path: '/cars/new',
-      name: 'new-listing',
-      component: () => import('@/views/NewListingView.vue'),
+      name: 'new-car-listing',
+      component: () => import('@/views/NewCarListingView.vue'),
       meta: { requiresAuth: true },
     },
     {
@@ -27,14 +50,14 @@ const router = createRouter({
     },
     {
       path: '/cars/mine',
-      name: 'my-listings',
-      component: () => import('@/views/MyListingsView.vue'),
+      name: 'my-car-listings',
+      component: () => import('@/views/MyCarListingsView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/cars/:id(\\d+)/edit',
-      name: 'edit-listing',
-      component: () => import('@/views/EditListingView.vue'),
+      name: 'edit-car-listing',
+      component: () => import('@/views/EditCarListingView.vue'),
       meta: { requiresAuth: true },
     },
     {

@@ -1,12 +1,13 @@
 import { supabase } from '@/lib/supabase'
+import { PHOTO_BUCKETS } from '@/constants/photos'
 import { removePhotos, uploadPhotos } from '@/services/photoService'
 
-const LISTING_COLUMNS =
+const CAR_LISTING_COLUMNS =
   'id, user_id, seller_type, seller_name, contact_phone, title, brand, model, chassis, year, ' +
   'mileage_km, price, transmission, state, description, photo_paths, status, expires_at, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-function toListing(row) {
+function toCarListing(row) {
   return {
     id: row.id,
     userId: row.user_id,
@@ -51,56 +52,56 @@ function toEditableColumns(fields) {
 // ---------- Reading ----------
 
 // Live listings for everyone to browse (the database hides sold and expired ones).
-export async function fetchLiveListings() {
+export async function fetchCarListings() {
   const { data, error } = await supabase
     .from('car_listings')
-    .select(LISTING_COLUMNS)
+    .select(CAR_LISTING_COLUMNS)
     .eq('status', 'active')
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toListing)
+  return data.map(toCarListing)
 }
 
-export async function fetchListingById(id) {
+export async function fetchCarListingById(id) {
   const { data, error } = await supabase
     .from('car_listings')
-    .select(LISTING_COLUMNS)
+    .select(CAR_LISTING_COLUMNS)
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toListing(data) : null
+  return data ? toCarListing(data) : null
 }
 
 // Everything the user has posted, including sold and expired listings.
-export async function fetchMyListings(userId) {
+export async function fetchMyCarListings(userId) {
   const { data, error } = await supabase
     .from('car_listings')
-    .select(LISTING_COLUMNS)
+    .select(CAR_LISTING_COLUMNS)
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toListing)
+  return data.map(toCarListing)
 }
 
 // ---------- Creating, changing, removing ----------
 
 // Uploads the photos first, then saves the listing. If saving fails, the photos are removed again.
-export async function createListing(userId, fields, files) {
-  const photoPaths = await uploadPhotos(userId, files)
+export async function createCarListing(userId, fields, files) {
+  const photoPaths = await uploadPhotos(PHOTO_BUCKETS.cars, userId, files)
   const { data, error } = await supabase
     .from('car_listings')
     .insert({ ...toEditableColumns(fields), photo_paths: photoPaths })
     .select('id')
     .single()
   if (error) {
-    await removePhotos(photoPaths)
+    await removePhotos(PHOTO_BUCKETS.cars, photoPaths)
     throw error
   }
   return data.id
 }
 
-export async function updateListing(id, fields) {
+export async function updateCarListing(id, fields) {
   const { error } = await supabase
     .from('car_listings')
     .update(toEditableColumns(fields))
@@ -108,13 +109,13 @@ export async function updateListing(id, fields) {
   if (error) throw error
 }
 
-export async function setListingStatus(id, status) {
+export async function setCarListingStatus(id, status) {
   const { error } = await supabase.from('car_listings').update({ status }).eq('id', id)
   if (error) throw error
 }
 
 // Any new value makes the database set the expiry to 60 days from now.
-export async function renewListing(id) {
+export async function renewCarListing(id) {
   const { error } = await supabase
     .from('car_listings')
     .update({ expires_at: new Date().toISOString() })
@@ -122,17 +123,17 @@ export async function renewListing(id) {
   if (error) throw error
 }
 
-export async function deleteListing(listing) {
-  const { error } = await supabase.from('car_listings').delete().eq('id', listing.id)
+export async function deleteCarListing(car) {
+  const { error } = await supabase.from('car_listings').delete().eq('id', car.id)
   if (error) throw error
-  await removePhotos(listing.photoPaths)
+  await removePhotos(PHOTO_BUCKETS.cars, car.photoPaths)
 }
 
 // ---------- Reporting ----------
 
-export async function reportListing({ listingId, reason, details }) {
+export async function reportCarListing({ carListingId, reason, details }) {
   const { error } = await supabase
-    .from('listing_reports')
-    .insert({ listing_id: listingId, reason, details })
+    .from('car_listing_reports')
+    .insert({ car_listing_id: carListingId, reason, details })
   if (error) throw error
 }

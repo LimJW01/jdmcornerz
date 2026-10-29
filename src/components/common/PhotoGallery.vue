@@ -1,16 +1,18 @@
 <script setup>
-import { CarFront } from 'lucide-vue-next'
+import { ImageOff } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { getPhotoUrl } from '@/services/photoService'
 
 // A big photo with small thumbnails underneath. Click a thumbnail to switch photos.
+// `bucket` says where the photos are stored (PHOTO_BUCKETS in constants/photos.js).
 const props = defineProps({
+  bucket: { type: String, required: true },
   photoPaths: { type: Array, required: true },
   title: { type: String, required: true },
 })
 
 const selectedIndex = ref(0)
-const urls = computed(() => props.photoPaths.map(getPhotoUrl))
+const urls = computed(() => props.photoPaths.map((path) => getPhotoUrl(props.bucket, path)))
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const urls = computed(() => props.photoPaths.map(getPhotoUrl))
       </button>
     </div>
   </div>
-  <div v-else class="gallery__empty"><CarFront :size="28" /> No photos</div>
+  <div v-else class="gallery__empty"><ImageOff :size="28" /> No photos</div>
 </template>
 
 <style scoped>

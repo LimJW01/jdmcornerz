@@ -13,7 +13,7 @@ async function countRows(table, filter) {
 export async function fetchSiteStats() {
   const [workshops, parts, cars] = await Promise.all([
     countRows('workshops'),
-    countRows('parts'),
+    countRows('part_listings', (query) => query.eq('status', 'active')),
     countRows('car_listings', (query) => query.eq('status', 'active')),
   ])
   return { workshops, parts, cars }

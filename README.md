@@ -40,18 +40,20 @@ src/
   views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
   components/      Smaller building blocks, grouped by feature:
     common/        Used everywhere: BaseButton, BaseCard, BaseSelect, BaseTag, CardMedia (coloured
-                   card header), EmptyState (nothing-here / loading / error box), CallToAction
+                   card header), EmptyState (nothing-here / loading / error box), CallToAction,
+                   PhotoPicker / PhotoGallery (listing photos), SellerContact (WhatsApp / call box)
     layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
                    page), UserMenu, ThemeToggle, PrototypeBanner
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
                    Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
     auth/          Log in / sign up form and its two-panel layout
-    workshops/  bookings/  reviews/  listings/  parts/  garage/
+    workshops/  bookings/  reviews/  cars/  parts/  garage/
                    One folder per feature, holding that feature's cards and forms
+                   (cars/ and parts/ hold the car listing and part listing cards and forms)
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
                    useAsyncData: loading state, useRowAction: buttons on list items, ...)
   services/        The only place that talks to the database, one file per table
-                   (workshopService, bookingService, listingService, ...)
+                   (workshopService, bookingService, carListingService, partListingService, ...)
   constants/       Fixed lists and labels (booking statuses, car brands, ...)
   utils/           Small helper functions (formatPrice, formatDate, WhatsApp links, ...)
   lib/             The connection to Supabase
@@ -72,9 +74,9 @@ public/            Files served as they are (tab icon, redirect rules)
 | `workshops` | Workshops; `manager_id` is the account that runs it |
 | `bookings` | Service requests from owners to workshops |
 | `reviews` | Verified reviews, one per completed booking |
-| `parts` | Half-cut and used parts for sale |
 | `car_listings` | Cars for sale, photos in the `car-photos` storage bucket |
-| `listing_reports` | Reports of suspicious car listings |
+| `car_listing_reports` | Reports of suspicious car listings |
+| `part_listings` | Half-cut and used parts for sale, photos in the `part-photos` storage bucket |
 | `garage_cars` | The cars each owner keeps in "My garage" |
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
