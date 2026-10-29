@@ -1,10 +1,13 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import { Camera, CarFront, Phone, Tag } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import FormProgress from '@/components/common/FormProgress.vue'
+import FormSection from '@/components/common/FormSection.vue'
 import PhotoPicker from '@/components/common/PhotoPicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS, TRANSMISSIONS } from '@/constants/cars'
@@ -64,105 +67,124 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <label>
-      Title
-      <input
-        v-model="form.title"
-        type="text"
-        required
-        minlength="3"
-        maxlength="100"
-        placeholder="e.g. 1999 Mazda RX-7 FD3S Type RS, rebuilt 13B"
-      />
-    </label>
+    <FormProgress noun="listing" />
 
-    <div class="form-row">
+    <FormSection :step="1" title="The car" hint="What buyers search for first" :icon="CarFront">
       <label>
-        Brand
-        <BaseSelect
-          v-model="form.brand"
-          label="Choose brand"
-          :options="CAR_BRAND_OPTIONS"
-          :allow-empty="false"
+        Title
+        <input
+          v-model="form.title"
+          type="text"
           required
+          minlength="3"
+          maxlength="100"
+          placeholder="e.g. 1999 Mazda RX-7 FD3S Type RS, rebuilt 13B"
         />
       </label>
-      <label>
-        Model
-        <input v-model="form.model" type="text" required maxlength="60" placeholder="e.g. RX-7" />
-      </label>
-      <label>
-        Chassis code (optional)
-        <input v-model="form.chassis" type="text" maxlength="20" placeholder="e.g. FD3S" />
-      </label>
-    </div>
 
-    <div class="form-row">
+      <div class="form-row">
+        <label>
+          Brand
+          <BaseSelect
+            v-model="form.brand"
+            label="Choose brand"
+            :options="CAR_BRAND_OPTIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+        <label>
+          Model
+          <input v-model="form.model" type="text" required maxlength="60" placeholder="e.g. RX-7" />
+        </label>
+        <label>
+          Chassis code (optional)
+          <input v-model="form.chassis" type="text" maxlength="20" placeholder="e.g. FD3S" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          Year
+          <BaseNumberInput
+            v-model="form.year"
+            required
+            :min="1950"
+            :max="2100"
+            :group-digits="false"
+          />
+        </label>
+        <label>
+          Mileage
+          <BaseNumberInput v-model="form.mileageKm" required :max="2000000" suffix="km" />
+        </label>
+        <label>
+          Transmission
+          <BaseSelect
+            v-model="form.transmission"
+            label="Choose transmission"
+            :options="TRANSMISSIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="2"
+      title="Price and location"
+      hint="Where the car can be viewed"
+      :icon="Tag"
+    >
+      <div class="form-row">
+        <label>
+          Price
+          <BaseNumberInput v-model="form.price" required :min="1" :max="100000000" prefix="RM" />
+        </label>
+        <label>
+          Location
+          <BaseSelect
+            v-model="form.state"
+            label="Choose state"
+            :options="MALAYSIAN_STATE_OPTIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="3"
+      title="Photos and story"
+      hint="Listings with clear photos get far more calls"
+      :icon="Camera"
+    >
+      <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
       <label>
-        Year
-        <BaseNumberInput
-          v-model="form.year"
-          required
-          :min="1950"
-          :max="2100"
-          :group-digits="false"
+        Description
+        <BaseTextarea
+          v-model="form.description"
+          :rows="6"
+          :maxlength="3000"
+          placeholder="Condition, modifications, service history, reason for selling..."
         />
       </label>
-      <label>
-        Mileage
-        <BaseNumberInput v-model="form.mileageKm" required :max="2000000" suffix="km" />
-      </label>
-      <label>
-        Price
-        <BaseNumberInput v-model="form.price" required :min="1" :max="100000000" prefix="RM" />
-      </label>
-    </div>
+    </FormSection>
 
-    <div class="form-row">
-      <label>
-        Transmission
-        <BaseSelect
-          v-model="form.transmission"
-          label="Choose transmission"
-          :options="TRANSMISSIONS"
-          :allow-empty="false"
-          required
-        />
-      </label>
-      <label>
-        Location
-        <BaseSelect
-          v-model="form.state"
-          label="Choose state"
-          :options="MALAYSIAN_STATE_OPTIONS"
-          :allow-empty="false"
-          required
-        />
-      </label>
-    </div>
-
-    <label>
-      Description
-      <BaseTextarea
-        v-model="form.description"
-        :rows="6"
-        :maxlength="3000"
-        placeholder="Condition, modifications, service history, reason for selling..."
-      />
-    </label>
-
-    <div class="form-row">
-      <label>
-        Seller name
-        <input v-model="form.sellerName" type="text" required maxlength="60" />
-      </label>
-      <label>
-        Phone number (shown to everyone)
-        <BasePhoneInput v-model="form.contactPhone" required />
-      </label>
-    </div>
-
-    <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
+    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing" :icon="Phone">
+      <div class="form-row">
+        <label>
+          Seller name
+          <input v-model="form.sellerName" type="text" required maxlength="60" />
+        </label>
+        <label>
+          Phone number (shown to everyone)
+          <BasePhoneInput v-model="form.contactPhone" required />
+        </label>
+      </div>
+    </FormSection>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 

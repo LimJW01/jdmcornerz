@@ -94,7 +94,6 @@ async function handleSubmit(fields) {
       </div>
 
       <div v-if="canApply" class="form-panel glass-card">
-        <h2 class="section-title">Your business</h2>
         <BusinessApplicationForm
           :busy="busy"
           :error-message="errorMessage"

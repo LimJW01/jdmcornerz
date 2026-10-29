@@ -1,9 +1,12 @@
 <script setup>
 import { computed, reactive } from 'vue'
+import { CalendarClock, Flag, MapPin, UsersRound } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import FormProgress from '@/components/common/FormProgress.vue'
+import FormSection from '@/components/common/FormSection.vue'
 import BaseTimePicker from '@/components/common/BaseTimePicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
@@ -59,90 +62,110 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <label>
-      Title
-      <input
-        v-model="form.title"
-        type="text"
-        required
-        minlength="3"
-        maxlength="100"
-        placeholder="e.g. Friday night JDM meet at Genting"
-      />
-    </label>
+    <FormProgress noun="meet" />
 
-    <label>
-      Type of event
-      <BaseSelect
-        v-model="form.meetType"
-        label="Choose type"
-        :options="MEET_TYPES"
-        :allow-empty="false"
-        required
-      />
-    </label>
-
-    <div class="form-row">
+    <FormSection :step="1" title="The event" hint="What kind of meet it is" :icon="Flag">
       <label>
-        Date
-        <BaseDatePicker v-model="form.startDate" required :min="isEdit ? '' : today" />
-      </label>
-      <label>
-        Start time
-        <BaseTimePicker v-model="form.startTime" required />
-      </label>
-    </div>
-
-    <label>
-      Venue
-      <input
-        v-model="form.venue"
-        type="text"
-        required
-        minlength="2"
-        maxlength="120"
-        placeholder="e.g. Petronas Genting Highlands"
-      />
-    </label>
-
-    <div class="form-row">
-      <label>
-        Area
+        Title
         <input
-          v-model="form.area"
+          v-model="form.title"
           type="text"
           required
-          minlength="2"
-          maxlength="60"
-          placeholder="e.g. Genting"
+          minlength="3"
+          maxlength="100"
+          placeholder="e.g. Friday night JDM meet at Genting"
         />
       </label>
+
       <label>
-        State
+        Type of event
         <BaseSelect
-          v-model="form.state"
-          label="Choose state"
-          :options="MALAYSIAN_STATE_OPTIONS"
+          v-model="form.meetType"
+          label="Choose type"
+          :options="MEET_TYPES"
           :allow-empty="false"
           required
         />
       </label>
-    </div>
+    </FormSection>
 
-    <label>
-      Details (optional)
-      <BaseTextarea
-        v-model="form.description"
-        :rows="5"
-        :maxlength="2000"
-        placeholder="Route, convoy start point, rules (no street racing), what to bring..."
-      />
-    </label>
+    <FormSection
+      :step="2"
+      title="When"
+      hint="The day and time people should arrive"
+      :icon="CalendarClock"
+    >
+      <div class="form-row">
+        <label>
+          Date
+          <BaseDatePicker v-model="form.startDate" required :min="isEdit ? '' : today" />
+        </label>
+        <label>
+          Start time
+          <BaseTimePicker v-model="form.startTime" required />
+        </label>
+      </div>
+    </FormSection>
 
-    <label>
-      Organiser name (shown to everyone)
-      <input v-model="form.organiserName" type="text" required maxlength="60" />
-    </label>
+    <FormSection :step="3" title="Where" hint="Where everyone meets up" :icon="MapPin">
+      <label>
+        Venue
+        <input
+          v-model="form.venue"
+          type="text"
+          required
+          minlength="2"
+          maxlength="120"
+          placeholder="e.g. Petronas Genting Highlands"
+        />
+      </label>
+
+      <div class="form-row">
+        <label>
+          Area
+          <input
+            v-model="form.area"
+            type="text"
+            required
+            minlength="2"
+            maxlength="60"
+            placeholder="e.g. Genting"
+          />
+        </label>
+        <label>
+          State
+          <BaseSelect
+            v-model="form.state"
+            label="Choose state"
+            :options="MALAYSIAN_STATE_OPTIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="4"
+      title="Details and organiser"
+      hint="What people should know before they come"
+      :icon="UsersRound"
+    >
+      <label>
+        Details (optional)
+        <BaseTextarea
+          v-model="form.description"
+          :rows="5"
+          :maxlength="2000"
+          placeholder="Route, convoy start point, rules (no street racing), what to bring..."
+        />
+      </label>
+
+      <label>
+        Organiser name (shown to everyone)
+        <input v-model="form.organiserName" type="text" required maxlength="60" />
+      </label>
+    </FormSection>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 

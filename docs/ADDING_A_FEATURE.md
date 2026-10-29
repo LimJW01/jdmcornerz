@@ -15,6 +15,8 @@ having to learn something new. Car meets (`car_meets`) are a good example to cop
 4. **Pieces of the page**: `src/components/<feature>/` (e.g. `<Thing>Card.vue`, `<Thing>Form.vue`).
    Use the shared pieces in `components/common/` (`BaseButton`, `BaseSelect`, `BaseDatePicker`,
    `EmptyState`, `LoadingSkeleton`, `ResultsBar`...) instead of making new ones.
+   A long form starts with `<FormProgress noun="..." />` and groups its fields into numbered
+   `<FormSection>` steps; both work out what is filled in from the fields' `required` rules.
 5. **Pages**: `src/views/<feature>/`, one file per page, ending in `View`
    (`<Things>View`, `<Thing>DetailView`, `New<Thing>View`, `Edit<Thing>View`).
 6. **Addresses**: add the routes in `src/router/index.js` and a tab title in `PAGE_TITLES`.

@@ -1,11 +1,14 @@
 <script setup>
 import { ref } from 'vue'
+import { CalendarClock, CarFront, UserRound } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import FormProgress from '@/components/common/FormProgress.vue'
+import FormSection from '@/components/common/FormSection.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
 import { TIME_SLOTS } from '@/constants/bookings'
@@ -66,69 +69,92 @@ async function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <label>
-      Your car
-      <input
-        v-model="carName"
-        type="text"
-        required
-        maxlength="100"
-        placeholder="e.g. Honda Civic EK9"
-      />
-    </label>
-    <!-- one tap fills in a car from My garage -->
-    <div v-if="cars.length" class="booking-form__garage">
-      <span class="form-hint">From your garage:</span>
-      <button
-        v-for="car in cars"
-        :key="car.id"
-        type="button"
-        class="choice-chip"
-        :class="{ 'choice-chip--on': carName === car.name }"
-        :aria-pressed="carName === car.name"
-        @click="carName = car.name"
-      >
-        {{ car.name }}
-      </button>
-    </div>
+    <FormProgress noun="booking request" />
 
-    <label>
-      What does the car need?
-      <BaseTextarea
-        v-model="problem"
-        required
-        :maxlength="1000"
-        :rows="4"
-        placeholder="e.g. Rough idle and hard to start when hot. Compression test needed."
-      />
-    </label>
-
-    <div class="form-row">
+    <FormSection
+      :step="1"
+      title="Your car"
+      hint="So the workshop knows what to expect"
+      :icon="CarFront"
+    >
       <label>
-        Preferred date
-        <BaseDatePicker v-model="preferredDate" required :min="today" />
-      </label>
-      <label>
-        Time of day
-        <BaseSelect
-          v-model="preferredSlot"
-          label="Time of day"
-          :options="TIME_SLOTS"
-          :allow-empty="false"
+        Your car
+        <input
+          v-model="carName"
+          type="text"
+          required
+          maxlength="100"
+          placeholder="e.g. Honda Civic EK9"
         />
       </label>
-    </div>
+      <!-- one tap fills in a car from My garage -->
+      <div v-if="cars.length" class="booking-form__garage">
+        <span class="form-hint">From your garage:</span>
+        <button
+          v-for="car in cars"
+          :key="car.id"
+          type="button"
+          class="choice-chip"
+          :class="{ 'choice-chip--on': carName === car.name }"
+          :aria-pressed="carName === car.name"
+          @click="carName = car.name"
+        >
+          {{ car.name }}
+        </button>
+      </div>
 
-    <div class="form-row">
       <label>
-        Your name
-        <input v-model="customerName" type="text" required maxlength="60" autocomplete="name" />
+        What does the car need?
+        <BaseTextarea
+          v-model="problem"
+          required
+          :maxlength="1000"
+          :rows="4"
+          placeholder="e.g. Rough idle and hard to start when hot. Compression test needed."
+        />
       </label>
-      <label>
-        Phone number
-        <BasePhoneInput v-model="contactPhone" required />
-      </label>
-    </div>
+    </FormSection>
+
+    <FormSection
+      :step="2"
+      title="When"
+      hint="The workshop confirms the exact time"
+      :icon="CalendarClock"
+    >
+      <div class="form-row">
+        <label>
+          Preferred date
+          <BaseDatePicker v-model="preferredDate" required :min="today" />
+        </label>
+        <label>
+          Time of day
+          <BaseSelect
+            v-model="preferredSlot"
+            label="Time of day"
+            :options="TIME_SLOTS"
+            :allow-empty="false"
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="3"
+      title="Your details"
+      hint="How the workshop reaches you"
+      :icon="UserRound"
+    >
+      <div class="form-row">
+        <label>
+          Your name
+          <input v-model="customerName" type="text" required maxlength="60" autocomplete="name" />
+        </label>
+        <label>
+          Phone number
+          <BasePhoneInput v-model="contactPhone" required />
+        </label>
+      </div>
+    </FormSection>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 

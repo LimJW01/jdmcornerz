@@ -1,10 +1,13 @@
 <script setup>
 import { computed, reactive } from 'vue'
+import { MapPin, Store, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseCheckboxGroup from '@/components/common/BaseCheckboxGroup.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import FormProgress from '@/components/common/FormProgress.vue'
+import FormSection from '@/components/common/FormSection.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/constants/business'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
 
@@ -48,96 +51,118 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <div class="form-row">
-      <label>
-        I run a
-        <BaseSelect
-          v-model="form.businessType"
-          label="Choose type"
-          :options="BUSINESS_TYPES"
-          :allow-empty="false"
-          required
-        />
-      </label>
-      <label>
-        Business name
-        <input
-          v-model="form.businessName"
-          type="text"
-          required
-          minlength="2"
-          maxlength="80"
-          placeholder="e.g. Rotary Garage KL"
-        />
-      </label>
-    </div>
+    <FormProgress noun="application" />
 
-    <div class="form-row">
-      <label>
-        SSM registration number
-        <input
-          v-model="form.ssmNumber"
-          type="text"
-          required
-          minlength="5"
-          maxlength="20"
-          placeholder="e.g. 202301012345"
-        />
-      </label>
-      <label>
-        Business phone number
-        <BasePhoneInput v-model="form.contactPhone" required />
-      </label>
-    </div>
-
-    <div class="form-row">
-      <label>
-        Area
-        <input
-          v-model="form.area"
-          type="text"
-          required
-          minlength="2"
-          maxlength="60"
-          placeholder="e.g. Cheras"
-        />
-      </label>
-      <label>
-        State
-        <BaseSelect
-          v-model="form.state"
-          label="Choose state"
-          :options="MALAYSIAN_STATE_OPTIONS"
-          :allow-empty="false"
-          required
-        />
-      </label>
-    </div>
-
-    <template v-if="isWorkshop">
-      <div class="form-stack">
-        <span class="form-label">Car brands you work on</span>
-        <BaseCheckboxGroup v-model="form.brands" :options="CAR_BRAND_OPTIONS" label="Car brands" />
+    <FormSection :step="1" title="Your business" hint="As registered with SSM" :icon="Store">
+      <div class="form-row">
+        <label>
+          I run a
+          <BaseSelect
+            v-model="form.businessType"
+            label="Choose type"
+            :options="BUSINESS_TYPES"
+            :allow-empty="false"
+            required
+          />
+        </label>
+        <label>
+          Business name
+          <input
+            v-model="form.businessName"
+            type="text"
+            required
+            minlength="2"
+            maxlength="80"
+            placeholder="e.g. Rotary Garage KL"
+          />
+        </label>
       </div>
-      <div class="form-stack">
-        <span class="form-label">What you specialise in</span>
-        <BaseCheckboxGroup
-          v-model="form.specialties"
-          :options="WORKSHOP_SPECIALTIES"
-          label="Specialties"
-        />
-      </div>
-    </template>
 
-    <label>
-      About your business (optional)
-      <BaseTextarea
-        v-model="form.description"
-        :rows="4"
-        :maxlength="1000"
-        placeholder="What you are known for, how long you have been running, opening hours..."
-      />
-    </label>
+      <div class="form-row">
+        <label>
+          SSM registration number
+          <input
+            v-model="form.ssmNumber"
+            type="text"
+            required
+            minlength="5"
+            maxlength="20"
+            placeholder="e.g. 202301012345"
+          />
+        </label>
+        <label>
+          Business phone number
+          <BasePhoneInput v-model="form.contactPhone" required />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="2"
+      title="Where you are"
+      hint="So nearby drivers can find you"
+      :icon="MapPin"
+    >
+      <div class="form-row">
+        <label>
+          Area
+          <input
+            v-model="form.area"
+            type="text"
+            required
+            minlength="2"
+            maxlength="60"
+            placeholder="e.g. Cheras"
+          />
+        </label>
+        <label>
+          State
+          <BaseSelect
+            v-model="form.state"
+            label="Choose state"
+            :options="MALAYSIAN_STATE_OPTIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="3"
+      title="What you do"
+      hint="What customers should know about you"
+      :icon="Wrench"
+    >
+      <template v-if="isWorkshop">
+        <div class="form-stack">
+          <span class="form-label">Car brands you work on</span>
+          <BaseCheckboxGroup
+            v-model="form.brands"
+            :options="CAR_BRAND_OPTIONS"
+            label="Car brands"
+          />
+        </div>
+        <div class="form-stack">
+          <span class="form-label">What you specialise in</span>
+          <BaseCheckboxGroup
+            v-model="form.specialties"
+            :options="WORKSHOP_SPECIALTIES"
+            label="Specialties"
+          />
+        </div>
+      </template>
+
+      <label>
+        About your business (optional)
+        <BaseTextarea
+          v-model="form.description"
+          :rows="4"
+          :maxlength="1000"
+          placeholder="What you are known for, how long you have been running, opening hours..."
+        />
+      </label>
+    </FormSection>
 
     <p class="form-hint">
       We check your SSM number before approving. This usually takes 1–2 working days.

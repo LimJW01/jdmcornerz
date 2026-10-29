@@ -627,6 +627,11 @@ form label,
 }
 
 /* two or three fields side by side (they wrap onto new lines on phones) */
+/* A long form split into numbered steps (FormSection) gets more room between the steps. */
+.form-stack:has(> .form-section) {
+  gap: var(--space-6);
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
