@@ -39,7 +39,7 @@ async function handleSubmit({ fields, photos }) {
 </script>
 
 <template>
-  <section>
+  <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.

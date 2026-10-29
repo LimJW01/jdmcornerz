@@ -32,7 +32,7 @@ async function handleSubmit({ fields, photos }) {
 </script>
 
 <template>
-  <section>
+  <section class="form-page">
     <h1>Sell your car</h1>
     <p class="page-subtitle">
       Your listing goes live straight away and stays up for 60 days. You can renew it later.

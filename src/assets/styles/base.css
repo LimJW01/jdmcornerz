@@ -823,6 +823,23 @@ section > .form-message {
   padding: 24px 26px;
 }
 
+/* A page that is mainly one form (Sell your car, Book a workshop...): the title and the form share
+   one centred column, wide enough for three fields side by side and narrow enough to read easily. */
+.form-page {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.form-page > h1,
+.form-page > .page-subtitle {
+  text-align: center;
+}
+
+.form-page .form-panel {
+  max-width: none;
+}
+
 @media (max-width: 640px) {
   .form-panel {
     padding: 18px 16px;

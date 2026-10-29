@@ -57,7 +57,7 @@ async function handleSubmit(fields) {
 </script>
 
 <template>
-  <section>
+  <section class="form-page">
     <h1>Register my business</h1>
     <p class="page-subtitle">
       Run a workshop or sell cars? Get bookings and a verified badge on JDM Cornerz, free.

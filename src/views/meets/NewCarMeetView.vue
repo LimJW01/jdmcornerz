@@ -30,7 +30,7 @@ async function handleSubmit(fields) {
 </script>
 
 <template>
-  <section>
+  <section class="form-page">
     <h1>Post a meet</h1>
     <p class="page-subtitle">
       Share a car meet, touge run, track day or car show. It shows up for everyone straight away.

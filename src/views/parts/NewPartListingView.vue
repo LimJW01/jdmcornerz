@@ -32,7 +32,7 @@ async function handleSubmit({ fields, photos }) {
 </script>
 
 <template>
-  <section>
+  <section class="form-page">
     <h1>Sell a part</h1>
     <p class="page-subtitle">
       Your part goes live straight away. Buyers contact you directly on WhatsApp or by phone.
