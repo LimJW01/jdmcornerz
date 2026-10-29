@@ -89,7 +89,6 @@ input[type='text'],
 input[type='email'],
 input[type='password'],
 input[type='tel'],
-input[type='number'],
 .picker__trigger,
 .input-shell {
   width: 100%;
@@ -837,6 +836,50 @@ section > .form-message {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ---------- Scrollbars and highlighted text, in the site colours ---------- */
+html {
+  scrollbar-color: color-mix(in srgb, var(--color-text) 25%, transparent) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* ---------- A section that opens and closes (<details>) ----------
+   A chevron that turns when open, instead of the browser's small triangle. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/* ---------- Moving between pages: each new page fades in (see App.vue) ---------- */
+.page-fade-in {
+  animation: fade-up 0.25s ease-out;
 }
 
 /* People who ask their device for less motion get none. */

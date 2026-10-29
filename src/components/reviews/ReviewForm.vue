@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import { createReview } from '@/services/reviewService'
 
 const props = defineProps({
@@ -55,17 +56,17 @@ async function handleSubmit() {
       </button>
     </div>
 
-    <textarea
+    <BaseTextarea
       v-model="comment"
-      rows="3"
-      maxlength="1000"
+      :rows="3"
+      :maxlength="1000"
       placeholder="How was the service? (optional)"
     />
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
     <div class="button-row">
-      <BaseButton type="submit" :disabled="submitting">Post review</BaseButton>
+      <BaseButton type="submit" :loading="submitting">Post review</BaseButton>
       <BaseButton variant="ghost" @click="emit('cancel')">Cancel</BaseButton>
     </div>
   </form>

@@ -81,6 +81,6 @@ defineExpose({ reset })
         />
       </label>
     </div>
-    <BaseButton type="submit" :disabled="busy"><Plus :size="16" /> Add to log</BaseButton>
+    <BaseButton type="submit" :loading="busy"><Plus :size="16" /> Add to log</BaseButton>
   </form>
 </template>

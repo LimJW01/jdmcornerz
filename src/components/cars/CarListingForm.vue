@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
@@ -22,7 +23,6 @@ const { displayName } = useAuth()
 const isEdit = computed(() => props.car !== null)
 
 const submitLabel = computed(() => {
-  if (props.busy) return 'Saving...'
   return isEdit.value ? 'Save changes' : 'Post car'
 })
 
@@ -142,10 +142,10 @@ function handleSubmit() {
 
     <label>
       Description
-      <textarea
+      <BaseTextarea
         v-model="form.description"
-        rows="6"
-        maxlength="3000"
+        :rows="6"
+        :maxlength="3000"
         placeholder="Condition, modifications, service history, reason for selling..."
       />
     </label>
@@ -166,7 +166,7 @@ function handleSubmit() {
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :disabled="busy">
+    <BaseButton type="submit" :loading="busy">
       {{ submitLabel }}
     </BaseButton>
   </form>

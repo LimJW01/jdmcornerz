@@ -3,6 +3,7 @@ import { Flag } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { REPORT_REASONS } from '@/constants/cars'
@@ -69,10 +70,15 @@ async function handleSubmit() {
           :options="REPORT_REASONS"
           :allow-empty="false"
         />
-        <textarea v-model="details" rows="3" maxlength="500" placeholder="Details (optional)" />
+        <BaseTextarea
+          v-model="details"
+          :rows="3"
+          :maxlength="500"
+          placeholder="Details (optional)"
+        />
         <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
         <div class="button-row">
-          <BaseButton type="submit" :disabled="submitting">Send report</BaseButton>
+          <BaseButton type="submit" :loading="submitting">Send report</BaseButton>
           <BaseButton variant="ghost" @click="open = false">Cancel</BaseButton>
         </div>
       </form>

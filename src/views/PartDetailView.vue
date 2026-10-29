@@ -8,6 +8,7 @@ import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
 import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
@@ -24,6 +25,7 @@ const {
   loading,
   error,
 } = useAsyncData(() => fetchPartListingById(route.params.id), null)
+usePageTitle(() => part.value?.title)
 
 const isMine = computed(() => !!part.value && part.value.userId === user.value?.id)
 </script>

@@ -189,7 +189,5 @@ async function handleDeleteCar(report) {
 .admin__history summary {
   margin-bottom: var(--space-3);
   color: var(--color-text-muted);
-  font-weight: 600;
-  cursor: pointer;
 }
 </style>

@@ -1,8 +1,9 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseCheckboxGroup from '@/components/common/BaseCheckboxGroup.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/constants/business'
 import { CAR_BRANDS, MALAYSIAN_STATES } from '@/constants/cars'
@@ -130,10 +131,10 @@ function handleSubmit() {
 
     <label>
       About your business (optional)
-      <textarea
+      <BaseTextarea
         v-model="form.description"
-        rows="4"
-        maxlength="1000"
+        :rows="4"
+        :maxlength="1000"
         placeholder="What you are known for, how long you have been running, opening hours..."
       />
     </label>
@@ -144,8 +145,6 @@ function handleSubmit() {
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :disabled="busy">
-      {{ busy ? 'Sending...' : 'Send application' }}
-    </BaseButton>
+    <BaseButton type="submit" :loading="busy"> Send application </BaseButton>
   </form>
 </template>

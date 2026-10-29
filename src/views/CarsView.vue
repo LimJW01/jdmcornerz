@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { CarFront, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseNumberInput from '@/components/common/BaseNumberInput.vue'
+import BaseSearchInput from '@/components/common/BaseSearchInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
@@ -50,7 +51,7 @@ const filteredCars = computed(() => {
     </div>
 
     <div class="filter-row">
-      <input v-model="searchText" type="text" placeholder="Search e.g. FD3S, Supra, RB26" />
+      <BaseSearchInput v-model="searchText" placeholder="Search e.g. FD3S, Supra, RB26" />
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
       <BaseSelect v-model="selectedSeller" label="All sellers" :options="sellerOptions" />

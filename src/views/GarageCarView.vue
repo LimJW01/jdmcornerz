@@ -10,6 +10,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import ServiceRecordForm from '@/components/garage/ServiceRecordForm.vue'
 import ServiceRecordList from '@/components/garage/ServiceRecordList.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { usePageTitle } from '@/composables/usePageTitle'
 import { askConfirm } from '@/composables/useConfirm'
 import { useRowAction } from '@/composables/useRowAction'
 import { showToast } from '@/composables/useToast'
@@ -33,6 +34,7 @@ const carId = Number(route.params.id)
 
 const { data: car, loading, error } = useAsyncData(() => fetchGarageCarById(carId), null)
 const { data: records } = useAsyncData(() => fetchGarageServiceRecords(carId))
+usePageTitle(() => car.value?.name)
 
 // ---------- Car details & reminders ----------
 const details = reactive({
@@ -174,9 +176,7 @@ async function removeRecord(record) {
             </label>
             <p class="form-hint">Clear a date to turn that reminder off.</p>
             <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>
-            <BaseButton type="submit" :disabled="savingDetails">
-              {{ savingDetails ? 'Saving...' : 'Save details' }}
-            </BaseButton>
+            <BaseButton type="submit" :loading="savingDetails"> Save details </BaseButton>
           </form>
         </section>
 

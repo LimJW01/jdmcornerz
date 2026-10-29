@@ -6,6 +6,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { usePageTitle } from '@/composables/usePageTitle'
 import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
@@ -27,6 +28,7 @@ const router = useRouter()
 const { user, isLoggedIn, isAdmin } = useAuth()
 
 const { data: meet, loading, error } = useAsyncData(() => fetchCarMeetById(route.params.id), null)
+usePageTitle(() => meet.value?.title)
 
 // Whether the logged-in visitor already said "I'm going".
 const { data: myMeetIds } = useAsyncData(() =>

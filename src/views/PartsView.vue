@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Cog, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseSearchInput from '@/components/common/BaseSearchInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
@@ -48,7 +49,7 @@ const filteredParts = computed(() => {
     </div>
 
     <div class="filter-row">
-      <input v-model="searchText" type="text" placeholder="Type FD3S, 2JZ, SR20..." />
+      <BaseSearchInput v-model="searchText" placeholder="Search e.g. FD3S, 2JZ, SR20" />
       <BaseSelect v-model="selectedCategory" label="All types" :options="PART_CATEGORIES" />
       <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />

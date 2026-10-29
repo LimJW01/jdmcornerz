@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { initAuth, useAuth } from '@/composables/useAuth'
+import { setPageTitle } from '@/composables/usePageTitle'
 import { PRIVACY_POLICY } from '@/content/privacyPolicy'
 import { TERMS_OF_USE } from '@/content/termsOfUse'
 import HomeView from '@/views/HomeView.vue'
@@ -162,6 +163,43 @@ const router = createRouter({
   ],
   scrollBehavior: () => ({ top: 0 }),
 })
+
+// The browser tab title of each page. Pages about one thing (a car, a meet...) show that
+// thing's name instead once it has loaded (see usePageTitle).
+const PAGE_TITLES = {
+  home: '',
+  workshops: 'Trusted workshops',
+  'workshop-detail': 'Workshop',
+  'book-workshop': 'Book a service',
+  parts: 'Half-cut & parts',
+  'new-part-listing': 'Sell a part',
+  'part-detail': 'Part for sale',
+  'my-part-listings': 'My part listings',
+  'edit-part-listing': 'Edit part',
+  cars: 'Cars for sale',
+  'new-car-listing': 'Sell your car',
+  'car-detail': 'Car for sale',
+  'my-car-listings': 'My car listings',
+  'edit-car-listing': 'Edit car',
+  garage: 'My garage',
+  'garage-car': 'My garage',
+  'car-meets': 'Car meets & events',
+  'new-car-meet': 'Post a meet',
+  'car-meet-detail': 'Car meet',
+  'edit-car-meet': 'Edit meet',
+  'my-bookings': 'My bookings',
+  'workshop-dashboard': 'Booking requests',
+  'business-application': 'Register your business',
+  admin: 'Admin',
+  login: 'Log in',
+  signup: 'Create account',
+  about: 'About us',
+  privacy: 'Privacy Policy',
+  terms: 'Terms of Use',
+  'not-found': 'Page not found',
+}
+
+router.afterEach((to) => setPageTitle(PAGE_TITLES[to.name]))
 
 // Runs before every page change: sends visitors to the right place based on login status.
 router.beforeEach(async (to) => {

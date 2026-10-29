@@ -47,7 +47,6 @@ function friendlyError(message = '') {
 }
 
 const submitLabel = computed(() => {
-  if (submitting.value) return 'Please wait...'
   return isSignUp.value ? 'Create account' : 'Log in'
 })
 
@@ -159,7 +158,7 @@ async function handleSubmit() {
       {{ infoMessage }}
     </p>
 
-    <BaseButton type="submit" class="auth-form__submit" :disabled="submitting">
+    <BaseButton type="submit" class="auth-form__submit" :loading="submitting">
       {{ submitLabel }}
     </BaseButton>
 

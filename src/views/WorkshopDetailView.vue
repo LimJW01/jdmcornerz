@@ -20,6 +20,7 @@ import RatingSummary from '@/components/reviews/RatingSummary.vue'
 import ReviewList from '@/components/reviews/ReviewList.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { usePageTitle } from '@/composables/usePageTitle'
 import { fetchWorkshopReviews } from '@/services/reviewService'
 import { fetchWorkshopById } from '@/services/workshopService'
 import { formatReviewCount, toInitials } from '@/utils/format'
@@ -32,6 +33,7 @@ const {
   error,
 } = useAsyncData(() => fetchWorkshopById(route.params.id), null)
 const { data: reviews } = useAsyncData(() => fetchWorkshopReviews(route.params.id))
+usePageTitle(() => workshop.value?.name)
 
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: route.params.id } }))
 

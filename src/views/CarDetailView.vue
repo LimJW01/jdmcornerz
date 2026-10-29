@@ -9,6 +9,7 @@ import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import ReportCarListingForm from '@/components/cars/ReportCarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
@@ -22,6 +23,7 @@ const route = useRoute()
 const { user } = useAuth()
 
 const { data: car, loading, error } = useAsyncData(() => fetchCarListingById(route.params.id), null)
+usePageTitle(() => car.value?.title)
 
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
 const isSold = computed(() => car.value?.status === 'sold')

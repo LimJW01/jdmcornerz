@@ -11,7 +11,7 @@
 // A field can give its own "nothing chosen yet" text with data-required-message="...".
 
 // The element the message goes after: the whole custom field, or the field itself.
-const FIELD_WRAPPERS = '.picker, .input-shell, .photo-picker, .checkbox-field'
+const FIELD_WRAPPERS = '.picker, .input-shell, .textarea-field, .photo-picker, .checkbox-field'
 
 const shownErrors = new Map() // field -> the message element under it
 let nextErrorId = 1

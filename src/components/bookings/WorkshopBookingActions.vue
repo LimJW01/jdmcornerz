@@ -54,7 +54,7 @@ function submitProposal() {
         :options="TIME_SLOTS"
         :allow-empty="false"
       />
-      <BaseButton type="submit" :disabled="busy">Send new time</BaseButton>
+      <BaseButton type="submit" :loading="busy">Send new time</BaseButton>
     </form>
   </div>
 

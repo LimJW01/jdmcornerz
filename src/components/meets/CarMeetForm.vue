@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseTimePicker from '@/components/common/BaseTimePicker.vue'
@@ -23,7 +24,6 @@ const { displayName } = useAuth()
 const isEdit = computed(() => props.meet !== null)
 
 const submitLabel = computed(() => {
-  if (props.busy) return 'Saving...'
   return isEdit.value ? 'Save changes' : 'Post meet'
 })
 
@@ -131,10 +131,10 @@ function handleSubmit() {
 
     <label>
       Details (optional)
-      <textarea
+      <BaseTextarea
         v-model="form.description"
-        rows="5"
-        maxlength="2000"
+        :rows="5"
+        :maxlength="2000"
         placeholder="Route, convoy start point, rules (no street racing), what to bring..."
       />
     </label>
@@ -146,6 +146,6 @@ function handleSubmit() {
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :disabled="busy">{{ submitLabel }}</BaseButton>
+    <BaseButton type="submit" :loading="busy">{{ submitLabel }}</BaseButton>
   </form>
 </template>

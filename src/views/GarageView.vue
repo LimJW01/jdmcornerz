@@ -25,9 +25,11 @@ const remindersDue = computed(
 const carName = ref('')
 const carNote = ref('')
 const addError = ref('')
+const adding = ref(false)
 
 async function handleAddCar() {
   addError.value = ''
+  adding.value = true
   try {
     await addCar({ name: carName.value.trim(), note: carNote.value.trim() })
     showToast(`${carName.value.trim()} added to your garage`)
@@ -36,6 +38,8 @@ async function handleAddCar() {
   } catch (err) {
     console.error(err)
     addError.value = 'Could not save your car. Please try again.'
+  } finally {
+    adding.value = false
   }
 }
 </script>
@@ -75,7 +79,7 @@ async function handleAddCar() {
             placeholder="e.g. 13B rebuilt 2024"
           />
         </label>
-        <BaseButton type="submit"><Plus :size="16" /> Add car</BaseButton>
+        <BaseButton type="submit" :loading="adding"><Plus :size="16" /> Add car</BaseButton>
       </div>
     </form>
     <p v-if="addError" class="form-message form-message--error">{{ addError }}</p>

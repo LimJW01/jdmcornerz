@@ -17,7 +17,10 @@ import PrototypeBanner from '@/components/layout/PrototypeBanner.vue'
     <AppHeader />
     <main class="app-main">
       <PrototypeBanner />
-      <RouterView />
+      <!-- each new page fades in (the key makes it a fresh page even when only the id changes) -->
+      <RouterView v-slot="{ Component, route }">
+        <component :is="Component" :key="route.fullPath" class="page-fade-in" />
+      </RouterView>
     </main>
     <AppFooter />
   </div>

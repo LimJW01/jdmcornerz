@@ -2,8 +2,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
+import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useGarage } from '@/composables/useGarage'
@@ -81,11 +82,11 @@ async function handleSubmit() {
 
     <label>
       What does the car need?
-      <textarea
+      <BaseTextarea
         v-model="problem"
         required
-        maxlength="1000"
-        rows="4"
+        :maxlength="1000"
+        :rows="4"
         placeholder="e.g. Rough idle and hard to start when hot. Compression test needed."
       />
     </label>
@@ -119,8 +120,6 @@ async function handleSubmit() {
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :disabled="submitting">
-      {{ submitting ? 'Sending...' : 'Send booking request' }}
-    </BaseButton>
+    <BaseButton type="submit" :loading="submitting"> Send booking request </BaseButton>
   </form>
 </template>
