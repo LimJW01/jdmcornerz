@@ -101,6 +101,7 @@ public/            Files served as they are (tab icon, redirect rules)
 | `part_listings` | Half-cut and used parts for sale, photos in the `part-photos` storage bucket |
 | `garage_cars` | The cars each owner keeps in "My garage", with road tax, insurance and service reminder dates |
 | `garage_service_records` | Each garage car's service and modification log |
+| `garage_renewals` | Each garage car's road tax and insurance renewals; the latest sets the car's expiry date |
 | `car_meets` | Car meets, touge runs, track days and car shows |
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
 | `saved_items` | What each person saved with the heart: a car listing, a part listing or a car meet |

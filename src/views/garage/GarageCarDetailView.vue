@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ClipboardList, Trash2, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -7,26 +7,32 @@ import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import RenewalCard from '@/components/garage/RenewalCard.vue'
 import ServiceRecordForm from '@/components/garage/ServiceRecordForm.vue'
 import ServiceRecordList from '@/components/garage/ServiceRecordList.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { refreshGarageReminders } from '@/composables/useNotifications'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { askConfirm } from '@/composables/useConfirm'
 import { useRowAction } from '@/composables/useRowAction'
 import { showToast } from '@/composables/useToast'
-import { GARAGE_REMINDERS } from '@/constants/garage'
+import { GARAGE_REMINDERS, RENEWAL_KINDS } from '@/constants/garage'
 import { reportError } from '@/services/errorReportService'
 import {
+  createGarageRenewal,
   createGarageServiceRecord,
   deleteGarageCar,
+  deleteGarageRenewal,
   deleteGarageServiceRecord,
   fetchGarageCarById,
+  fetchGarageRenewals,
   fetchGarageServiceRecords,
   updateGarageCar,
 } from '@/services/garageService'
+import { formatDate } from '@/utils/format'
 import { getReminderStatus } from '@/utils/reminders'
 
-// One car in My garage: its details and reminder dates (road tax, insurance, next service),
+// One car in My garage: road tax and insurance (with renewals), its details and next service date,
 // and its service and modification log.
 
 const route = useRoute()
@@ -35,6 +41,7 @@ const carId = Number(route.params.id)
 
 const { data: car, loading, error } = useAsyncData(() => fetchGarageCarById(carId), null)
 const { data: records } = useAsyncData(() => fetchGarageServiceRecords(carId))
+const { data: renewals } = useAsyncData(() => fetchGarageRenewals(carId))
 usePageTitle(() => car.value?.name)
 
 // ---------- Car details & reminders ----------
@@ -67,6 +74,7 @@ async function saveDetails() {
       note: details.note.trim(),
     })
     car.value = await fetchGarageCarById(carId)
+    refreshGarageReminders()
     showToast('Details saved')
   } catch (err) {
     reportError(err, 'GarageCarDetailView: saveDetails')
@@ -74,6 +82,55 @@ async function saveDetails() {
   } finally {
     savingDetails.value = false
   }
+}
+
+// ---------- Road tax & insurance ----------
+// Recording a renewal moves the car's expiry date (the database does it), so both are reloaded.
+const renewalCards = {}
+const renewingKind = ref('')
+
+// The dates set by renewing are left out of the details form below.
+const plainReminders = GARAGE_REMINDERS.filter((reminder) => !reminder.renewalKind)
+
+const renewalsByKind = computed(() =>
+  Object.fromEntries(
+    Object.keys(RENEWAL_KINDS).map((kind) => [kind, renewals.value.filter((r) => r.kind === kind)]),
+  ),
+)
+
+async function reloadCarAndRenewals() {
+  ;[car.value, renewals.value] = await Promise.all([
+    fetchGarageCarById(carId),
+    fetchGarageRenewals(carId),
+  ])
+  refreshGarageReminders() // the bell's "Needs attention" list follows the new date
+}
+
+async function saveRenewal(fields) {
+  renewingKind.value = fields.kind
+  try {
+    await createGarageRenewal(carId, fields)
+    await reloadCarAndRenewals()
+    renewalCards[fields.kind].close()
+    showToast(`${RENEWAL_KINDS[fields.kind].label} valid until ${formatDate(fields.validUntil)}`)
+  } catch (err) {
+    reportError(err, 'GarageCarDetailView: saveRenewal')
+    showToast('Could not save the renewal. Please check the dates and try again.', 'error')
+  } finally {
+    renewingKind.value = ''
+  }
+}
+
+const { busyId: busyRenewalId, run: runRenewalAction } = useRowAction(reloadCarAndRenewals)
+
+async function removeRenewal(renewal) {
+  const confirmed = await askConfirm({
+    title: 'Remove this renewal?',
+    message: `The renewal valid until ${formatDate(renewal.validUntil)} is removed, and the expiry date goes back to what it was before it.`,
+    confirmLabel: 'Remove',
+  })
+  if (!confirmed) return
+  runRenewalAction(renewal, () => deleteGarageRenewal(renewal.id), 'Renewal removed')
 }
 
 async function handleRemoveCar() {
@@ -85,6 +142,7 @@ async function handleRemoveCar() {
   if (!confirmed) return
   try {
     await deleteGarageCar(carId)
+    refreshGarageReminders()
     showToast('Car removed from your garage')
     router.push({ name: 'garage' })
   } catch (err) {
@@ -153,10 +211,33 @@ async function removeRecord(record) {
         </BaseButton>
       </div>
 
+      <!-- Road tax & insurance -->
+      <section class="garage-car__renewals">
+        <h2 class="section-title">Road tax &amp; insurance</h2>
+        <p class="form-hint">
+          Renew on the official sites, then record the new expiry date here. We will remind you 30
+          days before it runs out.
+        </p>
+        <div class="garage-car__renewal-grid">
+          <RenewalCard
+            v-for="(settings, kind) in RENEWAL_KINDS"
+            :key="kind"
+            :ref="(card) => (renewalCards[kind] = card)"
+            :kind="kind"
+            :expiry="car[settings.field]"
+            :renewals="renewalsByKind[kind]"
+            :busy="renewingKind === kind"
+            :busy-renewal-id="busyRenewalId"
+            @renew="saveRenewal"
+            @remove="removeRenewal"
+          />
+        </div>
+      </section>
+
       <div class="detail-layout">
-        <!-- Details & reminders -->
+        <!-- Details & next service -->
         <section class="glass-card panel">
-          <h2 class="section-title">Details &amp; reminders</h2>
+          <h2 class="section-title">Details &amp; next service</h2>
           <form class="form-stack" @submit.prevent="saveDetails">
             <div class="form-row">
               <label>
@@ -168,14 +249,14 @@ async function removeRecord(record) {
                 <input v-model="details.note" type="text" maxlength="120" />
               </label>
             </div>
-            <label v-for="reminder in GARAGE_REMINDERS" :key="reminder.field">
+            <label v-for="reminder in plainReminders" :key="reminder.field">
               <span class="title-row">
                 {{ reminder.label }}
                 <StatusBadge v-bind="getReminderStatus(car[reminder.field])" />
               </span>
               <BaseDatePicker v-model="details[reminder.field]" label="Not set" />
             </label>
-            <p class="form-hint">Clear a date to turn that reminder off.</p>
+            <p class="form-hint">Clear the date to turn the service reminder off.</p>
             <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>
             <BaseButton type="submit" :loading="savingDetails"> Save details </BaseButton>
           </form>
@@ -211,5 +292,20 @@ async function removeRecord(record) {
 <style scoped>
 .garage-car__records {
   margin-top: var(--space-4);
+}
+
+.garage-car__renewals {
+  margin-bottom: var(--space-6);
+}
+
+.garage-car__renewals .form-hint {
+  margin: 0 0 var(--space-3);
+}
+
+.garage-car__renewal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
 }
 </style>

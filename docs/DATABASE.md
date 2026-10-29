@@ -14,6 +14,7 @@ erDiagram
   auth_users ||--|| profiles : "has one"
   auth_users ||--o{ garage_cars : owns
   garage_cars ||--o{ garage_service_records : "service log"
+  garage_cars ||--o{ garage_renewals : "road tax & insurance"
   auth_users ||--o{ bookings : makes
   workshops ||--o{ bookings : receives
   bookings ||--o| reviews : "may get one"
@@ -47,6 +48,7 @@ workshops, which just lose their manager, and problem reports, which stay withou
 | `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `partListingService.js` |
 | `garage_cars` | Each owner's cars with road tax, insurance and service dates | `garageService.js` |
 | `garage_service_records` | Each garage car's service log | `garageService.js` |
+| `garage_renewals` | Each garage car's road tax and insurance renewals | `garageService.js` |
 | `car_meets` | Car meets, touge runs, track days and shows | `carMeetService.js` |
 | `car_meet_attendees` | Who said "I'm going" to which meet | `carMeetService.js` |
 | `saved_items` | What each person saved with the heart | `savedItemService.js` |
@@ -70,6 +72,7 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `refresh_workshop_rating` | trigger on `reviews` | Recalculates the workshop's rating and review count |
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
+| `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
 | `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
 | `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports` | Write a notification for the person who should hear about it (the `kind` column says which) |
 | `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |

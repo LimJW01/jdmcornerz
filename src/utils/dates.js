@@ -21,6 +21,18 @@ export function addDays(isoDate, days) {
   return toIsoDate(date)
 }
 
+// A "YYYY-MM-DD" date moved forward by whole months, e.g. a year after a road tax expiry.
+// (31 Jan + 1 month becomes the last day of February, not 3 March.)
+export function addMonths(isoDate, months) {
+  const date = new Date(`${isoDate}T00:00:00`)
+  const day = date.getDate()
+  date.setDate(1)
+  date.setMonth(date.getMonth() + months)
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  date.setDate(Math.min(day, lastDay))
+  return toIsoDate(date)
+}
+
 // How many days from today until a "YYYY-MM-DD" date: 0 = today, negative = already passed.
 export function daysUntil(isoDate) {
   const today = new Date(`${todayIsoDate()}T00:00:00`)

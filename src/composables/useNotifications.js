@@ -44,6 +44,15 @@ function toReminders(cars) {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
+// Reloads the garage reminders, e.g. after a renewal or a new service date, so the bell matches.
+export async function refreshGarageReminders() {
+  try {
+    reminders.value = toReminders(await fetchGarageCars())
+  } catch (err) {
+    reportError(err, 'useNotifications: refreshGarageReminders')
+  }
+}
+
 function watchLogin() {
   if (isWatchingLogin) return
   isWatchingLogin = true
