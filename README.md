@@ -39,11 +39,10 @@ src/
   router/          Which web address shows which page, and which pages need a login
   views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
   components/      Smaller building blocks, grouped by feature:
-    common/        Used everywhere: BaseButton, BaseCard, BaseDatePicker (calendar), BaseSelect,
-                   BaseTag, CardMedia (coloured card header), EmptyState (nothing-here / loading /
-                   error box), CallToAction,
-                   PhotoPicker / PhotoGallery (listing photos), SellerContact (WhatsApp / call box),
-                   StatusBadge, BaseCheckboxGroup
+    common/        Used everywhere: BaseButton, BaseCard, BaseDatePicker (calendar), BaseTimePicker,
+                   BaseSelect, BaseTag, CardMedia (coloured card header), EmptyState (nothing-here /
+                   loading / error box), CallToAction, PhotoPicker / PhotoGallery
+                   (listing photos), SellerContact (WhatsApp / call box), StatusBadge, BaseCheckboxGroup
     layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
                    page), UserMenu, ThemeToggle, PrototypeBanner
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four

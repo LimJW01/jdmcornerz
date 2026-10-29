@@ -199,6 +199,66 @@ textarea {
   }
 }
 
+/* one choice in a pop-up: a day in the calendar, an hour or minute in the time picker */
+.picker-option {
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.picker-option:hover:not(:disabled),
+.picker-option--active {
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
+.picker-option--selected,
+.picker-option--selected:hover:not(:disabled) {
+  background: var(--gradient-brand);
+  color: #fff;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.picker-option:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* the row of small text buttons at the bottom of a pop-up ("Today", "Clear", "Done") */
+.picker-panel__footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.picker-panel__action {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.picker-panel__action:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
+.picker-panel__action:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
 /* Inside forms, each label sits above its field.
    (.form-label is the same look for a heading above a group of fields, such as tick-boxes.) */
 form label {

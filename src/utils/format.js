@@ -31,6 +31,12 @@ export function formatDateTime(timestamp) {
   })
 }
 
+// Turns a time of day ("21:05") into "9:05 pm".
+export function formatTimeOfDay(time) {
+  const [hours, minutes] = time.split(':').map(Number)
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'am' : 'pm'}`
+}
+
 // A monogram from the first two words of a name, e.g. "Rotary Garage KL" becomes "RG".
 export function toInitials(name) {
   return name

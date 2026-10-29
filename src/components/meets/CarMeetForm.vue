@@ -3,9 +3,10 @@ import { computed, reactive } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseDatePicker from '@/components/common/BaseDatePicker.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import BaseTimePicker from '@/components/common/BaseTimePicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { MALAYSIAN_STATES } from '@/constants/cars'
-import { MEET_START_TIMES, MEET_TYPES } from '@/constants/meets'
+import { MEET_TYPES } from '@/constants/meets'
 import { todayIsoDate, toIsoDate, toTimeOfDay } from '@/utils/dates'
 
 // The form for posting a car meet (and for editing one: pass the existing `meet`).
@@ -88,13 +89,7 @@ function handleSubmit() {
       </label>
       <label>
         Start time
-        <BaseSelect
-          v-model="form.startTime"
-          label="Choose time"
-          :options="MEET_START_TIMES"
-          :allow-empty="false"
-          required
-        />
+        <BaseTimePicker v-model="form.startTime" required />
       </label>
     </div>
 

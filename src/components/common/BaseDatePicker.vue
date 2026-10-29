@@ -195,12 +195,12 @@ function handleKeydown(event) {
             v-for="day in days"
             :key="day.isoDate"
             type="button"
-            class="calendar__day"
+            class="picker-option"
             :class="{
               'calendar__day--outside': day.outsideMonth,
               'calendar__day--today': day.isoDate === today,
-              'calendar__day--active': day.isoDate === activeDate,
-              'calendar__day--selected': day.isoDate === selected,
+              'picker-option--active': day.isoDate === activeDate,
+              'picker-option--selected': day.isoDate === selected,
             }"
             :disabled="day.disabled"
             :aria-label="formatDate(day.isoDate)"
@@ -211,16 +211,21 @@ function handleKeydown(event) {
           </button>
         </div>
 
-        <div class="calendar__footer">
+        <div class="picker-panel__footer">
           <button
             type="button"
-            class="calendar__link"
+            class="picker-panel__action"
             :disabled="!isAllowed(today)"
             @click="choose(today)"
           >
             Today
           </button>
-          <button v-if="!required && selected" type="button" class="calendar__link" @click="clear">
+          <button
+            v-if="!required && selected"
+            type="button"
+            class="picker-panel__action"
+            @click="clear"
+          >
             Clear
           </button>
         </div>
@@ -244,22 +249,16 @@ function handleKeydown(event) {
   color: var(--color-text);
 }
 
-.calendar__nav,
-.calendar__day,
-.calendar__link {
-  border: 0;
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
-}
-
 .calendar__nav {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
+  border: 0;
   border-radius: var(--radius-sm);
+  background: none;
   color: var(--color-text-muted);
+  cursor: pointer;
 }
 
 .calendar__nav:hover {
@@ -281,19 +280,7 @@ function handleKeydown(event) {
   color: var(--color-text-muted);
 }
 
-.calendar__day {
-  height: 36px;
-  border-radius: 9px;
-  color: var(--color-text);
-  font-size: 14px;
-}
-
-.calendar__day:hover:not(:disabled),
-.calendar__day--active {
-  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
-}
-
-.calendar__day--outside {
+.calendar__day--outside:not(.picker-option--selected) {
   color: var(--color-text-muted);
   opacity: 0.6;
 }
@@ -301,43 +288,5 @@ function handleKeydown(event) {
 .calendar__day--today {
   box-shadow: inset 0 0 0 1px var(--color-accent);
   font-weight: 700;
-}
-
-.calendar__day--selected,
-.calendar__day--selected:hover:not(:disabled) {
-  background: var(--gradient-brand);
-  color: #fff;
-  font-weight: 700;
-  opacity: 1;
-}
-
-.calendar__day:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.calendar__footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
-}
-
-.calendar__link {
-  padding: 6px 8px;
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.calendar__link:hover:not(:disabled) {
-  background: var(--color-accent-soft);
-}
-
-.calendar__link:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
 }
 </style>
