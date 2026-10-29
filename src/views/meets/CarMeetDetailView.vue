@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CircleCheck, TriangleAlert, Users } from 'lucide-vue-next'
+import { ArrowLeft, CircleCheck, Info, ShieldCheck, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
+import CarMeetTicket from '@/components/meets/CarMeetTicket.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { askConfirm } from '@/composables/useConfirm'
@@ -21,7 +22,6 @@ import {
   leaveCarMeet,
 } from '@/services/carMeetService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
-import { formatDateTime } from '@/utils/format'
 
 // One car meet: when, where, what, how many are going, and an "I'm going" button.
 // The organiser (and admins) can also edit or delete it.
@@ -121,27 +121,23 @@ async function handleDelete() {
         </div>
       </div>
 
-      <div class="detail-layout car-meet-detail">
-        <section class="glass-card panel">
-          <dl class="spec-list">
-            <dt>When</dt>
-            <dd>{{ formatDateTime(meet.startsAt) }}</dd>
-            <dt>Where</dt>
-            <dd>{{ meet.venue }}, {{ meet.area }}, {{ meet.state }}</dd>
-            <dt>Going</dt>
-            <dd><Users :size="15" /> {{ meet.goingCount }}</dd>
-          </dl>
-          <p class="form-hint">
-            Drive safe and follow the law. JDM Cornerz does not organise these events.
-          </p>
-        </section>
+      <div class="car-meet-detail">
+        <CarMeetTicket :meet="meet" :is-going="isGoing" />
 
         <section v-if="meet.description" class="glass-card panel">
-          <h2>Details</h2>
+          <h2 class="car-meet-detail__heading"><Info :size="17" /> About this meet</h2>
           <p class="seller-text">{{ meet.description }}</p>
         </section>
 
-        <div v-if="isOrganiser || isAdmin" class="button-row detail-layout__full">
+        <p class="car-meet-detail__safety">
+          <ShieldCheck :size="18" />
+          <span>
+            <strong>Drive safe and follow the law.</strong> JDM Cornerz lists meets for the
+            community but does not organise them.
+          </span>
+        </p>
+
+        <div v-if="isOrganiser || isAdmin" class="button-row">
           <BaseButton
             v-if="isOrganiser"
             :to="{ name: 'edit-car-meet', params: { id: meet.id } }"
@@ -158,6 +154,38 @@ async function handleDelete() {
 
 <style scoped>
 .car-meet-detail {
+  display: grid;
+  gap: var(--space-4);
   margin-top: var(--space-4);
+}
+
+.car-meet-detail__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--space-2);
+  font-size: 17px;
+}
+
+.car-meet-detail__heading > svg {
+  color: var(--color-accent);
+}
+
+.car-meet-detail__safety {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-success) 8%, var(--color-card));
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.car-meet-detail__safety > svg {
+  flex-shrink: 0;
+  color: var(--color-success);
 }
 </style>

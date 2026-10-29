@@ -1,12 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CalendarClock, Flag, MapPin, Mountain, Trophy, Users } from 'lucide-vue-next'
+import { CalendarClock, MapPin, Users } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
-import { MEET_TYPES, meetTypeLabel } from '@/constants/meets'
+import { MEET_TYPES, meetTypeIcon, meetTypeLabel } from '@/constants/meets'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatDateTime } from '@/utils/format'
 
@@ -14,9 +14,6 @@ import { formatDateTime } from '@/utils/format'
 const props = defineProps({
   meet: { type: Object, required: true },
 })
-
-// Each kind of meet gets its own icon and colour.
-const TYPE_ICONS = { car_meet: Users, touge_run: Mountain, track_day: Flag, car_show: Trophy }
 
 const detailRoute = computed(() => ({ name: 'car-meet-detail', params: { id: props.meet.id } }))
 
@@ -27,6 +24,7 @@ const shortDate = computed(() =>
     .toUpperCase(),
 )
 
+// Each kind of meet gets its own colour.
 const tone = computed(() => MEET_TYPES.findIndex((type) => type.value === props.meet.meetType))
 </script>
 
@@ -36,10 +34,10 @@ const tone = computed(() => MEET_TYPES.findIndex((type) => type.value === props.
       <RouterLink :to="detailRoute" class="card-photo card-photo--short">
         <CardMedia
           :tone="tone"
-          :icon="TYPE_ICONS[meet.meetType]"
+          :icon="meetTypeIcon(meet.meetType)"
           :monogram="shortDate"
           :badge="meetTypeLabel(meet.meetType)"
-          :badge-icon="TYPE_ICONS[meet.meetType]"
+          :badge-icon="meetTypeIcon(meet.meetType)"
         />
       </RouterLink>
     </template>

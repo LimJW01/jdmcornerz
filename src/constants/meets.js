@@ -1,13 +1,22 @@
+import { Flag, Mountain, Trophy, Users } from 'lucide-vue-next'
+
 // Shared choices for car meets & events.
 
-// The values match the "meet_type" column in the database.
+// The values match the "meet_type" column in the database. Each kind has its own icon.
 export const MEET_TYPES = [
-  { value: 'car_meet', label: 'Car meet' },
-  { value: 'touge_run', label: 'Touge run' },
-  { value: 'track_day', label: 'Track day' },
-  { value: 'car_show', label: 'Car show' },
+  { value: 'car_meet', label: 'Car meet', icon: Users },
+  { value: 'touge_run', label: 'Touge run', icon: Mountain },
+  { value: 'track_day', label: 'Track day', icon: Flag },
+  { value: 'car_show', label: 'Car show', icon: Trophy },
 ]
+
+// How long a meet is assumed to last, for "Add to calendar" (the database only stores the start).
+export const MEET_LENGTH_HOURS = 3
 
 export function meetTypeLabel(value) {
   return MEET_TYPES.find((type) => type.value === value)?.label ?? value
+}
+
+export function meetTypeIcon(value) {
+  return MEET_TYPES.find((type) => type.value === value)?.icon ?? Users
 }
