@@ -21,6 +21,9 @@ erDiagram
   auth_users ||--o{ car_listings : sells
   car_listings ||--o{ car_listing_reports : "reported in"
   auth_users ||--o{ part_listings : sells
+  auth_users ||--o{ rental_cars : "rents out"
+  rental_cars ||--o{ rental_bookings : "requested in"
+  auth_users ||--o{ rental_bookings : "asks to rent"
   auth_users ||--o{ car_meets : organises
   car_meets ||--o{ car_meet_attendees : "going"
   auth_users ||--o{ saved_items : saves
@@ -49,6 +52,8 @@ workshops, which just lose their manager, and problem reports, which stay withou
 | `garage_cars` | Each owner's cars with road tax, insurance and service dates | `garageService.js` |
 | `garage_service_records` | Each garage car's service log | `garageService.js` |
 | `garage_renewals` | Each garage car's road tax and insurance renewals | `garageService.js` |
+| `rental_cars` | Cars offered for rent (photos in `car-photos`) | `rentalCarService.js` |
+| `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `rentalBookingService.js` |
 | `car_meets` | Car meets, touge runs, track days and shows | `carMeetService.js` |
 | `car_meet_attendees` | Who said "I'm going" to which meet | `carMeetService.js` |
 | `saved_items` | What each person saved with the heart | `savedItemService.js` |
@@ -73,8 +78,13 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
 | `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
+| `set_rental_booking_details` | trigger on `rental_bookings` | Checks a new rental request (dates, own car, already booked, offer at most 50% off) and works out the days and price |
+| `enforce_rental_booking_update` | trigger on `rental_bookings` | Owner accepts or rejects a waiting request; renter cancels before pick-up. Nothing else |
+| `reject_overlapping_rental_requests` | trigger on `rental_bookings` | Accepting one request declines the other waiting ones for the same time |
+| `rental_bookings_no_overlap` | rule on `rental_bookings` | Two accepted rentals of the same car can never overlap |
+| `rental_car_booked_times(car_id)` | function | When a car is already booked, without saying who booked it |
 | `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
-| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports` | Write a notification for the person who should hear about it (the `kind` column says which) |
+| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings` | Write a notification for the person who should hear about it (the `kind` column says which) |
 | `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
 
 ## Security

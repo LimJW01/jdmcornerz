@@ -50,6 +50,15 @@ where title in (
   'Rotary Sunday Breakfast'
 );
 
+-- Cars for rent (their rental requests are removed with them)
+delete from public.rental_cars
+where title in (
+  'Honda Civic Type R FK8, the weekend toy',
+  'Toyota GR86, sharp and road legal',
+  'Toyota Alphard for weddings and family trips',
+  'Perodua Myvi GT, cheap and cheerful daily'
+);
+
 -- Garage cars (their service logs are removed with them)
 delete from public.garage_cars
 where name in ('Honda Integra Type R DC2', 'Nissan Silvia S15 Spec-R');

@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Cog,
   Heart,
+  KeyRound,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -64,6 +65,7 @@ const mainLinks = [
   { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
   { label: 'Parts', to: { name: 'part-listings' }, icon: Cog },
   { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront },
+  { label: 'Rentals', to: { name: 'rental-cars' }, icon: KeyRound },
   { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
 ]
 
@@ -74,6 +76,7 @@ const accountLinks = computed(() => {
     { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
     { label: 'My Car Listings', to: { name: 'my-car-listings' }, icon: ClipboardList },
     { label: 'My Part Listings', to: { name: 'my-part-listings' }, icon: Cog },
+    { label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound },
     { label: 'Saved', to: { name: 'saved-items' }, icon: Heart },
   ]
   if (isWorkshop.value) {
@@ -429,6 +432,29 @@ async function handleLogOut() {
 .app-header__row--cta:hover {
   background: var(--gradient-brand);
   filter: brightness(1.08);
+}
+
+/* ---------- Medium screens: the menu links sit closer together ---------- */
+@media (max-width: 1200px) {
+  .app-header__bar {
+    gap: var(--space-3);
+  }
+
+  .app-header__nav {
+    gap: 0;
+  }
+
+  .app-header__nav a {
+    gap: 5px;
+    padding: 9px 10px;
+  }
+}
+
+/* Just above phone size, the words alone are shown, without their small icons. */
+@media (max-width: 1060px) {
+  .app-header__nav a svg {
+    display: none;
+  }
 }
 
 /* ---------- Small screens ---------- */

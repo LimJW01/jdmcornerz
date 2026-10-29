@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CarFront,
   Cog,
+  KeyRound,
   Search,
   ShieldCheck,
   Sparkles,
@@ -57,6 +58,14 @@ const tiles = [
     text: 'Buy or sell JDM cars with photos, from private sellers and dealers.',
     color: 'var(--color-accent)',
     soft: 'var(--color-accent-soft)',
+  },
+  {
+    to: { name: 'rental-cars' },
+    icon: KeyRound,
+    title: 'Car rentals',
+    text: 'Rent a JDM car from its owner for a weekend, or make an offer on the price.',
+    color: 'var(--color-success)',
+    soft: 'var(--color-success-soft)',
   },
   {
     to: { name: 'car-meets' },

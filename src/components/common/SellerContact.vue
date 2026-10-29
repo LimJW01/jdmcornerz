@@ -5,12 +5,14 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import { toTelLink, toWhatsAppLink } from '@/utils/phone'
 
-// The "Seller" box on a car or part page: who is selling, and buttons to WhatsApp or call them.
+// The "Seller" box on a car or part page ("Owner" for a rental car): who it is, and buttons to
+// WhatsApp or call them.
 // `itemTitle` is used to start the WhatsApp message, e.g. "Hi, I'm interested in your <title>".
 const props = defineProps({
   name: { type: String, required: true },
   phone: { type: String, required: true },
   itemTitle: { type: String, required: true },
+  heading: { type: String, default: 'Seller' },
   label: { type: String, default: '' }, // e.g. "Dealer" or "Private seller"
   labelTone: { type: String, default: 'neutral' },
 })
@@ -22,7 +24,7 @@ const whatsAppLink = computed(() =>
 
 <template>
   <section class="seller-contact glass-card panel">
-    <h2>Seller</h2>
+    <h2>{{ heading }}</h2>
     <p class="seller-contact__name">
       {{ name }}
       <BaseTag v-if="label" :tone="labelTone">{{ label }}</BaseTag>

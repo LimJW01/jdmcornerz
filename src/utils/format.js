@@ -31,6 +31,17 @@ export function formatDateTime(timestamp) {
   })
 }
 
+// Turns a timestamp (or a Date) into "Fri, 6 Nov, 10:00 am": short, for times in the coming weeks.
+export function formatDayAndTime(timestamp) {
+  return new Date(timestamp).toLocaleString('en-MY', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
 // Turns a database timestamp into how long ago it was: "Just now", "5 min ago", "3 h ago",
 // "Yesterday", "4 days ago", then the date ("Thu, 5 Nov 2026").
 export function formatTimeAgo(timestamp) {

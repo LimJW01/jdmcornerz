@@ -5,6 +5,7 @@ import {
   CalendarPlus,
   Flag,
   Heart,
+  KeyRound,
   Sparkles,
   Star,
   Store,
@@ -24,6 +25,9 @@ export const NOTIFICATION_KINDS = {
   application_new: { icon: Store, tone: 'blue' },
   application_decided: { icon: BadgeCheck, tone: 'green' },
   listing_reported: { icon: Flag, tone: 'red' },
+  rental_request: { icon: KeyRound, tone: 'purple' },
+  rental_update: { icon: KeyRound, tone: 'green' },
+  rental_cancelled: { icon: KeyRound, tone: 'amber' },
 }
 
 export function notificationLook(kind) {

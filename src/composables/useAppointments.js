@@ -3,6 +3,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useNotifications } from '@/composables/useNotifications'
 import { reportError } from '@/services/errorReportService'
 import { fetchMyBookings, fetchWorkshopBookings } from '@/services/bookingService'
+import { fetchMyRentalTrips, fetchRentalRequests } from '@/services/rentalBookingService'
 import { fetchManagedWorkshop } from '@/services/workshopService'
 import { todayIsoDate } from '@/utils/dates'
 
@@ -10,13 +11,18 @@ import { todayIsoDate } from '@/utils/dates'
 //   myBookings        the bookings this person made for their own car
 //   workshop          the workshop they manage (mechanics), or null
 //   workshopBookings  the requests sent to that workshop
+//   rentalRequests    rental requests and offers for the cars this person rents out
+//   rentalTrips       the cars this person asked to rent
 // Loaded when someone logs in, and again whenever a notification arrives (a booking may have
 // changed) or the shortcut is opened.
-//   const { needsAction, myUpcoming, workshopQueue, reload } = useAppointments()
+//   const { needsAction, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, reload } =
+//     useAppointments()
 
 const myBookings = ref([])
 const workshop = ref(null)
 const workshopBookings = ref([])
+const rentalRequests = ref([])
+const rentalTrips = ref([])
 const loading = ref(false)
 let isWatching = false
 
@@ -24,19 +30,27 @@ const byDate = (a, b) => a.preferredDate.localeCompare(b.preferredDate)
 
 async function load(userId) {
   loading.value = true
+  // Loaded side by side; if one part fails, the others still show.
+  const results = await Promise.allSettled([
+    fetchMyBookings(userId),
+    fetchManagedWorkshop(userId),
+    fetchRentalRequests(userId),
+    fetchMyRentalTrips(userId),
+  ])
+  results
+    .filter((result) => result.status === 'rejected')
+    .forEach((result) => reportError(result.reason, 'useAppointments: load'))
+  const [mine, managed, requests, trips] = results.map((result) => result.value)
+  myBookings.value = mine ?? []
+  rentalRequests.value = requests ?? []
+  rentalTrips.value = trips ?? []
+  workshop.value = managed ?? null
   try {
-    const [mine, managed] = await Promise.all([
-      fetchMyBookings(userId),
-      fetchManagedWorkshop(userId),
-    ])
-    myBookings.value = mine
-    workshop.value = managed
-    workshopBookings.value = managed ? await fetchWorkshopBookings(managed.id) : []
+    workshopBookings.value = workshop.value ? await fetchWorkshopBookings(workshop.value.id) : []
   } catch (err) {
-    reportError(err, 'useAppointments: load')
-  } finally {
-    loading.value = false
+    reportError(err, 'useAppointments: load workshop bookings')
   }
+  loading.value = false
 }
 
 function watchLoginAndNotifications() {
@@ -50,6 +64,8 @@ function watchLoginAndNotifications() {
       myBookings.value = []
       workshop.value = null
       workshopBookings.value = []
+      rentalRequests.value = []
+      rentalTrips.value = []
       if (userId) load(userId)
     },
     { immediate: true },
@@ -80,16 +96,43 @@ export function useAppointments() {
       .sort(byDate),
   ])
 
+  // Rental requests for my cars: ones to answer first, then accepted rentals still to come.
+  const rentalQueue = computed(() => {
+    const now = new Date().toISOString()
+    return [
+      ...rentalRequests.value.filter((b) => b.status === 'pending' && b.pickupAt > now),
+      ...rentalRequests.value.filter((b) => b.status === 'accepted' && b.returnAt > now),
+    ]
+  })
+
+  // Cars I asked to rent that are still to come, waiting for an answer or accepted.
+  const upcomingTrips = computed(() => {
+    const now = new Date().toISOString()
+    return rentalTrips.value.filter(
+      (b) => ['pending', 'accepted'].includes(b.status) && b.returnAt > now,
+    )
+  })
+
   // The number on the button: requests to answer, plus new times suggested to me.
   const needsAction = computed(
     () =>
       workshopBookings.value.filter((b) => b.status === 'pending').length +
-      myBookings.value.filter((b) => b.status === 'rescheduled').length,
+      myBookings.value.filter((b) => b.status === 'rescheduled').length +
+      rentalQueue.value.filter((b) => b.status === 'pending').length,
   )
 
   function reload() {
     if (user.value) load(user.value.id)
   }
 
-  return { workshop, myUpcoming, workshopQueue, needsAction, loading, reload }
+  return {
+    workshop,
+    myUpcoming,
+    workshopQueue,
+    rentalQueue,
+    upcomingTrips,
+    needsAction,
+    loading,
+    reload,
+  }
 }

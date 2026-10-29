@@ -40,6 +40,18 @@ export function daysUntil(isoDate) {
   return Math.round((target - today) / MS_PER_DAY)
 }
 
+// A date from a date picker and a time from a time picker ("2026-11-06", "10:00") as one moment,
+// in the visitor's own time zone. Returns a Date.
+export function combineDateAndTime(isoDate, time) {
+  return new Date(`${isoDate}T${time}:00`)
+}
+
+// How many days a rental from one moment to another is charged: every started 24 hours counts.
+// (The database counts the same way.)
+export function chargedDays(start, end) {
+  return Math.ceil((end - start) / MS_PER_DAY)
+}
+
 // The time of day of a timestamp as "21:00", in the visitor's own time zone.
 export function toTimeOfDay(timestamp) {
   const date = new Date(timestamp)

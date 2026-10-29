@@ -6,19 +6,21 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useAppointments } from '@/composables/useAppointments'
 import { useDropdown } from '@/composables/useDropdown'
 import { BOOKING_STATUS, slotLabel } from '@/constants/bookings'
+import { RENTAL_BOOKING_STATUS } from '@/constants/rentals'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
-// through the menu. Mechanics see the requests sent to their workshop; everyone sees their own
-// upcoming bookings. The count is what needs an answer. Pressing B opens it too.
+// through the menu. Mechanics see the requests sent to their workshop, owners the rental requests
+// for their cars, and everyone their own bookings and rental trips. The count is what needs an
+// answer. Pressing B opens it too.
 
 const SHOWN_PER_SECTION = 4
 const SHORTCUT_KEY = 'b'
 
 const root = ref(null)
 const { open } = useDropdown(root)
-const { workshop, myUpcoming, workshopQueue, needsAction, loading, reload } = useAppointments()
+const { workshop, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, needsAction, reload } =
+  useAppointments()
 
-const hasAny = computed(() => myUpcoming.value.length || workshopQueue.value.length)
 const badgeText = computed(() => (needsAction.value > 9 ? '9+' : String(needsAction.value)))
 const buttonLabel = computed(() =>
   needsAction.value ? `Appointments, ${needsAction.value} to answer` : 'Appointments',
@@ -29,24 +31,96 @@ watch(open, (isOpen) => {
   if (isOpen) reload()
 })
 
-// The day a booking is for: a suggested new time counts once the workshop has proposed it.
-function bookingDate(booking) {
-  return booking.status === 'rescheduled' ? booking.proposedDate : booking.preferredDate
-}
-
-function dayParts(isoDate) {
-  const date = new Date(`${isoDate}T00:00:00`)
+// A calendar date ("2026-11-06") or a timestamp, split for the small tear-off date.
+function dayParts(value) {
+  const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
   return {
     day: date.getDate(),
     month: date.toLocaleDateString('en-MY', { month: 'short' }).toUpperCase(),
     weekday: date.toLocaleDateString('en-MY', { weekday: 'short' }),
+    time: date.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }),
   }
 }
 
-function whenText(booking) {
-  const slot = booking.status === 'rescheduled' ? booking.proposedSlot : booking.preferredSlot
-  return `${dayParts(bookingDate(booking)).weekday}, ${slotLabel(slot).toLowerCase()}`
+// Workshop bookings: a suggested new time counts once the workshop has proposed it.
+function serviceRow(booking, title, to) {
+  const rescheduled = booking.status === 'rescheduled'
+  const date = rescheduled ? booking.proposedDate : booking.preferredDate
+  const slot = rescheduled ? booking.proposedSlot : booking.preferredSlot
+  return {
+    id: booking.id,
+    to,
+    date,
+    title,
+    details: `${booking.carName} · ${dayParts(date).weekday}, ${slotLabel(slot).toLowerCase()}`,
+    status: BOOKING_STATUS[booking.status],
+  }
 }
+
+function rentalRow(booking, title, to) {
+  const { weekday, time } = dayParts(booking.pickupAt)
+  return {
+    id: booking.id,
+    to,
+    date: booking.pickupAt,
+    title,
+    details: `${weekday}, ${time} · ${booking.days} ${booking.days === 1 ? 'day' : 'days'}`,
+    status: RENTAL_BOOKING_STATUS[booking.status],
+  }
+}
+
+const DASHBOARD = { name: 'workshop-dashboard' }
+const MY_BOOKINGS = { name: 'my-bookings' }
+const RENTAL_REQUESTS = { name: 'my-rentals', query: { tab: 'requests' } }
+const RENTAL_TRIPS = { name: 'my-rentals', query: { tab: 'trips' } }
+
+// The sections of the menu. Workshop and rental sections only show when they have something;
+// "My bookings" always shows, with a way to find a workshop when it is empty.
+const sections = computed(() =>
+  [
+    workshop.value && {
+      key: 'workshop',
+      title: workshop.value.name,
+      link: DASHBOARD,
+      linkLabel: 'Dashboard',
+      empty: 'No requests waiting. New ones appear here straight away.',
+      rows: workshopQueue.value.map((b) => ({
+        ...serviceRow(b, b.customerName, DASHBOARD),
+        highlighted: b.status === 'pending',
+      })),
+    },
+    rentalQueue.value.length && {
+      key: 'rental-requests',
+      title: 'Rental requests',
+      link: RENTAL_REQUESTS,
+      linkLabel: 'Answer',
+      rows: rentalQueue.value.map((b) => ({
+        ...rentalRow(b, `${b.renterName} · ${b.car.title}`, RENTAL_REQUESTS),
+        highlighted: b.status === 'pending',
+      })),
+    },
+    upcomingTrips.value.length && {
+      key: 'rental-trips',
+      title: 'My rental trips',
+      link: RENTAL_TRIPS,
+      linkLabel: 'View all',
+      rows: upcomingTrips.value.map((b) =>
+        rentalRow(b, b.car?.title ?? 'Rental car', RENTAL_TRIPS),
+      ),
+    },
+    {
+      key: 'mine',
+      title: 'My bookings',
+      link: MY_BOOKINGS,
+      linkLabel: 'View all',
+      findWorkshop: true,
+      rows: myUpcoming.value.map((b) => ({
+        ...serviceRow(b, b.workshop?.name, MY_BOOKINGS),
+        highlighted: b.status === 'rescheduled',
+      })),
+    },
+  ].filter(Boolean),
+)
 
 // ---------- Keyboard shortcut ----------
 function isTyping(target) {
@@ -93,81 +167,42 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
       </div>
 
       <div class="top-bar-panel__list">
-        <template v-if="loading && !hasAny">
-          <div v-for="n in 3" :key="n" class="top-bar-skeleton" />
-        </template>
-
-        <template v-else>
-          <!-- Requests sent to the workshop this person manages -->
-          <template v-if="workshop">
-            <div class="top-bar-panel__section">
-              {{ workshop.name }}
-              <RouterLink
-                :to="{ name: 'workshop-dashboard' }"
-                class="top-bar-panel__action"
-                @click="open = false"
-              >
-                Dashboard <ArrowRight :size="14" />
-              </RouterLink>
-            </div>
-            <RouterLink
-              v-for="booking in workshopQueue.slice(0, SHOWN_PER_SECTION)"
-              :key="`workshop-${booking.id}`"
-              :to="{ name: 'workshop-dashboard' }"
-              class="top-bar-item"
-              :class="{ 'top-bar-item--unread': booking.status === 'pending' }"
-              @click="open = false"
-            >
-              <span class="appointments-shortcut__date">
-                <small>{{ dayParts(bookingDate(booking)).month }}</small>
-                <strong>{{ dayParts(bookingDate(booking)).day }}</strong>
-              </span>
-              <span class="top-bar-item__text">
-                <strong>{{ booking.customerName }}</strong>
-                <small>{{ booking.carName }} · {{ whenText(booking) }}</small>
-              </span>
-              <StatusBadge v-bind="BOOKING_STATUS[booking.status]" />
-            </RouterLink>
-            <p v-if="!workshopQueue.length" class="appointments-shortcut__none">
-              No requests waiting. New ones appear here straight away.
-            </p>
-          </template>
-
-          <!-- This person's own bookings -->
+        <template v-for="section in sections" :key="section.key">
           <div class="top-bar-panel__section">
-            My bookings
-            <RouterLink
-              :to="{ name: 'my-bookings' }"
-              class="top-bar-panel__action"
-              @click="open = false"
-            >
-              View all <ArrowRight :size="14" />
+            {{ section.title }}
+            <RouterLink :to="section.link" class="top-bar-panel__action" @click="open = false">
+              {{ section.linkLabel }} <ArrowRight :size="14" />
             </RouterLink>
           </div>
+
           <RouterLink
-            v-for="booking in myUpcoming.slice(0, SHOWN_PER_SECTION)"
-            :key="`mine-${booking.id}`"
-            :to="{ name: 'my-bookings' }"
+            v-for="row in section.rows.slice(0, SHOWN_PER_SECTION)"
+            :key="`${section.key}-${row.id}`"
+            :to="row.to"
             class="top-bar-item"
-            :class="{ 'top-bar-item--unread': booking.status === 'rescheduled' }"
+            :class="{ 'top-bar-item--unread': row.highlighted }"
             @click="open = false"
           >
             <span class="appointments-shortcut__date">
-              <small>{{ dayParts(bookingDate(booking)).month }}</small>
-              <strong>{{ dayParts(bookingDate(booking)).day }}</strong>
+              <small>{{ dayParts(row.date).month }}</small>
+              <strong>{{ dayParts(row.date).day }}</strong>
             </span>
             <span class="top-bar-item__text">
-              <strong>{{ booking.workshop?.name }}</strong>
-              <small>{{ booking.carName }} · {{ whenText(booking) }}</small>
+              <strong>{{ row.title }}</strong>
+              <small>{{ row.details }}</small>
             </span>
-            <StatusBadge v-bind="BOOKING_STATUS[booking.status]" />
+            <StatusBadge v-bind="row.status" />
           </RouterLink>
-          <div v-if="!myUpcoming.length" class="appointments-shortcut__none">
-            <CalendarX :size="16" />
-            No upcoming bookings.
-            <RouterLink :to="{ name: 'workshops' }" @click="open = false">
-              Find a workshop
-            </RouterLink>
+
+          <div v-if="!section.rows.length" class="appointments-shortcut__none">
+            <template v-if="section.findWorkshop">
+              <CalendarX :size="16" />
+              No upcoming bookings.
+              <RouterLink :to="{ name: 'workshops' }" @click="open = false">
+                Find a workshop
+              </RouterLink>
+            </template>
+            <template v-else>{{ section.empty }}</template>
           </div>
         </template>
       </div>
