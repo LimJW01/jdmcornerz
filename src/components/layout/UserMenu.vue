@@ -216,7 +216,8 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   padding-top: 12px;
 }
 
-@media (max-width: 900px) {
+/* When the top bar gets narrow, only the round letter shows (the name is inside the menu). */
+@media (max-width: 1200px) {
   .user-menu__name,
   .user-menu__chevron {
     display: none;

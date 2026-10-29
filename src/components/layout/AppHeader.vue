@@ -62,8 +62,8 @@ watch(
 // Links everyone sees in the middle of the bar.
 const mainLinks = [
   { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
-  { label: 'Half-Cut & Parts', to: { name: 'part-listings' }, icon: Cog },
-  { label: 'Cars for Sale', to: { name: 'car-listings' }, icon: CarFront },
+  { label: 'Parts', to: { name: 'part-listings' }, icon: Cog },
+  { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront },
   { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
 ]
 
@@ -281,6 +281,7 @@ async function handleLogOut() {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap; /* a menu label always stays on one line */
   transition:
     color 0.15s,
     background-color 0.15s;
