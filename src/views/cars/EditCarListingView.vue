@@ -4,23 +4,20 @@ import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
-import PartListingForm from '@/components/parts/PartListingForm.vue'
+import CarListingForm from '@/components/cars/CarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
-import { fetchPartListingById, updatePartListing } from '@/services/partListingService'
+import { fetchCarListingById, updateCarListing } from '@/services/carListingService'
+import { reportError } from '@/services/errorReportService'
 
-// Lets a seller change one of their part listings, including its photos.
+// Lets a seller change one of their car listings, including its photos.
 
 const route = useRoute()
 const router = useRouter()
 const { user } = useAuth()
 
-const {
-  data: part,
-  loading,
-  error,
-} = useAsyncData(() => fetchPartListingById(route.params.id), null)
+const { data: car, loading, error } = useAsyncData(() => fetchCarListingById(route.params.id), null)
 
 const busy = ref(false)
 const errorMessage = ref('')
@@ -29,11 +26,11 @@ async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updatePartListing(part.value, fields, photos)
+    await updateCarListing(car.value, fields, photos)
     showToast('Changes saved')
-    router.push({ name: 'part-detail', params: { id: part.value.id } })
+    router.push({ name: 'car-listing-detail', params: { id: car.value.id } })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'EditCarListingView: handleSubmit')
     errorMessage.value = 'Could not save your changes. Please check the details and try again.'
   } finally {
     busy.value = false
@@ -45,15 +42,15 @@ async function handleSubmit({ fields, photos }) {
   <section>
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this part. Please try again later.
+      Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!part || part.userId !== user.id">Part not found.</EmptyState>
+    <EmptyState v-else-if="!listing || car.userId !== user.id">Listing not found.</EmptyState>
 
     <template v-else>
-      <h1>Edit part</h1>
+      <h1>Edit listing</h1>
       <div class="form-panel glass-card">
-        <PartListingForm
-          :part="part"
+        <CarListingForm
+          :car="car"
           :busy="busy"
           :error-message="errorMessage"
           @submit="handleSubmit"

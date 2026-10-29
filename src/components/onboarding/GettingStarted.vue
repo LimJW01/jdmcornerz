@@ -35,7 +35,7 @@ const steps = computed(() => [
     icon: Heart,
     title: 'Save something you like',
     text: 'Tap the heart on a car, part or meet to keep it.',
-    to: { name: 'cars' },
+    to: { name: 'car-listings' },
     done: savedCount.value > 0,
   },
   {

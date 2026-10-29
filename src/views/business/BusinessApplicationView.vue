@@ -10,6 +10,7 @@ import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { APPLICATION_STATUS, businessTypeLabel } from '@/constants/business'
+import { reportError } from '@/services/errorReportService'
 import {
   createBusinessApplication,
   fetchMyBusinessApplications,
@@ -47,7 +48,7 @@ async function handleSubmit(fields) {
     applications.value = await fetchMyBusinessApplications(user.value.id)
     showToast('Application sent. We will review it soon.')
   } catch (err) {
-    console.error(err)
+    reportError(err, 'BusinessApplicationView: handleSubmit')
     errorMessage.value = 'Could not send your application. Please check the details and try again.'
   } finally {
     busy.value = false

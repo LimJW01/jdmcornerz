@@ -21,7 +21,7 @@ const props = defineProps({
   showStatus: { type: Boolean, default: false },
 })
 
-const detailRoute = computed(() => ({ name: 'part-detail', params: { id: props.part.id } }))
+const detailRoute = computed(() => ({ name: 'part-listing-detail', params: { id: props.part.id } }))
 
 const photoUrl = computed(() =>
   props.part.photoPaths.length ? getPhotoUrl(PHOTO_BUCKETS.parts, props.part.photoPaths[0]) : null,

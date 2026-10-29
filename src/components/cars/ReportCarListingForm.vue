@@ -8,6 +8,7 @@ import BaseSelect from '@/components/common/BaseSelect.vue'
 import { useAuth } from '@/composables/useAuth'
 import { REPORT_REASONS } from '@/constants/cars'
 import { reportCarListing } from '@/services/carListingService'
+import { reportError } from '@/services/errorReportService'
 
 const props = defineProps({
   carListingId: { type: Number, required: true },
@@ -34,7 +35,7 @@ async function handleSubmit() {
     })
     sent.value = true
   } catch (err) {
-    console.error(err)
+    reportError(err, 'ReportCarListingForm: handleSubmit')
     // 23505 means this person already reported this car.
     errorMessage.value =
       err.code === '23505'

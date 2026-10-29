@@ -35,7 +35,7 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
 
 <template>
   <section>
-    <RouterLink :to="{ name: 'parts' }" class="back-link">
+    <RouterLink :to="{ name: 'part-listings' }" class="back-link">
       <ArrowLeft :size="16" /> All parts
     </RouterLink>
 

@@ -8,6 +8,7 @@ import GarageCarCard from '@/components/garage/GarageCarCard.vue'
 import { useGarage } from '@/composables/useGarage'
 import { showToast } from '@/composables/useToast'
 import { GARAGE_REMINDERS } from '@/constants/garage'
+import { reportError } from '@/services/errorReportService'
 import { needsAttention } from '@/utils/reminders'
 
 // My garage: the cars a user owns, with their road tax, insurance and service reminders.
@@ -36,7 +37,7 @@ async function handleAddCar() {
     carName.value = ''
     carNote.value = ''
   } catch (err) {
-    console.error(err)
+    reportError(err, 'GarageView: handleAddCar')
     addError.value = 'Could not save your car. Please try again.'
   } finally {
     adding.value = false

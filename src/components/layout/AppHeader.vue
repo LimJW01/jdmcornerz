@@ -26,6 +26,7 @@ import UserMenu from '@/components/layout/UserMenu.vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { signOut } from '@/services/authService'
+import { reportError } from '@/services/errorReportService'
 
 const route = useRoute()
 const router = useRouter()
@@ -59,8 +60,8 @@ watch(
 // Links everyone sees in the middle of the bar.
 const mainLinks = [
   { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
-  { label: 'Half-Cut & Parts', to: { name: 'parts' }, icon: Cog },
-  { label: 'Cars for Sale', to: { name: 'cars' }, icon: CarFront },
+  { label: 'Half-Cut & Parts', to: { name: 'part-listings' }, icon: Cog },
+  { label: 'Cars for Sale', to: { name: 'car-listings' }, icon: CarFront },
   { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
 ]
 
@@ -95,7 +96,7 @@ async function handleLogOut() {
     await signOut()
   } catch (err) {
     // Even if the server cannot be reached, the visitor is logged out on this device.
-    console.error(err)
+    reportError(err, 'AppHeader: handleLogOut')
   }
   menuOpen.value = false
   showToast('You are logged out')

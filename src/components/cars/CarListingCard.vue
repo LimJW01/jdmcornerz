@@ -30,7 +30,7 @@ const statusText = computed(() => {
   return 'Active'
 })
 
-const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.car.id } }))
+const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: props.car.id } }))
 </script>
 
 <template>

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
+import { reportError } from '@/services/errorReportService'
 import { createReview } from '@/services/reviewService'
 
 const props = defineProps({
@@ -31,7 +32,7 @@ async function handleSubmit() {
     })
     emit('saved', review)
   } catch (err) {
-    console.error(err)
+    reportError(err, 'ReviewForm: handleSubmit')
     errorMessage.value = 'Could not save your review. Please try again.'
   } finally {
     submitting.value = false

@@ -38,7 +38,8 @@ src/
   App.vue          The frame around every page (background, header, footer, the "Are you sure?"
                    box and the slide-in messages)
   router/          Which web address shows which page, and which pages need a login
-  views/           Full pages, one file per page. Names end in "View" (e.g. CarsView.vue)
+  views/           Full pages, one file per page, in the same feature folders as components/
+                   (e.g. views/cars/CarListingsView.vue). Names end in "View"
   components/      Smaller building blocks, grouped by feature:
     common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                    BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), BaseSearchInput,
@@ -81,7 +82,8 @@ supabase/
   seed.sql         Made-up sample workshops and parts (run once, after the migrations)
   demo_data.sql    Made-up samples for every feature, owned by your account, to try things out
                    (demo_data_remove.sql takes them away again)
-docs/              Roadmap and project notes
+docs/              ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
+                   problem), ADDING_A_FEATURE (checklist and naming)
 public/            Files served as they are (tab icon, redirect rules)
 ```
 
@@ -102,9 +104,13 @@ public/            Files served as they are (tab icon, redirect rules)
 | `car_meets` | Car meets, touge runs, track days and car shows |
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
 | `saved_items` | What each person saved with the heart: a car listing, a part listing or a car meet |
+| `error_reports` | The problem log: unexpected errors from visitors' devices, read on the Admin page |
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
 converts between the two in one place.
+
+More in [docs/DATABASE.md](docs/DATABASE.md): how the tables link, the rules the database enforces
+itself, and database naming.
 
 ## Putting the site online
 
@@ -127,6 +133,10 @@ The site is a static website (`npm run build` creates a `dist/` folder), so any 
 3. In Supabase open **SQL Editor** and run each file in `supabase/migrations/`, then `supabase/seed.sql`.
 
 ## Naming rules
+
+The full checklist for adding a feature, with every naming pattern, is in
+[docs/ADDING_A_FEATURE.md](docs/ADDING_A_FEATURE.md). When something breaks, start with
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) and the problem log on the Admin page.
 
 - Components and pages: `PascalCase.vue` (e.g. `WorkshopCard.vue`). Pages end in `View`.
 - Reusable basic pieces start with `Base` (e.g. `BaseButton.vue`).

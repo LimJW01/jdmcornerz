@@ -14,7 +14,7 @@ const props = defineProps({
   car: { type: Object, required: true },
 })
 
-const detailRoute = computed(() => ({ name: 'garage-car', params: { id: props.car.id } }))
+const detailRoute = computed(() => ({ name: 'garage-car-detail', params: { id: props.car.id } }))
 </script>
 
 <template>

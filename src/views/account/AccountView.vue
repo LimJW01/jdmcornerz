@@ -9,6 +9,7 @@ import { refreshProfile, useAuth } from '@/composables/useAuth'
 import { askConfirm } from '@/composables/useConfirm'
 import { showToast } from '@/composables/useToast'
 import { changePassword, deleteAccount } from '@/services/authService'
+import { reportError } from '@/services/errorReportService'
 import { updateProfile } from '@/services/profileService'
 
 // Account settings: the name shown on the site, a phone number that fills in forms,
@@ -33,7 +34,7 @@ async function saveDetails() {
     await refreshProfile()
     showToast('Details saved')
   } catch (err) {
-    console.error(err)
+    reportError(err, 'AccountView: saveDetails')
     detailsError.value = 'Could not save your details. Please try again.'
   } finally {
     savingDetails.value = false
@@ -53,7 +54,7 @@ async function savePassword() {
     newPassword.value = ''
     showToast('Password changed')
   } catch (err) {
-    console.error(err)
+    reportError(err, 'AccountView: savePassword')
     passwordError.value = 'Could not change your password. Try a different one.'
   } finally {
     savingPassword.value = false
@@ -78,7 +79,7 @@ async function handleDeleteAccount() {
     showToast('Your account has been deleted')
     router.push({ name: 'home' })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'AccountView: handleDeleteAccount')
     showToast('Could not delete your account. Please try again.', 'error')
   } finally {
     deleting.value = false

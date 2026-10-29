@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import CarMeetForm from '@/components/meets/CarMeetForm.vue'
 import { showToast } from '@/composables/useToast'
 import { createCarMeet } from '@/services/carMeetService'
+import { reportError } from '@/services/errorReportService'
 
 // The "Post a meet" page.
 
@@ -20,7 +21,7 @@ async function handleSubmit(fields) {
     showToast('Meet posted. Share it with your friends!')
     router.push({ name: 'car-meet-detail', params: { id } })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'NewCarMeetView: handleSubmit')
     errorMessage.value = 'Could not post your meet. Please check the details and try again.'
   } finally {
     busy.value = false

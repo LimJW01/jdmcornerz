@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Flag, Store, TriangleAlert } from 'lucide-vue-next'
 import BusinessApplicationCard from '@/components/admin/BusinessApplicationCard.vue'
 import CarListingReportCard from '@/components/admin/CarListingReportCard.vue'
+import ErrorReportList from '@/components/admin/ErrorReportList.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { askConfirm } from '@/composables/useConfirm'
@@ -19,7 +20,8 @@ import {
   fetchCarListingReports,
 } from '@/services/carListingService'
 
-// The admin page: approve or reject workshops and dealers, and handle scam reports.
+// The admin page: approve or reject workshops and dealers, handle scam reports, and read the
+// problem log (errors from visitors' devices).
 // Only admins can open it; the database also refuses these actions for anyone else.
 
 const {
@@ -93,7 +95,9 @@ async function handleDeleteCar(report) {
   <section class="admin">
     <div>
       <h1>Admin</h1>
-      <p class="page-subtitle">Approve new workshops and dealers, and handle reported listings.</p>
+      <p class="page-subtitle">
+        Approve new workshops and dealers, handle reported listings, and check the problem log.
+      </p>
     </div>
 
     <!-- Business applications -->
@@ -161,6 +165,12 @@ async function handleDeleteCar(report) {
       <EmptyState v-else :icon="Flag" title="No open reports">
         When a visitor reports a car listing, it will appear here.
       </EmptyState>
+    </section>
+
+    <!-- Problem log: unexpected errors from visitors' devices -->
+    <section>
+      <h2 class="section-title">Problem log</h2>
+      <ErrorReportList />
     </section>
   </section>
 </template>

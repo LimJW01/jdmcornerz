@@ -11,6 +11,7 @@ import { useGarage } from '@/composables/useGarage'
 import { TIME_SLOTS } from '@/constants/bookings'
 import { showToast } from '@/composables/useToast'
 import { createBooking } from '@/services/bookingService'
+import { reportError } from '@/services/errorReportService'
 import { todayIsoDate } from '@/utils/dates'
 
 const props = defineProps({
@@ -55,7 +56,7 @@ async function handleSubmit() {
     showToast('Request sent. The workshop will confirm or suggest another time.')
     router.push({ name: 'my-bookings' })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'BookingForm: handleSubmit')
     errorMessage.value = 'Could not send your request. Please try again.'
   } finally {
     submitting.value = false

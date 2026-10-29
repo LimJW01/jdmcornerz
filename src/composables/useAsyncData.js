@@ -12,7 +12,7 @@ export function useAsyncData(load, initialValue = []) {
     try {
       data.value = await load()
     } catch (err) {
-      console.error(err)
+      reportError(err, 'useAsyncData: loading page data')
       error.value = err
     } finally {
       loading.value = false
@@ -21,3 +21,4 @@ export function useAsyncData(load, initialValue = []) {
 
   return { data, loading, error }
 }
+import { reportError } from '@/services/errorReportService'

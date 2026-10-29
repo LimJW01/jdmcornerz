@@ -42,3 +42,6 @@ __screenshots__/
 .env
 .env.*
 !.env.example
+
+# Claude Code tool settings (not part of the website)
+.claude/

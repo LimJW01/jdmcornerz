@@ -12,6 +12,7 @@ import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { meetTypeLabel } from '@/constants/meets'
+import { reportError } from '@/services/errorReportService'
 import {
   deleteCarMeet,
   fetchCarMeetById,
@@ -55,7 +56,7 @@ async function toggleGoing() {
     meet.value = await fetchCarMeetById(meet.value.id)
     myMeetIds.value = await fetchMyCarMeetIds(user.value.id)
   } catch (err) {
-    console.error(err)
+    reportError(err, 'CarMeetDetailView: toggleGoing')
     showToast('That did not work. Please refresh the page and try again.', 'error')
   } finally {
     busy.value = false
@@ -74,7 +75,7 @@ async function handleDelete() {
     showToast('Meet deleted')
     router.push({ name: 'car-meets' })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'CarMeetDetailView: handleDelete')
     showToast('Could not delete this meet. Please try again.', 'error')
   }
 }

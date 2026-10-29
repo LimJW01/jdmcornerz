@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
+import { reportError } from '@/services/errorReportService'
 import { fetchSavedKeys, saveItem, unsaveItem } from '@/services/savedItemService'
 
 // Which cars, parts and meets the logged-in person has saved, shared by every heart button
@@ -23,7 +24,7 @@ function watchLogin() {
       try {
         savedKeys.value = new Set(await fetchSavedKeys(userId))
       } catch (err) {
-        console.error(err)
+        reportError(err, 'useSavedItems: watchLogin')
       }
     },
     { immediate: true },
@@ -52,7 +53,7 @@ export function useSavedItems() {
       else await saveItem(kind, id)
       showToast(wasSaved ? 'Removed from Saved' : 'Saved. Find it under Saved in your menu.')
     } catch (err) {
-      console.error(err)
+      reportError(err, 'useSavedItems: toggleSaved')
       const undone = new Set(savedKeys.value)
       if (wasSaved) undone.add(key)
       else undone.delete(key)

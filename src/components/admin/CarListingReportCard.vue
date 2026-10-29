@@ -24,7 +24,10 @@ const emit = defineEmits(['delete-car', 'dismiss'])
     </div>
 
     <h3 v-if="report.car" class="card-title">
-      <RouterLink :to="{ name: 'car-detail', params: { id: report.car.id } }" target="_blank">
+      <RouterLink
+        :to="{ name: 'car-listing-detail', params: { id: report.car.id } }"
+        target="_blank"
+      >
         {{ report.car.title }}
       </RouterLink>
     </h3>

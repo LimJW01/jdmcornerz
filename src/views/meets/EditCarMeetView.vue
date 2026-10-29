@@ -4,32 +4,33 @@ import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
-import CarListingForm from '@/components/cars/CarListingForm.vue'
+import CarMeetForm from '@/components/meets/CarMeetForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
-import { fetchCarListingById, updateCarListing } from '@/services/carListingService'
+import { fetchCarMeetById, updateCarMeet } from '@/services/carMeetService'
+import { reportError } from '@/services/errorReportService'
 
-// Lets a seller change one of their car listings, including its photos.
+// Lets an organiser change one of their car meets.
 
 const route = useRoute()
 const router = useRouter()
 const { user } = useAuth()
 
-const { data: car, loading, error } = useAsyncData(() => fetchCarListingById(route.params.id), null)
+const { data: meet, loading, error } = useAsyncData(() => fetchCarMeetById(route.params.id), null)
 
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit({ fields, photos }) {
+async function handleSubmit(fields) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updateCarListing(car.value, fields, photos)
+    await updateCarMeet(meet.value.id, fields)
     showToast('Changes saved')
-    router.push({ name: 'car-detail', params: { id: car.value.id } })
+    router.push({ name: 'car-meet-detail', params: { id: meet.value.id } })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'EditCarMeetView: handleSubmit')
     errorMessage.value = 'Could not save your changes. Please check the details and try again.'
   } finally {
     busy.value = false
@@ -41,15 +42,15 @@ async function handleSubmit({ fields, photos }) {
   <section>
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this car. Please try again later.
+      Could not load this meet. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!listing || car.userId !== user.id">Listing not found.</EmptyState>
+    <EmptyState v-else-if="!meet || meet.userId !== user.id">Meet not found.</EmptyState>
 
     <template v-else>
-      <h1>Edit listing</h1>
+      <h1>Edit meet</h1>
       <div class="form-panel glass-card">
-        <CarListingForm
-          :car="car"
+        <CarMeetForm
+          :meet="meet"
           :busy="busy"
           :error-message="errorMessage"
           @submit="handleSubmit"

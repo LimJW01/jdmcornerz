@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { supabase } from '@/lib/supabase'
+import { reportError } from '@/services/errorReportService'
 import { fetchProfile } from '@/services/profileService'
 
 // Declared outside the function so the whole site shares one "who is logged in" value.
@@ -15,7 +16,7 @@ async function loadProfile() {
   try {
     profile.value = await fetchProfile(user.value.id)
   } catch (err) {
-    console.error(err)
+    reportError(err, 'useAuth: loadProfile')
     profile.value = null
   }
 }

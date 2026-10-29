@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { reportError } from '@/services/errorReportService'
 
 // Photos for car and part listings, kept in Supabase Storage.
 // `bucket` is one of PHOTO_BUCKETS in constants/photos.js.
@@ -62,7 +63,7 @@ export async function saveWithPhotos(bucket, userId, photos, previousPaths, save
 export async function removePhotos(bucket, paths) {
   if (!paths.length) return
   const { error } = await supabase.storage.from(bucket).remove(paths)
-  if (error) console.error(error)
+  if (error) reportError(error, 'photoService: removePhotos')
 }
 
 // Deletes every photo in a user's own folder (used when they delete their account).

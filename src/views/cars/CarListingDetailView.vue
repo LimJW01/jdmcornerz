@@ -35,7 +35,7 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
 
 <template>
   <section>
-    <RouterLink :to="{ name: 'cars' }" class="back-link"
+    <RouterLink :to="{ name: 'car-listings' }" class="back-link"
       ><ArrowLeft :size="16" /> All cars</RouterLink
     >
 

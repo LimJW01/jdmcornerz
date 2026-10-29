@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { showToast } from '@/composables/useToast'
+import { reportError } from '@/services/errorReportService'
 
 // For lists where each item has its own buttons (cancel a booking, mark a car as sold...).
 // `run(item, action, successMessage)` runs one action for one item and:
@@ -15,7 +16,7 @@ export function useRowAction(onDone) {
       await onDone(await action())
       showToast(successMessage)
     } catch (err) {
-      console.error(err)
+      reportError(err, 'useRowAction: run')
       showToast('That did not work. Please refresh the page and try again.', 'error')
     } finally {
       busyId.value = null

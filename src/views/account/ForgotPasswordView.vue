@@ -6,6 +6,7 @@ import AuthLayout from '@/components/auth/AuthLayout.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseEmailInput from '@/components/common/BaseEmailInput.vue'
 import { requestPasswordReset } from '@/services/authService'
+import { reportError } from '@/services/errorReportService'
 
 // "Forgot password?": emails a link that opens the Reset password page, where a new one is chosen.
 // For privacy, the message after sending is the same whether or not the email has an account.
@@ -22,7 +23,7 @@ async function handleSubmit() {
     await requestPasswordReset(email.value.trim())
     sentTo.value = email.value.trim()
   } catch (err) {
-    console.error(err)
+    reportError(err, 'ForgotPasswordView: handleSubmit')
     errorMessage.value = 'Could not send the email. Please wait a minute and try again.'
   } finally {
     sending.value = false

@@ -51,8 +51,8 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
     <EmptyState v-else-if="isEmpty" :icon="Heart" title="Nothing saved yet">
       Tap the heart on a car, part or meet to keep it here.
       <template #actions>
-        <BaseButton :to="{ name: 'cars' }">Browse cars</BaseButton>
-        <BaseButton :to="{ name: 'parts' }" variant="ghost">Browse parts</BaseButton>
+        <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
+        <BaseButton :to="{ name: 'part-listings' }" variant="ghost">Browse parts</BaseButton>
       </template>
     </EmptyState>
 

@@ -19,7 +19,7 @@ import LegendCar from '@/components/art/LegendCar.vue'
       <BaseButton :to="{ name: 'workshops' }" variant="ghost"
         ><Wrench :size="16" /> Workshops</BaseButton
       >
-      <BaseButton :to="{ name: 'cars' }" variant="ghost"
+      <BaseButton :to="{ name: 'car-listings' }" variant="ghost"
         ><Car :size="16" /> Cars for sale</BaseButton
       >
     </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import PartListingForm from '@/components/parts/PartListingForm.vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
+import { reportError } from '@/services/errorReportService'
 import { createPartListing } from '@/services/partListingService'
 
 // The "Sell a part" page.
@@ -20,9 +21,9 @@ async function handleSubmit({ fields, photos }) {
   try {
     const id = await createPartListing(user.value.id, fields, photos)
     showToast('Your part is now listed')
-    router.push({ name: 'part-detail', params: { id } })
+    router.push({ name: 'part-listing-detail', params: { id } })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'NewPartListingView: handleSubmit')
     errorMessage.value = 'Could not post your part. Please check the details and try again.'
   } finally {
     busy.value = false

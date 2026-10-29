@@ -11,8 +11,8 @@ const columns = [
     title: 'Explore',
     links: [
       { label: 'Trusted workshops', to: { name: 'workshops' } },
-      { label: 'Half-cut & parts', to: { name: 'parts' } },
-      { label: 'Cars for sale', to: { name: 'cars' } },
+      { label: 'Half-cut & parts', to: { name: 'part-listings' } },
+      { label: 'Cars for sale', to: { name: 'car-listings' } },
       { label: 'Car meets & events', to: { name: 'car-meets' } },
     ],
   },

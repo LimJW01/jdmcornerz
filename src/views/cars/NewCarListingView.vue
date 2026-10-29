@@ -5,6 +5,7 @@ import CarListingForm from '@/components/cars/CarListingForm.vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { createCarListing } from '@/services/carListingService'
+import { reportError } from '@/services/errorReportService'
 
 // The "Sell your car" page.
 
@@ -20,9 +21,9 @@ async function handleSubmit({ fields, photos }) {
   try {
     const id = await createCarListing(user.value.id, fields, photos)
     showToast('Your car is now listed')
-    router.push({ name: 'car-detail', params: { id } })
+    router.push({ name: 'car-listing-detail', params: { id } })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'NewCarListingView: handleSubmit')
     errorMessage.value = 'Could not post your car. Please check the details and try again.'
   } finally {
     busy.value = false

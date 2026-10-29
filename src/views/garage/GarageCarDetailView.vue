@@ -15,6 +15,7 @@ import { askConfirm } from '@/composables/useConfirm'
 import { useRowAction } from '@/composables/useRowAction'
 import { showToast } from '@/composables/useToast'
 import { GARAGE_REMINDERS } from '@/constants/garage'
+import { reportError } from '@/services/errorReportService'
 import {
   createGarageServiceRecord,
   deleteGarageCar,
@@ -68,7 +69,7 @@ async function saveDetails() {
     car.value = await fetchGarageCarById(carId)
     showToast('Details saved')
   } catch (err) {
-    console.error(err)
+    reportError(err, 'GarageCarDetailView: saveDetails')
     detailsError.value = 'Could not save. Please try again.'
   } finally {
     savingDetails.value = false
@@ -87,7 +88,7 @@ async function handleRemoveCar() {
     showToast('Car removed from your garage')
     router.push({ name: 'garage' })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'GarageCarDetailView: handleRemoveCar')
     showToast('Could not remove the car. Please try again.', 'error')
   }
 }
@@ -106,7 +107,7 @@ async function addRecord(fields) {
     recordForm.value.reset()
     showToast('Added to the service log')
   } catch (err) {
-    console.error(err)
+    reportError(err, 'GarageCarDetailView: addRecord')
     recordError.value = 'Could not add this record. Please check the details and try again.'
   } finally {
     addingRecord.value = false

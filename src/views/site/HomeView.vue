@@ -43,7 +43,7 @@ const tiles = [
     soft: 'var(--color-blue-soft)',
   },
   {
-    to: { name: 'parts' },
+    to: { name: 'part-listings' },
     icon: Cog,
     title: 'Half-cut & parts',
     text: 'Search used Japan parts by chassis code or engine, from sellers you can trust.',
@@ -51,7 +51,7 @@ const tiles = [
     soft: 'var(--color-amber-soft)',
   },
   {
-    to: { name: 'cars' },
+    to: { name: 'car-listings' },
     icon: CarFront,
     title: 'Cars for sale',
     text: 'Buy or sell JDM cars with photos, from private sellers and dealers.',
@@ -110,7 +110,7 @@ const steps = [
           <RouterLink :to="{ name: 'workshops' }" class="hero__button hero__button--solid">
             Find a workshop <ArrowRight :size="16" />
           </RouterLink>
-          <RouterLink :to="{ name: 'cars' }" class="hero__button hero__button--outline"
+          <RouterLink :to="{ name: 'car-listings' }" class="hero__button hero__button--outline"
             >Browse cars</RouterLink
           >
         </div>

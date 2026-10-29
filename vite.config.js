@@ -15,4 +15,12 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // The database library gets its own clearly named file in the built site.
+        manualChunks: (id) => (id.includes('node_modules/@supabase/') ? 'supabase' : undefined),
+      },
+    },
+  },
 })

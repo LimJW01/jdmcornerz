@@ -1,0 +1,88 @@
+# Database map
+
+The database is Supabase (PostgreSQL). Everything is created by the files in
+`supabase/migrations/`, run in date order. Every table also carries a short description, visible in
+Supabase's Table Editor.
+
+## How the tables link
+
+Each arrow reads "has many". All tables live in the `public` schema, except the login accounts
+(`auth.users`), which Supabase manages.
+
+```mermaid
+erDiagram
+  auth_users ||--|| profiles : "has one"
+  auth_users ||--o{ garage_cars : owns
+  garage_cars ||--o{ garage_service_records : "service log"
+  auth_users ||--o{ bookings : makes
+  workshops ||--o{ bookings : receives
+  bookings ||--o| reviews : "may get one"
+  auth_users ||--o{ car_listings : sells
+  car_listings ||--o{ car_listing_reports : "reported in"
+  auth_users ||--o{ part_listings : sells
+  auth_users ||--o{ car_meets : organises
+  car_meets ||--o{ car_meet_attendees : "going"
+  auth_users ||--o{ saved_items : saves
+  car_listings ||--o{ saved_items : ""
+  part_listings ||--o{ saved_items : ""
+  car_meets ||--o{ saved_items : ""
+  auth_users ||--o{ business_applications : "applies with"
+  auth_users ||--o{ error_reports : "problem log"
+```
+
+When an account is deleted, everything it owns is deleted with it (`on delete cascade`), except
+workshops, which just lose their manager, and problem reports, which stay without a name.
+
+## Tables
+
+| Table | What it holds | Code that reads and writes it |
+|---|---|---|
+| `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `admin`) | `profileService.js` |
+| `workshops` | Workshops; `manager_id` is the account that runs it | `workshopService.js` |
+| `bookings` | Service requests from owners to workshops | `bookingService.js` |
+| `reviews` | Verified reviews, one per completed booking | `reviewService.js` |
+| `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `carListingService.js` |
+| `car_listing_reports` | Reports of suspicious car listings | `carListingService.js` |
+| `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `partListingService.js` |
+| `garage_cars` | Each owner's cars with road tax, insurance and service dates | `garageService.js` |
+| `garage_service_records` | Each garage car's service log | `garageService.js` |
+| `car_meets` | Car meets, touge runs, track days and shows | `carMeetService.js` |
+| `car_meet_attendees` | Who said "I'm going" to which meet | `carMeetService.js` |
+| `saved_items` | What each person saved with the heart | `savedItemService.js` |
+| `business_applications` | Requests to become a workshop or dealer | `businessApplicationService.js` |
+| `error_reports` | The problem log: errors from visitors' devices | `errorReportService.js` |
+
+Each table has **one service file** in `src/services/` that adds, changes and deletes its rows, so to
+see everything the site does with a table, open that file. (`statsService.js` only counts rows for
+the numbers on the home page, and `savedItemService.js` reads the saved cars, parts and meets.)
+
+## Rules the database enforces by itself
+
+| Name | Kind | What it does |
+|---|---|---|
+| `handle_new_user` | trigger on `auth.users` | Creates the profile when someone signs up |
+| `set_updated_at` | trigger on most tables | Keeps `updated_at` current on every change |
+| `enforce_booking_update` | trigger on `bookings` | Only allows the right status changes for the customer or the workshop |
+| `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |
+| `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking, fills in the workshop and name |
+| `refresh_workshop_rating` | trigger on `reviews` | Recalculates the workshop's rating and review count |
+| `is_admin()` | function | Used by the security rules for admin-only actions |
+| `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
+| `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
+
+## Security
+
+Every table has **row level security** switched on: a policy says who may read, add, change or
+delete rows (for example "Users can update their own cars"). Policies are named in plain English, so
+Supabase > Authentication > Policies reads like a list of rules. Where only some columns may be
+changed, the migration says so with `grant update (...)`.
+
+## Naming
+
+- Tables: plural, `snake_case` (`car_listings`). Link columns: `<thing>_id` (`car_listing_id`).
+- Dates: `*_date` for a calendar day (`service_date`), `*_at` for an exact moment (`created_at`).
+- Money: whole Ringgit in an `integer` (`price`, `cost`).
+- Indexes: `<table>_<columns>_idx`. Triggers: `<table>_<what it does>` (`car_meets_set_updated_at`);
+  only the sign-up trigger keeps Supabase's usual name, `on_auth_user_created`.
+- Migrations: `YYYYMMDDHHMMSS_<what it does>.sql`, never edited after they have been run; a change
+  is always a new migration.

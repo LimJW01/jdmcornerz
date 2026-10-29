@@ -7,6 +7,7 @@ import BasePasswordInput from '@/components/common/BasePasswordInput.vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { changePassword } from '@/services/authService'
+import { reportError } from '@/services/errorReportService'
 
 // Opened from the link in a "Forgot password?" email. The link logs the person in for a moment,
 // so they can choose a new password here. Without a valid link there is nothing to change.
@@ -26,7 +27,7 @@ async function handleSubmit() {
     showToast('Password changed. You are logged in.')
     router.push({ name: 'home' })
   } catch (err) {
-    console.error(err)
+    reportError(err, 'ResetPasswordView: handleSubmit')
     errorMessage.value = 'Could not change your password. Try a different one.'
   } finally {
     saving.value = false
