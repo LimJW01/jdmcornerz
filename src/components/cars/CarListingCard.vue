@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CarFront, MapPin } from 'lucide-vue-next'
+import { CalendarDays, CarFront, MapPin } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import CardMedia from '@/components/common/CardMedia.vue'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
@@ -35,7 +36,14 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.ca
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo">
         <img v-if="photoUrl" :src="photoUrl" :alt="car.title" loading="lazy" />
-        <span v-else class="car-listing-card__no-photo"><CarFront :size="44" /></span>
+        <CardMedia
+          v-else
+          :tone="car.id"
+          :icon="CarFront"
+          :monogram="car.chassis || car.brand"
+          :badge="String(car.year)"
+          :badge-icon="CalendarDays"
+        />
         <span
           v-if="showStatus"
           class="status-pill"
@@ -72,12 +80,6 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.ca
 </template>
 
 <style scoped>
-.car-listing-card__no-photo {
-  display: grid;
-  place-items: center;
-  height: 100%;
-}
-
 .car-listing-card__title {
   min-height: 2.4em; /* room for two lines so cards line up */
 }
