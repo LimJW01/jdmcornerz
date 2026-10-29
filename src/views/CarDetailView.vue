@@ -8,6 +8,7 @@ import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
+import CarListingCover from '@/components/cars/CarListingCover.vue'
 import ReportCarListingForm from '@/components/cars/ReportCarListingForm.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -52,7 +53,9 @@ const hasExpired = computed(() => !!car.value && isExpired(car.value))
         This listing has expired and is hidden from other visitors.
       </p>
 
-      <PhotoGallery :bucket="PHOTO_BUCKETS.cars" :photo-paths="car.photoPaths" :title="car.title" />
+      <PhotoGallery :bucket="PHOTO_BUCKETS.cars" :photo-paths="car.photoPaths" :title="car.title">
+        <template #empty><CarListingCover :car="car" /></template>
+      </PhotoGallery>
 
       <div class="detail-stack">
         <section class="glass-card panel">

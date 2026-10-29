@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CalendarDays, CarFront, MapPin } from 'lucide-vue-next'
+import { MapPin } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
-import CardMedia from '@/components/common/CardMedia.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
+import CarListingCover from '@/components/cars/CarListingCover.vue'
 import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
@@ -38,14 +38,7 @@ const detailRoute = computed(() => ({ name: 'car-detail', params: { id: props.ca
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo">
         <img v-if="photoUrl" :src="photoUrl" :alt="car.title" loading="lazy" />
-        <CardMedia
-          v-else
-          :tone="car.id"
-          :icon="CarFront"
-          :monogram="car.chassis || car.brand"
-          :badge="String(car.year)"
-          :badge-icon="CalendarDays"
-        />
+        <CarListingCover v-else :car="car" />
         <span
           v-if="showStatus"
           class="status-pill"

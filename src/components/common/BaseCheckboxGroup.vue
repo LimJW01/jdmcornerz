@@ -26,8 +26,8 @@ const sections = computed(() =>
       <label
         v-for="option in section.options"
         :key="option"
-        class="checkbox-group__chip"
-        :class="{ 'checkbox-group__chip--on': selected.includes(option) }"
+        class="choice-chip"
+        :class="{ 'choice-chip--on': selected.includes(option) }"
       >
         <input v-model="selected" type="checkbox" :value="option" />
         {{ option }}
@@ -65,33 +65,7 @@ const sections = computed(() =>
   pointer-events: none;
 }
 
-.checkbox-group__chip {
-  display: inline-flex;
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.checkbox-group__chip:hover {
-  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-border));
-}
-
-.checkbox-group__chip--on {
-  border-color: var(--color-blue);
-  background: var(--color-blue-soft);
-  color: var(--color-blue);
-  font-weight: 600;
-}
-
-.checkbox-group__chip:has(input:focus-visible) {
+.choice-chip:has(input:focus-visible) {
   outline: 2px solid var(--color-blue);
   outline-offset: 2px;
 }

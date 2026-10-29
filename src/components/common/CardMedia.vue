@@ -119,4 +119,20 @@ defineProps({
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* in a big photo area (e.g. a car's own page), the chassis code is shown larger */
+@container photo-area (min-width: 480px) {
+  .card-media__monogram {
+    min-width: 96px;
+    height: 80px;
+    padding: 0 22px;
+    border-radius: 20px;
+    font-size: 34px;
+  }
+
+  .card-media__badge {
+    padding: 7px 14px;
+    font-size: 15px;
+  }
+}
 </style>

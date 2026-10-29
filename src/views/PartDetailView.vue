@@ -8,6 +8,7 @@ import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
+import PartListingCover from '@/components/parts/PartListingCover.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
@@ -55,7 +56,9 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
         :bucket="PHOTO_BUCKETS.parts"
         :photo-paths="part.photoPaths"
         :title="part.title"
-      />
+      >
+        <template #empty><PartListingCover :part="part" /></template>
+      </PhotoGallery>
 
       <div class="detail-stack">
         <section class="glass-card panel">
@@ -70,8 +73,10 @@ const isMine = computed(() => !!part.value && part.value.userId === user.value?.
             <dd>{{ partCategoryLabel(part.category) }}</dd>
             <dt>Fits</dt>
             <dd>{{ part.brand }} {{ part.chassis }}</dd>
-            <dt>Engine</dt>
-            <dd>{{ part.engine }}</dd>
+            <template v-if="part.engine">
+              <dt>Engine</dt>
+              <dd>{{ part.engine }}</dd>
+            </template>
             <template v-if="part.grade">
               <dt>Grade</dt>
               <dd>{{ part.grade }}</dd>

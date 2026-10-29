@@ -43,7 +43,7 @@ src/
     common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                    BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), BaseSearchInput,
                    BaseTextarea (grows, counts characters), PhotoPicker, BaseCheckboxGroup,
-                   SaveButton (the heart).
+                   SaveButton (the heart). ResultsBar (count, sort, clear filters).
                    Feedback: ConfirmDialog ("Are you sure?"), ToastList (slide-in messages),
                    LoadingSkeleton (shimmer while loading), EmptyState (nothing-here / error box).
                    Others: BaseButton, BaseCard, BaseTag, CardMedia (coloured card header),
@@ -60,7 +60,8 @@ src/
                    business/ the "Register my business" form, admin/ the admin page cards)
   composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
                    useAsyncData: loading state, useConfirm: askConfirm(), useToast: showToast(),
-                   useFloatingPanel: pop-up lists and calendars, usePageTitle: the browser
+                   useFloatingPanel: pop-up lists and calendars, useListFilters: search,
+                   filters and sorting of list pages, usePageTitle: the browser
                    tab title, useRowAction: buttons on list items, useSavedItems: hearts, ...)
   plugins/         formErrors: our own message under a form field instead of the browser bubble
   services/        The only place that talks to the database, one file per table

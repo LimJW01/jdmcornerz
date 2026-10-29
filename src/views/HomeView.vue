@@ -28,6 +28,7 @@ const statItems = [
   { key: 'workshops', label: 'Trusted workshops', icon: Wrench },
   { key: 'parts', label: 'Half-cut & parts listings', icon: Cog },
   { key: 'cars', label: 'Cars for sale', icon: CarFront },
+  { key: 'meets', label: 'Upcoming meets', icon: CalendarDays },
 ]
 
 // Each feature tile has its own colour, taken from the colour system in tokens.css.
@@ -101,8 +102,8 @@ const steps = [
         <span class="eyebrow"><Sparkles :size="14" /> Malaysia's JDM community hub</span>
         <h1>Everything your JDM needs, in one place.</h1>
         <p>
-          Find trusted workshops by brand and specialty, source hard-to-find half-cut and used
-          parts, and buy or sell your next JDM car.
+          Find trusted workshops, source hard-to-find half-cut and used parts, buy or sell your next
+          JDM car, join meets near you, and keep your own car's service log and reminders.
         </p>
         <div class="hero__actions">
           <RouterLink :to="{ name: 'workshops' }" class="hero__button hero__button--solid">
@@ -291,7 +292,7 @@ const steps = [
 /* ---------- Stats ---------- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-4);
   margin-top: calc(var(--space-6) * -1); /* tucks up under the banner */
   padding: 0 var(--space-4);

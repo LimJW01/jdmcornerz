@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import { MapPin, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, MapPin, TriangleAlert } from 'lucide-vue-next'
 import BookingForm from '@/components/bookings/BookingForm.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
@@ -28,6 +28,9 @@ const {
     </EmptyState>
 
     <template v-else>
+      <RouterLink :to="{ name: 'workshop-detail', params: { id: workshop.id } }" class="back-link">
+        <ArrowLeft :size="16" /> {{ workshop.name }}
+      </RouterLink>
       <h1>Book {{ workshop.name }}</h1>
       <p class="page-subtitle">
         <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm

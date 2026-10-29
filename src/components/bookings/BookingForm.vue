@@ -19,7 +19,7 @@ const props = defineProps({
 
 const router = useRouter()
 const { displayName, phone } = useAuth()
-const { cars } = useGarage() // used to suggest the owner's saved cars while typing
+const { cars } = useGarage() // the owner's saved cars, offered as one-tap choices
 
 const today = todayIsoDate()
 
@@ -70,15 +70,26 @@ async function handleSubmit() {
       <input
         v-model="carName"
         type="text"
-        list="garage-cars"
         required
         maxlength="100"
-        placeholder="Pick from your garage or type a car"
+        placeholder="e.g. Honda Civic EK9"
       />
-      <datalist id="garage-cars">
-        <option v-for="car in cars" :key="car.id" :value="car.name" />
-      </datalist>
     </label>
+    <!-- one tap fills in a car from My garage -->
+    <div v-if="cars.length" class="booking-form__garage">
+      <span class="form-hint">From your garage:</span>
+      <button
+        v-for="car in cars"
+        :key="car.id"
+        type="button"
+        class="choice-chip"
+        :class="{ 'choice-chip--on': carName === car.name }"
+        :aria-pressed="carName === car.name"
+        @click="carName = car.name"
+      >
+        {{ car.name }}
+      </button>
+    </div>
 
     <label>
       What does the car need?
@@ -123,3 +134,17 @@ async function handleSubmit() {
     <BaseButton type="submit" :loading="submitting"> Send booking request </BaseButton>
   </form>
 </template>
+
+<style scoped>
+.booking-form__garage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.booking-form__garage .form-hint {
+  margin: 0;
+}
+</style>

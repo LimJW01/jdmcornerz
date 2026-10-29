@@ -11,10 +11,11 @@ async function countRows(table, filter) {
 
 // The numbers shown on the home page.
 export async function fetchSiteStats() {
-  const [workshops, parts, cars] = await Promise.all([
+  const [workshops, parts, cars, meets] = await Promise.all([
     countRows('workshops'),
     countRows('part_listings', (query) => query.eq('status', 'active')),
     countRows('car_listings', (query) => query.eq('status', 'active')),
+    countRows('car_meets', (query) => query.gte('starts_at', new Date().toISOString())),
   ])
-  return { workshops, parts, cars }
+  return { workshops, parts, cars, meets }
 }

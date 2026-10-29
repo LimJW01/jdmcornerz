@@ -1,12 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Cog, MapPin, MessageCircle, ShieldCheck } from 'lucide-vue-next'
+import { MapPin, MessageCircle } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
-import CardMedia from '@/components/common/CardMedia.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
+import PartListingCover from '@/components/parts/PartListingCover.vue'
 import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
@@ -43,14 +43,7 @@ const whatsAppLink = computed(() =>
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo">
         <img v-if="photoUrl" :src="photoUrl" :alt="part.title" loading="lazy" />
-        <CardMedia
-          v-else
-          :tone="part.id + 2"
-          :icon="Cog"
-          :monogram="part.chassis"
-          :badge="part.grade.replace('Auction grade', 'Grade')"
-          :badge-icon="ShieldCheck"
-        />
+        <PartListingCover v-else :part="part" />
         <span
           v-if="showStatus"
           class="status-pill"
@@ -69,7 +62,7 @@ const whatsAppLink = computed(() =>
     </div>
 
     <div class="card-meta">
-      <span>{{ part.brand }} · {{ part.chassis }} · {{ part.engine }}</span>
+      <span>{{ [part.brand, part.chassis, part.engine].filter(Boolean).join(' · ') }}</span>
       <span><MapPin :size="14" /> {{ part.state }}</span>
     </div>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Inbox, Store, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
 import WorkshopBookingActions from '@/components/bookings/WorkshopBookingActions.vue'
+import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
@@ -61,8 +62,11 @@ const { busyId, run } = useRowAction((updated) => {
       :icon="Store"
       title="No workshop linked to this account"
     >
-      Workshop owners get a dashboard here to confirm, reschedule and complete bookings. Ask JDM
-      Cornerz to link your workshop to this account.
+      Workshop owners get a dashboard here to confirm, reschedule and complete bookings. Register
+      your workshop, and once it is approved its bookings appear here.
+      <template #actions>
+        <BaseButton :to="{ name: 'business-application' }">Register your business</BaseButton>
+      </template>
     </EmptyState>
 
     <template v-else>

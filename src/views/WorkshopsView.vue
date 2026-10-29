@@ -1,22 +1,26 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { TriangleAlert } from 'lucide-vue-next'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import ResultsBar from '@/components/common/ResultsBar.vue'
 import WorkshopCard from '@/components/workshops/WorkshopCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { useListFilters } from '@/composables/useListFilters'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
+import { WORKSHOP_SORTS } from '@/constants/workshops'
 import { fetchWorkshops } from '@/services/workshopService'
 import { groupLike, uniqueSorted } from '@/utils/collections'
 
 // Loads the workshops from the database when the page opens.
 const { data: workshops, loading, error } = useAsyncData(fetchWorkshops)
 
-// What the user picked in each dropdown ('' means "no filter").
-const selectedBrand = ref('')
-const selectedSpecialty = ref('')
-const selectedState = ref('')
+// What the user picked in each dropdown ('' means "no filter"), and the sort order.
+const { filters, sortBy, isFiltered, clearFilters, applySort } = useListFilters(
+  { brand: '', specialty: '', state: '' },
+  WORKSHOP_SORTS,
+)
 
 // Dropdown options are built from whatever the database returned.
 const brandOptions = computed(() =>
@@ -33,13 +37,15 @@ const stateOptions = computed(() =>
   ),
 )
 
-// Recalculates automatically whenever a dropdown changes.
+// Recalculates automatically whenever a dropdown or the sort order changes.
 const filteredWorkshops = computed(() =>
-  workshops.value.filter(
-    (w) =>
-      (!selectedBrand.value || w.brands.includes(selectedBrand.value)) &&
-      (!selectedSpecialty.value || w.specialties.includes(selectedSpecialty.value)) &&
-      (!selectedState.value || w.state === selectedState.value),
+  applySort(
+    workshops.value.filter(
+      (w) =>
+        (!filters.brand || w.brands.includes(filters.brand)) &&
+        (!filters.specialty || w.specialties.includes(filters.specialty)) &&
+        (!filters.state || w.state === filters.state),
+    ),
   ),
 )
 </script>
@@ -50,18 +56,33 @@ const filteredWorkshops = computed(() =>
     <p class="page-subtitle">Filter by your car brand and the kind of work you need.</p>
 
     <div class="filter-row">
-      <BaseSelect v-model="selectedBrand" label="All brands" :options="brandOptions" />
-      <BaseSelect v-model="selectedSpecialty" label="All specialties" :options="specialtyOptions" />
-      <BaseSelect v-model="selectedState" label="All states" :options="stateOptions" />
+      <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
+      <BaseSelect v-model="filters.specialty" label="All specialties" :options="specialtyOptions" />
+      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load workshops. Please try again later.
     </EmptyState>
-    <div v-else-if="filteredWorkshops.length" class="card-grid">
-      <WorkshopCard v-for="workshop in filteredWorkshops" :key="workshop.id" :workshop="workshop" />
-    </div>
-    <EmptyState v-else>No workshop matches. Try changing the filters.</EmptyState>
+    <template v-else>
+      <ResultsBar
+        v-if="workshops.length"
+        v-model:sort="sortBy"
+        :count="filteredWorkshops.length"
+        noun="workshop"
+        :sort-options="WORKSHOP_SORTS"
+        :is-filtered="isFiltered"
+        @clear="clearFilters"
+      />
+      <div v-if="filteredWorkshops.length" class="card-grid">
+        <WorkshopCard
+          v-for="workshop in filteredWorkshops"
+          :key="workshop.id"
+          :workshop="workshop"
+        />
+      </div>
+      <EmptyState v-else>No workshop matches. Try changing the filters.</EmptyState>
+    </template>
   </section>
 </template>

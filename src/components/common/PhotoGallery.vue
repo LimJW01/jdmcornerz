@@ -131,7 +131,12 @@ function handleSwipeEnd(event) {
       </template>
     </dialog>
   </div>
-  <div v-else class="gallery__empty"><ImageOff :size="28" /> No photos</div>
+  <!-- no photos yet: the page can show its own cover here (e.g. the chassis code) -->
+  <div v-else class="gallery__empty card-photo">
+    <slot name="empty">
+      <span class="gallery__no-photos"><ImageOff :size="28" /> No photos</span>
+    </slot>
+  </div>
 </template>
 
 <style scoped>
@@ -312,13 +317,14 @@ function handleSwipeEnd(event) {
 }
 
 .gallery__empty {
+  border-radius: var(--radius-lg);
+}
+
+.gallery__no-photos {
   display: grid;
   place-items: center;
   align-content: center;
   gap: 6px;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-alt);
-  color: var(--color-text-muted);
+  height: 100%;
 }
 </style>

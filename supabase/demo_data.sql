@@ -48,8 +48,9 @@ with finished as (
   join public.workshops w on w.name = s.workshop
   returning id, problem
 )
-insert into public.reviews (booking_id, rating, comment)
-select f.id, s.rating, s.comment
+-- each review is dated the day after its visit
+insert into public.reviews (booking_id, rating, comment, created_at)
+select f.id, s.rating, s.comment, current_date - s.days_ago + 1
 from finished f
 join review_samples s on s.problem = f.problem;
 

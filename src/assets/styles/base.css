@@ -158,6 +158,35 @@ textarea {
   white-space: nowrap;
 }
 
+/* ---------- Choice chips ----------
+   Round buttons to pick from, e.g. car brands (BaseCheckboxGroup) or a car from My garage. */
+.choice-chip {
+  display: inline-flex;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.choice-chip:hover {
+  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-border));
+}
+
+.choice-chip--on {
+  border-color: var(--color-blue);
+  background: var(--color-blue-soft);
+  color: var(--color-blue);
+  font-weight: 600;
+}
+
 /* ---------- Tick-boxes, in the brand colours ---------- */
 input[type='checkbox'] {
   appearance: none;
@@ -482,6 +511,7 @@ form label,
 /* the photo at the top of a card; links to the item's page */
 .card-photo {
   position: relative;
+  container: photo-area / inline-size; /* lets a cover inside adapt to the space it has */
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
