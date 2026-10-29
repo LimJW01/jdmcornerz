@@ -833,6 +833,7 @@ section > .form-message {
 
 .form-page > h1,
 .form-page > .page-subtitle {
+  margin-inline: auto; /* titles are only as wide as their text */
   text-align: center;
 }
 
