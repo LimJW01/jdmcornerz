@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-vue-next'
 import AppLogo from '@/components/art/AppLogo.vue'
+import AppointmentsShortcut from '@/components/layout/AppointmentsShortcut.vue'
 import NotificationBell from '@/components/layout/NotificationBell.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import UserMenu from '@/components/layout/UserMenu.vue'
@@ -122,7 +123,10 @@ async function handleLogOut() {
       <div class="app-header__actions">
         <ThemeToggle />
 
-        <NotificationBell v-if="isLoggedIn" />
+        <template v-if="isLoggedIn">
+          <AppointmentsShortcut />
+          <NotificationBell />
+        </template>
 
         <UserMenu
           v-if="isLoggedIn"
