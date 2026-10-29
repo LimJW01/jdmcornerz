@@ -187,6 +187,7 @@ async function handleBooking(request) {
           :phone="car.contactPhone"
           :item-title="car.title"
           heading="Owner"
+          safety-tip="At pick-up, photograph the car all round and agree on any existing damage."
         />
       </div>
     </div>

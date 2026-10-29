@@ -147,4 +147,17 @@ insert into public.rental_cars (owner_name, contact_phone, title, brand, model, 
   ('Legend Imports KL', '+60 3-0000 0001', 'Toyota Alphard for weddings and family trips', 'Toyota', 'Alphard', 'AH30', 2018, 'automatic', 7, 'Johor', 'Johor Bahru, near the CIQ', 520, 1000, 1, null, 'Pilot seats, power doors, very clean. Driver available on request at extra cost.'),
   ('Nurul Huda',   '+60 12-000 0004', 'Perodua Myvi GT, cheap and cheerful daily',  'Perodua', 'Myvi',         '',    2014, 'manual',    5, 'Penang',       'Bayan Lepas, airport pick-up',       90,  200, 3, null, 'Great on fuel. Airport pick-up and drop-off at no extra cost.');
 
+
+-- ---------- Car service vendors (made-up businesses; real companies are only linked, never listed) ----------
+insert into public.service_vendors (category, name, area, state, description, contact_phone, price_from, price_unit, turnaround, comes_to_you, verified) values
+  ('towing',     'Rescue 24 Towing Klang Valley', 'Shah Alam',      'Selangor',     'Flatbed and wheel-lift trucks around the Klang Valley, day and night. Gentle loading for lowered cars.', '+60 12-000 0101', 150, 'first 10 km', '24 hours', true,  true),
+  ('towing',     'Southern Flatbed Recovery',     'Johor Bahru',    'Johor',        'Flatbed only, so low bodykits and diffusers are safe. Works with most insurers'' roadside panels.',         '+60 12-000 0102', 200, 'first 10 km', '24 hours', true,  true),
+  ('towing',     'Penang Highway Tow & Recovery', 'Butterworth',    'Penang',       'Covers the North-South Expressway from Juru to Gurun, plus the island.',                                   '+60 12-000 0103', 180, 'first 15 km', '24 hours', true,  false),
+  ('road_tax',   'Road Tax Express Runner',       'Cheras',         'Kuala Lumpur', 'We renew your road tax and deliver the printout to your door. Insurance must be valid first.',            '+60 12-000 0104',  15, 'service fee', 'Same day', true,  true),
+  ('insurance',  'Modified Car Insurance Desk',   'Petaling Jaya',  'Selangor',     'Quotes from several insurers for modified and imported cars, with the mods properly declared.',           '+60 12-000 0105',   0, 'free quote',  '1 working day', false, true),
+  ('inspection', 'Pre-Purchase Inspection Pro',   'Subang Jaya',    'Selangor',     'A 150-point check before you buy: engine, gearbox, chassis rust, accident repairs and a road test.',     '+60 12-000 0106', 250, 'per car',     '2 hours',  true,  true),
+  ('inspection', 'Inspection Runner KL',          'Kepong',         'Kuala Lumpur', 'We take your car for its ownership-transfer inspection and bring it back. Inspection fee charged at cost.', '+60 12-000 0107',  80, 'service fee', 'Same day', true,  false),
+  ('jpj_runner', 'Ipoh JPJ Runner Services',      'Ipoh',           'Perak',        'Ownership transfers, number plate changes and licence renewals. We queue so you do not have to.',         '+60 12-000 0108',  60, 'per job',     '1-2 days', true,  false),
+  ('jpj_runner', 'Kuching Document Runner',       'Kuching',        'Sarawak',      'JPJ paperwork for East Malaysia, including transfers between states.',                                     '+60 12-000 0109',  70, 'per job',     '2 days',   true,  false);
+
 commit;

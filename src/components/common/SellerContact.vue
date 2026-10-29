@@ -13,6 +13,10 @@ const props = defineProps({
   phone: { type: String, required: true },
   itemTitle: { type: String, required: true },
   heading: { type: String, default: 'Seller' },
+  safetyTip: {
+    type: String,
+    default: 'Stay safe: inspect it in person, and never pay a deposit before seeing it.',
+  },
   label: { type: String, default: '' }, // e.g. "Dealer" or "Private seller"
   labelTone: { type: String, default: 'neutral' },
 })
@@ -38,7 +42,7 @@ const whatsAppLink = computed(() =>
       </BaseButton>
     </div>
     <p class="seller-contact__safety">
-      Stay safe: inspect it in person, and never pay a deposit before seeing it.
+      {{ safetyTip }}
     </p>
   </section>
 </template>

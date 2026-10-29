@@ -59,6 +59,20 @@ where title in (
   'Perodua Myvi GT, cheap and cheerful daily'
 );
 
+-- Car service vendors (their appointments are removed with them)
+delete from public.service_vendors
+where name in (
+  'Rescue 24 Towing Klang Valley',
+  'Southern Flatbed Recovery',
+  'Penang Highway Tow & Recovery',
+  'Road Tax Express Runner',
+  'Modified Car Insurance Desk',
+  'Pre-Purchase Inspection Pro',
+  'Inspection Runner KL',
+  'Ipoh JPJ Runner Services',
+  'Kuching Document Runner'
+);
+
 -- Garage cars (their service logs are removed with them)
 delete from public.garage_cars
 where name in ('Honda Integra Type R DC2', 'Nissan Silvia S15 Spec-R');

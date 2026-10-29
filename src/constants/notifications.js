@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
+  ClipboardCheck,
   Flag,
   Heart,
   KeyRound,
@@ -28,6 +29,9 @@ export const NOTIFICATION_KINDS = {
   rental_request: { icon: KeyRound, tone: 'purple' },
   rental_update: { icon: KeyRound, tone: 'green' },
   rental_cancelled: { icon: KeyRound, tone: 'amber' },
+  service_request: { icon: ClipboardCheck, tone: 'blue' },
+  service_update: { icon: ClipboardCheck, tone: 'green' },
+  service_cancelled: { icon: ClipboardCheck, tone: 'amber' },
 }
 
 export function notificationLook(kind) {

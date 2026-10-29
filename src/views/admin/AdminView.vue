@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { Flag, Store, TriangleAlert } from 'lucide-vue-next'
+import { CalendarClock, Flag, Store, TriangleAlert } from 'lucide-vue-next'
 import BusinessApplicationCard from '@/components/admin/BusinessApplicationCard.vue'
 import CarListingReportCard from '@/components/admin/CarListingReportCard.vue'
 import ErrorReportList from '@/components/admin/ErrorReportList.vue'
+import ServiceAppointmentActions from '@/components/carServices/ServiceAppointmentActions.vue'
+import ServiceAppointmentCard from '@/components/carServices/ServiceAppointmentCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { askConfirm } from '@/composables/useConfirm'
@@ -19,9 +21,16 @@ import {
   dismissCarListingReport,
   fetchCarListingReports,
 } from '@/services/carListingService'
+import {
+  completeServiceAppointment,
+  confirmServiceAppointment,
+  declineServiceAppointment,
+  fetchAllServiceAppointments,
+} from '@/services/serviceAppointmentService'
 
-// The admin page: approve or reject workshops and dealers, handle scam reports, and read the
-// problem log (errors from visitors' devices).
+// The admin page: approve or reject workshops and dealers, handle scam reports, answer car service
+// appointments for vendors without a manager of their own, and read the problem log (errors from
+// visitors' devices).
 // Only admins can open it; the database also refuses these actions for anyone else.
 
 const {
@@ -35,6 +44,24 @@ const {
   loading: reportsLoading,
   error: reportsError,
 } = useAsyncData(fetchCarListingReports)
+
+const {
+  data: appointments,
+  loading: appointmentsLoading,
+  error: appointmentsError,
+} = useAsyncData(fetchAllServiceAppointments)
+
+// Still to answer or to do, soonest first (finished ones are not shown here).
+const openAppointments = computed(() =>
+  appointments.value.filter((a) => ['pending', 'confirmed'].includes(a.status)),
+)
+const waitingAppointments = computed(
+  () => openAppointments.value.filter((a) => a.status === 'pending').length,
+)
+
+const { busyId: busyAppointmentId, run: runAppointmentAction } = useRowAction(async () => {
+  appointments.value = await fetchAllServiceAppointments()
+})
 
 // Waiting applications first, then the decided ones (newest decision first).
 const pendingApplications = computed(() => applications.value.filter((a) => a.status === 'pending'))
@@ -96,7 +123,8 @@ async function handleDeleteCar(report) {
     <div>
       <h1>Admin</h1>
       <p class="page-subtitle">
-        Approve new workshops and dealers, handle reported listings, and check the problem log.
+        Approve workshops and dealers, handle reported listings, answer service appointments, and
+        check the problem log.
       </p>
     </div>
 
@@ -164,6 +192,62 @@ async function handleDeleteCar(report) {
       </div>
       <EmptyState v-else :icon="Flag" title="No open reports">
         When a visitor reports a car listing, it will appear here.
+      </EmptyState>
+    </section>
+
+    <!-- Car service appointments for vendors without a manager of their own -->
+    <section>
+      <h2 class="section-title">
+        Car service appointments
+        <span v-if="waitingAppointments" class="admin__count"
+          >{{ waitingAppointments }} waiting</span
+        >
+      </h2>
+      <LoadingSkeleton v-if="appointmentsLoading" />
+      <EmptyState v-else-if="appointmentsError" tone="error" :icon="TriangleAlert">
+        Could not load service appointments. Has their database table been created?
+      </EmptyState>
+      <div v-else-if="openAppointments.length" class="card-grid">
+        <ServiceAppointmentCard
+          v-for="appointment in openAppointments"
+          :key="appointment.id"
+          :appointment="appointment"
+          audience="vendor"
+        >
+          <template #actions>
+            <ServiceAppointmentActions
+              :appointment="appointment"
+              :busy="busyAppointmentId === appointment.id"
+              @confirm="
+                (note) =>
+                  runAppointmentAction(
+                    appointment,
+                    () => confirmServiceAppointment(appointment.id, note),
+                    'Appointment confirmed',
+                  )
+              "
+              @decline="
+                (note) =>
+                  runAppointmentAction(
+                    appointment,
+                    () => declineServiceAppointment(appointment.id, note),
+                    'Appointment declined',
+                  )
+              "
+              @complete="
+                runAppointmentAction(
+                  appointment,
+                  () => completeServiceAppointment(appointment.id),
+                  'Marked as done',
+                )
+              "
+            />
+          </template>
+        </ServiceAppointmentCard>
+      </div>
+      <EmptyState v-else :icon="CalendarClock" title="No open appointments">
+        When a member books a tow, road tax, insurance, an inspection or a JPJ runner, it appears
+        here.
       </EmptyState>
     </section>
 

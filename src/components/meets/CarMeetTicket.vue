@@ -155,7 +155,7 @@ const calendarLink = computed(() =>
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: clip; /* the corner icon sticks out; clip so it can never scroll */
   padding: var(--space-6) var(--space-3);
   background: var(--gradient-hero);
   color: #fff;

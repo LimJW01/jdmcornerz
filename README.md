@@ -57,7 +57,8 @@ src/
                    Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
     auth/          Log in / sign up form and its two-panel layout
     onboarding/    GettingStarted: the first-steps checklist on the home page for new members
-    workshops/  bookings/  reviews/  cars/  parts/  rentals/  meets/  garage/  business/  admin/
+    workshops/  bookings/  reviews/  cars/  parts/  rentals/  carServices/  meets/  garage/
+    business/  admin/
                    One folder per feature, holding that feature's cards and forms
                    (cars/ and parts/ hold the car listing and part listing cards and forms,
                    business/ the "Register my business" form, admin/ the admin page cards)
@@ -104,6 +105,8 @@ public/            Files served as they are (tab icon, redirect rules)
 | `garage_renewals` | Each garage car's road tax and insurance renewals; the latest sets the car's expiry date |
 | `rental_cars` | Cars offered for rent by their owners, photos in the `car-photos` storage bucket |
 | `rental_bookings` | Rental requests with the renter's times and optional offer, accepted or rejected by the owner |
+| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses, added by admins |
+| `service_appointments` | Members' appointments with those vendors; paid at the appointment, or a tow claimed from insurance |
 | `car_meets` | Car meets, touge runs, track days and car shows |
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
 | `saved_items` | What each person saved with the heart: a car listing, a part listing or a car meet |

@@ -31,7 +31,7 @@ defineProps({
   gap: var(--space-2);
   height: 78px;
   padding: 0 var(--space-4);
-  overflow: hidden;
+  overflow: clip; /* clip, not hidden: the corner icon sticks out and must never scroll */
   color: #fff;
   background: linear-gradient(120deg, var(--from), var(--to));
 }

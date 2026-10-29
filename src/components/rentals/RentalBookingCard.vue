@@ -37,7 +37,7 @@ const discount = (booking) =>
     </header>
 
     <p v-if="audience === 'owner'" class="card-meta">
-      <Phone :size="14" /> {{ booking.contactPhone }} ·
+      <span><Phone :size="14" /> {{ booking.contactPhone }}</span>
       <RouterLink :to="carRoute(booking)">{{ booking.car.title }}</RouterLink>
     </p>
     <p v-else-if="booking.car" class="card-meta">

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { CalendarDays, TriangleAlert } from 'lucide-vue-next'
 import BookingCard from '@/components/bookings/BookingCard.vue'
+import ServiceAppointmentCard from '@/components/carServices/ServiceAppointmentCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
@@ -13,12 +14,17 @@ import { useRowAction } from '@/composables/useRowAction'
 import { CANCELLABLE_STATUSES } from '@/constants/bookings'
 import { acceptProposedTime, cancelBooking, fetchMyBookings } from '@/services/bookingService'
 import { fetchMyReviews } from '@/services/reviewService'
+import {
+  cancelServiceAppointment,
+  fetchMyServiceAppointments,
+} from '@/services/serviceAppointmentService'
 import { replaceById } from '@/utils/collections'
 
 const { user } = useAuth()
 
 const { data: bookings, loading, error } = useAsyncData(() => fetchMyBookings(user.value.id))
 const { data: reviews } = useAsyncData(() => fetchMyReviews(user.value.id))
+const { data: appointments } = useAsyncData(() => fetchMyServiceAppointments(user.value.id))
 
 // The bookings in three groups, most urgent first; empty groups are not shown.
 // "Needs your answer": the workshop suggested another time. Upcoming: soonest first. Past: newest first.
@@ -62,18 +68,76 @@ async function handleCancel(booking) {
 function handleAccept(booking) {
   run(booking, () => acceptProposedTime(booking), 'New time accepted')
 }
+
+// ---------- Car service appointments (road tax, insurance, inspection, JPJ runner) ----------
+// Still to come first (soonest first), then the rest (newest first).
+const sortedAppointments = computed(() => {
+  const now = new Date().toISOString()
+  const coming = appointments.value.filter((a) => a.appointmentAt > now)
+  const past = appointments.value.filter((a) => a.appointmentAt <= now).reverse()
+  return [...coming, ...past]
+})
+
+// Waiting for the vendor: any time. Confirmed: until the appointment time (the database agrees).
+function canCancelAppointment(appointment) {
+  return (
+    appointment.status === 'pending' ||
+    (appointment.status === 'confirmed' && appointment.appointmentAt > new Date().toISOString())
+  )
+}
+
+const { busyId: busyAppointmentId, run: runAppointmentAction } = useRowAction((updated) => {
+  appointments.value = replaceById(appointments.value, updated)
+})
+
+async function handleCancelAppointment(appointment) {
+  const confirmed = await askConfirm({
+    title: 'Cancel this appointment?',
+    message: `${appointment.vendor.name} will be told you are not coming.`,
+    confirmLabel: 'Cancel appointment',
+  })
+  if (!confirmed) return
+  runAppointmentAction(
+    appointment,
+    () => cancelServiceAppointment(appointment.id),
+    'Appointment cancelled',
+  )
+}
 </script>
 
 <template>
   <section>
     <h1>My bookings</h1>
-    <p class="page-subtitle">Your service appointment requests and their status.</p>
+    <p class="page-subtitle">
+      Your workshop bookings and car service appointments, and where each one stands.
+    </p>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your bookings. Please try again later.
     </EmptyState>
-    <template v-else-if="bookings.length">
+    <template v-else-if="bookings.length || appointments.length">
+      <section v-if="appointments.length" class="my-bookings__section">
+        <h2 class="section-title">Car services ({{ appointments.length }})</h2>
+        <div class="card-grid">
+          <ServiceAppointmentCard
+            v-for="appointment in sortedAppointments"
+            :key="appointment.id"
+            :appointment="appointment"
+            audience="customer"
+          >
+            <template v-if="canCancelAppointment(appointment)" #actions>
+              <BaseButton
+                variant="ghost"
+                :disabled="busyAppointmentId === appointment.id"
+                @click="handleCancelAppointment(appointment)"
+              >
+                Cancel appointment
+              </BaseButton>
+            </template>
+          </ServiceAppointmentCard>
+        </div>
+      </section>
       <section v-for="section in sections" :key="section.title" class="my-bookings__section">
         <h2 class="section-title">{{ section.title }} ({{ section.bookings.length }})</h2>
         <div class="card-grid">

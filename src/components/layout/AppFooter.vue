@@ -14,6 +14,7 @@ const columns = [
       { label: 'Half-cut & parts', to: { name: 'part-listings' } },
       { label: 'Cars for sale', to: { name: 'car-listings' } },
       { label: 'Car rentals', to: { name: 'rental-cars' } },
+      { label: 'Car services', to: { name: 'car-services' } },
       { label: 'Car meets & events', to: { name: 'car-meets' } },
     ],
   },

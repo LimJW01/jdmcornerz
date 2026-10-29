@@ -89,6 +89,16 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/services',
+      name: 'car-services',
+      component: () => import('@/views/carServices/CarServicesView.vue'),
+    },
+    {
+      path: '/services/:id(\\d+)',
+      name: 'car-service-vendor',
+      component: () => import('@/views/carServices/ServiceVendorDetailView.vue'),
+    },
+    {
       path: '/rentals',
       name: 'rental-cars',
       component: () => import('@/views/rentals/RentalCarsView.vue'),
@@ -254,6 +264,8 @@ const PAGE_TITLES = {
   'new-car-meet': 'Post a meet',
   'car-meet-detail': 'Car meet',
   'edit-car-meet': 'Edit meet',
+  'car-services': 'Car services',
+  'car-service-vendor': 'Car service',
   'rental-cars': 'Car rentals',
   'new-rental-car': 'List your car for rent',
   'rental-car-detail': 'Car for rent',

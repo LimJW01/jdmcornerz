@@ -6,11 +6,12 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useAppointments } from '@/composables/useAppointments'
 import { useDropdown } from '@/composables/useDropdown'
 import { BOOKING_STATUS, slotLabel } from '@/constants/bookings'
+import { SERVICE_APPOINTMENT_STATUS } from '@/constants/carServices'
 import { RENTAL_BOOKING_STATUS } from '@/constants/rentals'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
 // through the menu. Mechanics see the requests sent to their workshop, owners the rental requests
-// for their cars, and everyone their own bookings and rental trips. The count is what needs an
+// for their cars, and everyone their own bookings, rental trips and car service appointments. The count is what needs an
 // answer. Pressing B opens it too.
 
 const SHOWN_PER_SECTION = 4
@@ -18,8 +19,16 @@ const SHORTCUT_KEY = 'b'
 
 const root = ref(null)
 const { open } = useDropdown(root)
-const { workshop, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, needsAction, reload } =
-  useAppointments()
+const {
+  workshop,
+  myUpcoming,
+  workshopQueue,
+  rentalQueue,
+  upcomingTrips,
+  upcomingServices,
+  needsAction,
+  reload,
+} = useAppointments()
 
 const badgeText = computed(() => (needsAction.value > 9 ? '9+' : String(needsAction.value)))
 const buttonLabel = computed(() =>
@@ -69,6 +78,18 @@ function rentalRow(booking, title, to) {
   }
 }
 
+function serviceVisitRow(appointment, to) {
+  const { weekday, time } = dayParts(appointment.appointmentAt)
+  return {
+    id: appointment.id,
+    to,
+    date: appointment.appointmentAt,
+    title: appointment.vendor?.name ?? 'Car service',
+    details: `${weekday}, ${time} · ${appointment.plateNumber}`,
+    status: SERVICE_APPOINTMENT_STATUS[appointment.status],
+  }
+}
+
 const DASHBOARD = { name: 'workshop-dashboard' }
 const MY_BOOKINGS = { name: 'my-bookings' }
 const RENTAL_REQUESTS = { name: 'my-rentals', query: { tab: 'requests' } }
@@ -107,6 +128,13 @@ const sections = computed(() =>
       rows: upcomingTrips.value.map((b) =>
         rentalRow(b, b.car?.title ?? 'Rental car', RENTAL_TRIPS),
       ),
+    },
+    upcomingServices.value.length && {
+      key: 'car-services',
+      title: 'Car services',
+      link: MY_BOOKINGS,
+      linkLabel: 'View all',
+      rows: upcomingServices.value.map((a) => serviceVisitRow(a, MY_BOOKINGS)),
     },
     {
       key: 'mine',

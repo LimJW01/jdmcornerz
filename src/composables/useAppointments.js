@@ -4,6 +4,7 @@ import { useNotifications } from '@/composables/useNotifications'
 import { reportError } from '@/services/errorReportService'
 import { fetchMyBookings, fetchWorkshopBookings } from '@/services/bookingService'
 import { fetchMyRentalTrips, fetchRentalRequests } from '@/services/rentalBookingService'
+import { fetchMyServiceAppointments } from '@/services/serviceAppointmentService'
 import { fetchManagedWorkshop } from '@/services/workshopService'
 import { todayIsoDate } from '@/utils/dates'
 
@@ -13,16 +14,18 @@ import { todayIsoDate } from '@/utils/dates'
 //   workshopBookings  the requests sent to that workshop
 //   rentalRequests    rental requests and offers for the cars this person rents out
 //   rentalTrips       the cars this person asked to rent
+//   serviceVisits     car service appointments (road tax, insurance, inspection, JPJ runner)
 // Loaded when someone logs in, and again whenever a notification arrives (a booking may have
 // changed) or the shortcut is opened.
-//   const { needsAction, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, reload } =
-//     useAppointments()
+//   const { needsAction, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, upcomingServices,
+//     reload } = useAppointments()
 
 const myBookings = ref([])
 const workshop = ref(null)
 const workshopBookings = ref([])
 const rentalRequests = ref([])
 const rentalTrips = ref([])
+const serviceVisits = ref([])
 const loading = ref(false)
 let isWatching = false
 
@@ -36,14 +39,16 @@ async function load(userId) {
     fetchManagedWorkshop(userId),
     fetchRentalRequests(userId),
     fetchMyRentalTrips(userId),
+    fetchMyServiceAppointments(userId),
   ])
   results
     .filter((result) => result.status === 'rejected')
     .forEach((result) => reportError(result.reason, 'useAppointments: load'))
-  const [mine, managed, requests, trips] = results.map((result) => result.value)
+  const [mine, managed, requests, trips, visits] = results.map((result) => result.value)
   myBookings.value = mine ?? []
   rentalRequests.value = requests ?? []
   rentalTrips.value = trips ?? []
+  serviceVisits.value = visits ?? []
   workshop.value = managed ?? null
   try {
     workshopBookings.value = workshop.value ? await fetchWorkshopBookings(workshop.value.id) : []
@@ -66,6 +71,7 @@ function watchLoginAndNotifications() {
       workshopBookings.value = []
       rentalRequests.value = []
       rentalTrips.value = []
+      serviceVisits.value = []
       if (userId) load(userId)
     },
     { immediate: true },
@@ -113,6 +119,14 @@ export function useAppointments() {
     )
   })
 
+  // Car service appointments still to come, waiting for the vendor or confirmed.
+  const upcomingServices = computed(() => {
+    const now = new Date().toISOString()
+    return serviceVisits.value.filter(
+      (a) => ['pending', 'confirmed'].includes(a.status) && a.appointmentAt > now,
+    )
+  })
+
   // The number on the button: requests to answer, plus new times suggested to me.
   const needsAction = computed(
     () =>
@@ -131,6 +145,7 @@ export function useAppointments() {
     workshopQueue,
     rentalQueue,
     upcomingTrips,
+    upcomingServices,
     needsAction,
     loading,
     reload,

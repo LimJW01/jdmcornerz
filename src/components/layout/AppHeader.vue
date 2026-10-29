@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CarFront,
+  ClipboardCheck,
   ClipboardList,
   Cog,
   Heart,
@@ -66,6 +67,7 @@ const mainLinks = [
   { label: 'Parts', to: { name: 'part-listings' }, icon: Cog },
   { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront },
   { label: 'Rentals', to: { name: 'rental-cars' }, icon: KeyRound },
+  { label: 'Services', to: { name: 'car-services' }, icon: ClipboardCheck },
   { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
 ]
 
@@ -118,7 +120,6 @@ async function handleLogOut() {
 
       <nav class="app-header__nav" aria-label="Main">
         <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">
-          <component :is="link.icon" :size="16" />
           {{ link.label }}
         </RouterLink>
       </nav>
@@ -209,7 +210,7 @@ async function handleLogOut() {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: 8px 12px 8px 16px;
   border-radius: 22px;
   background: var(--header-bg);
@@ -269,7 +270,6 @@ async function handleLogOut() {
 .app-header__nav {
   display: flex;
   align-items: center;
-  gap: 4px;
   margin: 0 auto;
 }
 
@@ -277,8 +277,7 @@ async function handleLogOut() {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
+  padding: 9px 11px;
   border-radius: var(--radius-pill);
   color: var(--color-text-muted);
   font-size: 14px;
@@ -434,31 +433,8 @@ async function handleLogOut() {
   filter: brightness(1.08);
 }
 
-/* ---------- Medium screens: the menu links sit closer together ---------- */
-@media (max-width: 1200px) {
-  .app-header__bar {
-    gap: var(--space-3);
-  }
-
-  .app-header__nav {
-    gap: 0;
-  }
-
-  .app-header__nav a {
-    gap: 5px;
-    padding: 9px 10px;
-  }
-}
-
-/* Just above phone size, the words alone are shown, without their small icons. */
-@media (max-width: 1060px) {
-  .app-header__nav a svg {
-    display: none;
-  }
-}
-
-/* ---------- Small screens ---------- */
-@media (max-width: 900px) {
+/* ---------- Small screens: the links move behind the menu button (six links need about 980px) ---------- */
+@media (max-width: 980px) {
   .app-header__nav,
   .app-header__login,
   .app-header__signup,

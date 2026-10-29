@@ -24,6 +24,8 @@ erDiagram
   auth_users ||--o{ rental_cars : "rents out"
   rental_cars ||--o{ rental_bookings : "requested in"
   auth_users ||--o{ rental_bookings : "asks to rent"
+  service_vendors ||--o{ service_appointments : receives
+  auth_users ||--o{ service_appointments : books
   auth_users ||--o{ car_meets : organises
   car_meets ||--o{ car_meet_attendees : "going"
   auth_users ||--o{ saved_items : saves
@@ -54,6 +56,8 @@ workshops, which just lose their manager, and problem reports, which stay withou
 | `garage_renewals` | Each garage car's road tax and insurance renewals | `garageService.js` |
 | `rental_cars` | Cars offered for rent (photos in `car-photos`) | `rentalCarService.js` |
 | `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `rentalBookingService.js` |
+| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses (added by admins) | `serviceVendorService.js` |
+| `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `serviceAppointmentService.js` |
 | `car_meets` | Car meets, touge runs, track days and shows | `carMeetService.js` |
 | `car_meet_attendees` | Who said "I'm going" to which meet | `carMeetService.js` |
 | `saved_items` | What each person saved with the heart | `savedItemService.js` |
@@ -83,8 +87,11 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `reject_overlapping_rental_requests` | trigger on `rental_bookings` | Accepting one request declines the other waiting ones for the same time |
 | `rental_bookings_no_overlap` | rule on `rental_bookings` | Two accepted rentals of the same car can never overlap |
 | `rental_car_booked_times(car_id)` | function | When a car is already booked, without saying who booked it |
+| `set_service_appointment_details` | trigger on `service_appointments` | Checks the time (a tow can be as soon as possible), the location for a tow, the insurer for a claim, and copies the vendor's price |
+| `enforce_service_appointment_update` | trigger on `service_appointments` | Vendor (or admin) confirms, declines or completes; customer cancels while it waits, or before the time once confirmed |
+| `can_manage_service_vendor(id)` | function | True for the vendor's manager and for admins |
 | `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
-| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings` | Write a notification for the person who should hear about it (the `kind` column says which) |
+| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings`, `service_appointments` | Write a notification for the person who should hear about it (the `kind` column says which) |
 | `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
 
 ## Security

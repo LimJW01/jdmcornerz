@@ -27,10 +27,10 @@ defineProps({
     </header>
 
     <p v-if="audience === 'workshop'" class="card-meta">
-      <Phone :size="14" /> {{ booking.contactPhone }}
+      <span><Phone :size="14" /> {{ booking.contactPhone }}</span>
     </p>
     <p v-else class="card-meta">
-      <MapPin :size="14" /> {{ booking.workshop.area }}, {{ booking.workshop.state }}
+      <span><MapPin :size="14" /> {{ booking.workshop.area }}, {{ booking.workshop.state }}</span>
     </p>
 
     <dl class="spec-list booking-details">

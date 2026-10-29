@@ -1,10 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChevronDown, LogOut } from 'lucide-vue-next'
+import { LogOut } from 'lucide-vue-next'
 import { useDropdown } from '@/composables/useDropdown'
 
-// The round avatar with a drop-down menu for a logged-in user.
+// The round avatar (the first letter of the name) with a drop-down menu for a logged-in user.
+// The full name shows inside the menu, so the top bar stays short.
 // `links` is a list of { label, to, icon }. Choosing "Log out" announces it; the header does the work.
 const props = defineProps({
   name: { type: String, required: true },
@@ -31,12 +32,6 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
       @click="open = !open"
     >
       <span class="user-menu__avatar">{{ initial }}</span>
-      <span class="user-menu__name">{{ name }}</span>
-      <ChevronDown
-        :size="16"
-        class="user-menu__chevron"
-        :class="{ 'user-menu__chevron--up': open }"
-      />
     </button>
 
     <div v-if="open" class="user-menu__panel" role="menu">
@@ -81,7 +76,7 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: 3px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -117,22 +112,6 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   width: 40px;
   height: 40px;
   font-size: 17px;
-}
-
-.user-menu__name {
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-menu__chevron {
-  color: var(--color-text-muted);
-  transition: transform 0.2s;
-}
-
-.user-menu__chevron--up {
-  transform: rotate(180deg);
 }
 
 .user-menu__panel {
@@ -214,17 +193,5 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   border-top: 1px solid var(--color-border);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   padding-top: 12px;
-}
-
-/* When the top bar gets narrow, only the round letter shows (the name is inside the menu). */
-@media (max-width: 1200px) {
-  .user-menu__name,
-  .user-menu__chevron {
-    display: none;
-  }
-
-  .user-menu__button {
-    padding: 3px;
-  }
 }
 </style>
