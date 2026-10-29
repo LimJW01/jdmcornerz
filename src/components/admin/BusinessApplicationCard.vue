@@ -1,12 +1,13 @@
 <script setup>
 import { ref } from 'vue'
-import { Calendar, FileBadge, MapPin, Phone } from 'lucide-vue-next'
+import { Calendar, CarFront, FileBadge, MapPin, Phone, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import CardMedia from '@/components/common/CardMedia.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { APPLICATION_STATUS, businessTypeLabel } from '@/constants/business'
-import { formatDate } from '@/utils/format'
+import { formatDate, toInitials } from '@/utils/format'
 import { toTelLink } from '@/utils/phone'
 
 // One business application on the admin page. For a waiting application it shows Approve and
@@ -23,6 +24,16 @@ const rejectReason = ref('')
 
 <template>
   <BaseCard>
+    <template #media>
+      <CardMedia
+        :tone="application.id"
+        :icon="application.businessType === 'workshop' ? Wrench : CarFront"
+        :monogram="toInitials(application.businessName)"
+        :badge="businessTypeLabel(application.businessType)"
+        :badge-icon="application.businessType === 'workshop' ? Wrench : CarFront"
+      />
+    </template>
+
     <div class="title-row">
       <h3 class="card-title">{{ application.businessName }}</h3>
       <StatusBadge v-bind="APPLICATION_STATUS[application.status]" />

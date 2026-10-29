@@ -4,6 +4,9 @@ import { Calendar, Flag } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import CarListingCover from '@/components/cars/CarListingCover.vue'
+import { PHOTO_BUCKETS } from '@/constants/photos'
+import { getPhotoUrl } from '@/services/photoService'
 import { reportReasonLabel } from '@/constants/cars'
 import { formatDate, formatPrice } from '@/utils/format'
 
@@ -19,6 +22,19 @@ const emit = defineEmits(['delete-car', 'dismiss'])
 
 <template>
   <BaseCard>
+    <template v-if="report.car" #media>
+      <div class="card-photo card-photo--short">
+        <img
+          v-if="report.car.photoPaths.length"
+          :src="getPhotoUrl(PHOTO_BUCKETS.cars, report.car.photoPaths[0])"
+          :alt="report.car.title"
+          loading="lazy"
+        />
+        <CarListingCover v-else :car="report.car" />
+        <span class="status-pill car-listing-report-card__pill"><Flag :size="12" /> Reported</span>
+      </div>
+    </template>
+
     <div class="tag-row">
       <BaseTag tone="amber"><Flag :size="12" /> {{ reportReasonLabel(report.reason) }}</BaseTag>
     </div>
@@ -53,3 +69,17 @@ const emit = defineEmits(['delete-car', 'dismiss'])
     </template>
   </BaseCard>
 </template>
+
+<style scoped>
+/* A red "Reported" pill in the photo's bottom-right corner (the top holds the car's code and year) */
+.car-listing-report-card__pill {
+  top: auto;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-accent);
+}
+</style>
