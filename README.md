@@ -56,7 +56,8 @@ src/
                    useAsyncData: loading state, useRowAction: buttons on list items, ...)
   services/        The only place that talks to the database, one file per table
                    (workshopService, bookingService, carListingService, partListingService, ...)
-  constants/       Fixed lists and labels (booking statuses, car brands, ...)
+  constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)
+  content/         Long texts shown on the site: the Privacy Policy and Terms of Use
   utils/           Small helper functions (formatPrice, formatDate, WhatsApp links, ...)
   lib/             The connection to Supabase
   assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes

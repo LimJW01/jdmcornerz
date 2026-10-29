@@ -30,7 +30,8 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 8. **Step 7** Verified reviews (only after a completed booking). (done)
 9. **Step 8** Parts for sale: post with photos, browse, filter, WhatsApp the seller, My parts. (done)
 10. **Step 9** Workshops and dealers apply themselves; admin page to approve them and handle reports. (done)
-11. **Step 10** Deploy online.
+11. **Step 10** Privacy Policy and Terms of Use pages; sign-up asks people to agree to them. (done)
+12. **Step 11** Deploy online.
 
 ## Before launch checklist
 
@@ -45,7 +46,9 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 - Let visitors report suspicious parts, like they can for cars.
 - Want-list alerts: tell a buyer when a part for their chassis code is posted.
 - Let a workshop edit its own page (description, brands, specialties) from its dashboard.
-- Privacy policy and terms pages (PDPA).
+- Set the support email in `src/constants/site.js` (shown on the Privacy and Terms pages).
+- Have a lawyer review the Privacy Policy and Terms (`src/content/`), and add a Bahasa Malaysia
+  version of the privacy notice (PDPA asks for both languages).
 
 ## Later (not now)
 

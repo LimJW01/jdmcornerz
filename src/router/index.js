@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { initAuth, useAuth } from '@/composables/useAuth'
+import { PRIVACY_POLICY } from '@/content/privacyPolicy'
+import { TERMS_OF_USE } from '@/content/termsOfUse'
 import HomeView from '@/views/HomeView.vue'
 
 // Each route connects a web address (path) to a page (view).
@@ -115,6 +117,19 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue') },
+    // Both legal pages use the same layout; the router hands each one its text.
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/LegalView.vue'),
+      props: { document: PRIVACY_POLICY },
+    },
+    {
+      path: '/terms',
+      name: 'terms',
+      component: () => import('@/views/LegalView.vue'),
+      props: { document: TERMS_OF_USE },
+    },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

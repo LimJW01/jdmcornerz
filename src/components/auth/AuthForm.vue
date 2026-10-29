@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import { signIn, signUp } from '@/services/authService'
@@ -139,6 +139,17 @@ async function handleSubmit() {
       </span>
     </label>
 
+    <!-- PDPA: people must agree to how we use their data before we collect it -->
+    <label v-if="isSignUp" class="auth-form__agree">
+      <input type="checkbox" required />
+      <span>
+        I agree to the
+        <RouterLink :to="{ name: 'terms' }" target="_blank">Terms of Use</RouterLink>
+        and the
+        <RouterLink :to="{ name: 'privacy' }" target="_blank">Privacy Policy</RouterLink>.
+      </span>
+    </label>
+
     <p v-if="errorMessage" class="form-message form-message--error" role="alert">
       {{ errorMessage }}
     </p>
@@ -215,6 +226,25 @@ async function handleSubmit() {
   margin-top: var(--space-1);
   padding: 12px 16px;
   font-size: 15px;
+}
+
+/* the tick-box sits next to its sentence, not above it */
+.auth-form__agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.auth-form__agree input {
+  margin-top: 2px;
+  accent-color: var(--color-accent);
+}
+
+.auth-form__agree a {
+  color: var(--color-accent);
+  font-weight: 600;
 }
 
 .auth-form__note {

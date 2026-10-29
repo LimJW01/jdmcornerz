@@ -57,7 +57,11 @@ const columns = [
       </nav>
     </div>
 
-    <div class="app-footer__bottom">© {{ year }} JDM Cornerz. Made for JDM lovers in Malaysia.</div>
+    <div class="app-footer__bottom">
+      © {{ year }} JDM Cornerz. Made for JDM lovers in Malaysia.
+      <RouterLink :to="{ name: 'privacy' }">Privacy Policy</RouterLink>
+      <RouterLink :to="{ name: 'terms' }">Terms of Use</RouterLink>
+    </div>
   </footer>
 </template>
 
@@ -141,11 +145,22 @@ const columns = [
 }
 
 .app-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
   border-top: 1px solid var(--color-border);
   padding: var(--space-4);
-  text-align: center;
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+.app-footer__bottom a {
+  color: inherit;
+}
+
+.app-footer__bottom a:hover {
+  color: var(--color-accent);
 }
 
 @media (max-width: 760px) {
