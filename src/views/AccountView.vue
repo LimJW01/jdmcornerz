@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { KeyRound, Trash2, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BasePasswordInput from '@/components/common/BasePasswordInput.vue'
 import BasePhoneInput from '@/components/common/BasePhoneInput.vue'
 import { refreshProfile, useAuth } from '@/composables/useAuth'
 import { askConfirm } from '@/composables/useConfirm'
@@ -116,14 +117,7 @@ async function handleDeleteAccount() {
         <form class="form-stack" @submit.prevent="savePassword">
           <label>
             New password
-            <input
-              v-model="newPassword"
-              type="password"
-              required
-              minlength="8"
-              autocomplete="new-password"
-              placeholder="At least 8 characters"
-            />
+            <BasePasswordInput v-model="newPassword" is-new required />
           </label>
           <p v-if="passwordError" class="form-message form-message--error">{{ passwordError }}</p>
           <BaseButton type="submit" :loading="savingPassword">Change password</BaseButton>

@@ -33,6 +33,16 @@ export async function requestPasswordReset(email) {
   if (error) throw error
 }
 
+// Emails a one-time link that logs the person in without a password, then opens `redirectPath`.
+// Only for existing accounts (it never creates a new one).
+export async function sendLoginLink(email, redirectPath) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + redirectPath },
+  })
+  if (error) throw error
+}
+
 export async function changePassword(newPassword) {
   const { error } = await supabase.auth.updateUser({ password: newPassword })
   if (error) throw error

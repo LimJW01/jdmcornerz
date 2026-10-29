@@ -1,9 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Mail, MailCheck } from 'lucide-vue-next'
+import { MailCheck } from 'lucide-vue-next'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseEmailInput from '@/components/common/BaseEmailInput.vue'
 import { requestPasswordReset } from '@/services/authService'
 
 // "Forgot password?": emails a link that opens the Reset password page, where a new one is chosen.
@@ -47,16 +48,7 @@ async function handleSubmit() {
       </p>
       <label>
         Email
-        <span class="input-shell">
-          <Mail :size="17" />
-          <input
-            v-model="email"
-            type="email"
-            required
-            autocomplete="email"
-            placeholder="you@example.com"
-          />
-        </span>
+        <BaseEmailInput v-model="email" required />
       </label>
       <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
       <BaseButton type="submit" :loading="sending">Send reset link</BaseButton>

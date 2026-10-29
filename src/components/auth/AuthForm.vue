@@ -1,10 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-vue-next'
+import { MailCheck, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseEmailInput from '@/components/common/BaseEmailInput.vue'
+import BasePasswordInput from '@/components/common/BasePasswordInput.vue'
 import { showToast } from '@/composables/useToast'
-import { signIn, signUp } from '@/services/authService'
+import { sendLoginLink, signIn, signUp } from '@/services/authService'
 
 // One form used for both pages: mode="login" or mode="signup".
 const props = defineProps({
@@ -19,8 +21,9 @@ const isSignUp = computed(() => props.mode === 'signup')
 const displayName = ref('')
 const email = ref('')
 const password = ref('')
-const showPassword = ref(false)
+const form = ref(null)
 const submitting = ref(false)
+const sendingLink = ref(false)
 const errorMessage = ref('')
 const infoMessage = ref('')
 
@@ -53,12 +56,6 @@ const submitLabel = computed(() => {
 async function handleSubmit() {
   errorMessage.value = ''
   infoMessage.value = ''
-
-  if (isSignUp.value && password.value.length < 8) {
-    errorMessage.value = 'Password must be at least 8 characters.'
-    return
-  }
-
   submitting.value = true
   try {
     if (isSignUp.value) {
@@ -83,10 +80,27 @@ async function handleSubmit() {
     submitting.value = false
   }
 }
+
+// Logging in without a password: an email with a one-time link that logs the person in.
+async function handleSendLink() {
+  errorMessage.value = ''
+  infoMessage.value = ''
+  const emailField = form.value.querySelector('input[type="email"]')
+  if (!emailField.reportValidity()) return // shows "Please fill in the email." under the field
+  sendingLink.value = true
+  try {
+    await sendLoginLink(email.value.trim(), getRedirectPath())
+    infoMessage.value = `We sent a login link to ${email.value.trim()}. Open it on this device.`
+  } catch (err) {
+    errorMessage.value = friendlyError(err.message)
+  } finally {
+    sendingLink.value = false
+  }
+}
 </script>
 
 <template>
-  <form class="auth-form" @submit.prevent="handleSubmit">
+  <form ref="form" class="auth-form" @submit.prevent="handleSubmit">
     <!-- sent here from a page that needs an account (e.g. after tapping a heart) -->
     <p v-if="route.query.redirect" class="notice">
       {{ isSignUp ? 'Create a free account' : 'Log in' }} to continue. We will bring you back to
@@ -109,40 +123,12 @@ async function handleSubmit() {
 
     <label class="auth-form__field">
       <span>Email</span>
-      <span class="input-shell">
-        <Mail :size="17" />
-        <input
-          v-model="email"
-          type="email"
-          required
-          autocomplete="email"
-          placeholder="you@example.com"
-        />
-      </span>
+      <BaseEmailInput v-model="email" required />
     </label>
 
     <label class="auth-form__field">
       <span>Password</span>
-      <span class="input-shell">
-        <Lock :size="17" />
-        <input
-          v-model="password"
-          :type="showPassword ? 'text' : 'password'"
-          required
-          :minlength="isSignUp ? 8 : undefined"
-          :autocomplete="isSignUp ? 'new-password' : 'current-password'"
-          :placeholder="isSignUp ? 'At least 8 characters' : 'Your password'"
-        />
-        <button
-          type="button"
-          class="auth-form__eye"
-          :aria-label="showPassword ? 'Hide password' : 'Show password'"
-          @click="showPassword = !showPassword"
-        >
-          <EyeOff v-if="showPassword" :size="17" />
-          <Eye v-else :size="17" />
-        </button>
-      </span>
+      <BasePasswordInput v-model="password" :is-new="isSignUp" required />
     </label>
     <RouterLink v-if="!isSignUp" :to="{ name: 'forgot-password' }" class="auth-form__forgot">
       Forgot password?
@@ -163,12 +149,25 @@ async function handleSubmit() {
       {{ errorMessage }}
     </p>
     <p v-if="infoMessage" class="form-message form-message--success" role="status">
-      {{ infoMessage }}
+      <MailCheck :size="16" /> {{ infoMessage }}
     </p>
 
     <BaseButton type="submit" class="auth-form__submit" :loading="submitting">
       {{ submitLabel }}
     </BaseButton>
+
+    <template v-if="!isSignUp">
+      <p class="auth-form__or"><span>or</span></p>
+      <BaseButton
+        variant="ghost"
+        class="auth-form__submit"
+        :loading="sendingLink"
+        @click="handleSendLink"
+      >
+        Email me a login link
+      </BaseButton>
+      <p class="auth-form__note">No password needed: we email you a link that logs you in.</p>
+    </template>
 
     <p v-if="isSignUp" class="auth-form__note">Free to join. No credit card needed.</p>
   </form>
@@ -188,24 +187,6 @@ async function handleSubmit() {
   color: var(--color-text);
 }
 
-.auth-form__eye {
-  margin-right: -6px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.auth-form__eye:hover {
-  background: var(--color-surface-alt);
-  color: var(--color-text);
-}
-
 .auth-form__forgot {
   justify-self: end;
   margin-top: calc(-1 * var(--space-2));
@@ -219,6 +200,24 @@ async function handleSubmit() {
   margin-top: var(--space-1);
   padding: 12px 16px;
   font-size: 15px;
+}
+
+/* a line with "or" in the middle, between the two ways to log in */
+.auth-form__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.auth-form__or::before,
+.auth-form__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
 }
 
 .auth-form__note {

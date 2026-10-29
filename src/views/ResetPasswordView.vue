@@ -1,9 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Lock } from 'lucide-vue-next'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BasePasswordInput from '@/components/common/BasePasswordInput.vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { changePassword } from '@/services/authService'
@@ -39,17 +39,7 @@ async function handleSubmit() {
     <form v-if="isLoggedIn" class="form-stack" @submit.prevent="handleSubmit">
       <label>
         New password
-        <span class="input-shell">
-          <Lock :size="17" />
-          <input
-            v-model="newPassword"
-            type="password"
-            required
-            minlength="8"
-            autocomplete="new-password"
-            placeholder="At least 8 characters"
-          />
-        </span>
+        <BasePasswordInput v-model="newPassword" is-new required />
       </label>
       <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
       <BaseButton type="submit" :loading="saving">Save new password</BaseButton>

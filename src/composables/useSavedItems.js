@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { showToast } from '@/composables/useToast'
 import { fetchSavedKeys, saveItem, unsaveItem } from '@/services/savedItemService'
@@ -61,5 +61,7 @@ export function useSavedItems() {
     }
   }
 
-  return { isSaved, toggleSaved }
+  const savedCount = computed(() => savedKeys.value.size)
+
+  return { isSaved, toggleSaved, savedCount }
 }

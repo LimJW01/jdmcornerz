@@ -42,6 +42,7 @@ src/
   components/      Smaller building blocks, grouped by feature:
     common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                    BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), BaseSearchInput,
+                   BaseEmailInput (spots typos), BasePasswordInput (strength, Caps Lock),
                    BaseTextarea (grows, counts characters), PhotoPicker, BaseCheckboxGroup,
                    SaveButton (the heart). ResultsBar (count, sort, clear filters).
                    Feedback: ConfirmDialog ("Are you sure?"), ToastList (slide-in messages),
@@ -54,6 +55,7 @@ src/
     art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
                    Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
     auth/          Log in / sign up form and its two-panel layout
+    onboarding/    GettingStarted: the first-steps checklist on the home page for new members
     workshops/  bookings/  reviews/  cars/  parts/  meets/  garage/  business/  admin/
                    One folder per feature, holding that feature's cards and forms
                    (cars/ and parts/ hold the car listing and part listing cards and forms,
@@ -69,7 +71,8 @@ src/
   constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)
   content/         Long texts shown on the site: the Privacy Policy and Terms of Use
   utils/           Small helper functions (formatPrice, formatDate, date maths, reminders,
-                   Malaysian phone numbers and WhatsApp links, tidying typed numbers, ...)
+                   Malaysian phone numbers and WhatsApp links, tidying typed numbers,
+                   email typo suggestions, ...)
   lib/             The connection to Supabase
   assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes
                    base.css:   site-wide styles and shared classes (glass-card, form-message, ...)

@@ -15,6 +15,7 @@ import {
 } from 'lucide-vue-next'
 import CallToAction from '@/components/common/CallToAction.vue'
 import HeroArt from '@/components/art/HeroArt.vue'
+import GettingStarted from '@/components/onboarding/GettingStarted.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { fetchSiteStats } from '@/services/statsService'
@@ -132,6 +133,9 @@ const steps = [
         </div>
       </div>
     </section>
+
+    <!-- First steps for members (hides itself once done) -->
+    <GettingStarted v-if="isLoggedIn" />
 
     <!-- Feature tiles -->
     <section>
