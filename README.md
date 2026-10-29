@@ -83,7 +83,7 @@ supabase/
   demo_data.sql    Made-up samples for every feature, owned by your account, to try things out
                    (demo_data_remove.sql takes them away again)
 docs/              ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
-                   problem), ADDING_A_FEATURE (checklist and naming)
+                   problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain)
 public/            Files served as they are (tab icon, redirect rules)
 ```
 
@@ -116,16 +116,8 @@ itself, and database naming.
 
 ## Putting the site online
 
-The site is a static website (`npm run build` creates a `dist/` folder), so any static host works.
-`vercel.json` (Vercel) and `public/_redirects` (Netlify, Cloudflare Pages) make page addresses like
-`/cars/5` work when someone opens them directly.
-
-1. Push the code to GitHub.
-2. On the host, import the repository (build command `npm run build`, output folder `dist`).
-3. Add two environment variables on the host: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
-   (same values as in `.env.local`).
-4. In Supabase: Authentication > URL Configuration, set **Site URL** to the live address and add it
-   under **Redirect URLs**.
+The site runs on `localhost` for now. To put it on your own domain (host, DNS records, Supabase
+settings and a check-list), follow the step-by-step guide in [docs/GOING_LIVE.md](docs/GOING_LIVE.md).
 
 ## Setting up your own database
 
