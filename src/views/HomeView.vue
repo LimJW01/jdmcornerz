@@ -168,8 +168,8 @@ const steps = [
     <!-- Call to action -->
     <CallToAction
       v-if="!isLoggedIn"
-      title="Run a workshop or sell parts?"
-      text="Create a free account to get bookings, list cars, and build your reputation."
+      title="Join Malaysia's JDM community"
+      text="A free account lets you save cars and parts, book workshops, join meets and keep your garage on track. Run a workshop or sell cars? You can register your business after signing up."
       :to="{ name: 'signup' }"
       label="Create your free account"
     />

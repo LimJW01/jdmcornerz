@@ -39,8 +39,10 @@ function messageFor(field) {
   if (validity.valueMissing) {
     if (field.dataset.requiredMessage) return field.dataset.requiredMessage
     if (field.type === 'checkbox') return 'Please tick this box to continue.'
-    if (field.closest('.picker')) return name ? `Please choose the ${name}.` : 'Please choose one.'
-    return name ? `Please fill in the ${name}.` : 'Please fill this in.'
+    // "the venue", but not "the your name"
+    const what = /^(your|my) /.test(name) ? name : `the ${name}`
+    if (field.closest('.picker')) return name ? `Please choose ${what}.` : 'Please choose one.'
+    return name ? `Please fill in ${what}.` : 'Please fill this in.'
   }
   if (validity.tooShort) return `Please use at least ${field.minLength} characters.`
   if (validity.typeMismatch && field.type === 'email') {

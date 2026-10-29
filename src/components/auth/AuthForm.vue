@@ -87,6 +87,11 @@ async function handleSubmit() {
 
 <template>
   <form class="auth-form" @submit.prevent="handleSubmit">
+    <!-- sent here from a page that needs an account (e.g. after tapping a heart) -->
+    <p v-if="route.query.redirect" class="notice">
+      {{ isSignUp ? 'Create a free account' : 'Log in' }} to continue. We will bring you back to
+      where you were.
+    </p>
     <label v-if="isSignUp" class="auth-form__field">
       <span>Your name</span>
       <span class="input-shell">
@@ -139,6 +144,9 @@ async function handleSubmit() {
         </button>
       </span>
     </label>
+    <RouterLink v-if="!isSignUp" :to="{ name: 'forgot-password' }" class="auth-form__forgot">
+      Forgot password?
+    </RouterLink>
 
     <!-- PDPA: people must agree to how we use their data before we collect it -->
     <label v-if="isSignUp" class="checkbox-field">
@@ -196,6 +204,14 @@ async function handleSubmit() {
 .auth-form__eye:hover {
   background: var(--color-surface-alt);
   color: var(--color-text);
+}
+
+.auth-form__forgot {
+  justify-self: end;
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .auth-form__submit {

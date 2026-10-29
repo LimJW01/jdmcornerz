@@ -153,6 +153,17 @@ const router = createRouter({
       component: () => import('@/views/SignUpView.vue'),
       meta: { guestOnly: true },
     },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/ForgotPasswordView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/ResetPasswordView.vue'),
+    },
     { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue') },
     // Both legal pages use the same layout; the router hands each one its text.
     {
@@ -207,6 +218,8 @@ const PAGE_TITLES = {
   admin: 'Admin',
   login: 'Log in',
   signup: 'Create account',
+  'forgot-password': 'Forgot password',
+  'reset-password': 'Choose a new password',
   about: 'About us',
   privacy: 'Privacy Policy',
   terms: 'Terms of Use',

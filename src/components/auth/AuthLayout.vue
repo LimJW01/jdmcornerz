@@ -1,5 +1,5 @@
 <script setup>
-import { BadgeCheck, CalendarCheck, Car } from 'lucide-vue-next'
+import { BadgeCheck, CalendarCheck, CalendarDays, Car } from 'lucide-vue-next'
 import AppLogo from '@/components/art/AppLogo.vue'
 import LegendCar from '@/components/art/LegendCar.vue'
 
@@ -13,6 +13,7 @@ const PERKS = [
   { icon: BadgeCheck, text: 'Trusted workshops with verified reviews' },
   { icon: CalendarCheck, text: 'Book a service slot online' },
   { icon: Car, text: 'Buy, sell and find rare JDM parts' },
+  { icon: CalendarDays, text: 'Join meets and keep your garage on track' },
 ]
 </script>
 
