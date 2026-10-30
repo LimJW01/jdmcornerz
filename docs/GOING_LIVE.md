@@ -7,7 +7,7 @@ buy). Follow the parts in order. Each step says exactly **where** to go and **wh
 **Good to know before you start**
 
 - **No code has to change.** The website works out its own address (login and password emails use
-  whatever address it is opened on), so nothing in `src/` needs editing for the new domain.
+  whatever address it is opened on), so nothing in `frontend/` or `backend/` needs editing for the new domain.
 - **You never paste code anywhere.** Going live means typing a few values into three websites:
 
   | Website | What you enter there | Part |
@@ -29,15 +29,15 @@ buy). Follow the parts in order. Each step says exactly **where** to go and **wh
 Do these on your computer first, while still on `localhost`. They are also in the
 "Before launch checklist" in [ROADMAP.md](ROADMAP.md).
 
-1. **Support email.** Open `src/constants/site.js` and replace `null` with the address people should
+1. **Support email.** Open `frontend/src/shared/constants/site.js` and replace `null` with the address people should
    write to, in quotes, e.g. `export const CONTACT_EMAIL = 'hello@jdmcornerz.com'`. It appears on the
    Privacy and Terms pages.
-2. **Sample data.** In Supabase > **SQL Editor**, run `supabase/demo_data_remove.sql` to remove the
+2. **Sample data.** In Supabase > **SQL Editor**, run `database/demo_data_remove.sql` to remove the
    made-up bookings, listings and meets. Replace the sample workshops and parts from `seed.sql` with
    real ones when you have them.
 3. **"Prototype only" banner.** Once the sample data is gone, remove `<PrototypeBanner />` and its
-   import from `src/App.vue`, and delete `src/components/layout/PrototypeBanner.vue`.
-4. **Legal pages.** Have a lawyer read the Privacy Policy and Terms (`src/content/`), and add the
+   import from `frontend/src/App.vue`, and delete `frontend/src/app/layout/PrototypeBanner.vue`.
+4. **Legal pages.** Have a lawyer read the Privacy Policy and Terms (`frontend/src/modules/site/content/`), and add the
    Bahasa Malaysia privacy notice (Malaysia's PDPA asks for both languages).
 5. **Check and upload.** Run `npm run lint` and `npm run build` (both must finish without errors),
    then push to GitHub as usual.
@@ -76,7 +76,7 @@ GitHub afterwards, it updates the live site by itself.
    `jdm-cornerz.vercel.app`. Open it: the home page should load with the workshops.
 
 > Page addresses like `/cars/5` work when opened directly thanks to `vercel.json`, which is already
-> in the project. (`public/_redirects` does the same job on Netlify or Cloudflare Pages, if you ever
+> in the project. (`frontend/public/_redirects` does the same job on Netlify or Cloudflare Pages, if you ever
 > choose those hosts instead.)
 
 ---
@@ -157,7 +157,7 @@ Open `https://jdmcornerz.com` and go through this list:
 | To change | Do this |
 |---|---|
 | The website | Work on `localhost` as now, then push to GitHub. Vercel rebuilds and updates the live site within about a minute. |
-| The database | Add a new file in `supabase/migrations/` as usual and run it in Supabase > **SQL Editor**. The live site and `localhost` share the same database, so the change applies to both. |
+| The database | Add a new file in `database/migrations/` as usual and run it in Supabase > **SQL Editor**. The live site and `localhost` share the same database, so the change applies to both. |
 | A broken update | Vercel > the project > **Deployments**: open the last working one and choose **Promote to Production**. The previous version is back within seconds. |
 
 > **Later, when there are real users:** consider a second, separate Supabase project for testing,

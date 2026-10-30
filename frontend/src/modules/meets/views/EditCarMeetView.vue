@@ -1,0 +1,61 @@
+<script setup>
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { TriangleAlert } from 'lucide-vue-next'
+import EmptyState from '@/shared/components/EmptyState.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import CarMeetForm from '@/modules/meets/components/CarMeetForm.vue'
+import { useAsyncData } from '@/shared/composables/useAsyncData'
+import { useAuth } from '@/modules/account/composables/useAuth'
+import { showToast } from '@/shared/composables/useToast'
+import { fetchCarMeetById, updateCarMeet } from '@backend/meets/carMeetService'
+import { reportError } from '@backend/shared/errorReportService'
+
+// Lets an organiser change one of their car meets.
+
+const route = useRoute()
+const router = useRouter()
+const { user } = useAuth()
+
+const { data: meet, loading, error } = useAsyncData(() => fetchCarMeetById(route.params.id), null)
+
+const busy = ref(false)
+const errorMessage = ref('')
+
+async function handleSubmit(fields) {
+  errorMessage.value = ''
+  busy.value = true
+  try {
+    await updateCarMeet(meet.value.id, fields)
+    showToast('Changes saved')
+    router.push({ name: 'car-meet-detail', params: { id: meet.value.id } })
+  } catch (err) {
+    reportError(err, 'EditCarMeetView: handleSubmit')
+    errorMessage.value = 'Could not save your changes. Please check the details and try again.'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <section class="form-page">
+    <LoadingSkeleton v-if="loading" layout="page" />
+    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+      Could not load this meet. Please try again later.
+    </EmptyState>
+    <EmptyState v-else-if="!meet || meet.userId !== user.id">Meet not found.</EmptyState>
+
+    <template v-else>
+      <h1>Edit meet</h1>
+      <div class="form-panel glass-card">
+        <CarMeetForm
+          :meet="meet"
+          :busy="busy"
+          :error-message="errorMessage"
+          @submit="handleSubmit"
+        />
+      </div>
+    </template>
+  </section>
+</template>

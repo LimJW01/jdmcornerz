@@ -1,7 +1,7 @@
 # Database map
 
 The database is Supabase (PostgreSQL). Everything is created by the files in
-`supabase/migrations/`, run in date order. Every table also carries a short description, visible in
+`database/migrations/`, run in date order. Every table also carries a short description, visible in
 Supabase's Table Editor.
 
 ## How the tables link
@@ -50,29 +50,29 @@ workshops, which just lose their manager, and problem reports, which stay withou
 
 | Table | What it holds | Code that reads and writes it |
 |---|---|---|
-| `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `admin`) | `profileService.js` |
-| `workshops` | Workshops; `manager_id` is the account that runs it | `workshopService.js` |
-| `bookings` | Service requests from owners to workshops | `bookingService.js` |
-| `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `reviewService.js` |
-| `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `listingPurchaseService.js` |
-| `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `carListingService.js` |
-| `car_listing_reports` | Reports of suspicious car listings | `carListingService.js` |
-| `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `partListingService.js` |
-| `garage_cars` | Each owner's cars with road tax, insurance and service dates | `garageService.js` |
-| `garage_service_records` | Each garage car's service log | `garageService.js` |
-| `garage_renewals` | Each garage car's road tax and insurance renewals | `garageService.js` |
-| `rental_cars` | Cars offered for rent (photos in `car-photos`) | `rentalCarService.js` |
-| `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `rentalBookingService.js` |
-| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses (added by admins) | `serviceVendorService.js` |
-| `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `serviceAppointmentService.js` |
-| `car_meets` | Car meets, touge runs, track days and shows | `carMeetService.js` |
-| `car_meet_attendees` | Who said "I'm going" to which meet | `carMeetService.js` |
-| `saved_items` | What each person saved with the heart | `savedItemService.js` |
-| `business_applications` | Requests to become a workshop or dealer | `businessApplicationService.js` |
-| `error_reports` | The problem log: errors from visitors' devices | `errorReportService.js` |
-| `notifications` | The bell in the top bar; written only by the `notify_*` triggers | `notificationService.js` |
+| `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `admin`) | `backend/account/profileService.js` |
+| `workshops` | Workshops; `manager_id` is the account that runs it | `backend/workshops/workshopService.js` |
+| `bookings` | Service requests from owners to workshops | `backend/workshops/bookingService.js` |
+| `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
+| `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `backend/reviews/listingPurchaseService.js` |
+| `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `backend/cars/carListingService.js` |
+| `car_listing_reports` | Reports of suspicious car listings | `backend/cars/carListingService.js` |
+| `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `backend/parts/partListingService.js` |
+| `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageService.js` |
+| `garage_service_records` | Each garage car's service log | `backend/garage/garageService.js` |
+| `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageService.js` |
+| `rental_cars` | Cars offered for rent (photos in `car-photos`) | `backend/rentals/rentalCarService.js` |
+| `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `backend/rentals/rentalBookingService.js` |
+| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses (added by admins) | `backend/carServices/serviceVendorService.js` |
+| `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `backend/carServices/serviceAppointmentService.js` |
+| `car_meets` | Car meets, touge runs, track days and shows | `backend/meets/carMeetService.js` |
+| `car_meet_attendees` | Who said "I'm going" to which meet | `backend/meets/carMeetService.js` |
+| `saved_items` | What each person saved with the heart | `backend/saved/savedItemService.js` |
+| `business_applications` | Requests to become a workshop or dealer | `backend/business/businessApplicationService.js` |
+| `error_reports` | The problem log: errors from visitors' devices | `backend/shared/errorReportService.js` |
+| `notifications` | The bell in the top bar; written only by the `notify_*` triggers | `backend/notifications/notificationService.js` |
 
-Each table has **one service file** in `src/services/` that adds, changes and deletes its rows, so to
+Each table has **one service file** in `backend/<module>/` that adds, changes and deletes its rows, so to
 see everything the site does with a table, open that file. (`statsService.js` only counts rows for
 the numbers on the home page, and `savedItemService.js` reads the saved cars, parts and meets.)
 

@@ -23,9 +23,9 @@ The **Where** field is `File: function`. Search the project for the file name (`
 then for the function. From a page, the trail is always the same:
 
 ```
-views/<feature>/<Page>View.vue      the page the visitor was on
-  -> services/<table>Service.js     the one file that talks to that table
-    -> supabase/migrations/*.sql    the table, its rules and its policies
+frontend/src/modules/<module>/views/<Page>View.vue   the page the visitor was on
+  -> backend/<module>/<table>Service.js             the one file that talks to that table
+    -> database/migrations/*.sql                    the table, its rules and its policies
 ```
 
 `docs/DATABASE.md` lists which service file belongs to which table.

@@ -1,0 +1,95 @@
+<script setup>
+import { ref, watch } from 'vue'
+import BaseButton from '@/shared/components/BaseButton.vue'
+import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
+import TimeSlotPicker from '@/modules/workshops/components/TimeSlotPicker.vue'
+import { fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
+import { reportError } from '@backend/shared/errorReportService'
+import { addDays, todayIsoDate } from '@/shared/utils/dates'
+
+// The buttons a workshop sees on a booking. It does not talk to the database itself:
+// it announces what the workshop chose, and the page does the saving.
+const props = defineProps({
+  booking: { type: Object, required: true },
+  busy: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['confirm', 'decline', 'propose', 'complete'])
+
+const note = ref('')
+const showProposal = ref(false)
+const today = todayIsoDate()
+const proposedDate = ref(addDays(today, 1))
+const proposedTime = ref('')
+const takenTimes = ref([])
+
+// The workshop sees which of its own slots are already taken on the day it suggests.
+watch([showProposal, proposedDate], async ([shown, day]) => {
+  if (!shown || !day) return
+  try {
+    takenTimes.value = await fetchWorkshopTakenTimes(props.booking.workshopId, day)
+  } catch (err) {
+    reportError(err, 'WorkshopBookingActions: load taken times')
+  }
+})
+
+function submitProposal() {
+  emit('propose', { date: proposedDate.value, time: proposedTime.value, note: note.value.trim() })
+}
+</script>
+
+<template>
+  <div v-if="booking.status === 'pending'" class="actions">
+    <label>
+      Message to the customer (optional)
+      <input
+        v-model="note"
+        type="text"
+        maxlength="500"
+        placeholder="e.g. Please bring the car early"
+      />
+    </label>
+
+    <BaseButton :disabled="busy" @click="emit('confirm', note.trim())">Confirm</BaseButton>
+    <BaseButton variant="ghost" :disabled="busy" @click="showProposal = !showProposal">
+      Propose another time
+    </BaseButton>
+    <BaseButton variant="ghost" :disabled="busy" @click="emit('decline', note.trim())">
+      Decline
+    </BaseButton>
+
+    <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
+      <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
+      <TimeSlotPicker v-model="proposedTime" :date="proposedDate" :taken="takenTimes" required />
+      <BaseButton type="submit" :loading="busy">Send new time</BaseButton>
+    </form>
+  </div>
+
+  <div v-else-if="booking.status === 'confirmed'" class="actions">
+    <BaseButton :disabled="busy" @click="emit('complete')">Mark as completed</BaseButton>
+  </div>
+</template>
+
+<style scoped>
+/* These buttons sit in a card footer, which already has the right spacing. */
+.actions {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+label {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.actions__proposal {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--space-3);
+}
+</style>

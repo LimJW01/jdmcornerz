@@ -42,7 +42,7 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 - Turn **Confirm email** back on in Supabase (Authentication > Sign In / Providers > Email) and set up a
   proper email sender (custom SMTP), because the free built-in sender is heavily limited.
 - Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
-  (`components/layout/PrototypeBanner.vue`, used in `App.vue`).
+  (`frontend/src/app/layout/PrototypeBanner.vue`, used in `App.vue`).
 - Put the site on the new domain: follow [GOING_LIVE.md](GOING_LIVE.md) step by step.
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
@@ -50,8 +50,8 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 - Let visitors report suspicious parts, like they can for cars.
 - Want-list alerts: tell a buyer when a part for their chassis code is posted.
 - Let a workshop edit its own page (description, brands, specialties) from its dashboard.
-- Set the support email in `src/constants/site.js` (shown on the Privacy and Terms pages).
-- Have a lawyer review the Privacy Policy and Terms (`src/content/`), and add a Bahasa Malaysia
+- Set the support email in `frontend/src/shared/constants/site.js` (shown on the Privacy and Terms pages).
+- Have a lawyer review the Privacy Policy and Terms (`frontend/src/modules/site/content/`), and add a Bahasa Malaysia
   version of the privacy notice (PDPA asks for both languages).
 
 ## Later (not now)

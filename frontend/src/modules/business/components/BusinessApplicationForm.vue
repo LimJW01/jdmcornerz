@@ -1,0 +1,175 @@
+<script setup>
+import { computed, reactive } from 'vue'
+import { MapPin, Store, Wrench } from 'lucide-vue-next'
+import BaseButton from '@/shared/components/BaseButton.vue'
+import BaseTextarea from '@/shared/components/BaseTextarea.vue'
+import BaseCheckboxGroup from '@/shared/components/BaseCheckboxGroup.vue'
+import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
+import BaseSelect from '@/shared/components/BaseSelect.vue'
+import FormProgress from '@/shared/components/FormProgress.vue'
+import FormSection from '@/shared/components/FormSection.vue'
+import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
+import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+
+// The form for applying to become a workshop or a dealer.
+// It does not save anything itself: it announces "submit" and the page does the saving.
+defineProps({
+  busy: { type: Boolean, default: false },
+  errorMessage: { type: String, default: '' },
+})
+
+const emit = defineEmits(['submit'])
+
+const form = reactive({
+  businessType: '',
+  businessName: '',
+  ssmNumber: '',
+  contactPhone: '',
+  area: '',
+  state: '',
+  brands: [],
+  specialties: [],
+  description: '',
+})
+
+const isWorkshop = computed(() => form.businessType === 'workshop')
+
+function handleSubmit() {
+  emit('submit', {
+    ...form,
+    businessName: form.businessName.trim(),
+    ssmNumber: form.ssmNumber.trim().toUpperCase(),
+    contactPhone: form.contactPhone.trim(),
+    area: form.area.trim(),
+    description: form.description.trim(),
+    // brands and specialties only mean something for a workshop
+    brands: isWorkshop.value ? form.brands : [],
+    specialties: isWorkshop.value ? form.specialties : [],
+  })
+}
+</script>
+
+<template>
+  <form class="form-stack" @submit.prevent="handleSubmit">
+    <FormProgress noun="application" />
+
+    <FormSection :step="1" title="Your business" hint="As registered with SSM" :icon="Store">
+      <div class="form-row">
+        <label>
+          I run a
+          <BaseSelect
+            v-model="form.businessType"
+            label="Choose type"
+            :options="BUSINESS_TYPES"
+            :allow-empty="false"
+            required
+          />
+        </label>
+        <label>
+          Business name
+          <input
+            v-model="form.businessName"
+            type="text"
+            required
+            minlength="2"
+            maxlength="80"
+            placeholder="e.g. Rotary Garage KL"
+          />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          SSM registration number
+          <input
+            v-model="form.ssmNumber"
+            type="text"
+            required
+            minlength="5"
+            maxlength="20"
+            placeholder="e.g. 202301012345"
+          />
+        </label>
+        <label>
+          Business phone number
+          <BasePhoneInput v-model="form.contactPhone" required />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="2"
+      title="Where you are"
+      hint="So nearby drivers can find you"
+      :icon="MapPin"
+    >
+      <div class="form-row">
+        <label>
+          Area
+          <input
+            v-model="form.area"
+            type="text"
+            required
+            minlength="2"
+            maxlength="60"
+            placeholder="e.g. Cheras"
+          />
+        </label>
+        <label>
+          State
+          <BaseSelect
+            v-model="form.state"
+            label="Choose state"
+            :options="MALAYSIAN_STATE_OPTIONS"
+            :allow-empty="false"
+            required
+          />
+        </label>
+      </div>
+    </FormSection>
+
+    <FormSection
+      :step="3"
+      title="What you do"
+      hint="What customers should know about you"
+      :icon="Wrench"
+    >
+      <template v-if="isWorkshop">
+        <div class="form-stack">
+          <span class="form-label">Car brands you work on</span>
+          <BaseCheckboxGroup
+            v-model="form.brands"
+            :options="CAR_BRAND_OPTIONS"
+            label="Car brands"
+          />
+        </div>
+        <div class="form-stack">
+          <span class="form-label">What you specialise in</span>
+          <BaseCheckboxGroup
+            v-model="form.specialties"
+            :options="WORKSHOP_SPECIALTIES"
+            label="Specialties"
+          />
+        </div>
+      </template>
+
+      <label>
+        About your business (optional)
+        <BaseTextarea
+          v-model="form.description"
+          :rows="4"
+          :maxlength="1000"
+          placeholder="What you are known for, how long you have been running, opening hours..."
+        />
+      </label>
+    </FormSection>
+
+    <p class="form-hint">
+      We check your SSM number before approving. This usually takes 1–2 working days.
+    </p>
+
+    <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
+
+    <BaseButton type="submit" :loading="busy"> Send application </BaseButton>
+  </form>
+</template>

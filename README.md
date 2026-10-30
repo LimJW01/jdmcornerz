@@ -32,61 +32,94 @@ npm run format   # tidy up code formatting
 
 ## Folder guide
 
+The project is split in three, so each part can be moved or replaced on its own when the site goes
+live:
+
+| Folder | What it is | Where it runs |
+|---|---|---|
+| `frontend/` | The website: pages, building blocks, styles | In the visitor's browser (published by the host, e.g. Vercel) |
+| `backend/` | The code that talks to the server: the Supabase connection and one service file per table | Bundled into the website, calls Supabase |
+| `database/` | The SQL: tables, security rules, automatic checks and notifications, sample data | In Supabase (run in the SQL Editor) |
+
+Inside `frontend/` and `backend/`, everything for one feature sits in one **module** folder with
+the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/rentals/`:
+
+| Module | Feature |
+|---|---|
+| `account` | Log in, sign up, password reset, account settings |
+| `admin` | The Admin page (business applications, reported cars, problem log) |
+| `business` | "Register my business" (become a workshop or dealer) |
+| `workshops` | Workshops, booking them, time slots, My bookings, the workshop dashboard |
+| `parts` | Half-cut and used parts for sale |
+| `cars` | Cars for sale, and reporting a suspicious listing |
+| `rentals` | Cars for rent, rental requests and offers, My rentals |
+| `carServices` | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments |
+| `meets` | Car meets and events |
+| `garage` | My garage: cars, service log, road tax and insurance renewals and reminders |
+| `reviews` | Verified ratings for every feature, "Listed by", and "I bought this" for parts and cars |
+| `notifications` | The bell and the appointments shortcut (B key) in the top bar |
+| `saved` | The heart button and the Saved page |
+| `site` | Home, About, Privacy Policy, Terms of Use, page not found |
+
 ```
-src/
-  main.js          Where the app starts
-  App.vue          The frame around every page (background, header, footer, the "Are you sure?"
-                   box and the slide-in messages)
-  router/          Which web address shows which page, and which pages need a login
-  views/           Full pages, one file per page, in the same feature folders as components/
-                   (e.g. views/cars/CarListingsView.vue). Names end in "View"
-  components/      Smaller building blocks, grouped by feature:
-    common/        Used everywhere. Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
-                   BaseNumberInput (RM / km, with commas), BasePhoneInput (+60), BaseSearchInput,
-                   BaseEmailInput (spots typos), BasePasswordInput (strength, Caps Lock),
-                   BaseTextarea (grows, counts characters), PhotoPicker, BaseCheckboxGroup,
-                   SaveButton (the heart). ResultsBar (count, sort, clear filters).
-                   Feedback: ConfirmDialog ("Are you sure?"), ToastList (slide-in messages),
-                   LoadingSkeleton (shimmer while loading), EmptyState (nothing-here / error box).
-                   Others: BaseButton, BaseCard, BaseTag, CardMedia (coloured card header),
-                   CallToAction, PhotoGallery (with full screen), SellerContact (WhatsApp / call
-                   box), StatusBadge
-    layout/        The site frame: AppHeader, AppFooter, AppBackdrop (the touge scene behind every
-                   page), UserMenu, ThemeToggle, PrototypeBanner
-    art/           Drawings: AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four
-                   Kings: R34 GT-R, A80 Supra, FD3S RX-7, NA1 NSX; shapes in legendCarShapes.js)
-    auth/          Log in / sign up form and its two-panel layout
-    onboarding/    GettingStarted: the first-steps checklist on the home page for new members
-    workshops/  bookings/  reviews/  cars/  parts/  rentals/  carServices/  meets/  garage/
-    business/  admin/
-                   One folder per feature, holding that feature's cards and forms
-                   (cars/ and parts/ hold the car listing and part listing cards and forms,
-                   business/ the "Register my business" form, admin/ the admin page cards)
-  composables/     Reusable logic, names start with "use" (useAuth: who is logged in,
-                   useAsyncData: loading state, useConfirm: askConfirm(), useToast: showToast(),
-                   useFloatingPanel: pop-up lists and calendars, useListFilters: search,
-                   filters and sorting of list pages, usePageTitle: the browser
-                   tab title, useRowAction: buttons on list items, useSavedItems: hearts, ...)
-  plugins/         formErrors: our own message under a form field instead of the browser bubble
-  services/        The only place that talks to the database, one file per table
-                   (workshopService, bookingService, carListingService, partListingService, ...)
-  constants/       Fixed lists and labels (booking statuses, car brands, the contact email, ...)
-  content/         Long texts shown on the site: the Privacy Policy and Terms of Use
-  utils/           Small helper functions (formatPrice, formatDate, date maths, reminders,
-                   Malaysian phone numbers and WhatsApp links, tidying typed numbers,
-                   email typo suggestions, ...)
-  lib/             The connection to Supabase
-  assets/styles/   tokens.css: colours, fonts and sizes for the light and dark themes
-                   base.css:   site-wide styles and shared classes (glass-card, form-message, ...)
-supabase/
-  migrations/      SQL that creates and changes the database, run in date order
-  seed.sql         Made-up sample workshops and parts (run once, after the migrations)
-  demo_data.sql    Made-up samples for every feature, owned by your account, to try things out
-                   (demo_data_remove.sql takes them away again)
-docs/              ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
-                   problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain)
-public/            Files served as they are (tab icon, redirect rules)
+frontend/
+  index.html         The one HTML page the website starts from
+  public/            Files served as they are (tab icon, redirect rules)
+  src/
+    main.js          Where the app starts
+    App.vue          The frame around every page (background, header, footer, the "Are you
+                     sure?" box and the slide-in messages)
+    app/             The site frame, shared by every module
+      router/        Which web address shows which page, and which pages need a login
+      layout/        AppHeader, AppFooter, AppBackdrop (the touge scene behind every page),
+                     UserMenu, ThemeToggle, PrototypeBanner
+      plugins/       formErrors: our own message under a form field instead of the browser bubble
+      styles/        tokens.css: colours, fonts and sizes for the light and dark themes
+                     base.css:   site-wide styles and shared classes (glass-card, form-message, ...)
+    modules/<module>/  One folder per feature (see the table above), with the parts it needs:
+      views/         Full pages, one file per page, names end in "View"
+      components/    That feature's cards, forms and panels
+      constants/     Fixed lists and labels (statuses, categories, sort orders, ...)
+      composables/   That feature's reusable logic, names start with "use" (e.g. useAuth)
+      utils/         That feature's small helpers (e.g. garage reminders, "Listed by")
+      content/       (site only) the Privacy Policy and Terms of Use texts
+    shared/          Used by many modules:
+      components/    Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
+                     BaseNumberInput (RM / km, with commas), BasePhoneInput (+60),
+                     BaseSearchInput, BaseEmailInput (spots typos), BasePasswordInput,
+                     BaseTextarea, PhotoPicker, BaseCheckboxGroup, ResultsBar.
+                     Feedback: ConfirmDialog, ToastList, LoadingSkeleton, EmptyState.
+                     Others: BaseButton, BaseCard, BaseTag, CardMedia, CallToAction,
+                     PhotoGallery, SellerContact, SpecTiles, StatusBadge, AppointmentCard, ...
+      art/           AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four Kings)
+      composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
+                     useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
+      constants/     Site name and contact email, photo size and type rules
+      utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links, ...
+backend/
+  supabaseClient.js  The one connection to Supabase (address and key from .env.local)
+  <module>/          One service file per table, e.g. rentals/rentalCarService.js and
+                     rentals/rentalBookingService.js: the only code that reads and writes it
+  shared/            photoService (uploading photos), errorReportService (the problem log),
+                     storageBuckets (where photos are kept)
+database/
+  migrations/        SQL that creates and changes the database, run in date order
+  seed.sql           Made-up sample workshops and parts (run once, after the migrations)
+  demo_data.sql      Made-up samples for every feature, owned by your account, to try things out
+                     (demo_data_remove.sql takes them away again)
+docs/                ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
+                     problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain)
 ```
+
+In code, `@/` means `frontend/src/` and `@backend/` means `backend/`, e.g.
+`import { fetchRentalCars } from '@backend/rentals/rentalCarService'`. The backend never imports
+from the frontend, so it can be moved or replaced on its own. The settings (`vite.config.js`,
+`package.json`, `.env.local`) stay at the top of the project, and `npm run build` still puts the
+finished site in `dist/`, so hosting settings do not change.
+
+The database migrations stay in one folder in date order (not split by module), because Supabase
+must run them in that order and a migration that has run is never edited. Which tables belong to
+which module is listed in [docs/DATABASE.md](docs/DATABASE.md).
 
 ## Database tables
 
@@ -96,7 +129,8 @@ public/            Files served as they are (tab icon, redirect rules)
 | `business_applications` | Requests to become a workshop or dealer, approved or rejected by an admin |
 | `workshops` | Workshops; `manager_id` is the account that runs it |
 | `bookings` | Service requests from owners to workshops |
-| `reviews` | Verified reviews, one per completed booking |
+| `reviews` | Verified ratings of workshops, rental cars, car services and sellers, one per finished booking, rental, appointment or confirmed purchase |
+| `listing_purchases` | "I bought this": a buyer asks, the seller confirms, then the buyer can rate the seller |
 | `car_listings` | Cars for sale, photos in the `car-photos` storage bucket |
 | `car_listing_reports` | Reports of suspicious car listings |
 | `part_listings` | Half-cut and used parts for sale, photos in the `part-photos` storage bucket |
@@ -129,7 +163,7 @@ settings and a check-list), follow the step-by-step guide in [docs/GOING_LIVE.md
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key
    (Project Settings > API).
-3. In Supabase open **SQL Editor** and run each file in `supabase/migrations/`, then `supabase/seed.sql`.
+3. In Supabase open **SQL Editor** and run each file in `database/migrations/`, then `database/seed.sql`.
 
 ## Naming rules
 

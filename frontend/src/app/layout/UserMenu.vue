@@ -1,0 +1,197 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { LogOut } from 'lucide-vue-next'
+import { useDropdown } from '@/shared/composables/useDropdown'
+
+// The round avatar (the first letter of the name) with a drop-down menu for a logged-in user.
+// The full name shows inside the menu, so the top bar stays short.
+// `links` is a list of { label, to, icon }. Choosing "Log out" announces it; the header does the work.
+const props = defineProps({
+  name: { type: String, required: true },
+  links: { type: Array, required: true },
+})
+
+const emit = defineEmits(['logout'])
+
+const root = ref(null)
+const { open } = useDropdown(root)
+
+// The first letter of the name, shown in the round avatar.
+const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
+</script>
+
+<template>
+  <div ref="root" class="user-menu">
+    <button
+      type="button"
+      class="user-menu__button"
+      aria-label="Account menu"
+      :aria-expanded="open"
+      aria-haspopup="menu"
+      @click="open = !open"
+    >
+      <span class="user-menu__avatar">{{ initial }}</span>
+    </button>
+
+    <div v-if="open" class="user-menu__panel" role="menu">
+      <div class="user-menu__who">
+        <span class="user-menu__avatar user-menu__avatar--big">{{ initial }}</span>
+        <div>
+          <small>Signed in as</small>
+          <strong>{{ name }}</strong>
+        </div>
+      </div>
+
+      <RouterLink
+        v-for="link in links"
+        :key="link.label"
+        :to="link.to"
+        class="user-menu__item"
+        role="menuitem"
+      >
+        <component :is="link.icon" :size="17" />
+        {{ link.label }}
+      </RouterLink>
+
+      <button
+        type="button"
+        class="user-menu__item user-menu__item--logout"
+        role="menuitem"
+        @click="emit('logout')"
+      >
+        <LogOut :size="17" />
+        Log out
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.user-menu {
+  position: relative;
+}
+
+.user-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.user-menu__button:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.user-menu__avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: var(--color-on-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.user-menu__avatar--big {
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+
+.user-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  z-index: 30;
+  min-width: 240px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-hover);
+  animation: menu-in 0.15s ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.user-menu__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.user-menu__who small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.user-menu__who strong {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-menu__item svg {
+  color: var(--color-text-muted);
+}
+
+.user-menu__item:hover {
+  background: var(--color-surface-alt);
+}
+
+.user-menu__item:hover svg {
+  color: var(--color-accent);
+}
+
+.user-menu__item--logout {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding-top: 12px;
+}
+</style>
