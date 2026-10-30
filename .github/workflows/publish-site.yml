@@ -1,0 +1,96 @@
+# The steps that put the site online. Not started by itself: the "Go live" button and
+# "Update live site" both use it, so they always do the same thing in the same order.
+# The scripts it runs are in deploy/; the full guide is docs/GOING_LIVE.md.
+name: Publish site
+
+on:
+  workflow_call:
+    inputs:
+      domain:
+        description: Your domain, e.g. jdmcornerz.com. Empty = only update the site.
+        type: string
+        default: ''
+      database_set_up_by_hand:
+        description: Record the migrations as already run instead of running them
+        type: boolean
+        default: false
+    secrets:
+      VERCEL_TOKEN:
+        required: true
+      SUPABASE_ACCESS_TOKEN:
+        required: true
+      SUPABASE_PROJECT_REF:
+        required: true
+      VITE_SUPABASE_PUBLISHABLE_KEY:
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # The two public values the website is built with (the same as in .env.local).
+      VITE_SUPABASE_URL: https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # What was typed in the box, passed to the scripts as text (never pasted into a command).
+      DOMAIN: ${{ inputs.domain }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # 1. Nothing goes online unless the code is free of mistakes and builds.
+      - name: Check the code
+        run: |
+          npx oxlint .
+          npx eslint .
+
+      - name: Build the site
+        run: npm run build
+
+      # 2. The database gets any new migrations before the new site needs them.
+      - name: Update the database
+        run: node deploy/applyMigrations.mjs ${{ inputs.database_set_up_by_hand && '--baseline' || '' }}
+
+      # 3. Upload the built site to Vercel.
+      - name: Prepare Vercel
+        id: vercel
+        run: node deploy/vercelProject.mjs
+
+      - name: Upload to Vercel
+        id: upload
+        env:
+          VERCEL_ORG_ID: ${{ steps.vercel.outputs.org_id }}
+          VERCEL_PROJECT_ID: ${{ steps.vercel.outputs.project_id }}
+        run: |
+          node deploy/prepareVercelOutput.mjs
+          url=$(npx --yes vercel@64.2.0 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Find the site's address
+        id: address
+        run: node deploy/findProductionAddress.mjs "${{ steps.upload.outputs.url }}"
+
+      # 4. Only with a domain: connect it, and tell Supabase the new address for login emails.
+      - name: Connect the domain
+        if: inputs.domain != ''
+        run: node deploy/connectDomain.mjs "$DOMAIN"
+
+      - name: Tell Supabase the new address
+        if: inputs.domain != ''
+        run: node deploy/configureAuthUrls.mjs "$DOMAIN"
+
+      # 5. Open the live site like a visitor and make sure it works.
+      - name: Check the live site
+        run: node deploy/checkLiveSite.mjs "${{ steps.address.outputs.address }}" "$DOMAIN"

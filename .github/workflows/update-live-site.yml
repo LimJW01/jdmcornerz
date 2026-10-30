@@ -1,0 +1,39 @@
+# Keeps the live site up to date after going live: every push to main runs new database
+# migrations and publishes the new version. It can also be started by hand (Actions >
+# "Update live site" > Run workflow).
+# Until the secrets in docs/GOING_LIVE.md are added, it does nothing, so pushing while still
+# working on localhost is unaffected.
+name: Update live site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+jobs:
+  # Only publish once the site has its secrets (i.e. after the setup in docs/GOING_LIVE.md).
+  ready:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          HAS_SECRETS: >-
+            ${{ secrets.VERCEL_TOKEN != '' && secrets.SUPABASE_ACCESS_TOKEN != '' &&
+            secrets.SUPABASE_PROJECT_REF != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        run: |
+          echo "ready=$HAS_SECRETS" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_SECRETS" != "true" ]; then
+            echo "Not live yet (secrets not added), nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  publish:
+    needs: ready
+    if: needs.ready.outputs.ready == 'true'
+    uses: ./.github/workflows/publish-site.yml
+    secrets: inherit

@@ -8,7 +8,9 @@ having to learn something new. Car meets (`car_meets`) are a good example to cop
 
 1. **Database**: add `database/migrations/YYYYMMDDHHMMSS_create_<things>.sql` with the table, its
    indexes, row level security policies and a `comment on table` describing it.
-   Never change a migration that has already been run; add a new one.
+   Never change a migration that has already been run; add a new one. Run it in the SQL Editor,
+   or with `npm run db:migrate` once the Go live setup is done (then pushing also runs it on the
+   live site; see GOING_LIVE.md).
 2. **Service**: `backend/<module>/<thing>Service.js`, the only file that reads and writes the table.
    It has one `<THING>_COLUMNS` list and one `to<Thing>()` function that turns database names
    (`snake_case`) into site names (`camelCase`).

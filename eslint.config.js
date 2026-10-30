@@ -11,7 +11,7 @@ export default defineConfig([
     files: ['**/*.{vue,js,mjs,jsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/.vercel/**']),
 
   {
     languageOptions: {
@@ -19,6 +19,13 @@ export default defineConfig([
         ...globals.browser,
       },
     },
+  },
+
+  {
+    // The deploy scripts run in Node.js (GitHub Actions), not in the browser.
+    name: 'app/deploy-scripts',
+    files: ['deploy/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
   },
 
   js.configs.recommended,

@@ -1,0 +1,35 @@
+# THE "GO LIVE" BUTTON
+# GitHub > the repository > Actions > "Go live" > Run workflow. Type the domain and press the
+# green button. It checks the code, updates the database, publishes the site on Vercel, connects
+# the domain, tells Supabase the new address and checks the live site. The run's summary page
+# lists the DNS records to add where the domain was bought (the one step no button can do).
+# Safe to press again at any time: steps already done are left as they are.
+# Before the first press, add the 4 secrets listed in docs/GOING_LIVE.md.
+name: Go live
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: Your domain, e.g. jdmcornerz.com (no https://, no www)
+        type: string
+        required: true
+      database_set_up_by_hand:
+        description: >-
+          Database already set up by hand (tick on the first run if you ran the migrations in the
+          SQL Editor, as on localhost)
+        type: boolean
+        default: false
+
+# Never two publishes at once: a second press waits for the first to finish.
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+jobs:
+  go-live:
+    uses: ./.github/workflows/publish-site.yml
+    with:
+      domain: ${{ inputs.domain }}
+      database_set_up_by_hand: ${{ inputs.database_set_up_by_hand }}
+    secrets: inherit

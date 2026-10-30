@@ -43,7 +43,7 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
   proper email sender (custom SMTP), because the free built-in sender is heavily limited.
 - Replace the sample workshops and parts with real ones, then remove the "Prototype only" banner
   (`frontend/src/app/layout/PrototypeBanner.vue`, used in `App.vue`).
-- Put the site on the new domain: follow [GOING_LIVE.md](GOING_LIVE.md) step by step.
+- Put the site on the new domain: the one-time setup and the **Go live** button in [GOING_LIVE.md](GOING_LIVE.md).
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
 - Let sellers change photos after posting (cars and parts); resize photos on upload to save storage.

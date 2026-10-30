@@ -28,6 +28,8 @@ npm run dev      # start the site locally, then open the address it prints
 npm run build    # create the final files for putting the site online
 npm run lint     # check the code for mistakes
 npm run format   # tidy up code formatting
+npm run db:list  # list the database migrations
+npm run db:migrate  # run new database migrations (after going live, see docs/GOING_LIVE.md)
 ```
 
 ## Folder guide
@@ -40,6 +42,7 @@ live:
 | `frontend/` | The website: pages, building blocks, styles | In the visitor's browser (published by the host, e.g. Vercel) |
 | `backend/` | The code that talks to the server: the Supabase connection and one service file per table | Bundled into the website, calls Supabase |
 | `database/` | The SQL: tables, security rules, automatic checks and notifications, sample data | In Supabase (run in the SQL Editor) |
+| `deploy/` + `.github/workflows/` | The **Go live** button and automatic updates of the live site | On GitHub (GitHub Actions) |
 
 Inside `frontend/` and `backend/`, everything for one feature sits in one **module** folder with
 the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/rentals/`:
@@ -107,6 +110,9 @@ database/
   seed.sql           Made-up sample workshops and parts (run once, after the migrations)
   demo_data.sql      Made-up samples for every feature, owned by your account, to try things out
                      (demo_data_remove.sql takes them away again)
+deploy/              The scripts behind the Go live button: database migrations, Vercel upload,
+                     domain, Supabase login addresses, live-site check (run by GitHub Actions)
+.github/workflows/   go-live (the button), update-live-site (every push), publish-site (the steps)
 docs/                ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
                      problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain)
 ```
@@ -155,8 +161,10 @@ itself, and database naming.
 
 ## Putting the site online
 
-The site runs on `localhost` for now. To put it on your own domain (host, DNS records, Supabase
-settings and a check-list), follow the step-by-step guide in [docs/GOING_LIVE.md](docs/GOING_LIVE.md).
+The site runs on `localhost` for now. Going live is one button: after a one-time setup (4 keys
+saved in GitHub), **Actions > Go live** checks the code, updates the database, publishes the site on
+Vercel, connects your domain and tells Supabase the new address. Then every push updates the live
+site by itself. The step-by-step guide is [docs/GOING_LIVE.md](docs/GOING_LIVE.md).
 
 ## Setting up your own database
 

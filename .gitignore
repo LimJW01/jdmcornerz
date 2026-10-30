@@ -45,3 +45,6 @@ __screenshots__/
 
 # Claude Code tool settings (not part of the website)
 .claude/
+
+# Built site packed for Vercel by deploy/prepareVercelOutput.mjs
+.vercel/
