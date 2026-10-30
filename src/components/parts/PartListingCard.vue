@@ -5,13 +5,15 @@ import { MapPin, MessageCircle } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import PartListingCover from '@/components/parts/PartListingCover.vue'
-import { PART_SELLER_TYPES, partCategoryLabel } from '@/constants/parts'
+import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatPrice } from '@/utils/format'
+import { listedBySeller } from '@/utils/listedBy'
 import { toWhatsAppLink } from '@/utils/phone'
 
 // One part in a list. The photo and title link to the part's page.
@@ -35,11 +37,6 @@ const whatsAppLink = computed(() =>
         `Hi, I'm interested in your ${props.part.title} on JDM Cornerz.`,
       )
     : null,
-)
-
-// Who is selling it; listings saved before seller types existed count as private sellers.
-const seller = computed(
-  () => PART_SELLER_TYPES[props.part.sellerType] ?? PART_SELLER_TYPES.individual,
 )
 </script>
 
@@ -66,13 +63,8 @@ const seller = computed(
       <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" />
     </div>
 
-    <!-- Who is selling: private seller, workshop, dealer, or a sample listing -->
-    <p class="part-listing-card__seller">
-      <BaseTag :tone="seller.tone"
-        ><component :is="seller.icon" :size="12" /> {{ seller.label }}</BaseTag
-      >
-      <span v-if="part.sellerName">{{ part.sellerName }}</span>
-    </p>
+    <!-- Who is selling (private seller, workshop, dealer or sample) and their rating -->
+    <ListedBy compact v-bind="listedBySeller(part)" />
 
     <div class="card-meta">
       <span>{{ [part.brand, part.chassis, part.engine].filter(Boolean).join(' · ') }}</span>
@@ -103,17 +95,6 @@ const seller = computed(
 </template>
 
 <style scoped>
-.part-listing-card__seller {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
 .part-listing-card__title {
   min-height: 2.4em; /* room for two lines so cards line up */
 }

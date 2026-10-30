@@ -18,9 +18,15 @@ erDiagram
   auth_users ||--o{ bookings : makes
   workshops ||--o{ bookings : receives
   bookings ||--o| reviews : "may get one"
+  rental_bookings ||--o| reviews : "may get one"
+  service_appointments ||--o| reviews : "may get one"
+  listing_purchases ||--o| reviews : "may get one"
   auth_users ||--o{ car_listings : sells
   car_listings ||--o{ car_listing_reports : "reported in"
   auth_users ||--o{ part_listings : sells
+  part_listings ||--o{ listing_purchases : "bought in"
+  car_listings ||--o{ listing_purchases : "bought in"
+  auth_users ||--o{ listing_purchases : buys
   auth_users ||--o{ rental_cars : "rents out"
   rental_cars ||--o{ rental_bookings : "requested in"
   auth_users ||--o{ rental_bookings : "asks to rent"
@@ -47,7 +53,8 @@ workshops, which just lose their manager, and problem reports, which stay withou
 | `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `admin`) | `profileService.js` |
 | `workshops` | Workshops; `manager_id` is the account that runs it | `workshopService.js` |
 | `bookings` | Service requests from owners to workshops | `bookingService.js` |
-| `reviews` | Verified reviews, one per completed booking | `reviewService.js` |
+| `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `reviewService.js` |
+| `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `listingPurchaseService.js` |
 | `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `carListingService.js` |
 | `car_listing_reports` | Reports of suspicious car listings | `carListingService.js` |
 | `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `partListingService.js` |
@@ -81,8 +88,11 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `set_part_seller_type` | trigger on `part_listings` | Sets who is selling (private seller, workshop, dealer, sample) from the seller's account type |
 | `sync_part_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their part listings follow |
 | `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |
-| `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking, fills in the workshop and name |
-| `refresh_workshop_rating` | trigger on `reviews` | Recalculates the workshop's rating and review count |
+| `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking or appointment, an ended rental or a confirmed purchase, never of yourself; fills in what is rated, who is rated and the reviewer's name |
+| `refresh_review_ratings` | trigger on `reviews` | Recalculates the rating and review count of the workshop, rental car or service vendor |
+| `set_listing_purchase_details` | trigger on `listing_purchases` | Fills in the seller, names and title; refuses your own, sold and sample listings |
+| `enforce_listing_purchase_update` / `complete_listing_purchase` | triggers on `listing_purchases` | The seller only confirms or declines; confirming marks the listing sold and declines the other waiting buyers |
+| `member_profiles(ids)` | function | The public card of members who list things (name, account type, member since, seller rating), shown as "Listed by" |
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
 | `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
@@ -95,7 +105,7 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `enforce_service_appointment_update` | trigger on `service_appointments` | Vendor (or admin) confirms, declines or completes; customer cancels while it waits, or before the time once confirmed |
 | `can_manage_service_vendor(id)` | function | True for the vendor's manager and for admins |
 | `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
-| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings`, `service_appointments` | Write a notification for the person who should hear about it (the `kind` column says which) |
+| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings`, `service_appointments`, `listing_purchases` | Write a notification for the person who should hear about it (the `kind` column says which) |
 | `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
 
 ## Security

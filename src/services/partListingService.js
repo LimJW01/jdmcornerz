@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { attachListedBy } from '@/services/memberProfileService'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
@@ -60,7 +61,7 @@ export async function fetchPartListings() {
     .eq('status', 'active')
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toPartListing)
+  return attachListedBy(data.map(toPartListing), (part) => part.userId)
 }
 
 export async function fetchPartListingById(id) {
@@ -70,7 +71,9 @@ export async function fetchPartListingById(id) {
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toPartListing(data) : null
+  if (!data) return null
+  const [part] = await attachListedBy([toPartListing(data)], (item) => item.userId)
+  return part
 }
 
 // Everything the user has posted, including sold parts.

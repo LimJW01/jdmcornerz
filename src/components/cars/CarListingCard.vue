@@ -4,14 +4,16 @@ import { RouterLink } from 'vue-router'
 import { MapPin } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import CarListingCover from '@/components/cars/CarListingCover.vue'
-import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
+import { transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatMileage, formatPrice } from '@/utils/format'
 import { isExpired } from '@/utils/expiry'
+import { listedBySeller } from '@/utils/listedBy'
 
 // One car in a list. The photo and title link to the car's page.
 // Pages can add buttons by filling the "actions" slot (used on My car listings).
@@ -64,12 +66,11 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
       <span><MapPin :size="14" /> {{ car.state }}</span>
     </div>
 
-    <div class="car-listing-card__tags tag-row">
-      <BaseTag :tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'">
-        {{ SELLER_TYPES[car.sellerType] }}
-      </BaseTag>
-      <BaseTag v-if="car.chassis" tone="blue">{{ car.chassis }}</BaseTag>
+    <div v-if="car.chassis" class="tag-row">
+      <BaseTag tone="blue">{{ car.chassis }}</BaseTag>
     </div>
+
+    <ListedBy class="car-listing-card__seller" compact v-bind="listedBySeller(car)" />
 
     <template v-if="$slots.actions" #footer>
       <slot name="actions" />
@@ -82,8 +83,7 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
   min-height: 2.4em; /* room for two lines so cards line up */
 }
 
-.car-listing-card__tags {
+.car-listing-card__seller {
   margin-top: auto;
-  padding-top: var(--space-2);
 }
 </style>

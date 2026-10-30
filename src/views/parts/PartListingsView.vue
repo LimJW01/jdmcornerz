@@ -11,7 +11,8 @@ import PartListingCard from '@/components/parts/PartListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useListFilters } from '@/composables/useListFilters'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
-import { PART_CATEGORIES, PART_LISTING_SORTS, PART_SELLER_TYPE_OPTIONS } from '@/constants/parts'
+import { PART_CATEGORIES, PART_LISTING_SORTS } from '@/constants/parts'
+import { SELLER_TYPES, sellerTypeOptions } from '@/constants/sellers'
 import { fetchPartListings } from '@/services/partListingService'
 import { groupLike } from '@/utils/collections'
 
@@ -36,6 +37,8 @@ const stateOptions = computed(() =>
     MALAYSIAN_STATE_OPTIONS,
   ),
 )
+
+const sellerOptions = sellerTypeOptions(Object.keys(SELLER_TYPES))
 
 const filteredParts = computed(() => {
   const query = filters.search.toLowerCase().trim()
@@ -68,11 +71,7 @@ const filteredParts = computed(() => {
       <BaseSelect v-model="filters.category" label="All types" :options="PART_CATEGORIES" />
       <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
-      <BaseSelect
-        v-model="filters.sellerType"
-        label="All sellers"
-        :options="PART_SELLER_TYPE_OPTIONS"
-      />
+      <BaseSelect v-model="filters.sellerType" label="All sellers" :options="sellerOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />

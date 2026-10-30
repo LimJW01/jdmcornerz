@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { attachListedBy } from '@/services/memberProfileService'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
@@ -60,7 +61,7 @@ export async function fetchCarListings() {
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toCarListing)
+  return attachListedBy(data.map(toCarListing), (car) => car.userId)
 }
 
 export async function fetchCarListingById(id) {
@@ -70,7 +71,9 @@ export async function fetchCarListingById(id) {
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toCarListing(data) : null
+  if (!data) return null
+  const [car] = await attachListedBy([toCarListing(data)], (item) => item.userId)
+  return car
 }
 
 // Everything the user has posted, including sold and expired listings.

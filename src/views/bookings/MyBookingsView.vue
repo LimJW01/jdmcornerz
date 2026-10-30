@@ -6,14 +6,14 @@ import ServiceAppointmentCard from '@/components/carServices/ServiceAppointmentC
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
-import BookingReview from '@/components/reviews/BookingReview.vue'
+import ReviewPrompt from '@/components/reviews/ReviewPrompt.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { askConfirm } from '@/composables/useConfirm'
 import { useAuth } from '@/composables/useAuth'
 import { useRowAction } from '@/composables/useRowAction'
 import { CANCELLABLE_STATUSES } from '@/constants/bookings'
 import { acceptProposedTime, cancelBooking, fetchMyBookings } from '@/services/bookingService'
-import { fetchMyReviews } from '@/services/reviewService'
+import { fetchMyReviews, findReview } from '@/services/reviewService'
 import {
   cancelServiceAppointment,
   fetchMyServiceAppointments,
@@ -40,11 +40,6 @@ const sections = computed(() => {
     },
   ].filter((section) => section.bookings.length)
 })
-
-// The review the user already wrote for a booking, or null.
-function reviewFor(booking) {
-  return reviews.value.find((review) => review.bookingId === booking.id) ?? null
-}
 
 function handleReviewed(review) {
   reviews.value.push(review)
@@ -126,14 +121,25 @@ async function handleCancelAppointment(appointment) {
             :appointment="appointment"
             audience="customer"
           >
-            <template v-if="canCancelAppointment(appointment)" #actions>
+            <template
+              v-if="canCancelAppointment(appointment) || appointment.status === 'completed'"
+              #actions
+            >
               <BaseButton
+                v-if="canCancelAppointment(appointment)"
                 variant="ghost"
                 :disabled="busyAppointmentId === appointment.id"
                 @click="handleCancelAppointment(appointment)"
               >
                 Cancel appointment
               </BaseButton>
+              <ReviewPrompt
+                v-else
+                kind="service"
+                :source-id="appointment.id"
+                :review="findReview(reviews, 'service', appointment.id)"
+                @reviewed="handleReviewed"
+              />
             </template>
           </ServiceAppointmentCard>
         </div>
@@ -163,10 +169,11 @@ async function handleCancelAppointment(appointment) {
               >
                 Cancel booking
               </BaseButton>
-              <BookingReview
+              <ReviewPrompt
                 v-if="booking.status === 'completed'"
-                :booking-id="booking.id"
-                :review="reviewFor(booking)"
+                kind="workshop"
+                :source-id="booking.id"
+                :review="findReview(reviews, 'workshop', booking.id)"
                 @reviewed="handleReviewed"
               />
             </template>

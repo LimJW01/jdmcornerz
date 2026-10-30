@@ -23,18 +23,24 @@ import SellerContact from '@/components/common/SellerContact.vue'
 import SpecTiles from '@/components/common/SpecTiles.vue'
 import CarListingCover from '@/components/cars/CarListingCover.vue'
 import ReportCarListingForm from '@/components/cars/ReportCarListingForm.vue'
+import RateSellerPanel from '@/components/reviews/RateSellerPanel.vue'
+import ReviewsPanel from '@/components/reviews/ReviewsPanel.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
-import { SELLER_TYPES, transmissionLabel } from '@/constants/cars'
+import { useSellerReviews } from '@/composables/useSellerReviews'
+import { transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
+import { sellerType } from '@/constants/sellers'
 import { fetchCarListingById } from '@/services/carListingService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatMileage, formatPrice, formatTimeAgo } from '@/utils/format'
 import { isExpired } from '@/utils/expiry'
+import { listedBySeller } from '@/utils/listedBy'
 
-// One car for sale: photos, "At a glance" facts and the description on the left; the price,
-// seller contact and (for the seller) edit links, or a report form for everyone else, on the right.
+// One car for sale: photos, "At a glance" facts, the description and what buyers say about the
+// seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
+// or a report form for everyone else, on the right.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -45,6 +51,15 @@ usePageTitle(() => car.value?.title)
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
 const isSold = computed(() => car.value?.status === 'sold')
 const hasExpired = computed(() => !!car.value && isExpired(car.value))
+const seller = computed(() => sellerType(car.value?.sellerType))
+
+const { reviews: sellerReviews, reload: reloadSellerReviews } = useSellerReviews(car)
+
+// A sale was confirmed (the car is now sold) or the seller was rated.
+async function handlePurchaseChanged() {
+  car.value = await fetchCarListingById(route.params.id)
+  reloadSellerReviews()
+}
 
 const facts = computed(() => [
   { icon: CarFront, label: 'Brand / model', value: `${car.value.brand} ${car.value.model}` },
@@ -89,8 +104,8 @@ const facts = computed(() => [
         <aside class="listing-layout__aside">
           <section class="glass-card panel price-card">
             <div class="tag-row">
-              <BaseTag :tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'">
-                {{ SELLER_TYPES[car.sellerType] }}
+              <BaseTag :tone="seller.tone">
+                <component :is="seller.icon" :size="12" /> {{ seller.label }}
               </BaseTag>
               <BaseTag tone="blue">{{ car.brand }}</BaseTag>
               <BaseTag v-if="car.chassis" tone="amber">{{ car.chassis }}</BaseTag>
@@ -119,12 +134,11 @@ const facts = computed(() => [
           </section>
 
           <SellerContact
-            :name="car.sellerName"
+            :lister="listedBySeller(car)"
             :phone="car.contactPhone"
             :item-title="car.title"
-            :label="SELLER_TYPES[car.sellerType]"
-            :label-tone="car.sellerType === 'dealer' ? 'purple' : 'neutral'"
           />
+          <RateSellerPanel listing-kind="car" :listing="car" @changed="handlePurchaseChanged" />
           <ReportCarListingForm v-if="!isMine" :car-listing-id="car.id" />
         </aside>
 
@@ -134,6 +148,14 @@ const facts = computed(() => [
           <h2>Description</h2>
           <p class="seller-text">{{ car.description }}</p>
         </section>
+
+        <ReviewsPanel
+          class="listing-layout__reviews"
+          kind="purchase"
+          :reviews="sellerReviews"
+          :title="`What buyers say about ${car.sellerName}`"
+          empty-text="Bought from this seller? Tap “I bought this”, and rate them once they confirm."
+        />
       </div>
     </template>
   </section>

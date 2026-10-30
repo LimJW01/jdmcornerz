@@ -5,8 +5,10 @@ import {
   CalendarPlus,
   ClipboardCheck,
   Flag,
+  Handshake,
   Heart,
   KeyRound,
+  ShoppingBag,
   Sparkles,
   Star,
   Store,
@@ -32,6 +34,8 @@ export const NOTIFICATION_KINDS = {
   service_request: { icon: ClipboardCheck, tone: 'blue' },
   service_update: { icon: ClipboardCheck, tone: 'green' },
   service_cancelled: { icon: ClipboardCheck, tone: 'amber' },
+  purchase_request: { icon: ShoppingBag, tone: 'purple' },
+  purchase_update: { icon: Handshake, tone: 'green' },
 }
 
 export function notificationLook(kind) {

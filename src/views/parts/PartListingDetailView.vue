@@ -22,17 +22,23 @@ import SaveButton from '@/components/common/SaveButton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import SpecTiles from '@/components/common/SpecTiles.vue'
 import PartListingCover from '@/components/parts/PartListingCover.vue'
+import RateSellerPanel from '@/components/reviews/RateSellerPanel.vue'
+import ReviewsPanel from '@/components/reviews/ReviewsPanel.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
-import { PART_SELLER_TYPES, partCategoryLabel } from '@/constants/parts'
+import { useSellerReviews } from '@/composables/useSellerReviews'
+import { partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
+import { sellerType } from '@/constants/sellers'
 import { fetchPartListingById } from '@/services/partListingService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
 import { formatPrice, formatTimeAgo } from '@/utils/format'
+import { listedBySeller } from '@/utils/listedBy'
 
-// One part for sale: photos, "At a glance" facts and the description on the left; the price,
-// seller contact and (for the seller) edit links on the right.
+// One part for sale: photos, "At a glance" facts, the description and what buyers say about the
+// seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links
+// on the right.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -46,9 +52,15 @@ usePageTitle(() => part.value?.title)
 
 const isMine = computed(() => !!part.value && part.value.userId === user.value?.id)
 
-const seller = computed(
-  () => PART_SELLER_TYPES[part.value?.sellerType] ?? PART_SELLER_TYPES.individual,
-)
+const seller = computed(() => sellerType(part.value?.sellerType))
+
+const { reviews: sellerReviews, reload: reloadSellerReviews } = useSellerReviews(part)
+
+// A sale was confirmed (the part is now sold) or the seller was rated.
+async function handlePurchaseChanged() {
+  part.value = await fetchPartListingById(route.params.id)
+  reloadSellerReviews()
+}
 
 const facts = computed(() => [
   { icon: Cog, label: 'Type', value: partCategoryLabel(part.value.category) },
@@ -125,13 +137,12 @@ const facts = computed(() => [
 
           <SellerContact
             v-if="part.contactPhone"
-            :name="part.sellerName"
+            :lister="listedBySeller(part)"
             :phone="part.contactPhone"
             :item-title="part.title"
-            :label="seller.label"
-            :label-tone="seller.tone"
           />
           <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
+          <RateSellerPanel listing-kind="part" :listing="part" @changed="handlePurchaseChanged" />
         </aside>
 
         <SpecTiles class="listing-layout__facts" :items="facts" />
@@ -140,6 +151,15 @@ const facts = computed(() => [
           <h2>Description</h2>
           <p class="seller-text">{{ part.description }}</p>
         </section>
+
+        <ReviewsPanel
+          v-if="part.userId"
+          class="listing-layout__reviews"
+          kind="purchase"
+          :reviews="sellerReviews"
+          :title="`What buyers say about ${part.sellerName}`"
+          empty-text="Bought from this seller? Tap “I bought this”, and rate them once they confirm."
+        />
       </div>
     </template>
   </section>

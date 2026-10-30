@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CircleCheck,
   MapPin,
-  MessageSquareText,
   TriangleAlert,
   Wrench,
 } from 'lucide-vue-next'
@@ -15,15 +14,16 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import RatingSummary from '@/components/reviews/RatingSummary.vue'
-import ReviewList from '@/components/reviews/ReviewList.vue'
-import StarRating from '@/components/reviews/StarRating.vue'
+import ReviewsPanel from '@/components/reviews/ReviewsPanel.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { fetchWorkshopReviews } from '@/services/reviewService'
+import { fetchReviews } from '@/services/reviewService'
 import { fetchWorkshopById } from '@/services/workshopService'
-import { formatReviewCount, toInitials } from '@/utils/format'
+import { toInitials } from '@/utils/format'
+import { listedByWorkshop } from '@/utils/listedBy'
 
 const route = useRoute()
 
@@ -32,18 +32,10 @@ const {
   loading,
   error,
 } = useAsyncData(() => fetchWorkshopById(route.params.id), null)
-const { data: reviews } = useAsyncData(() => fetchWorkshopReviews(route.params.id))
+const { data: reviews } = useAsyncData(() => fetchReviews('workshop', route.params.id))
 usePageTitle(() => workshop.value?.name)
 
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: route.params.id } }))
-
-// How many reviews gave 5, 4, 3, 2 and 1 stars, for the little bar chart.
-const breakdown = computed(() =>
-  [5, 4, 3, 2, 1].map((stars) => {
-    const count = reviews.value.filter((review) => review.rating === stars).length
-    return { stars, count, share: reviews.value.length ? count / reviews.value.length : 0 }
-  }),
-)
 
 const HOW_IT_WORKS = [
   'Pick a date and tell the workshop what your car needs.',
@@ -85,6 +77,7 @@ const HOW_IT_WORKS = [
             <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
           </div>
           <p class="workshop-hero__description">{{ workshop.description }}</p>
+          <ListedBy class="workshop-hero__lister" v-bind="listedByWorkshop(workshop)" />
         </div>
       </article>
 
@@ -111,36 +104,11 @@ const HOW_IT_WORKS = [
             </div>
           </section>
 
-          <!-- Reviews -->
-          <section>
-            <h2 class="section-title">Reviews</h2>
-
-            <div v-if="reviews.length" class="glass-card panel rating-box">
-              <div class="rating-box__score">
-                <strong>{{ workshop.rating.toFixed(1) }}</strong>
-                <StarRating :value="workshop.rating" />
-                <span>{{ formatReviewCount(workshop.reviewCount) }}</span>
-              </div>
-              <ul class="rating-box__bars">
-                <li v-for="row in breakdown" :key="row.stars">
-                  <span>{{ row.stars }}★</span>
-                  <span class="rating-box__track">
-                    <span class="rating-box__fill" :style="{ width: `${row.share * 100}%` }" />
-                  </span>
-                  <span>{{ row.count }}</span>
-                </li>
-              </ul>
-            </div>
-
-            <p class="reviews-note">
-              <BadgeCheck :size="15" /> Only customers with a completed booking can leave a review.
-            </p>
-
-            <ReviewList v-if="reviews.length" :reviews="reviews" />
-            <EmptyState v-else :icon="MessageSquareText" title="No reviews yet">
-              Book a service and be the first to review.
-            </EmptyState>
-          </section>
+          <ReviewsPanel
+            kind="workshop"
+            :reviews="reviews"
+            empty-text="Book a service and be the first to review."
+          />
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
@@ -211,6 +179,12 @@ const HOW_IT_WORKS = [
   max-width: 680px;
 }
 
+.workshop-hero__lister {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
 /* ---------- Two columns: details + booking panel ---------- */
 .workshop-layout {
   display: grid;
@@ -239,71 +213,6 @@ const HOW_IT_WORKS = [
 .panel__label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-/* ---------- Rating summary ---------- */
-.rating-box {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: var(--space-6);
-  align-items: center;
-  margin-bottom: var(--space-3);
-}
-
-.rating-box__score {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.rating-box__score strong {
-  font-family: var(--font-heading);
-  font-size: 40px;
-  line-height: 1;
-  color: var(--color-text);
-}
-
-.rating-box__bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.rating-box__bars li {
-  display: grid;
-  grid-template-columns: 28px 1fr 24px;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.rating-box__track {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
-  overflow: hidden;
-}
-
-.rating-box__fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-star);
-}
-
-.reviews-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 var(--space-3);
-  font-size: 13px;
   color: var(--color-text-muted);
 }
 
@@ -361,11 +270,6 @@ const HOW_IT_WORKS = [
   .book-panel {
     position: static;
     order: -1;
-  }
-
-  .rating-box {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
   }
 
   .workshop-hero__body {

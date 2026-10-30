@@ -1,13 +1,16 @@
 import { supabase } from '@/lib/supabase'
+import { attachListedBy } from '@/services/memberProfileService'
 
-// The columns the site shows. (manager_id is deliberately left out: it is internal.)
+// The columns the site shows. manager_id is only used to show who runs the workshop.
 const WORKSHOP_COLUMNS =
-  'id, name, area, state, brands, specialties, rating, review_count, verified, description'
+  'id, manager_id, name, area, state, brands, specialties, rating, review_count, verified, ' +
+  'description'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toWorkshop(row) {
   return {
     id: row.id,
+    managerId: row.manager_id,
     name: row.name,
     area: row.area,
     state: row.state,
@@ -23,7 +26,7 @@ function toWorkshop(row) {
 export async function fetchWorkshops() {
   const { data, error } = await supabase.from('workshops').select(WORKSHOP_COLUMNS).order('name')
   if (error) throw error
-  return data.map(toWorkshop)
+  return attachListedBy(data.map(toWorkshop), (workshop) => workshop.managerId)
 }
 
 export async function fetchWorkshopById(id) {
@@ -33,7 +36,9 @@ export async function fetchWorkshopById(id) {
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toWorkshop(data) : null
+  if (!data) return null
+  const [workshop] = await attachListedBy([toWorkshop(data)], (item) => item.managerId)
+  return workshop
 }
 
 // The workshop managed by this login account, or null if the account manages none.

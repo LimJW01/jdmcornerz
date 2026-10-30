@@ -8,6 +8,7 @@ import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import RentalBookingCard from '@/components/rentals/RentalBookingCard.vue'
 import RentalCarCard from '@/components/rentals/RentalCarCard.vue'
 import RentalRequestActions from '@/components/rentals/RentalRequestActions.vue'
+import ReviewPrompt from '@/components/reviews/ReviewPrompt.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { askConfirm } from '@/composables/useConfirm'
@@ -25,11 +26,12 @@ import {
   fetchMyRentalCars,
   setRentalCarAvailable,
 } from '@/services/rentalCarService'
+import { fetchMyReviews, findReview } from '@/services/reviewService'
 
 // My rentals, in three tabs:
 //   Requests  requests and offers other people sent for my cars, to accept or decline
 //   My cars   the cars I offer for rent: edit, pause or delete
-//   My trips  the cars I asked to rent, and their answers
+//   My trips  the cars I asked to rent, their answers, and a review once a trip has ended
 // "?tab=trips" in the address opens a tab directly (used by notifications).
 
 const route = useRoute()
@@ -43,15 +45,21 @@ const tab = computed({
 })
 
 async function loadAll() {
-  const [requests, cars, trips] = await Promise.all([
+  const [requests, cars, trips, reviews] = await Promise.all([
     fetchRentalRequests(user.value.id),
     fetchMyRentalCars(user.value.id),
     fetchMyRentalTrips(user.value.id),
+    fetchMyReviews(user.value.id),
   ])
-  return { requests, cars, trips }
+  return { requests, cars, trips, reviews }
 }
 
-const { data, loading, error } = useAsyncData(loadAll, { requests: [], cars: [], trips: [] })
+const { data, loading, error } = useAsyncData(loadAll, {
+  requests: [],
+  cars: [],
+  trips: [],
+  reviews: [],
+})
 
 // After each action, reload everything: one decision can change other requests too
 // (accepting one declines the others for the same time).
@@ -87,6 +95,15 @@ const waitingCount = computed(
 
 function canCancel(trip) {
   return ['pending', 'accepted'].includes(trip.status) && trip.pickupAt > new Date().toISOString()
+}
+
+// An accepted rental can be rated once the car has been returned (the database agrees).
+function hasEnded(trip) {
+  return trip.status === 'accepted' && trip.returnAt <= new Date().toISOString()
+}
+
+function handleReviewed(review) {
+  data.value.reviews.push(review)
 }
 
 // ---------- Owner ----------
@@ -228,8 +245,16 @@ async function handleCancelTrip(trip) {
             :booking="trip"
             audience="renter"
           >
-            <template v-if="canCancel(trip)" #actions>
+            <template v-if="canCancel(trip) || hasEnded(trip)" #actions>
+              <ReviewPrompt
+                v-if="hasEnded(trip)"
+                kind="rental"
+                :source-id="trip.id"
+                :review="findReview(data.reviews, 'rental', trip.id)"
+                @reviewed="handleReviewed"
+              />
               <BaseButton
+                v-else
                 variant="ghost"
                 :disabled="busyId === trip.id"
                 @click="handleCancelTrip(trip)"

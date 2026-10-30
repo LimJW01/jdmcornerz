@@ -2,14 +2,15 @@
 import { computed } from 'vue'
 import { MessageCircle, Phone } from 'lucide-vue-next'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BaseTag from '@/components/common/BaseTag.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import { toTelLink, toWhatsAppLink } from '@/utils/phone'
 
-// The "Seller" box on a car or part page ("Owner" for a rental car): who it is, and buttons to
-// WhatsApp or call them.
+// The "Seller" box on a car or part page ("Owner" for a rental car, "Vendor" for a service): who
+// listed it and how they are rated, and buttons to WhatsApp or call them.
+// `lister`: what <ListedBy> shows, see utils/listedBy.js.
 // `itemTitle` is used to start the WhatsApp message, e.g. "Hi, I'm interested in your <title>".
 const props = defineProps({
-  name: { type: String, required: true },
+  lister: { type: Object, required: true },
   phone: { type: String, required: true },
   itemTitle: { type: String, required: true },
   heading: { type: String, default: 'Seller' },
@@ -17,8 +18,6 @@ const props = defineProps({
     type: String,
     default: 'Stay safe: inspect it in person, and never pay a deposit before seeing it.',
   },
-  label: { type: String, default: '' }, // e.g. "Dealer" or "Private seller"
-  labelTone: { type: String, default: 'neutral' },
 })
 
 const whatsAppLink = computed(() =>
@@ -29,10 +28,7 @@ const whatsAppLink = computed(() =>
 <template>
   <section class="seller-contact glass-card panel">
     <h2>{{ heading }}</h2>
-    <p class="seller-contact__name">
-      {{ name }}
-      <BaseTag v-if="label" :tone="labelTone">{{ label }}</BaseTag>
-    </p>
+    <ListedBy class="seller-contact__lister" v-bind="lister" />
     <div class="button-row">
       <BaseButton :href="whatsAppLink" target="_blank" rel="noopener noreferrer">
         <MessageCircle :size="16" /> WhatsApp
@@ -53,11 +49,8 @@ const whatsAppLink = computed(() =>
   font-size: 16px;
 }
 
-.seller-contact__name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+.seller-contact__lister {
+  margin: var(--space-3) 0 var(--space-4);
 }
 
 .seller-contact__safety {

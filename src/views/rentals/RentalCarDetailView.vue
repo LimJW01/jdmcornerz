@@ -9,6 +9,8 @@ import PhotoGallery from '@/components/common/PhotoGallery.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import CarListingCover from '@/components/cars/CarListingCover.vue'
 import RentalBookingForm from '@/components/rentals/RentalBookingForm.vue'
+import RatingSummary from '@/components/reviews/RatingSummary.vue'
+import ReviewsPanel from '@/components/reviews/ReviewsPanel.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -17,11 +19,13 @@ import { transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { reportError } from '@/services/errorReportService'
 import { createRentalBooking } from '@/services/rentalBookingService'
+import { fetchReviews } from '@/services/reviewService'
 import { fetchRentalCarBookedTimes, fetchRentalCarById } from '@/services/rentalCarService'
 import { formatDayAndTime, formatPrice } from '@/utils/format'
+import { listedByRentalCar } from '@/utils/listedBy'
 
-// One car for rent: photos, details and rules, when it is already booked, and the booking panel
-// (dates, times, price and an optional offer). The owner sees edit links instead.
+// One car for rent: photos, details and rules, renters' reviews, when it is already booked, and
+// the booking panel (dates, times, price and an optional offer). The owner sees edit links instead.
 
 const route = useRoute()
 const router = useRouter()
@@ -30,6 +34,7 @@ const carId = Number(route.params.id)
 
 const { data: car, loading, error } = useAsyncData(() => fetchRentalCarById(carId), null)
 const { data: bookedTimes } = useAsyncData(() => fetchRentalCarBookedTimes(carId))
+const { data: reviews } = useAsyncData(() => fetchReviews('rental', carId))
 usePageTitle(() => car.value?.title)
 
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
@@ -90,6 +95,9 @@ async function handleBooking(request) {
             {{ formatPrice(car.dailyRate) }}<span class="rental-car__per"> / day</span>
           </div>
           <h1>{{ car.title }}</h1>
+          <p class="rental-car__rating">
+            <RatingSummary :rating="car.rating ?? 0" :count="car.reviewCount" />
+          </p>
           <dl class="spec-list">
             <dt>Brand / model</dt>
             <dd>{{ car.brand }} {{ car.model }}</dd>
@@ -137,6 +145,12 @@ async function handleBooking(request) {
           <h2>About this car</h2>
           <p class="seller-text">{{ car.description }}</p>
         </section>
+
+        <ReviewsPanel
+          kind="rental"
+          :reviews="reviews"
+          empty-text="Rent this car and be the first to review it after your trip."
+        />
       </div>
 
       <div class="detail-stack">
@@ -183,7 +197,7 @@ async function handleBooking(request) {
         />
 
         <SellerContact
-          :name="car.ownerName"
+          :lister="listedByRentalCar(car)"
           :phone="car.contactPhone"
           :item-title="car.title"
           heading="Owner"
@@ -195,6 +209,12 @@ async function handleBooking(request) {
 </template>
 
 <style scoped>
+.rental-car__rating {
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
 .rental-car__per {
   font-size: 15px;
   font-weight: 600;

@@ -77,3 +77,8 @@ export function toInitials(name) {
 export function formatReviewCount(count) {
   return `${count} ${count === 1 ? 'review' : 'reviews'}`
 }
+
+// Turns a timestamp into "Oct 2026", e.g. for "Member since Oct 2026".
+export function formatMonthYear(timestamp) {
+  return new Date(timestamp).toLocaleDateString('en-MY', { month: 'short', year: 'numeric' })
+}

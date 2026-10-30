@@ -11,12 +11,8 @@ import ResultsBar from '@/components/common/ResultsBar.vue'
 import CarListingCard from '@/components/cars/CarListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useListFilters } from '@/composables/useListFilters'
-import {
-  CAR_BRAND_OPTIONS,
-  CAR_LISTING_SORTS,
-  MALAYSIAN_STATE_OPTIONS,
-  SELLER_TYPES,
-} from '@/constants/cars'
+import { CAR_BRAND_OPTIONS, CAR_LISTING_SORTS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
+import { sellerTypeOptions } from '@/constants/sellers'
 import { fetchCarListings } from '@/services/carListingService'
 import { groupLike } from '@/utils/collections'
 
@@ -41,7 +37,7 @@ const stateOptions = computed(() =>
     MALAYSIAN_STATE_OPTIONS,
   ),
 )
-const sellerOptions = Object.entries(SELLER_TYPES).map(([value, label]) => ({ value, label }))
+const sellerOptions = sellerTypeOptions(['individual', 'dealer'])
 
 const filteredCars = computed(() => {
   const query = filters.search.toLowerCase().trim()

@@ -6,8 +6,10 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import { SERVICE_CATEGORIES, serviceCategory } from '@/constants/carServices'
 import { formatPrice, toInitials } from '@/utils/format'
+import { listedByServiceVendor } from '@/utils/listedBy'
 
 // One service vendor (road tax, insurance, inspection or JPJ runner) in the Services list.
 
@@ -54,6 +56,8 @@ const detailRoute = computed(() => ({
         <Clock :size="13" /> {{ vendor.turnaround }}
       </BaseTag>
     </div>
+
+    <ListedBy compact v-bind="listedByServiceVendor(vendor)" />
 
     <template #footer>
       <BaseButton :to="detailRoute">Book appointment</BaseButton>

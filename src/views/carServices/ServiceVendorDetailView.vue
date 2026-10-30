@@ -19,18 +19,22 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import SellerContact from '@/components/common/SellerContact.vue'
 import ServiceAppointmentForm from '@/components/carServices/ServiceAppointmentForm.vue'
+import RatingSummary from '@/components/reviews/RatingSummary.vue'
+import ReviewsPanel from '@/components/reviews/ReviewsPanel.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useAuth } from '@/composables/useAuth'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { showToast } from '@/composables/useToast'
 import { SERVICE_CATEGORIES, serviceCategory } from '@/constants/carServices'
 import { reportError } from '@/services/errorReportService'
+import { fetchReviews } from '@/services/reviewService'
 import { createServiceAppointment } from '@/services/serviceAppointmentService'
 import { fetchServiceVendorById } from '@/services/serviceVendorService'
 import { formatPrice, toInitials } from '@/utils/format'
+import { listedByServiceVendor } from '@/utils/listedBy'
 
-// One service vendor: what they do, tips and official links for that kind of service, and the
-// appointment form.
+// One service vendor: what they do, who runs it and its customers' reviews, tips and official
+// links for that kind of service, and the appointment form.
 
 const route = useRoute()
 const router = useRouter()
@@ -38,6 +42,7 @@ const { isLoggedIn } = useAuth()
 const vendorId = Number(route.params.id)
 
 const { data: vendor, loading, error } = useAsyncData(() => fetchServiceVendorById(vendorId), null)
+const { data: reviews } = useAsyncData(() => fetchReviews('service', vendorId))
 usePageTitle(() => vendor.value?.name)
 
 const category = computed(() => serviceCategory(vendor.value?.category))
@@ -97,6 +102,7 @@ async function handleSubmit(fields) {
             <h1>{{ vendor.name }}</h1>
             <p class="card-meta">
               <span><MapPin :size="14" /> {{ vendor.area }}, {{ vendor.state }}</span>
+              <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
             </p>
             <div class="price price--large">
               <span class="service-vendor__from">From</span> {{ formatPrice(vendor.priceFrom) }}
@@ -137,11 +143,17 @@ async function handleSubmit(fields) {
         </section>
 
         <SellerContact
-          :name="vendor.name"
+          :lister="listedByServiceVendor(vendor)"
           :phone="vendor.contactPhone"
           :item-title="`${category.label.toLowerCase()} service`"
           heading="Vendor"
           safety-tip="Agree the final price before any work starts, and ask for a receipt."
+        />
+
+        <ReviewsPanel
+          kind="service"
+          :reviews="reviews"
+          :empty-text="`Book with ${vendor.name} and be the first to review them.`"
         />
       </div>
 

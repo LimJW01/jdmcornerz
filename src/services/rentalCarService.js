@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { attachListedBy } from '@/services/memberProfileService'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
@@ -8,7 +9,7 @@ import { removePhotos, saveWithPhotos } from '@/services/photoService'
 export const RENTAL_CAR_COLUMNS =
   'id, user_id, owner_name, contact_phone, title, brand, model, chassis, year, transmission, ' +
   'seats, state, pickup_area, daily_rate, deposit, min_days, daily_km_limit, description, ' +
-  'photo_paths, is_available, created_at'
+  'photo_paths, is_available, rating, review_count, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 export function toRentalCar(row) {
@@ -33,6 +34,8 @@ export function toRentalCar(row) {
     description: row.description,
     photoPaths: row.photo_paths,
     isAvailable: row.is_available,
+    rating: row.rating,
+    reviewCount: row.review_count,
     createdAt: row.created_at,
   }
 }
@@ -69,7 +72,7 @@ export async function fetchRentalCars() {
     .eq('is_available', true)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toRentalCar)
+  return attachListedBy(data.map(toRentalCar), (car) => car.userId)
 }
 
 export async function fetchRentalCarById(id) {
@@ -79,7 +82,9 @@ export async function fetchRentalCarById(id) {
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toRentalCar(data) : null
+  if (!data) return null
+  const [car] = await attachListedBy([toRentalCar(data)], (item) => item.userId)
+  return car
 }
 
 // Every car the user offers for rent, including paused ones.

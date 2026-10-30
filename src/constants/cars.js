@@ -72,11 +72,6 @@ export const TRANSMISSIONS = [
   { value: 'automatic', label: 'Automatic' },
 ]
 
-export const SELLER_TYPES = {
-  dealer: 'Dealer',
-  individual: 'Private seller',
-}
-
 // Malaysia's 13 states and 3 federal territories, grouped by region (A to Z inside each).
 export const MALAYSIAN_STATE_OPTIONS = [
   { group: 'Central', options: ['Kuala Lumpur', 'Putrajaya', 'Selangor'] },

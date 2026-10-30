@@ -1,16 +1,18 @@
 import { supabase } from '@/lib/supabase'
+import { attachListedBy } from '@/services/memberProfileService'
 
 // Businesses offering car services: road tax, insurance, inspection and JPJ runners
 // (the service_vendors table). Appointments with them are in serviceAppointmentService.js.
 
 export const SERVICE_VENDOR_COLUMNS =
-  'id, category, name, area, state, description, contact_phone, price_from, price_unit, ' +
-  'turnaround, comes_to_you, verified'
+  'id, manager_id, category, name, area, state, description, contact_phone, price_from, ' +
+  'price_unit, turnaround, comes_to_you, verified, rating, review_count'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 export function toServiceVendor(row) {
   return {
     id: row.id,
+    managerId: row.manager_id,
     category: row.category,
     name: row.name,
     area: row.area,
@@ -22,6 +24,8 @@ export function toServiceVendor(row) {
     turnaround: row.turnaround,
     comesToYou: row.comes_to_you,
     verified: row.verified,
+    rating: row.rating,
+    reviewCount: row.review_count,
   }
 }
 
@@ -33,7 +37,7 @@ export async function fetchServiceVendors() {
     .order('verified', { ascending: false })
     .order('name')
   if (error) throw error
-  return data.map(toServiceVendor)
+  return attachListedBy(data.map(toServiceVendor), (vendor) => vendor.managerId)
 }
 
 export async function fetchServiceVendorById(id) {
@@ -43,5 +47,7 @@ export async function fetchServiceVendorById(id) {
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
-  return data ? toServiceVendor(data) : null
+  if (!data) return null
+  const [vendor] = await attachListedBy([toServiceVendor(data)], (item) => item.managerId)
+  return vendor
 }

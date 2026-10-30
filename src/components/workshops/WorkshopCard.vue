@@ -6,8 +6,9 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import CardMedia from '@/components/common/CardMedia.vue'
-import RatingSummary from '@/components/reviews/RatingSummary.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import { toInitials } from '@/utils/format'
+import { listedByWorkshop } from '@/utils/listedBy'
 
 // One workshop in the workshops list, with buttons to book or read its reviews.
 
@@ -37,10 +38,9 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
       <RouterLink :to="detailRoute">{{ workshop.name }}</RouterLink>
     </h3>
 
-    <div class="card-meta">
+    <p class="card-meta">
       <span><MapPin :size="14" /> {{ workshop.area }}, {{ workshop.state }}</span>
-      <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
-    </div>
+    </p>
 
     <p class="two-lines">{{ workshop.description }}</p>
 
@@ -50,6 +50,8 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
         {{ specialty }}
       </BaseTag>
     </div>
+
+    <ListedBy class="workshop-card__manager" compact v-bind="listedByWorkshop(workshop)" />
 
     <template #footer>
       <BaseButton :to="bookRoute">Book appointment</BaseButton>
@@ -61,5 +63,9 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 <style scoped>
 .workshop-tags {
   margin-top: var(--space-1);
+}
+
+.workshop-card__manager {
+  margin-top: auto;
 }
 </style>

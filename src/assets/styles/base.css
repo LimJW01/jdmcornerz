@@ -474,17 +474,18 @@ form label,
 }
 
 /* ---------- A car or part for sale ----------
-   Photos, "At a glance" and the description on the left; the price and seller on the right,
-   staying in view while the left side scrolls. On a phone the price and seller come straight
-   after the photos. */
+   Photos, "At a glance", the description and the seller's reviews on the left; the price, the
+   seller and "Bought this?" on the right, staying in view while the left side scrolls. On a phone
+   the price and seller come straight after the photos. */
 .listing-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
   grid-template-areas:
     'gallery aside'
     'facts aside'
-    'description aside';
-  grid-template-rows: auto auto 1fr;
+    'description aside'
+    'reviews aside';
+  grid-template-rows: auto auto auto 1fr;
   gap: var(--space-4) var(--space-6);
   align-items: start;
 }
@@ -501,6 +502,10 @@ form label,
   grid-area: description;
 }
 
+.listing-layout__reviews {
+  grid-area: reviews;
+}
+
 .listing-layout__aside {
   grid-area: aside;
   position: sticky;
@@ -512,7 +517,7 @@ form label,
 @media (max-width: 900px) {
   .listing-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'gallery' 'aside' 'facts' 'description';
+    grid-template-areas: 'gallery' 'aside' 'facts' 'description' 'reviews';
     grid-template-rows: none;
   }
 

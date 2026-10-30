@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 import { MapPin, Users } from 'lucide-vue-next'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
+import ListedBy from '@/components/common/ListedBy.vue'
 import CarListingCover from '@/components/cars/CarListingCover.vue'
 import { transmissionLabel } from '@/constants/cars'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
 import { formatPrice } from '@/utils/format'
+import { listedByRentalCar } from '@/utils/listedBy'
 
 // One car for rent in a list. The photo and title link to the car's page.
 // Pages can add buttons by filling the "actions" slot (used on My rentals).
@@ -59,6 +61,8 @@ const detailRoute = computed(() => ({ name: 'rental-car-detail', params: { id: p
       <BaseTag v-if="car.deposit" tone="neutral">Deposit {{ formatPrice(car.deposit) }}</BaseTag>
       <BaseTag tone="purple">Offers welcome</BaseTag>
     </div>
+
+    <ListedBy compact v-bind="listedByRentalCar(car)" />
 
     <template v-if="$slots.actions" #footer>
       <slot name="actions" />
