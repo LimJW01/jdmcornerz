@@ -25,7 +25,7 @@ import PartListingCover from '@/components/parts/PartListingCover.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useAuth } from '@/composables/useAuth'
-import { partCategoryLabel } from '@/constants/parts'
+import { PART_SELLER_TYPES, partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { fetchPartListingById } from '@/services/partListingService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
@@ -45,6 +45,10 @@ const {
 usePageTitle(() => part.value?.title)
 
 const isMine = computed(() => !!part.value && part.value.userId === user.value?.id)
+
+const seller = computed(
+  () => PART_SELLER_TYPES[part.value?.sellerType] ?? PART_SELLER_TYPES.individual,
+)
 
 const facts = computed(() => [
   { icon: Cog, label: 'Type', value: partCategoryLabel(part.value.category) },
@@ -88,6 +92,9 @@ const facts = computed(() => [
         <aside class="listing-layout__aside">
           <section class="glass-card panel price-card">
             <div class="tag-row">
+              <BaseTag :tone="seller.tone">
+                <component :is="seller.icon" :size="12" /> {{ seller.label }}
+              </BaseTag>
               <BaseTag tone="amber"
                 ><Cog :size="12" /> {{ partCategoryLabel(part.category) }}</BaseTag
               >
@@ -121,6 +128,8 @@ const facts = computed(() => [
             :name="part.sellerName"
             :phone="part.contactPhone"
             :item-title="part.title"
+            :label="seller.label"
+            :label-tone="seller.tone"
           />
           <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
         </aside>

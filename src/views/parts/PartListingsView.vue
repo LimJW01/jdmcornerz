@@ -11,7 +11,7 @@ import PartListingCard from '@/components/parts/PartListingCard.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
 import { useListFilters } from '@/composables/useListFilters'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/constants/cars'
-import { PART_CATEGORIES, PART_LISTING_SORTS } from '@/constants/parts'
+import { PART_CATEGORIES, PART_LISTING_SORTS, PART_SELLER_TYPE_OPTIONS } from '@/constants/parts'
 import { fetchPartListings } from '@/services/partListingService'
 import { groupLike } from '@/utils/collections'
 
@@ -20,7 +20,7 @@ import { groupLike } from '@/utils/collections'
 const { data: parts, loading, error } = useAsyncData(fetchPartListings)
 
 const { filters, sortBy, isFiltered, clearFilters, applySort } = useListFilters(
-  { search: '', category: '', brand: '', state: '' },
+  { search: '', category: '', brand: '', state: '', sellerType: '' },
   PART_LISTING_SORTS,
 )
 
@@ -44,6 +44,7 @@ const filteredParts = computed(() => {
       (!filters.category || p.category === filters.category) &&
       (!filters.brand || p.brand === filters.brand) &&
       (!filters.state || p.state === filters.state) &&
+      (!filters.sellerType || p.sellerType === filters.sellerType) &&
       (!query || `${p.title} ${p.chassis} ${p.engine}`.toLowerCase().includes(query)),
   )
   return applySort(matches)
@@ -67,6 +68,11 @@ const filteredParts = computed(() => {
       <BaseSelect v-model="filters.category" label="All types" :options="PART_CATEGORIES" />
       <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
+      <BaseSelect
+        v-model="filters.sellerType"
+        label="All sellers"
+        :options="PART_SELLER_TYPE_OPTIONS"
+      />
     </div>
 
     <LoadingSkeleton v-if="loading" />

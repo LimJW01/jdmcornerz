@@ -78,6 +78,8 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `check_booking_time_free` | trigger on `bookings` | Refuses a request for a time slot already taken at that workshop |
 | `workshop_taken_times(id, day)` | function | The time slots already taken at a workshop on one day, without saying who has them |
 | `enforce_booking_update` | trigger on `bookings` | Only allows the right status changes for the customer or the workshop |
+| `set_part_seller_type` | trigger on `part_listings` | Sets who is selling (private seller, workshop, dealer, sample) from the seller's account type |
+| `sync_part_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their part listings follow |
 | `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |
 | `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking, fills in the workshop and name |
 | `refresh_workshop_rating` | trigger on `reviews` | Recalculates the workshop's rating and review count |

@@ -7,7 +7,7 @@ import BaseCard from '@/components/common/BaseCard.vue'
 import BaseTag from '@/components/common/BaseTag.vue'
 import SaveButton from '@/components/common/SaveButton.vue'
 import PartListingCover from '@/components/parts/PartListingCover.vue'
-import { partCategoryLabel } from '@/constants/parts'
+import { PART_SELLER_TYPES, partCategoryLabel } from '@/constants/parts'
 import { PHOTO_BUCKETS } from '@/constants/photos'
 import { getPhotoUrl } from '@/services/photoService'
 import { SAVED_ITEM_KINDS } from '@/services/savedItemService'
@@ -36,6 +36,11 @@ const whatsAppLink = computed(() =>
       )
     : null,
 )
+
+// Who is selling it; listings saved before seller types existed count as private sellers.
+const seller = computed(
+  () => PART_SELLER_TYPES[props.part.sellerType] ?? PART_SELLER_TYPES.individual,
+)
 </script>
 
 <template>
@@ -60,6 +65,14 @@ const whatsAppLink = computed(() =>
       </h3>
       <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" />
     </div>
+
+    <!-- Who is selling: private seller, workshop, dealer, or a sample listing -->
+    <p class="part-listing-card__seller">
+      <BaseTag :tone="seller.tone"
+        ><component :is="seller.icon" :size="12" /> {{ seller.label }}</BaseTag
+      >
+      <span v-if="part.sellerName">{{ part.sellerName }}</span>
+    </p>
 
     <div class="card-meta">
       <span>{{ [part.brand, part.chassis, part.engine].filter(Boolean).join(' · ') }}</span>
@@ -90,6 +103,17 @@ const whatsAppLink = computed(() =>
 </template>
 
 <style scoped>
+.part-listing-card__seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
 .part-listing-card__title {
   min-height: 2.4em; /* room for two lines so cards line up */
 }

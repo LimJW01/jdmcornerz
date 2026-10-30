@@ -6,7 +6,7 @@ import { removePhotos, saveWithPhotos } from '@/services/photoService'
 
 export const PART_LISTING_COLUMNS =
   'id, user_id, seller_name, contact_phone, title, category, brand, chassis, engine, grade, ' +
-  'state, price, includes, description, photo_paths, status, created_at'
+  'state, price, includes, description, photo_paths, status, seller_type, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 export function toPartListing(row) {
@@ -27,6 +27,7 @@ export function toPartListing(row) {
     description: row.description,
     photoPaths: row.photo_paths,
     status: row.status,
+    sellerType: row.seller_type,
     createdAt: row.created_at,
   }
 }
