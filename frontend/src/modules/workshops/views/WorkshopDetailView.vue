@@ -3,16 +3,13 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeft,
-  BadgeCheck,
   CalendarCheck,
   CircleCheck,
-  MapPin,
   TriangleAlert,
-  Wrench,
 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
-import CardMedia from '@/shared/components/CardMedia.vue'
+import EntityHeading from '@/shared/components/EntityHeading.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -22,8 +19,8 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
-import { toInitials } from '@/shared/utils/format'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
+import { workshopIcon } from '@/modules/workshops/constants/workshops'
 
 const route = useRoute()
 
@@ -62,20 +59,18 @@ const HOW_IT_WORKS = [
     <template v-else>
       <!-- Header card -->
       <article class="workshop-hero glass-card">
-        <CardMedia
-          class="workshop-hero__banner"
+        <EntityHeading
+          size="page"
+          :icon="workshopIcon(workshop)"
           :tone="workshop.id"
-          :icon="Wrench"
-          :monogram="toInitials(workshop.name)"
-          :badge="workshop.verified ? 'Verified workshop' : ''"
-          :badge-icon="BadgeCheck"
-        />
+          :name="workshop.name"
+          :verified="workshop.verified"
+          verified-label="Verified workshop"
+          :location="`${workshop.area}, ${workshop.state}`"
+        >
+          <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
+        </EntityHeading>
         <div class="workshop-hero__body">
-          <h1>{{ workshop.name }}</h1>
-          <div class="workshop-hero__meta">
-            <span><MapPin :size="16" /> {{ workshop.area }}, {{ workshop.state }}</span>
-            <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
-          </div>
           <p class="workshop-hero__description">{{ workshop.description }}</p>
           <ListedBy class="workshop-hero__lister" v-bind="listedByWorkshop(workshop)" />
         </div>
@@ -141,41 +136,12 @@ const HOW_IT_WORKS = [
   animation: fade-up 0.45s ease-out backwards;
 }
 
-.workshop-hero__banner {
-  height: 120px;
-  padding: 0 28px;
-}
-
-.workshop-hero__banner :deep(.card-media__monogram) {
-  min-width: 64px;
-  height: 64px;
-  font-size: 22px;
-}
-
 .workshop-hero__body {
-  padding: 22px 28px 26px;
-}
-
-.workshop-hero h1 {
-  margin: 0 0 var(--space-2);
-}
-
-.workshop-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.workshop-hero__meta > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  padding: 0 28px 26px;
 }
 
 .workshop-hero__description {
-  margin: var(--space-4) 0 0;
+  margin: 0;
   max-width: 680px;
 }
 
@@ -273,7 +239,7 @@ const HOW_IT_WORKS = [
   }
 
   .workshop-hero__body {
-    padding: 18px 20px 22px;
+    padding: 0 20px 22px;
   }
 }
 </style>

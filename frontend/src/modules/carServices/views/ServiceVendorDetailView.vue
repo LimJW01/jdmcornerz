@@ -3,18 +3,16 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
-  BadgeCheck,
   Clock,
   ExternalLink,
   Lightbulb,
   LogIn,
-  MapPin,
   Truck,
   TriangleAlert,
 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
-import CardMedia from '@/shared/components/CardMedia.vue'
+import EntityHeading from '@/shared/components/EntityHeading.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import SellerContact from '@/shared/components/SellerContact.vue'
@@ -30,7 +28,7 @@ import { reportError } from '@backend/shared/errorReportService'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { createServiceAppointment } from '@backend/carServices/serviceAppointmentService'
 import { fetchServiceVendorById } from '@backend/carServices/serviceVendorService'
-import { formatPrice, toInitials } from '@/shared/utils/format'
+import { formatPrice } from '@/shared/utils/format'
 import { listedByServiceVendor } from '@/modules/reviews/utils/listedBy'
 
 // One service vendor: what they do, who runs it and its customers' reviews, tips and official
@@ -91,19 +89,18 @@ async function handleSubmit(fields) {
     <div v-else class="detail-layout">
       <div class="detail-stack">
         <section class="glass-card service-vendor">
-          <CardMedia
-            :tone="SERVICE_CATEGORIES.indexOf(category)"
+          <EntityHeading
+            size="page"
             :icon="category.icon"
-            :monogram="toInitials(vendor.name)"
-            :badge="category.label"
-            :badge-icon="category.icon"
-          />
+            :tone="SERVICE_CATEGORIES.indexOf(category)"
+            :kicker="category.label"
+            :name="vendor.name"
+            :verified="vendor.verified"
+            :location="`${vendor.area}, ${vendor.state}`"
+          >
+            <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
+          </EntityHeading>
           <div class="panel">
-            <h1>{{ vendor.name }}</h1>
-            <p class="card-meta">
-              <span><MapPin :size="14" /> {{ vendor.area }}, {{ vendor.state }}</span>
-              <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
-            </p>
             <div class="price price--large">
               <span class="service-vendor__from">From</span> {{ formatPrice(vendor.priceFrom) }}
               <span v-if="vendor.priceUnit" class="service-vendor__from">{{
@@ -111,9 +108,6 @@ async function handleSubmit(fields) {
               }}</span>
             </div>
             <div class="tag-row">
-              <BaseTag v-if="vendor.verified" tone="teal">
-                <BadgeCheck :size="13" /> Verified
-              </BaseTag>
               <BaseTag v-if="vendor.comesToYou" tone="purple">
                 <Truck :size="13" /> Comes to you
               </BaseTag>
@@ -183,17 +177,10 @@ async function handleSubmit(fields) {
   padding: 0;
 }
 
-.service-vendor :deep(.card-media) {
-  height: 120px;
-}
-
-.service-vendor h1 {
-  margin-top: 0;
-}
-
 .service-vendor .panel {
   display: grid;
   gap: var(--space-3);
+  padding-top: 0;
 }
 
 .service-vendor__from {
