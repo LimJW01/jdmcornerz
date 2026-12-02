@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { BadgeCheck, CalendarHeart, Star } from 'lucide-vue-next'
 import BaseTag from '@/shared/components/BaseTag.vue'
+import TruncatedText from '@/shared/components/TruncatedText.vue'
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { formatMonthYear, formatReviewCount, toInitials } from '@/shared/utils/format'
 
@@ -38,10 +39,21 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
     <span class="listed-by__who">
       <small class="listed-by__heading">{{ heading }}</small>
       <span class="listed-by__name-row">
-        <strong class="listed-by__name">{{ name }}</strong>
+        <TruncatedText tag="strong" class="listed-by__name" :text="name" />
         <BaseTag v-if="label" :tone="tone" class="listed-by__label">
           <component :is="icon" v-if="icon" :size="11" /> {{ label }}
         </BaseTag>
+        <!-- On cards the rating sits at the end of the name row, level with the label -->
+        <span
+          v-if="compact"
+          class="listed-by__chip"
+          :class="{ 'listed-by__chip--new': !hasReviews }"
+        >
+          <template v-if="hasReviews">
+            <Star :size="12" /> {{ rating.toFixed(1) }} <small>({{ reviewCount }})</small>
+          </template>
+          <template v-else>New</template>
+        </span>
       </span>
       <span v-if="!compact" class="listed-by__facts">
         <span v-if="hasReviews" class="listed-by__stars">
@@ -54,14 +66,6 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
           ><CalendarHeart :size="13" /> Member since {{ formatMonthYear(memberSince) }}</span
         >
       </span>
-    </span>
-
-    <!-- On cards the rating sits on the right as a small chip -->
-    <span v-if="compact" class="listed-by__chip" :class="{ 'listed-by__chip--new': !hasReviews }">
-      <template v-if="hasReviews">
-        <Star :size="12" /> {{ rating.toFixed(1) }} <small>({{ reviewCount }})</small>
-      </template>
-      <template v-else>New</template>
     </span>
   </div>
 </template>
@@ -108,6 +112,7 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
 
 .listed-by__who {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -128,8 +133,10 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
   min-width: 0;
 }
 
+/* On a listing's own page the full name wraps instead of cutting off */
 .listed-by__name {
   font-size: 17px;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -185,33 +192,42 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
   font-size: 10px;
 }
 
-.listed-by--compact .listed-by__name {
-  font-size: 13px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
+/* name | label | rating on one line; name gives way (with "…" + tooltip) before the chips do */
 .listed-by--compact .listed-by__name-row {
   flex-wrap: nowrap;
+  gap: 6px;
 }
 
-.listed-by--compact .listed-by__label {
-  flex-shrink: 0;
-  padding: 1px 6px;
-  font-size: 11px;
+.listed-by--compact .listed-by__name {
+  flex: 1 1 auto;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
+/* label and rating are the same height so they sit level with each other */
+.listed-by--compact .listed-by__label,
 .listed-by__chip {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.listed-by--compact .listed-by__label {
+  gap: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.listed-by__chip {
   gap: 3px;
-  padding: 3px 8px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-star) 18%, transparent);
   color: var(--color-amber);
-  font-size: 12px;
   font-weight: 800;
 }
 
