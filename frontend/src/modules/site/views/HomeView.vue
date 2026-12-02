@@ -217,19 +217,6 @@ const steps = [
   pointer-events: none;
 }
 
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: linear-gradient(120deg, transparent 20%, #000 100%);
-  -webkit-mask-image: linear-gradient(120deg, transparent 20%, #000 100%);
-  pointer-events: none;
-}
-
 .hero__copy,
 .hero__art {
   position: relative;
