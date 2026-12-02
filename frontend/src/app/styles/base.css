@@ -18,31 +18,17 @@ body {
     color 0.25s;
 }
 
-/* ---------- Background: soft coloured glows and a faint grid, fixed behind everything ---------- */
-body::before,
-body::after {
+/* ---------- Background: soft coloured glows, fixed behind everything ---------- */
+body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-body::before {
   background:
     radial-gradient(640px 420px at 8% -4%, var(--glow-1), transparent 70%),
     radial-gradient(560px 420px at 96% 2%, var(--glow-2), transparent 70%),
     radial-gradient(760px 520px at 50% 108%, var(--glow-3), transparent 70%);
-}
-
-body::after {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
-  /* the grid fades out towards the bottom of the screen */
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
 }
 
 /* ---------- Text ---------- */
