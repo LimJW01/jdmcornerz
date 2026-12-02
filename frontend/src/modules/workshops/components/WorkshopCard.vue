@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { BadgeCheck, MapPin, Wrench } from 'lucide-vue-next'
+import { BadgeCheck, MapPin } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
+import { workshopIcon } from '@/modules/workshops/constants/workshops'
 
 // One workshop in the workshops list, with buttons to book or read its reviews.
 
@@ -20,10 +21,13 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 
 <template>
   <BaseCard>
-    <!-- Header: a colour strip and soft tint in this workshop's colour, a wrench tile,
+    <!-- Header: a colour strip and soft tint in this workshop's colour, a specialty icon tile,
          the name (with a "Verified" check) and where it is -->
     <header class="workshop-card__head" :class="`workshop-card__head--${workshop.id % 5}`">
-      <span class="workshop-card__tile" aria-hidden="true"><Wrench :size="22" /></span>
+      <!-- the icon of the workshop's main specialty (gauge for turbo, cog for gearbox...) -->
+      <span class="workshop-card__tile" aria-hidden="true">
+        <component :is="workshopIcon(workshop)" :size="22" />
+      </span>
       <div class="workshop-card__heading">
         <h3 class="workshop-card__name">
           <RouterLink :to="detailRoute">{{ workshop.name }}</RouterLink>
