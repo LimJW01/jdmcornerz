@@ -1,13 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { BadgeCheck, MapPin, Wrench } from 'lucide-vue-next'
+import { BadgeCheck, MapPin } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
-import CardMedia from '@/shared/components/CardMedia.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
-import { toInitials } from '@/shared/utils/format'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
 
 // One workshop in the workshops list, with buttons to book or read its reviews.
@@ -16,27 +14,21 @@ const props = defineProps({
   workshop: { type: Object, required: true },
 })
 
-const initials = computed(() => toInitials(props.workshop.name))
-
 const detailRoute = computed(() => ({ name: 'workshop-detail', params: { id: props.workshop.id } }))
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.workshop.id } }))
 </script>
 
 <template>
   <BaseCard>
-    <template #media>
-      <CardMedia
-        :tone="workshop.id"
-        :icon="Wrench"
-        :monogram="initials"
-        :badge="workshop.verified ? 'Verified' : ''"
-        :badge-icon="BadgeCheck"
-      />
-    </template>
-
-    <h3 class="card-title">
-      <RouterLink :to="detailRoute">{{ workshop.name }}</RouterLink>
-    </h3>
+    <!-- No coloured header: the name leads, with "Verified" right beside it -->
+    <div class="title-row">
+      <h3 class="card-title">
+        <RouterLink :to="detailRoute">{{ workshop.name }}</RouterLink>
+      </h3>
+      <BaseTag v-if="workshop.verified" tone="teal" class="workshop-card__verified">
+        <BadgeCheck :size="13" /> Verified
+      </BaseTag>
+    </div>
 
     <p class="card-meta">
       <span><MapPin :size="14" /> {{ workshop.area }}, {{ workshop.state }}</span>
@@ -61,6 +53,14 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 </template>
 
 <style scoped>
+.workshop-card__verified {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+}
+
 .workshop-tags {
   margin-top: var(--space-1);
 }
