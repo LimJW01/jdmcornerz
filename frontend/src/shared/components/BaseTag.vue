@@ -1,10 +1,11 @@
 <script setup>
-// A small coloured label. Pick a colour with tone="blue" | "teal" | "purple" | "amber" | "neutral".
+// A small coloured label. Pick a colour with
+// tone="blue" | "teal" | "purple" | "amber" | "red" | "neutral".
 defineProps({
   tone: {
     type: String,
     default: 'neutral',
-    validator: (v) => ['neutral', 'blue', 'teal', 'purple', 'amber'].includes(v),
+    validator: (v) => ['neutral', 'blue', 'teal', 'purple', 'amber', 'red'].includes(v),
   },
 })
 </script>
@@ -45,5 +46,10 @@ defineProps({
 .base-tag--amber {
   background: var(--color-amber-soft);
   color: var(--color-amber);
+}
+
+.base-tag--red {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 </style>

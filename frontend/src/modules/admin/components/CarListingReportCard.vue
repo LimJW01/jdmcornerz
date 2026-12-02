@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { Calendar, Flag } from 'lucide-vue-next'
+import { Calendar, Flag, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
@@ -31,12 +31,13 @@ const emit = defineEmits(['delete-car', 'dismiss'])
           loading="lazy"
         />
         <CarListingCover v-else :car="report.car" />
-        <span class="status-pill car-listing-report-card__pill"><Flag :size="12" /> Reported</span>
       </div>
     </template>
 
+    <!-- "Reported" sits here rather than on the header, which already holds the code and year -->
     <div class="tag-row">
-      <BaseTag tone="amber"><Flag :size="12" /> {{ reportReasonLabel(report.reason) }}</BaseTag>
+      <BaseTag tone="red"><Flag :size="12" /> Reported</BaseTag>
+      <BaseTag tone="amber"><TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }}</BaseTag>
     </div>
 
     <h3 v-if="report.car" class="card-title">
@@ -69,17 +70,3 @@ const emit = defineEmits(['delete-car', 'dismiss'])
     </template>
   </BaseCard>
 </template>
-
-<style scoped>
-/* A red "Reported" pill in the photo's bottom-right corner (the top holds the car's code and year) */
-.car-listing-report-card__pill {
-  top: auto;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--color-accent);
-}
-</style>
