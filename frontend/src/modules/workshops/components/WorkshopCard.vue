@@ -51,7 +51,7 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
       </BaseTag>
     </div>
 
-    <ListedBy class="workshop-card__manager" compact v-bind="listedByWorkshop(workshop)" />
+    <ListedBy compact v-bind="listedByWorkshop(workshop)" />
 
     <template #footer>
       <BaseButton :to="bookRoute">Book appointment</BaseButton>
@@ -63,9 +63,5 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
 <style scoped>
 .workshop-tags {
   margin-top: var(--space-1);
-}
-
-.workshop-card__manager {
-  margin-top: auto;
 }
 </style>

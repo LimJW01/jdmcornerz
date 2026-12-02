@@ -167,6 +167,9 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
 
 /* ---------- Compact (cards) ---------- */
 .listed-by--compact {
+  /* On cards it is always the last thing above the buttons, pinned to the bottom so the
+     boxes line up across a row of cards */
+  margin-top: auto;
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid var(--color-border);

@@ -70,7 +70,7 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
       <BaseTag tone="blue">{{ car.chassis }}</BaseTag>
     </div>
 
-    <ListedBy class="car-listing-card__seller" compact v-bind="listedBySeller(car)" />
+    <ListedBy compact v-bind="listedBySeller(car)" />
 
     <template v-if="$slots.actions" #footer>
       <slot name="actions" />
@@ -81,9 +81,5 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
 <style scoped>
 .car-listing-card__title {
   min-height: 2.4em; /* room for two lines so cards line up */
-}
-
-.car-listing-card__seller {
-  margin-top: auto;
 }
 </style>

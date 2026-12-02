@@ -63,9 +63,6 @@ const whatsAppLink = computed(() =>
       <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" />
     </div>
 
-    <!-- Who is selling (private seller, workshop, dealer or sample) and their rating -->
-    <ListedBy compact v-bind="listedBySeller(part)" />
-
     <div class="card-meta">
       <span>{{ [part.brand, part.chassis, part.engine].filter(Boolean).join(' · ') }}</span>
       <span><MapPin :size="14" /> {{ part.state }}</span>
@@ -77,6 +74,8 @@ const whatsAppLink = computed(() =>
       <BaseTag tone="amber">{{ partCategoryLabel(part.category) }}</BaseTag>
       <span class="price">{{ formatPrice(part.price) }}</span>
     </div>
+
+    <ListedBy compact v-bind="listedBySeller(part)" />
 
     <template #footer>
       <slot name="actions">
@@ -103,7 +102,6 @@ const whatsAppLink = computed(() =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
   padding-top: var(--space-2);
 }
 </style>
