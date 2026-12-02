@@ -92,8 +92,10 @@ frontend/
                      BaseSearchInput, BaseEmailInput (spots typos), BasePasswordInput,
                      BaseTextarea, PhotoPicker, BaseCheckboxGroup, ResultsBar.
                      Feedback: ConfirmDialog, ToastList, LoadingSkeleton, EmptyState.
-                     Others: BaseButton, BaseCard, BaseTag, CardMedia, CallToAction,
-                     PhotoGallery, SellerContact, SpecTiles, StatusBadge, AppointmentCard, ...
+                     Others: BaseButton, BaseCard, BaseTag, CardMedia, EntityHeading (the
+                     coloured heading of workshop and service cards and pages), TruncatedText
+                     (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
+                     SellerContact, SpecTiles, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four Kings)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
