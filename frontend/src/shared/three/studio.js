@@ -94,12 +94,14 @@ export function createStudio() {
     aimLamp(Math.max(size.x, size.y) * 0.62)
   }
 
-  // Places the camera so that a flat area of this size, around the middle, just fits.
-  function frame(width, height) {
-    const half = Math.max(height, width / camera.aspect) / 2
-    camera.position.set(0, 0, half / Math.tan((camera.fov * Math.PI) / 360))
+  // Places the camera straight in front of the middle, `height` units filling the picture from top
+  // to bottom, and slides the picture so that this middle appears `middle` pixels from the left.
+  function frame(height, middle) {
+    camera.position.set(0, 0, height / 2 / Math.tan((camera.fov * Math.PI) / 360))
     camera.lookAt(0, 0, 0)
-    aimLamp(Math.max(width, height) * 0.6)
+    const { clientWidth: width, clientHeight } = renderer.domElement
+    camera.setViewOffset(width, clientHeight, width / 2 - middle, 0, width, clientHeight)
+    aimLamp(height)
   }
 
   function resize(width, height) {

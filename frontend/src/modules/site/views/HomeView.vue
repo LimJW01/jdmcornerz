@@ -3,9 +3,9 @@ import { RouterLink } from 'vue-router'
 import { ArrowRight } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import CallToAction from '@/shared/components/CallToAction.vue'
-import EngineRender from '@/shared/art/EngineRender.vue'
 import PartRender from '@/shared/art/PartRender.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
+import EngineHero from '@/modules/site/components/EngineHero.vue'
 import GettingStarted from '@/modules/site/components/GettingStarted.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
@@ -87,20 +87,17 @@ const steps = [
 
 <template>
   <div class="home">
-    <section class="home__intro">
-      <div>
-        <h1>Everything your JDM needs, in one place.</h1>
-        <p>
-          Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent,
-          across Malaysia.
-        </p>
-        <div class="button-row">
-          <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
-          <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
-        </div>
+    <EngineHero class="home__intro">
+      <h1>Everything your JDM needs, in one place.</h1>
+      <p>
+        Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent, across
+        Malaysia.
+      </p>
+      <div class="button-row">
+        <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
+        <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
       </div>
-      <EngineRender />
-    </section>
+    </EngineHero>
 
     <section v-if="latestCars.length" class="rise-in">
       <div class="home__heading">
@@ -160,18 +157,7 @@ const steps = [
   font-size: 26px;
 }
 
-/* ---------- The opening: what this is on the left, the running engine on the right ---------- */
-.home__intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: var(--space-8) clamp(var(--space-8), 5vw, 80px);
-}
-
-/* level with the engine, not with its controls */
-.home__intro > :first-child {
-  padding-top: clamp(16px, 6vw, 88px);
-}
-
+/* ---------- The words of the opening ---------- */
 .home__intro h1 {
   margin: 0 0 var(--space-6);
   font-size: clamp(27px, 3.5vw, 48px);
@@ -292,7 +278,6 @@ const steps = [
 
 /* ---------- Small screens ---------- */
 @media (max-width: 820px) {
-  .home__intro,
   .home__cars {
     grid-template-columns: minmax(0, 1fr);
   }

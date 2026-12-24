@@ -312,7 +312,8 @@ function wrinkleRed() {
   })
 }
 
-function lettering(text, width, height, size) {
+// Raised silver words; `lines` are [text, size, height of its middle from the top (0 to 1)].
+function lettering(width, height, lines) {
   const label = mesh(
     new PlaneGeometry(width, height).rotateX(-Math.PI / 2),
     new MeshStandardMaterial({
@@ -321,10 +322,12 @@ function lettering(text, width, height, size) {
       metalness: 0.6,
       map: print(1024, Math.round((1024 * height) / width), (ctx) => {
         ctx.fillStyle = '#f1f3f4'
-        ctx.font = `${size}px Michroma`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(text, 512, (512 * height) / width)
+        for (const [text, size, at] of lines) {
+          ctx.font = `bold ${size}px Michroma`
+          ctx.fillText(text, 512, ctx.canvas.height * at)
+        }
       }),
     }),
   )
@@ -372,9 +375,12 @@ function valveCover() {
     mesh(cylinder(0.27, 0.12), M.chrome, { y: 0.05 }),
     mesh(plate(gear(8, 0.2, 0.25), 0.12, 0.03).rotateX(Math.PI / 2), M.chrome, { y: 0.15 }),
   )
-  const back = lettering('DOHC', 1.5, 0.36, 210)
-  back.position.set(0.1, top + 0.004, -0.58)
-  const front = lettering('JDM CORNERZ', 2.4, 0.3, 94)
+  const back = lettering(1.4, 0.44, [
+    ['DOHC', 100, 0.2],
+    ['VTEC', 190, 0.68],
+  ])
+  back.position.set(0.25, top + 0.004, -0.51)
+  const front = lettering(1.25, 0.3, [['HONDA', 170, 0.5]])
   front.position.set(-0.1, top + 0.004, 0.57)
   group.add(cap, back, front)
   return group

@@ -3,11 +3,12 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import enginePicture from '@/shared/art/renders/engine.webp'
 import { reportError } from '@backend/shared/errorReportService'
 
-// The running engine of the home page, a 3D B18C from the DC2 Integra Type R, over the driver's side
-// of the same car (models: shared/three/engineModel.js and dashModel.js). The ignition key starts
-// and stops it, and the accelerator revs it for as long as it is held. Both are drawn on a canvas;
-// the buttons lie over them, so they work with the keyboard and screen readers like any other
-// button.
+// The opening of the home page: its words (the slot) beside a running 3D B18C from the DC2 Integra
+// Type R, over the dashboard of the same car, which runs across the whole page as seen from the
+// driver's seat (models: shared/three/engineModel.js and dashModel.js). The ignition key starts and
+// stops the engine, and the accelerator revs it for as long as it is held. Both are drawn on a
+// canvas; the buttons lie over them, so they work with the keyboard and screen readers like any
+// other button.
 //
 // The engine starts by itself, except for people who ask for less motion: for them it stands still
 // until they turn the key. It rests while it is off the screen. A picture stands in until the model
@@ -24,8 +25,8 @@ const CRANK_SECONDS = 0.9 // the starter motor turns the engine before it catche
 const FUEL = 0.78 // of a full tank
 const VIEW = { yaw: -26, pitch: 13 } // degrees
 const ENGINE_ROOM = 0.96 // how close the camera is
-const NARROW = 480 // pixels: below this the ends of the dashboard are left out
 
+const root = ref(null)
 const engineStage = ref(null)
 const dashStage = ref(null)
 const isReady = ref(false)
@@ -37,11 +38,11 @@ const overPedal = ref(false)
 
 // Where the buttons lie over the key and the pedal, once the dashboard is there.
 const places = ref({})
-const placeOf = ({ x, y, width, height }, area) => ({
-  left: `${((x + area.width / 2) / area.width) * 100}%`,
-  top: `${((area.height / 2 - y) / area.height) * 100}%`,
-  width: `${(width / area.width) * 100}%`,
-  height: `${(height / area.height) * 100}%`,
+const placeOf = ({ x, y, width, height }, unit, middle) => ({
+  left: `${middle + x * unit}px`,
+  top: `${dashStage.value.clientHeight / 2 - y * unit}px`,
+  width: `${width * unit}px`,
+  height: `${height * unit}px`,
 })
 
 const radians = (degrees) => (degrees * Math.PI) / 180
@@ -180,12 +181,13 @@ function step(time) {
 }
 
 async function load() {
-  const [{ createStudio }, { createEngine }, { createDash, KEY_POSITIONS }] = await Promise.all([
-    import('@/shared/three/studio'),
-    import('@/shared/three/engineModel'),
-    import('@/shared/three/dashModel'),
-    document.fonts.load('40px Michroma'), // for the dials
-  ])
+  const [{ createStudio }, { createEngine }, { createDash, DASH_VIEW, KEY_POSITIONS }] =
+    await Promise.all([
+      import('@/shared/three/studio'),
+      import('@/shared/three/engineModel'),
+      import('@/shared/three/dashModel'),
+      document.fonts.load('40px Michroma'), // for the dials
+    ])
   if (isGone) return
   const show = (model, stage) => {
     const studio = createStudio()
@@ -207,15 +209,22 @@ async function load() {
     engineView.model.update(now.angle, 0, 1) // leaves room for the cover to lift off
     engineView.studio.fit(engineView.model.object, ENGINE_ROOM)
 
-    const { clientWidth: width, clientHeight: height } = dashStage.value
-    const area = dashView.model.arrange(width < NARROW)
-    dashView.studio.resize(width, height)
-    dashView.studio.frame(area.width, area.height)
-    places.value = { key: placeOf(area.key, area), pedal: placeOf(area.pedal, area) }
+    // The driver sits under the engine.
+    const stage = dashStage.value.getBoundingClientRect()
+    const engineBox = engineStage.value.getBoundingClientRect()
+    const middle = engineBox.left + engineBox.width / 2 - stage.left
+    const unit = stage.height / DASH_VIEW.height // pixels
+    dashView.studio.resize(stage.width, stage.height)
+    dashView.studio.frame(DASH_VIEW.height, middle)
+    places.value = {
+      key: placeOf(DASH_VIEW.key, unit, middle),
+      pedal: placeOf(DASH_VIEW.pedal, unit, middle),
+    }
     draw()
     isReady.value = true // the picture goes only once the model is there
   })
   sizeObserver.observe(engineStage.value)
+  sizeObserver.observe(dashStage.value)
 }
 
 async function run() {
@@ -254,7 +263,7 @@ onMounted(() => {
     isOnScreen = entry.isIntersecting
     run()
   })
-  screenObserver.observe(engineStage.value.parentElement)
+  screenObserver.observe(root.value)
 })
 
 onBeforeUnmount(() => {
@@ -270,10 +279,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <figure class="engine">
+  <section ref="root" class="hero">
+    <div class="hero__words"><slot /></div>
     <div
       ref="engineStage"
-      class="engine__stage"
+      class="hero__engine"
       role="img"
       aria-label="Cutaway of the engine of a DC2 Integra Type R"
       @pointermove="follow"
@@ -282,11 +292,11 @@ onBeforeUnmount(() => {
       <img v-show="!isReady" :src="enginePicture" alt="" />
     </div>
 
-    <figcaption v-if="canShow" class="engine__dash">
-      <div ref="dashStage" class="engine__dash-stage" aria-hidden="true" />
+    <div v-if="canShow" class="hero__dash">
+      <div ref="dashStage" class="hero__dash-stage" aria-hidden="true" />
       <button
         type="button"
-        class="engine__control engine__control--key"
+        class="hero__control hero__control--key"
         :style="places.key"
         @click="isOn = !isOn"
         @pointerenter="overKey = true"
@@ -296,7 +306,7 @@ onBeforeUnmount(() => {
       </button>
       <button
         type="button"
-        class="engine__control engine__control--pedal"
+        class="hero__control hero__control--pedal"
         :style="places.pedal"
         @pointerenter="overPedal = true"
         @pointerdown="revving = true"
@@ -311,24 +321,30 @@ onBeforeUnmount(() => {
       >
         <span>Hold to rev</span>
       </button>
-    </figcaption>
-  </figure>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.engine {
-  container-type: inline-size;
-  margin: 0;
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: clamp(var(--space-8), 5vw, 80px);
 }
 
-.engine__stage {
+/* level with the engine */
+.hero__words {
+  padding-top: clamp(16px, 6vw, 88px);
+}
+
+.hero__engine {
   position: relative;
-  aspect-ratio: 14 / 9;
+  aspect-ratio: 14 / 9.4;
 }
 
-.engine__stage > img,
-.engine__stage :deep(canvas),
-.engine__dash-stage :deep(canvas) {
+.hero__engine > img,
+.hero__engine :deep(canvas),
+.hero__dash-stage :deep(canvas) {
   position: absolute;
   inset: 0;
   display: block;
@@ -336,20 +352,21 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
-.engine__dash {
+/* The dashboard runs from one edge of the window to the other, with the engine just over its
+   hood. Its height decides its size: on a phone, just the driver's side fits. */
+.hero__dash {
   position: relative;
-  width: 88%;
-  margin: -20px auto 0; /* the engine stands just over the hood of the dashboard */
+  grid-column: 1 / -1;
+  margin: -14px calc(50% - 50vw) 0;
 }
 
-/* the same proportions as the dashboard (see arrange in dashModel.js) */
-.engine__dash-stage {
+.hero__dash-stage {
   position: relative;
-  aspect-ratio: 7.5 / 4.55;
+  height: calc(4.55 * min(82px, 19vw)); /* see DASH_VIEW in dashModel.js */
 }
 
 /* The buttons cover the key and the pedal; their words stand beside and under them. */
-.engine__control {
+.hero__control {
   position: absolute;
   display: flex;
   align-items: flex-end;
@@ -365,27 +382,27 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.engine__control:focus-visible {
+.hero__control:focus-visible {
   outline-color: #fff;
 }
 
-.engine__control--key {
+.hero__control--key {
   align-items: center;
   justify-content: flex-end;
 }
 
 /* holding it on a phone does not scroll the page or select the text */
-.engine__control--pedal {
+.hero__control--pedal {
   touch-action: none;
   user-select: none;
 }
 
-.engine__control span {
+.hero__control span {
   position: relative;
   padding: 2px 0 5px;
 }
 
-.engine__control span::after {
+.hero__control span::after {
   content: '';
   position: absolute;
   right: 0;
@@ -397,25 +414,18 @@ onBeforeUnmount(() => {
   transition: clip-path 0.3s steps(7);
 }
 
-.engine__control:is(:hover, :focus-visible) span::after {
+.hero__control:is(:hover, :focus-visible) span::after {
   clip-path: inset(0);
 }
 
-@container (max-width: 479px) {
-  .engine__stage {
-    aspect-ratio: 14 / 11;
+@media (max-width: 820px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-6);
   }
 
-  .engine__dash {
-    width: 100%;
-  }
-
-  .engine__dash-stage {
-    aspect-ratio: 5.5 / 4.55;
-  }
-
-  .engine__control {
-    font-size: 12px;
+  .hero__dash {
+    margin-top: calc(-14px - var(--space-6));
   }
 }
 </style>

@@ -53,6 +53,7 @@ import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip; /* for what runs from edge to edge, such as the dashboard on the home page */
 }
 
 .app-main {
