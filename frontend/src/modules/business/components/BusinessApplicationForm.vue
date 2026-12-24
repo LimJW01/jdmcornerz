@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive } from 'vue'
-import { MapPin, Store, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import BaseCheckboxGroup from '@/shared/components/BaseCheckboxGroup.vue'
@@ -56,7 +55,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="application" />
 
-    <FormSection :step="1" title="Your business" hint="As registered with SSM" :icon="Store">
+    <FormSection :step="1" title="Your business" hint="As registered with SSM">
       <div class="form-row">
         <label>
           Type of business
@@ -110,12 +109,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="Where you are"
-      hint="So nearby drivers can find you"
-      :icon="MapPin"
-    >
+    <FormSection :step="2" title="Where you are" hint="So nearby drivers can find you">
       <div class="form-row">
         <label>
           Area
@@ -141,12 +135,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="3"
-      title="What you do"
-      hint="What customers should know about you"
-      :icon="Wrench"
-    >
+    <FormSection :step="3" title="What you do" hint="What customers should know about you">
       <template v-if="isWorkshop">
         <div class="form-stack">
           <span class="form-label">Car brands you work on</span>

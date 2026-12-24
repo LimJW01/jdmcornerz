@@ -163,19 +163,19 @@ async function handleCancelTrip(trip) {
       <BaseButton :to="{ name: 'new-rental-car' }">List a car for rent</BaseButton>
     </div>
 
-    <div class="my-rentals__tabs" role="tablist">
+    <div class="tabs my-rentals__tabs" role="tablist">
       <button
         v-for="option in MY_RENTALS_TABS"
         :key="option.value"
         type="button"
         role="tab"
-        class="my-rentals__tab"
-        :class="{ 'my-rentals__tab--on': tab === option.value }"
+        class="tab"
+        :class="{ 'tab--on': tab === option.value }"
         :aria-selected="tab === option.value"
         @click="tab = option.value"
       >
         {{ option.label }}
-        <span v-if="option.value === 'requests' && waitingCount" class="my-rentals__count">
+        <span v-if="option.value === 'requests' && waitingCount" class="tab__count">
           {{ waitingCount }}
         </span>
       </button>
@@ -283,49 +283,7 @@ async function handleCancelTrip(trip) {
 
 <style scoped>
 .my-rentals__tabs {
-  display: inline-flex;
-  gap: 4px;
-  margin-bottom: var(--space-6);
-  padding: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-}
-
-.my-rentals__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.my-rentals__tab--on {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.my-rentals__count {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-}
-
-.my-rentals__tab--on .my-rentals__count {
-  background: #fff;
-  color: var(--color-accent);
+  margin-bottom: var(--space-8);
 }
 
 .my-rentals__group + .my-rentals__group {

@@ -180,26 +180,18 @@ async function handleSendLink() {
 }
 
 .auth-form__field {
-  display: grid;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
 }
 
 .auth-form__forgot {
   justify-self: end;
   margin-top: calc(-1 * var(--space-2));
-  color: var(--color-accent);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 
 .auth-form__submit {
   width: 100%;
-  margin-top: var(--space-1);
-  padding: 12px 16px;
-  font-size: 15px;
 }
 
 /* a line with "or" in the middle, between the two ways to log in */

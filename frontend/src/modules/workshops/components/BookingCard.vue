@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { CalendarClock, CarFront, MapPin, Phone, Wrench } from 'lucide-vue-next'
+import { MapPin, Phone } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
 import { formatDate, formatTimeOfDay } from '@/shared/utils/format'
@@ -36,19 +36,17 @@ const isCustomer = computed(() => props.audience === 'customer')
     :status="BOOKING_STATUS[booking.status]"
     :step="STEP_OF[booking.status] ?? 0"
     :stopped="STOPPED[booking.status] ?? ''"
-    theme="cool"
   >
     <div class="appointment-row">
-      <CarFront :size="15" /> <span>Car</span> <strong>{{ booking.carName }}</strong>
+      <span>Car</span> <strong>{{ booking.carName }}</strong>
     </div>
     <div class="appointment-row">
-      <Wrench :size="15" /> <span>Needs</span> <strong>{{ booking.problem }}</strong>
+      <span>Needs</span> <strong>{{ booking.problem }}</strong>
     </div>
 
     <template #notes>
       <p v-if="booking.status === 'rescheduled'" class="appointment-note booking-card__proposal">
         <strong>New time suggested</strong>
-        <CalendarClock :size="14" />
         {{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}
       </p>
       <p v-if="booking.workshopNote" class="appointment-note">

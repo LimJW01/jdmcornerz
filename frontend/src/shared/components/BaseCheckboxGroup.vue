@@ -48,10 +48,7 @@ const sections = computed(() =>
   flex-basis: 100%;
   margin-top: var(--space-2);
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 .checkbox-group__heading:first-child {
@@ -66,7 +63,7 @@ const sections = computed(() =>
 }
 
 .choice-chip:has(input:focus-visible) {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 </style>

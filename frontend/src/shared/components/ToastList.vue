@@ -46,17 +46,12 @@ const { toasts, dismissToast } = useToastList()
   gap: 10px;
   padding: 12px 10px 12px 14px;
   border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-success);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-popup);
   font-size: 14px;
   pointer-events: auto;
-}
-
-.toast--error {
-  border-left-color: var(--color-accent);
 }
 
 .toast__icon {

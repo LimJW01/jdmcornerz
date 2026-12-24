@@ -215,7 +215,7 @@ async function handleCancelAppointment(appointment) {
 </template>
 
 <style scoped>
-.my-bookings__section + .my-bookings__section {
+.my-bookings__section {
   margin-top: var(--space-8);
 }
 </style>

@@ -80,7 +80,7 @@ const facts = computed(() => [
         This listing has expired and is hidden from other visitors.
       </p>
 
-      <div class="listing-layout">
+      <div class="listing-layout open-sections">
         <PhotoGallery
           class="listing-layout__gallery"
           :bucket="PHOTO_BUCKETS.cars"
@@ -92,7 +92,7 @@ const facts = computed(() => [
 
         <aside class="listing-layout__aside">
           <section class="surface-card panel price-card">
-            <h1>{{ keepHyphens(car.title) }}</h1>
+            <h1 class="name-title">{{ keepHyphens(car.title) }}</h1>
             <div class="title-row">
               <div class="price price--large">{{ formatPrice(car.price) }}</div>
               <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />

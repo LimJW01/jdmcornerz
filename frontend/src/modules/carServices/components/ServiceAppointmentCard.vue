@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue'
-import { CarFront, MapPin, ShieldCheck, Wallet } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import {
   SERVICE_APPOINTMENT_STATUS,
@@ -54,17 +53,16 @@ const subtitle = computed(() => {
     :status="SERVICE_APPOINTMENT_STATUS[appointment.status]"
     :step="STEP_OF[appointment.status] ?? 0"
     :stopped="STOPPED[appointment.status] ?? ''"
-    :theme="appointment.vendor?.category === 'towing' ? 'brand' : 'cool'"
   >
     <div class="appointment-row">
-      <CarFront :size="15" /> <span>Car</span>
+      <span>Car</span>
       <strong>
         {{ appointment.carName }}
         <span class="service-appointment-card__plate">{{ appointment.plateNumber }}</span>
       </strong>
     </div>
     <div v-if="appointment.location" class="appointment-row">
-      <MapPin :size="15" /> <span>Where</span>
+      <span>Where</span>
       <strong>
         <a
           :href="toMapsLink(appointment.location.replace(/^GPS /, ''))"
@@ -76,10 +74,6 @@ const subtitle = computed(() => {
       </strong>
     </div>
     <div class="appointment-row">
-      <component
-        :is="appointment.paymentMethod === 'insurance_claim' ? ShieldCheck : Wallet"
-        :size="15"
-      />
       <span>Payment</span>
       <strong v-if="appointment.paymentMethod === 'insurance_claim'">
         {{ paymentLabel(appointment.paymentMethod) }} ({{ appointment.insurer }})
@@ -113,14 +107,13 @@ const subtitle = computed(() => {
 /* A number plate look: black with white letters, like Malaysian plates */
 .service-appointment-card__plate {
   display: inline-block;
-  margin-left: 6px;
+  box-shadow: 0 0 0 1px var(--color-border);
   padding: 1px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: #111;
   color: #fff;
-  font-family: var(--font-heading);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 </style>

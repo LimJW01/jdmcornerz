@@ -1,18 +1,9 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import {
-  CalendarCheck,
-  ExternalLink,
-  Info,
-  Landmark,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
-} from 'lucide-vue-next'
+import { CalendarCheck, ExternalLink, RefreshCw, Trash2 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
-import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { RENEWAL_KINDS, RENEWAL_LENGTHS } from '@/modules/garage/constants/garage'
 import { addDays, addMonths, daysUntil, todayIsoDate } from '@/shared/utils/dates'
 import { formatDate, formatPrice } from '@/shared/utils/format'
@@ -33,16 +24,15 @@ const props = defineProps({
 
 const emit = defineEmits(['renew', 'remove'])
 
-const KIND_ICONS = { road_tax: Landmark, insurance: ShieldCheck }
-
 const settings = computed(() => RENEWAL_KINDS[props.kind])
 const status = computed(() => getReminderStatus(props.expiry))
 const daysLeft = computed(() => (props.expiry ? daysUntil(props.expiry) : null))
 
-// How much of a one-year cover is left, for the bar (full = a year or more).
+// How much of a one-year cover is left, for the lights (all on = a year or more).
 const yearLeftPercent = computed(() =>
   daysLeft.value === null ? 0 : Math.max(0, Math.min(100, (daysLeft.value / 365) * 100)),
 )
+const isExpired = computed(() => daysLeft.value < 0)
 
 const daysLeftText = computed(() => {
   if (daysLeft.value === null) return 'No expiry date yet'
@@ -89,15 +79,10 @@ defineExpose({ close })
 
 <template>
   <article class="renewal-card surface-card" :class="`renewal-card--${status.tone}`">
-    <header class="renewal-card__head">
-      <span class="renewal-card__icon"><component :is="KIND_ICONS[kind]" :size="20" /></span>
-      <h3>{{ settings.label }}</h3>
-      <StatusBadge v-bind="status" />
-    </header>
+    <h3>{{ settings.label }}</h3>
 
     <div class="renewal-card__expiry">
-      <span class="renewal-card__expiry-label">{{ expiry ? 'Expires on' : 'Expiry date' }}</span>
-      <strong>{{ expiry ? formatDate(expiry) : 'Not set' }}</strong>
+      <strong>{{ daysLeftText }}</strong>
       <div
         class="renewal-card__bar"
         role="meter"
@@ -106,9 +91,12 @@ defineExpose({ close })
         aria-valuemax="100"
         :aria-label="`${settings.label}: ${daysLeftText}`"
       >
-        <div class="renewal-card__fill" :style="{ width: `${yearLeftPercent}%` }" />
+        <div
+          class="renewal-card__fill"
+          :style="{ width: isExpired ? '100%' : `${yearLeftPercent}%` }"
+        />
       </div>
-      <span class="renewal-card__days">{{ daysLeftText }}</span>
+      <span v-if="expiry">{{ isExpired ? 'Expired' : 'Expires' }} on {{ formatDate(expiry) }}</span>
     </div>
 
     <!-- Renew: where to go, then record the new date here -->
@@ -162,7 +150,7 @@ defineExpose({ close })
     </form>
 
     <template v-else>
-      <p class="renewal-card__hint"><Info :size="15" /> {{ settings.hint }}</p>
+      <p class="form-hint">{{ settings.hint }}</p>
       <div class="button-row">
         <BaseButton @click="openForm">
           <RefreshCw :size="16" /> {{ expiry ? "I've renewed it" : 'Add expiry date' }}
@@ -211,107 +199,56 @@ defineExpose({ close })
 </template>
 
 <style scoped>
-/* The colour of the card follows the status: green, yellow (due soon), red (expired), grey (not set) */
+/* The lights follow the status: green, yellow (due soon), or all of them red (expired) */
 .renewal-card {
-  --tone: var(--color-text-muted);
-  --tone-soft: var(--color-surface-alt);
+  --tone: var(--color-led);
+
   display: grid;
   gap: var(--space-4);
-  padding: 20px;
-  border-top: 4px solid var(--tone);
 }
 
 .renewal-card--success {
   --tone: var(--color-success);
-  --tone-soft: var(--color-success-soft);
 }
 
 .renewal-card--warning {
   --tone: var(--color-amber);
-  --tone-soft: var(--color-amber-soft);
 }
 
-.renewal-card--danger {
-  --tone: var(--color-accent);
-  --tone-soft: var(--color-accent-soft);
-}
-
-.renewal-card__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.renewal-card__head h3 {
-  flex: 1;
+.renewal-card h3 {
   margin: 0;
   font-size: 18px;
 }
 
-.renewal-card__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--tone-soft);
-  color: var(--tone);
-}
-
 .renewal-card__expiry {
   display: grid;
-  gap: 6px;
-}
-
-.renewal-card__expiry-label {
-  font-size: 13px;
+  gap: 10px;
   color: var(--color-text-muted);
 }
 
 .renewal-card__expiry strong {
-  font-family: var(--font-heading);
-  font-size: 22px;
   color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
+/* a fuel gauge of twelve lights, one for each month left */
 .renewal-card__bar {
   height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
+  background: var(--color-border);
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / 12 - 3px),
+    transparent 0 calc(100% / 12)
+  );
 }
 
 .renewal-card__fill {
   height: 100%;
-  border-radius: inherit;
   background: var(--tone);
-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.renewal-card__days {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tone);
-}
-
-.renewal-card__hint {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.renewal-card__hint svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.renewal-card__form {
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface-alt) 45%, var(--color-surface));
+  transition: width 0.5s steps(12);
 }
 
 .renewal-card__lengths {
@@ -357,7 +294,7 @@ defineExpose({ close })
 }
 
 .renewal-card__cost {
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 

@@ -51,10 +51,10 @@ const suggestion = computed(() => (hasLeftField.value ? suggestEmail(email.value
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--color-text);
   font-family: inherit;
   font-size: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }

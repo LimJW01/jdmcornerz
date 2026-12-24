@@ -152,8 +152,8 @@ show the workshops.
 4. Press **Go live** again (same domain, **untick** the box). When the summary shows
    `✅ Domain: ... point at the site` and `✅ Live check: https://jdmcornerz.com works`, you are
    live. Vercel switches on the padlock (HTTPS) by itself; there is nothing to buy or install.
-5. In `frontend/index.html`, put your address in front of `/social-preview.png` (the `og:image`
-   line), e.g. `https://jdmcornerz.com/social-preview.png`, and push. WhatsApp and Facebook then show
+5. In `frontend/index.html`, put your address in front of `/social-preview.jpg` (the `og:image`
+   line), e.g. `https://jdmcornerz.com/social-preview.jpg`, and push. WhatsApp and Facebook then show
    the picture when someone shares a link.
 
 ---

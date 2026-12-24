@@ -182,7 +182,7 @@ function handleKeydown(event) {
             role="presentation"
           >
             <span>{{ item.group }}</span>
-            <span class="base-select__group-count">{{ groupSizes[item.group] }}</span>
+            <span>{{ groupSizes[item.group] }}</span>
           </li>
           <li
             :id="`${uid}-opt-${index}`"
@@ -230,7 +230,7 @@ function handleKeydown(event) {
   justify-content: space-between;
   gap: var(--space-2);
   padding: 9px 10px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   font-size: 14px;
   cursor: pointer;
@@ -240,53 +240,27 @@ function handleKeydown(event) {
   color: var(--color-text-muted);
 }
 
-/* A group heading, e.g. "Japan" above Toyota, Nissan, Honda...: a tinted band with an accent bar
-   and the number of choices, which stays at the top while its group scrolls past. */
+/* A group heading, e.g. "Japan" above Toyota, Nissan, Honda..., with the number of choices. It
+   stays at the top while its group scrolls past. */
 .base-select__group {
   position: sticky;
   top: -6px;
   z-index: 1;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  justify-content: space-between;
   margin: 8px -6px 4px;
-  padding: 9px 14px 9px 16px;
-  border-block: 1px solid var(--color-border);
-  background: var(--color-surface-alt);
-  color: var(--color-text);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.base-select__group::before {
-  content: '';
-  flex-shrink: 0;
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--color-action);
-}
-
-.base-select__group-count {
-  margin-left: auto;
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 11px;
-  letter-spacing: 0;
-  text-align: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .base-select__option--active {
-  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  background: var(--color-surface-alt);
 }
 
 .base-select__option--selected {
-  color: var(--color-accent);
   font-weight: 600;
 }
 </style>

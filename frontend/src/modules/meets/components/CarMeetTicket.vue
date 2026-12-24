@@ -2,12 +2,12 @@
 import { computed } from 'vue'
 import { CalendarPlus, Clock, ExternalLink, MapPin, Navigation, Users } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import { MEET_LENGTH_HOURS, meetTypeIcon, meetTypeLabel } from '@/modules/meets/constants/meets'
+import { MEET_LENGTH_HOURS } from '@/modules/meets/constants/meets'
 import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
 import { toGoogleCalendarLink, toMapsLink } from '@/shared/utils/links'
 
-// The top of a meet's page, shaped like an event ticket: a tear-off date on the left, then when,
-// where and who is going, with buttons to get directions and to add it to a calendar.
+// The top of a meet's page: the date in very big numbers, then how soon it is, when, where and who
+// is going, with buttons to get directions and to add it to a calendar.
 const props = defineProps({
   meet: { type: Object, required: true },
   isGoing: { type: Boolean, default: false },
@@ -15,11 +15,8 @@ const props = defineProps({
 
 const start = computed(() => new Date(props.meet.startsAt))
 const place = computed(() => `${props.meet.venue}, ${props.meet.area}, ${props.meet.state}`)
-const typeIcon = computed(() => meetTypeIcon(props.meet.meetType))
 
-const month = computed(() =>
-  start.value.toLocaleDateString('en-MY', { month: 'short' }).toUpperCase(),
-)
+const month = computed(() => start.value.toLocaleDateString('en-MY', { month: 'long' }))
 const weekday = computed(() => start.value.toLocaleDateString('en-MY', { weekday: 'long' }))
 const fullDate = computed(() =>
   start.value.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -56,184 +53,93 @@ const calendarLink = computed(() =>
 </script>
 
 <template>
-  <!-- The cut-out notches would also cut off a normal shadow, so the shadow goes on a wrapper. -->
-  <div class="meet-ticket-shadow">
-    <article class="meet-ticket surface-card">
-      <div class="meet-ticket__stub" aria-hidden="true">
-        <span class="meet-ticket__month">{{ month }}</span>
-        <span class="meet-ticket__day">{{ start.getDate() }}</span>
-        <span class="meet-ticket__weekday">{{ weekday }}</span>
-        <component :is="typeIcon" class="meet-ticket__watermark" :size="96" />
-      </div>
+  <article class="meet-ticket">
+    <div class="meet-ticket__date">
+      <span class="meet-ticket__day">{{ start.getDate() }}</span>
+      <span>{{ weekday }}<br />{{ month }}</span>
+    </div>
 
-      <div class="meet-ticket__body">
-        <div class="meet-ticket__top">
-          <span class="meet-ticket__type">
-            <component :is="typeIcon" :size="14" /> {{ meetTypeLabel(meet.meetType) }}
+    <div class="meet-ticket__body">
+      <p class="meet-ticket__countdown">{{ countdown }}</p>
+
+      <ul class="meet-ticket__facts">
+        <li>
+          <Clock :size="18" />
+          <span>
+            <strong>{{ time }}</strong>
+            <small>{{ weekday }}, {{ fullDate }}</small>
           </span>
-          <span
-            class="meet-ticket__countdown"
-            :class="{ 'meet-ticket__countdown--past': daysLeft < 0 }"
-          >
-            {{ countdown }}
+        </li>
+        <li>
+          <MapPin :size="18" />
+          <span>
+            <strong>{{ meet.venue }}</strong>
+            <small>{{ meet.area }}, {{ meet.state }}</small>
           </span>
-        </div>
+        </li>
+        <li>
+          <Users :size="18" />
+          <span>
+            <strong>{{ meet.goingCount }} {{ daysLeft < 0 ? 'went' : 'going' }}</strong>
+            <small>{{ goingHint }}</small>
+          </span>
+        </li>
+      </ul>
 
-        <ul class="meet-ticket__facts">
-          <li>
-            <span class="meet-ticket__icon"><Clock :size="18" /></span>
-            <div>
-              <strong>{{ time }}</strong>
-              <span>{{ weekday }}, {{ fullDate }}</span>
-            </div>
-          </li>
-          <li>
-            <span class="meet-ticket__icon"><MapPin :size="18" /></span>
-            <div>
-              <strong>{{ meet.venue }}</strong>
-              <span>{{ meet.area }}, {{ meet.state }}</span>
-            </div>
-          </li>
-          <li>
-            <span class="meet-ticket__icon"><Users :size="18" /></span>
-            <div>
-              <strong>{{ meet.goingCount }} {{ daysLeft < 0 ? 'went' : 'going' }}</strong>
-              <span>{{ goingHint }}</span>
-            </div>
-          </li>
-        </ul>
-
-        <div class="button-row">
-          <BaseButton :href="mapsLink" variant="ghost" target="_blank" rel="noopener">
-            <Navigation :size="15" /> Directions <ExternalLink :size="13" />
-          </BaseButton>
-          <BaseButton
-            v-if="daysLeft >= 0"
-            :href="calendarLink"
-            variant="ghost"
-            target="_blank"
-            rel="noopener"
-          >
-            <CalendarPlus :size="15" /> Add to Google Calendar <ExternalLink :size="13" />
-          </BaseButton>
-        </div>
+      <div class="button-row">
+        <BaseButton :href="mapsLink" variant="ghost" target="_blank" rel="noopener">
+          <Navigation :size="15" /> Directions <ExternalLink :size="13" />
+        </BaseButton>
+        <BaseButton
+          v-if="daysLeft >= 0"
+          :href="calendarLink"
+          variant="ghost"
+          target="_blank"
+          rel="noopener"
+        >
+          <CalendarPlus :size="15" /> Add to Google Calendar <ExternalLink :size="13" />
+        </BaseButton>
       </div>
-    </article>
-  </div>
+    </div>
+  </article>
 </template>
 
 <style scoped>
-.meet-ticket-shadow {
-  filter: drop-shadow(0 10px 24px rgb(22 27 51 / 0.12));
-}
-
-/* Two notches cut out where the stub tears off, like a real ticket. */
 .meet-ticket {
-  --stub-width: 150px;
-  --notch: 12px;
-  display: flex;
-  overflow: hidden;
-  padding: 0;
-  mask:
-    radial-gradient(
-        circle at var(--stub-width) 0,
-        transparent var(--notch),
-        #000 calc(var(--notch) + 0.5px)
-      )
-      top / 100% 51% no-repeat,
-    radial-gradient(
-        circle at var(--stub-width) 100%,
-        transparent var(--notch),
-        #000 calc(var(--notch) + 0.5px)
-      )
-      bottom / 100% 51% no-repeat;
-}
-
-.meet-ticket__stub {
-  position: relative;
-  display: flex;
-  flex: 0 0 var(--stub-width);
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-6) clamp(var(--space-6), 6vw, 88px);
   align-items: center;
-  justify-content: center;
-  overflow: clip; /* the corner icon sticks out; clip so it can never scroll */
-  padding: var(--space-6) var(--space-3);
-  background: var(--color-ink);
-  color: #fff;
-  text-align: center;
+  padding-block: clamp(var(--space-6), 4vw, 48px);
+  border-block: 1px solid var(--color-text);
 }
 
-.meet-ticket__month {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  opacity: 0.85;
+.meet-ticket__date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 17px;
+  line-height: 1.35;
 }
 
 .meet-ticket__day {
-  font-family: var(--font-heading);
-  font-size: 60px;
-  font-weight: 800;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(56px, 9vw, 112px);
+  letter-spacing: -0.05em;
   line-height: 1;
 }
 
-.meet-ticket__weekday {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0.9;
-}
-
-.meet-ticket__watermark {
-  position: absolute;
-  right: -22px;
-  bottom: -24px;
-  opacity: 0.14;
-  transform: rotate(-16deg);
-}
-
-/* The dashed tear-off line between the stub and the rest. */
 .meet-ticket__body {
   display: grid;
-  flex: 1;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: 20px var(--space-6);
-  border-left: 2px dashed var(--color-border);
-}
-
-.meet-ticket__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.meet-ticket__type,
-.meet-ticket__countdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.meet-ticket__type {
-  background: var(--color-blue-soft);
-  color: var(--color-blue);
+  gap: var(--space-6);
 }
 
 .meet-ticket__countdown {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.meet-ticket__countdown--past {
-  background: var(--color-surface-alt);
-  color: var(--color-text-muted);
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
 }
 
 .meet-ticket__facts {
@@ -247,64 +153,33 @@ const calendarLink = computed(() =>
 
 .meet-ticket__facts li {
   display: flex;
-  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.meet-ticket__icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-  color: var(--color-accent);
+.meet-ticket__facts svg {
+  margin-top: 3px;
+  color: var(--color-text-muted);
 }
 
 .meet-ticket__facts strong,
-.meet-ticket__facts div > span {
+.meet-ticket__facts small {
   display: block;
   overflow-wrap: anywhere;
 }
 
 .meet-ticket__facts strong {
-  font-size: 16px;
-  color: var(--color-text);
+  font-weight: 600;
 }
 
-.meet-ticket__facts div > span {
-  font-size: 13px;
+.meet-ticket__facts small {
   color: var(--color-text-muted);
+  font-size: 13px;
 }
 
-/* On a phone the date becomes a strip across the top, without the notches. */
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .meet-ticket {
-    flex-direction: column;
-    mask: none;
-  }
-
-  .meet-ticket__stub {
-    flex-basis: auto;
-    flex-direction: row;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .meet-ticket__day {
-    font-size: 34px;
-  }
-
-  .meet-ticket__weekday {
-    margin-top: 0;
-  }
-
-  .meet-ticket__body {
-    padding: var(--space-4);
-    border-top: 2px dashed var(--color-border);
-    border-left: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

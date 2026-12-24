@@ -1,6 +1,7 @@
 <script setup>
-// A small coloured label, e.g. "Pending" (yellow) or "Confirmed" (green).
-// tone: success (green), warning (yellow), danger (red) or muted (grey).
+// A status with a small lamp in front of it, like a warning light on a dashboard, e.g. "Pending"
+// (yellow) or "Confirmed" (green).
+// tone: success (green), warning (yellow), danger (red) or muted (grey, lamp off).
 // Status lists keep both together, so a page can write:
 //   <StatusBadge v-bind="BOOKING_STATUS[booking.status]" />
 defineProps({
@@ -19,31 +20,40 @@ defineProps({
 
 <style scoped>
 .status-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 700;
+  --lamp: var(--color-text-muted);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
+.status-badge::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 20%, transparent);
+}
+
 .status-badge--success {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+  --lamp: var(--color-success);
 }
 
 .status-badge--warning {
-  background: var(--color-amber-soft);
-  color: var(--color-amber);
+  --lamp: var(--color-amber);
 }
 
 .status-badge--danger {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-hover);
+  --lamp: var(--color-led);
 }
 
 .status-badge--muted {
-  background: var(--color-surface-alt);
   color: var(--color-text-muted);
 }
 </style>

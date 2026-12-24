@@ -186,16 +186,16 @@ const archTop = Math.max(...car.wheels.map((wheel) => wheel.h + wheel.r + 5))
   transition: opacity 0.3s 0.12s;
 }
 
-:is(article, a, .gallery__empty):hover .teaser__wheel {
+:is(article, a, .gallery__empty, .car-studio):hover .teaser__wheel {
   animation-play-state: running;
 }
 
-:is(article, a, .gallery__empty):hover .teaser__lights {
+:is(article, a, .gallery__empty, .car-studio):hover .teaser__lights {
   opacity: 1;
   animation: teaser-ignition 0.35s linear;
 }
 
-:is(article, a, .gallery__empty):hover .teaser__beam {
+:is(article, a, .gallery__empty, .car-studio):hover .teaser__beam {
   opacity: 1;
 }
 

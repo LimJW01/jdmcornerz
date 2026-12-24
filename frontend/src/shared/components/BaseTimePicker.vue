@@ -215,8 +215,8 @@ function handleKeydown(event) {
 .time-picker__preview {
   margin: 0 0 var(--space-2);
   text-align: center;
-  font-family: var(--font-heading);
-  font-size: 26px;
+  font-family: var(--font-display);
+  font-size: 22px;
   color: var(--color-text);
 }
 

@@ -70,7 +70,7 @@ const totalCost = computed(() => props.records.reduce((sum, record) => sum + (re
 }
 
 .service-record-list__cost {
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 

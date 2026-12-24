@@ -210,7 +210,7 @@ async function removeRecord(record) {
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>{{ car.name }}</h1>
+          <h1 class="name-title">{{ car.name }}</h1>
           <p class="page-subtitle">{{ car.note || 'Service log and reminders for this car.' }}</p>
         </div>
         <BaseButton variant="ghost" @click="handleRemoveCar">
@@ -225,7 +225,7 @@ async function removeRecord(record) {
           Renew on the official sites, then record the new expiry date here. We will remind you 30
           days before it runs out.
         </p>
-        <div class="garage-car__renewal-grid">
+        <div class="garage-car__renewal-grid open-sections">
           <RenewalCard
             v-for="(settings, kind) in RENEWAL_KINDS"
             :key="kind"
@@ -241,7 +241,7 @@ async function removeRecord(record) {
         </div>
       </section>
 
-      <div class="detail-layout">
+      <div class="detail-layout open-sections">
         <!-- Details & next service -->
         <section class="surface-card panel">
           <h2 class="section-title">Details &amp; next service</h2>
@@ -302,17 +302,21 @@ async function removeRecord(record) {
 }
 
 .garage-car__renewals {
-  margin-bottom: var(--space-6);
+  margin-block: var(--space-6) var(--space-section);
+}
+
+.garage-car__renewals .section-title {
+  margin-bottom: var(--space-1);
 }
 
 .garage-car__renewals .form-hint {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-6);
 }
 
 .garage-car__renewal-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-8) clamp(var(--space-6), 4vw, 64px);
   align-items: start;
 }
 </style>

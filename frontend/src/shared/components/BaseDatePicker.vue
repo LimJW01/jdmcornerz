@@ -261,8 +261,8 @@ function handleKeydown(event) {
 }
 
 .calendar__nav:hover {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
 }
 
 .calendar__grid {
@@ -285,7 +285,7 @@ function handleKeydown(event) {
 }
 
 .calendar__day--today {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--color-text);
+  font-weight: 600;
 }
 </style>

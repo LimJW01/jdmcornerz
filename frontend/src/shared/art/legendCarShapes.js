@@ -7,7 +7,7 @@
 // arches are true circles around each wheel, with the same gap all round.
 //
 // Units are the photo's pixels: x runs from the rear of the car (0) to the nose (lengthPx), and
-// y (height) runs UP from the ground (0). LegendCar.vue scales each car to its real length in mm.
+// y (height) runs UP from the ground (0).
 
 const CORNER = 'corner'
 const ARCH_GAP = 4 // space between a tyre and its wheel arch
@@ -85,9 +85,8 @@ export function legendCarFor(chassis) {
 //   windows  the glass, drawn on top of the body
 
 export const LEGEND_CARS = {
-  // Nissan Skyline GT-R (R34) - real length 4600 mm
+  // Nissan Skyline GT-R (R34)
   gtr: {
-    length: 4600,
     chassis: ['BNR34'],
     lengthPx: 476,
     noseH: 51,
@@ -143,9 +142,8 @@ export const LEGEND_CARS = {
     ],
   },
 
-  // Toyota Supra (A80 / MK4) - real length 4515 mm
+  // Toyota Supra (A80 / MK4)
   supra: {
-    length: 4515,
     chassis: ['JZA80'],
     lengthPx: 424,
     noseH: 38,
@@ -200,9 +198,8 @@ export const LEGEND_CARS = {
     ],
   },
 
-  // Mazda RX-7 (FD3S) - real length 4285 mm
+  // Mazda RX-7 (FD3S)
   rx7: {
-    length: 4285,
     chassis: ['FD3S'],
     lengthPx: 446,
     noseH: 38,
@@ -255,9 +252,8 @@ export const LEGEND_CARS = {
     ],
   },
 
-  // Honda NSX (NA1) - real length 4405 mm
+  // Honda NSX (NA1)
   nsx: {
-    length: 4405,
     chassis: ['NA1', 'NA2'],
     lengthPx: 343,
     noseH: 28,

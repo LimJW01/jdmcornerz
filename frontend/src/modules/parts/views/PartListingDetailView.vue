@@ -80,7 +80,7 @@ const facts = computed(() => [
         This part is marked as sold.
       </p>
 
-      <div class="listing-layout">
+      <div class="listing-layout open-sections">
         <PhotoGallery
           class="listing-layout__gallery"
           :bucket="PHOTO_BUCKETS.parts"
@@ -92,7 +92,7 @@ const facts = computed(() => [
 
         <aside class="listing-layout__aside">
           <section class="surface-card panel price-card">
-            <h1>{{ part.title }}</h1>
+            <h1 class="name-title">{{ part.title }}</h1>
             <div class="title-row">
               <div class="price price--large">{{ formatPrice(part.price) }}</div>
               <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />

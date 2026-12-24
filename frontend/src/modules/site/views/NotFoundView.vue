@@ -1,67 +1,52 @@
 <script setup>
-import { Car, Home, Wrench } from 'lucide-vue-next'
+import CarTeaser from '@/shared/art/CarTeaser.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import LegendCar from '@/shared/art/LegendCar.vue'
 
 // Shown for any address that does not exist on the site.
 </script>
 
 <template>
-  <section class="not-found">
-    <p class="not-found__code" aria-hidden="true">404</p>
-    <LegendCar model="rx7" class="not-found__car" />
+  <section>
+    <div class="not-found__studio car-studio" data-theme="dark" aria-hidden="true">
+      <span>404</span>
+      <CarTeaser model="rx7" />
+    </div>
     <h1>Wrong turn on the touge</h1>
     <p class="page-subtitle">
       This page does not exist, or it was moved. Let's get you back on the road.
     </p>
-    <div class="not-found__actions">
-      <BaseButton :to="{ name: 'home' }"><Home :size="16" /> Back to home</BaseButton>
-      <BaseButton :to="{ name: 'workshops' }" variant="ghost"
-        ><Wrench :size="16" /> Workshops</BaseButton
-      >
-      <BaseButton :to="{ name: 'car-listings' }" variant="ghost"
-        ><Car :size="16" /> Cars for sale</BaseButton
-      >
+    <div class="button-row">
+      <BaseButton :to="{ name: 'home' }">Back to home</BaseButton>
+      <BaseButton :to="{ name: 'workshops' }" variant="ghost">Workshops</BaseButton>
+      <BaseButton :to="{ name: 'car-listings' }" variant="ghost">Cars for sale</BaseButton>
     </div>
   </section>
 </template>
 
 <style scoped>
-.not-found {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--space-6) 0 var(--space-8);
-  animation: fade-up 0.45s ease-out backwards;
+/* the number stands behind the car, like a sign at the side of a dark road */
+.not-found__studio {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-6);
+  padding: clamp(24px, 5vw, 64px) 16px;
 }
 
-.not-found__code {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(96px, 18vw, 170px);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  background: var(--color-ink);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.not-found__studio > * {
+  grid-area: 1 / 1;
 }
 
-.not-found .not-found__car {
-  width: min(320px, 70vw);
-  margin: -26px 0 var(--space-4);
+.not-found__studio span {
+  align-self: start;
+  color: rgb(255 255 255 / 0.13);
+  font-family: var(--font-display);
+  font-size: clamp(84px, 24vw, 330px);
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 
-.not-found .page-subtitle {
-  max-width: 440px;
-}
-
-.not-found__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
+.not-found__studio .teaser {
+  width: min(560px, 86%);
+  margin-top: clamp(40px, 11vw, 150px);
 }
 </style>

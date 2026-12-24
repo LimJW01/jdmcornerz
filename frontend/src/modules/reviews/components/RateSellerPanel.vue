@@ -89,7 +89,6 @@ async function handleConfirm(purchase) {
     title: `Confirm ${purchase.buyerName} bought this?`,
     message: 'The listing is marked as sold, and they can then rate you as a seller.',
     confirmLabel: 'Confirm sale',
-    tone: 'question',
   })
   if (!confirmed) return
   runStep(() => answerListingPurchase(purchase.id, 'confirmed'), 'Sale confirmed. Listing sold.')

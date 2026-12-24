@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CircleCheck, Info, ShieldCheck, SearchX, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, CircleCheck, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -107,7 +107,7 @@ async function handleDelete() {
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>{{ meet.title }}</h1>
+          <h1 class="name-title">{{ meet.title }}</h1>
           <p class="page-subtitle">
             {{ meetTypeLabel(meet.meetType) }} · organised by {{ meet.organiserName }}
           </p>
@@ -134,20 +134,17 @@ async function handleDelete() {
         </div>
       </div>
 
-      <div class="car-meet-detail">
+      <div class="car-meet-detail open-sections">
         <CarMeetTicket :meet="meet" :is-going="isGoing" />
 
-        <section v-if="meet.description" class="surface-card panel">
-          <h2 class="car-meet-detail__heading"><Info :size="17" /> About this meet</h2>
+        <section v-if="meet.description">
+          <h2>About this meet</h2>
           <p class="seller-text">{{ meet.description }}</p>
         </section>
 
         <p class="car-meet-detail__safety">
-          <ShieldCheck :size="18" />
-          <span>
-            <strong>Drive safe and follow the law.</strong> JDM Cornerz lists meets for the
-            community but does not organise them.
-          </span>
+          Drive safe and follow the law. JDM Cornerz lists meets for the community but does not
+          organise them.
         </p>
 
         <div v-if="isOrganiser || isAdmin" class="button-row">
@@ -171,37 +168,12 @@ async function handleDelete() {
 <style scoped>
 .car-meet-detail {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-8);
   margin-top: var(--space-4);
 }
 
-.car-meet-detail__heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 var(--space-2);
-  font-size: 17px;
-}
-
-.car-meet-detail__heading > svg {
-  color: var(--color-accent);
-}
-
 .car-meet-detail__safety {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
   margin: 0;
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
-  font-size: 14px;
-  color: var(--color-text);
-}
-
-.car-meet-detail__safety > svg {
-  flex-shrink: 0;
-  color: var(--color-success);
+  color: var(--color-text-muted);
 }
 </style>

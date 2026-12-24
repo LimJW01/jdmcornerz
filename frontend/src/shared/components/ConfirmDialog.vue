@@ -1,6 +1,5 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue'
-import { CircleHelp, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import { useConfirmDialog } from '@/shared/composables/useConfirm'
 
@@ -26,10 +25,6 @@ watch(request, async (current) => {
     @click.self="answer(false)"
   >
     <div v-if="request" class="confirm-dialog__body">
-      <span class="confirm-dialog__icon" :class="`confirm-dialog__icon--${request.tone}`">
-        <TriangleAlert v-if="request.tone === 'danger'" :size="22" />
-        <CircleHelp v-else :size="22" />
-      </span>
       <h2 id="confirm-dialog-title">{{ request.title }}</h2>
       <p v-if="request.message">{{ request.message }}</p>
       <div class="confirm-dialog__actions">
@@ -45,7 +40,7 @@ watch(request, async (current) => {
   width: min(400px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-popup);
@@ -56,43 +51,22 @@ watch(request, async (current) => {
 }
 
 .confirm-dialog::backdrop {
-  background: rgba(10, 12, 25, 0.55);
+  background: rgba(10, 11, 12, 0.6);
 }
 
 .confirm-dialog__body {
   display: grid;
-  justify-items: center;
   gap: var(--space-2);
-  padding: 26px 24px 22px;
-  text-align: center;
-}
-
-.confirm-dialog__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-}
-
-.confirm-dialog__icon--danger {
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.confirm-dialog__icon--question {
-  color: var(--color-blue);
-  background: var(--color-blue-soft);
+  padding: 26px 24px 24px;
 }
 
 .confirm-dialog h2 {
-  margin: var(--space-1) 0 0;
-  font-size: 18px;
+  margin: 0;
+  font-size: 20px;
 }
 
 .confirm-dialog p {
   margin: 0;
-  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -101,6 +75,6 @@ watch(request, async (current) => {
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
   width: 100%;
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }
 </style>

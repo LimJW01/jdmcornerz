@@ -143,13 +143,12 @@ function checkCapsLock(event) {
 .password-input__bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 3px;
 }
 
 .password-input__bar span {
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
+  height: 4px;
+  background: var(--color-border);
   transition: background-color 0.25s;
 }
 
@@ -166,7 +165,7 @@ function checkCapsLock(event) {
 }
 
 .password-input__level {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 

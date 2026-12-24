@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { Camera, CarFront, Phone, Tag } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
@@ -74,7 +73,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="listing" />
 
-    <FormSection :step="1" title="The car" hint="What buyers search for first" :icon="CarFront">
+    <FormSection :step="1" title="The car" hint="What buyers search for first">
       <label>
         Title
         <input
@@ -136,12 +135,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="Price and location"
-      hint="Where the car can be viewed"
-      :icon="Tag"
-    >
+    <FormSection :step="2" title="Price and location" hint="Where the car can be viewed">
       <div class="form-row">
         <label>
           Price
@@ -164,7 +158,6 @@ function handleSubmit() {
       :step="3"
       title="Photos and story"
       hint="Listings with clear photos get far more calls"
-      :icon="Camera"
     >
       <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
       <label>
@@ -178,7 +171,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing" :icon="Phone">
+    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing">
       <div class="form-row">
         <label>
           Seller name

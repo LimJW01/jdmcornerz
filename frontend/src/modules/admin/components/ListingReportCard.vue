@@ -5,7 +5,6 @@ import { Calendar, Flag, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
-import CardMedia from '@/shared/components/CardMedia.vue'
 import { REPORT_KINDS, reportReasonLabel } from '@/modules/reports/constants/reports'
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { formatDate } from '@/shared/utils/format'
@@ -25,11 +24,10 @@ const cover = computed(() => props.report.item.photoPaths?.[0])
 
 <template>
   <BaseCard>
-    <template #media>
-      <div v-if="cover" class="card-photo card-photo--short">
+    <template v-if="cover" #media>
+      <div class="card-photo card-photo--short">
         <img :src="getPhotoUrl(kind.bucket, cover)" :alt="report.item.title" loading="lazy" />
       </div>
-      <CardMedia v-else :icon="kind.icon" :badge="kind.label" :badge-icon="kind.icon" />
     </template>
 
     <div class="tag-row">

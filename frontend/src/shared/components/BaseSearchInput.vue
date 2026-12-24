@@ -49,14 +49,14 @@ function clear() {
   height: 24px;
   margin-right: -4px;
   border: 0;
-  border-radius: 50%;
-  background: var(--color-surface-alt);
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--color-text-muted);
   cursor: pointer;
 }
 
 .search-input__clear:hover {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
 }
 </style>

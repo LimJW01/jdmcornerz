@@ -19,7 +19,7 @@ defineProps({
       <p class="page-subtitle">Last updated {{ formatDate(document.updated) }}</p>
     </header>
 
-    <nav class="legal__contents surface-card" aria-label="On this page">
+    <nav class="legal__contents" aria-label="On this page">
       <strong>On this page</strong>
       <a v-for="section in document.sections" :key="section.id" :href="`#${section.id}`">
         {{ section.heading }}
@@ -27,7 +27,7 @@ defineProps({
       <a href="#contact">Contact us</a>
     </nav>
 
-    <article class="legal__body surface-card">
+    <article class="legal__body">
       <p class="legal__intro">{{ document.intro }}</p>
 
       <section v-for="section in document.sections" :id="section.id" :key="section.id">
@@ -63,9 +63,8 @@ defineProps({
 .legal {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-6) clamp(var(--space-6), 6vw, 96px);
   align-items: start;
-  padding-bottom: var(--space-8);
 }
 
 .legal__header {
@@ -77,8 +76,7 @@ defineProps({
   position: sticky;
   top: 96px;
   display: grid;
-  gap: 6px;
-  padding: 18px;
+  gap: 8px;
   font-size: 14px;
 }
 
@@ -92,18 +90,19 @@ defineProps({
 }
 
 .legal__contents a:hover {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .legal__body {
-  max-width: 760px;
-  padding: 28px 32px;
+  max-width: 720px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .legal__intro {
   margin-top: 0;
-  font-size: 16px;
+  font-size: 19px;
+  line-height: 1.55;
 }
 
 .legal__body section {
@@ -111,8 +110,8 @@ defineProps({
 }
 
 .legal__body h2 {
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: 19px;
+  margin: var(--space-8) 0 var(--space-2);
+  font-size: 22px;
 }
 
 .legal__body ul {
@@ -122,11 +121,6 @@ defineProps({
 
 .legal__body li + li {
   margin-top: 4px;
-}
-
-.legal__body a {
-  color: var(--color-accent);
-  font-weight: 600;
 }
 
 .legal__other {
@@ -142,10 +136,6 @@ defineProps({
 
   .legal__contents {
     position: static;
-  }
-
-  .legal__body {
-    padding: 22px 20px;
   }
 }
 </style>

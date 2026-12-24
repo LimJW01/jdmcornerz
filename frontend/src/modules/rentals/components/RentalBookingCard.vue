@@ -1,15 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import {
-  BadgePercent,
-  CalendarClock,
-  CarFront,
-  KeyRound,
-  MapPin,
-  Phone,
-  Wallet,
-} from 'lucide-vue-next'
+import { MapPin, Phone } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import { RENTAL_BOOKING_STATUS } from '@/modules/rentals/constants/rentals'
 import { formatDayAndTime, formatPrice } from '@/shared/utils/format'
@@ -72,27 +64,22 @@ const discount = computed(() =>
     :steps="['Requested', 'Accepted', 'Returned']"
     :step="step"
     :stopped="STOPPED[booking.status] ?? ''"
-    theme="hero"
   >
     <div v-if="isOwner" class="appointment-row">
-      <CarFront :size="15" /> <span>Car</span>
+      <span>Car</span>
       <strong
         ><RouterLink :to="carRoute">{{ booking.car.title }}</RouterLink></strong
       >
     </div>
     <div class="appointment-row">
-      <KeyRound :size="15" /> <span>Pick-up</span>
+      <span>Pick-up</span>
       <strong>{{ formatDayAndTime(booking.pickupAt) }}</strong>
     </div>
     <div class="appointment-row">
-      <CalendarClock :size="15" /> <span>Return</span>
+      <span>Return</span>
       <strong>{{ formatDayAndTime(booking.returnAt) }}</strong>
     </div>
     <div class="appointment-row">
-      <component
-        :is="hasOffer && booking.agreedTotal === null ? BadgePercent : Wallet"
-        :size="15"
-      />
       <span>Price</span>
       <strong v-if="booking.agreedTotal !== null">
         {{ formatPrice(booking.agreedTotal) }} agreed
@@ -130,8 +117,7 @@ const discount = computed(() =>
 
 .rental-booking-card__offer small {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-purple);
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 </style>

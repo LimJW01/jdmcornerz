@@ -48,7 +48,7 @@ function dayParts(value) {
   const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
   return {
     day: date.getDate(),
-    month: date.toLocaleDateString('en-MY', { month: 'short' }).toUpperCase(),
+    month: date.toLocaleDateString('en-MY', { month: 'short' }),
     weekday: date.toLocaleDateString('en-MY', { weekday: 'short' }),
     time: date.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }),
   }
@@ -276,37 +276,27 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
   color: var(--color-text-muted);
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
 }
 
-/* A small tear-off calendar date on each appointment */
+/* The date of each appointment */
 .appointments-shortcut__date {
   display: grid;
   flex-shrink: 0;
-  place-items: center;
+  justify-items: center;
+  gap: 2px;
   width: 40px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   line-height: 1.1;
 }
 
 .appointments-shortcut__date small {
-  width: 100%;
-  padding: 2px 0;
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .appointments-shortcut__date strong {
-  padding: 3px 0 4px;
-  font-family: var(--font-heading);
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .appointments-shortcut .top-bar-item {
@@ -329,7 +319,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
 }
 
 .appointments-shortcut__none a {
-  color: var(--color-accent);
-  font-weight: 600;
+  color: var(--color-text);
 }
 </style>

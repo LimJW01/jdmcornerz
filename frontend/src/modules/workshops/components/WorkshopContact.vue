@@ -57,7 +57,7 @@ li {
 
 li > svg {
   flex-shrink: 0;
-  color: var(--color-accent);
+  color: var(--color-text-muted);
 }
 
 a {

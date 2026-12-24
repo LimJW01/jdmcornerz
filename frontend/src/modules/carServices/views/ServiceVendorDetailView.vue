@@ -6,7 +6,6 @@ import {
   Clock,
   ExternalLink,
   LayoutDashboard,
-  Lightbulb,
   LogIn,
   Pencil,
   Truck,
@@ -100,9 +99,9 @@ async function handleSubmit(fields) {
       </template>
     </EmptyState>
 
-    <div v-else class="detail-layout">
+    <div v-else class="detail-layout open-sections">
       <div class="detail-stack">
-        <section class="surface-card service-vendor">
+        <section class="service-vendor">
           <EntityHeading
             size="page"
             :icon="category.icon"
@@ -113,20 +112,18 @@ async function handleSubmit(fields) {
           >
             <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
           </EntityHeading>
-          <div class="panel">
-            <ServicePrice class="price--large" :vendor="vendor" />
-            <div class="tag-row">
-              <BaseTag v-if="vendor.comesToYou"> <Truck :size="13" /> Comes to you </BaseTag>
-              <BaseTag v-if="vendor.turnaround">
-                <Clock :size="13" /> {{ vendor.turnaround }}
-              </BaseTag>
-            </div>
-            <p v-if="vendor.description" class="seller-text">{{ vendor.description }}</p>
+          <ServicePrice class="price--large" :vendor="vendor" />
+          <div class="tag-row">
+            <BaseTag v-if="vendor.comesToYou"> <Truck :size="13" /> Comes to you </BaseTag>
+            <BaseTag v-if="vendor.turnaround">
+              <Clock :size="13" /> {{ vendor.turnaround }}
+            </BaseTag>
           </div>
+          <p v-if="vendor.description" class="seller-text">{{ vendor.description }}</p>
         </section>
 
         <section class="surface-card panel">
-          <h2 class="service-vendor__tip"><Lightbulb :size="17" /> Good to know</h2>
+          <h2>Good to know</h2>
           <p>{{ category.tip }}</p>
           <div v-if="category.officialLinks.length" class="button-row">
             <BaseButton
@@ -191,23 +188,7 @@ async function handleSubmit(fields) {
 
 <style scoped>
 .service-vendor {
-  overflow: hidden;
-  padding: 0;
-}
-
-.service-vendor .panel {
   display: grid;
-  gap: var(--space-3);
-  padding-top: 0;
-}
-
-.service-vendor__tip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.service-vendor__tip svg {
-  color: var(--color-amber);
+  gap: var(--space-4);
 }
 </style>

@@ -4,11 +4,10 @@ import { Calendar, FileBadge, MapPin, Phone } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
-import CardMedia from '@/shared/components/CardMedia.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { APPLICATION_STATUS, businessType } from '@/modules/business/constants/business'
 import { serviceCategory } from '@/modules/carServices/constants/carServices'
-import { formatDate, toInitials } from '@/shared/utils/format'
+import { formatDate } from '@/shared/utils/format'
 import { toTelLink } from '@/shared/utils/phone'
 
 // One business application on the admin page. For a waiting application it shows Approve and
@@ -26,15 +25,6 @@ const rejectReason = ref('')
 
 <template>
   <BaseCard>
-    <template #media>
-      <CardMedia
-        :icon="type.icon"
-        :monogram="toInitials(application.businessName)"
-        :badge="type.label"
-        :badge-icon="type.icon"
-      />
-    </template>
-
     <div class="title-row">
       <h3 class="card-title">{{ application.businessName }}</h3>
       <StatusBadge v-bind="APPLICATION_STATUS[application.status]" />

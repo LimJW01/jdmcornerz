@@ -16,31 +16,31 @@ import {
   Users,
 } from 'lucide-vue-next'
 
-// How each kind of notification looks in the bell: its icon and colour.
+// How each kind of notification looks in the bell: its icon.
 // The kinds match the "kind" column of the notifications table.
 export const NOTIFICATION_KINDS = {
-  welcome: { icon: Sparkles, tone: 'purple' },
-  booking_new: { icon: CalendarPlus, tone: 'blue' },
-  booking_update: { icon: CalendarCheck, tone: 'green' },
-  booking_customer: { icon: CalendarClock, tone: 'amber' },
-  review_new: { icon: Star, tone: 'amber' },
-  meet_going: { icon: Users, tone: 'purple' },
-  meet_changed: { icon: CalendarClock, tone: 'amber' },
-  item_saved: { icon: Heart, tone: 'red' },
-  application_new: { icon: Store, tone: 'blue' },
-  application_decided: { icon: BadgeCheck, tone: 'green' },
-  listing_reported: { icon: Flag, tone: 'red' },
-  rental_request: { icon: KeyRound, tone: 'purple' },
-  rental_update: { icon: KeyRound, tone: 'green' },
-  rental_cancelled: { icon: KeyRound, tone: 'amber' },
-  service_request: { icon: ClipboardCheck, tone: 'blue' },
-  service_update: { icon: ClipboardCheck, tone: 'green' },
-  service_cancelled: { icon: ClipboardCheck, tone: 'amber' },
-  purchase_request: { icon: ShoppingBag, tone: 'purple' },
-  purchase_update: { icon: Handshake, tone: 'green' },
-  part_alert: { icon: BellPlus, tone: 'blue' },
+  welcome: Sparkles,
+  booking_new: CalendarPlus,
+  booking_update: CalendarCheck,
+  booking_customer: CalendarClock,
+  review_new: Star,
+  meet_going: Users,
+  meet_changed: CalendarClock,
+  item_saved: Heart,
+  application_new: Store,
+  application_decided: BadgeCheck,
+  listing_reported: Flag,
+  rental_request: KeyRound,
+  rental_update: KeyRound,
+  rental_cancelled: KeyRound,
+  service_request: ClipboardCheck,
+  service_update: ClipboardCheck,
+  service_cancelled: ClipboardCheck,
+  purchase_request: ShoppingBag,
+  purchase_update: Handshake,
+  part_alert: BellPlus,
 }
 
-export function notificationLook(kind) {
+export function notificationIcon(kind) {
   return NOTIFICATION_KINDS[kind] ?? NOTIFICATION_KINDS.welcome
 }

@@ -1,38 +1,36 @@
 <script setup>
-import { BadgeCheck, CalendarCheck, CalendarDays, Car } from 'lucide-vue-next'
 import AppLogo from '@/shared/art/AppLogo.vue'
-import LegendCar from '@/shared/art/LegendCar.vue'
+import CarTeaser from '@/shared/art/CarTeaser.vue'
 
-// The shared frame for the Log in and Sign up pages: a brand panel on the left (hidden on phones)
-// and the form card on the right.
+// The shared frame for the Log in and Sign up pages: a car in a dark studio on the left (hidden on
+// phones) and the form on the right.
 defineProps({
   title: { type: String, required: true },
 })
 
 const PERKS = [
-  { icon: BadgeCheck, text: 'Trusted workshops with verified reviews' },
-  { icon: CalendarCheck, text: 'Book a service slot online' },
-  { icon: Car, text: 'Buy, sell and find rare JDM parts' },
-  { icon: CalendarDays, text: 'Join meets and keep your garage on track' },
+  'Trusted workshops with verified reviews',
+  'Book a service slot online',
+  'Buy, sell and find rare JDM parts',
+  'Join meets and keep your garage on track',
 ]
 </script>
 
 <template>
-  <section class="auth surface-card">
-    <aside class="auth__brand brand-banner" aria-hidden="true">
-      <AppLogo class="auth__logo" />
-      <p class="auth__tagline">Malaysia's home for JDM owners.</p>
-      <ul class="auth__perks">
-        <li v-for="perk in PERKS" :key="perk.text">
-          <component :is="perk.icon" :size="18" />
-          {{ perk.text }}
-        </li>
-      </ul>
-      <LegendCar model="gtr" class="auth__car" />
+  <section class="auth">
+    <aside class="auth__brand car-studio" data-theme="dark" aria-hidden="true">
+      <AppLogo />
+      <CarTeaser model="gtr" class="auth__car" />
+      <div>
+        <p class="auth__tagline">Malaysia's home for JDM owners.</p>
+        <ul class="auth__perks">
+          <li v-for="perk in PERKS" :key="perk">{{ perk }}</li>
+        </ul>
+      </div>
     </aside>
 
-    <div class="auth__card">
-      <h1 class="auth__title">{{ title }}</h1>
+    <div class="auth__form">
+      <h1>{{ title }}</h1>
       <p class="auth__switch"><slot name="switch" /></p>
       <slot />
     </div>
@@ -42,104 +40,74 @@ const PERKS = [
 <style scoped>
 .auth {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-width: 920px;
-  margin: var(--space-6) auto var(--space-8);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: var(--shadow-popup);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(var(--space-6), 6vw, 96px);
   animation: fade-up 0.45s ease-out backwards;
 }
 
 .auth__brand {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: 36px 32px 28px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-6);
+  min-height: min(680px, calc(100vh - 160px));
+  padding: clamp(24px, 3vw, 44px);
 }
 
-.auth__logo {
-  position: relative;
-  color: #fff;
-}
-
-/* the red "CORNERZ" would disappear on the red panel, so it turns warm white here */
-.auth__logo :deep(.logo__name i) {
-  background: none;
-  -webkit-text-fill-color: #ffd9b0;
+.auth__car {
+  align-self: center;
+  width: 100%;
 }
 
 .auth__tagline {
-  position: relative;
-  margin: 0;
-  font-family: var(--font-heading);
+  margin: 0 0 var(--space-3);
   font-size: 24px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .auth__perks {
-  position: relative;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px var(--space-6);
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 10px;
-  font-size: 14px;
-  opacity: 0.95;
+  list-style: none;
+  color: var(--color-text-muted);
 }
 
-.auth__perks li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.auth__brand .auth__car {
-  position: relative;
-  margin-top: auto;
+.auth__form {
+  align-self: center;
   width: 100%;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+  max-width: 420px;
+  padding-block: var(--space-6);
 }
 
-.auth__card {
-  padding: 40px 36px;
-}
-
-.auth__title {
-  margin: 0 0 4px;
-  font-size: 28px;
+.auth__form h1 {
+  margin: 0 0 var(--space-2);
 }
 
 .auth__switch {
   margin: 0 0 var(--space-6);
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 .auth__switch :deep(a) {
-  color: var(--color-accent);
-  font-weight: 600;
-  text-decoration: none;
+  color: var(--color-text);
+  text-underline-offset: 3px;
 }
 
-.auth__switch :deep(a:hover) {
-  text-decoration: underline;
-}
-
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .auth {
-    grid-template-columns: 1fr;
-    margin-top: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .auth__brand {
     display: none;
   }
 
-  .auth__card {
-    padding: 28px 22px;
+  .auth__form {
+    max-width: 480px;
+    margin-inline: auto;
   }
 }
 </style>

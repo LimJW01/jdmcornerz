@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { KeyRound, Trash2, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BasePasswordInput from '@/shared/components/BasePasswordInput.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
@@ -92,9 +91,9 @@ async function handleDeleteAccount() {
     <h1>Account settings</h1>
     <p class="page-subtitle">Signed in as {{ user?.email }}</p>
 
-    <div class="detail-layout">
+    <div class="detail-layout open-sections account__sections">
       <section class="surface-card panel">
-        <h2 class="section-title"><UserRound :size="18" /> Your details</h2>
+        <h2>Your details</h2>
         <form class="form-stack" @submit.prevent="saveDetails">
           <label>
             Name shown on the site
@@ -114,7 +113,7 @@ async function handleDeleteAccount() {
       </section>
 
       <section class="surface-card panel">
-        <h2 class="section-title"><KeyRound :size="18" /> Password</h2>
+        <h2>Password</h2>
         <form class="form-stack" @submit.prevent="savePassword">
           <label>
             New password
@@ -126,7 +125,7 @@ async function handleDeleteAccount() {
       </section>
 
       <section class="surface-card panel detail-layout__full account__danger">
-        <h2 class="section-title"><Trash2 :size="18" /> Delete account</h2>
+        <h2>Delete account</h2>
         <p>
           Deletes your account and everything you added: your garage, bookings, reviews, listings
           and rental cars with their photos, meets, saved items and part alerts. If you run a
@@ -141,16 +140,13 @@ async function handleDeleteAccount() {
 </template>
 
 <style scoped>
-.account__danger {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+.account__sections {
+  margin-top: var(--space-6);
 }
 
 .account__danger p {
-  margin: 0;
+  max-width: 760px;
+  margin: 0 0 var(--space-4);
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 </style>

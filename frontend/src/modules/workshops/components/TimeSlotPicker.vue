@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, Clock } from 'lucide-vue-next'
 import { WORKSHOP_TIME_SLOTS } from '@/modules/workshops/constants/bookings'
 import { todayIsoDate, toTimeOfDay } from '@/shared/utils/dates'
 import { formatTimeOfDay } from '@/shared/utils/format'
@@ -50,8 +49,6 @@ const freeCount = computed(
           :disabled="['taken', 'past'].includes(stateOf(slot))"
           @click="time = slot"
         >
-          <Check v-if="slot === time" :size="15" />
-          <Clock v-else :size="14" />
           {{ formatTimeOfDay(slot) }}
           <small v-if="stateOf(slot) === 'taken'">Booked</small>
         </button>
@@ -96,10 +93,7 @@ const freeCount = computed(
 }
 
 .time-slot-picker__label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -110,67 +104,43 @@ const freeCount = computed(
 }
 
 .time-slot-picker__slot {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 8px;
-  border: 1.5px solid var(--color-border);
+  display: grid;
+  place-content: center;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-
-.time-slot-picker__slot svg {
-  color: var(--color-text-muted);
+  transition: border-color 0.15s;
 }
 
 .time-slot-picker__slot--free:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-accent);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  border-color: var(--color-text);
 }
 
-/* The chosen slot glows in the brand colours. */
+/* The chosen slot is lit from below */
 .time-slot-picker__slot--chosen {
-  border-color: transparent;
-  background: var(--color-action);
+  border-color: var(--color-action);
+  background: var(--led-strip) 0 100% / 100% 3px no-repeat var(--color-action);
   color: var(--color-on-action);
 }
 
-.time-slot-picker__slot--chosen svg {
-  color: #fff;
-}
-
-/* Someone else has it: crossed out, with a small "Booked" label. */
+/* Someone else has it */
 .time-slot-picker__slot--taken {
-  border-style: dashed;
+  border-color: transparent;
   background: var(--color-surface-alt);
   color: var(--color-text-muted);
-  text-decoration: line-through;
   cursor: not-allowed;
 }
 
 .time-slot-picker__slot--taken small {
-  position: absolute;
-  top: -8px;
-  right: -6px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  text-decoration: none;
+  font-size: 12px;
 }
 
 .time-slot-picker__slot--past {
@@ -180,8 +150,6 @@ const freeCount = computed(
 
 .time-slot-picker__none {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--color-accent);
 }
 

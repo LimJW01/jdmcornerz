@@ -1,7 +1,8 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { BellPlus, X } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
+import PartRender from '@/shared/art/PartRender.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -66,9 +67,9 @@ function handleRemove(alert) {
 </script>
 
 <template>
-  <section class="part-alerts surface-card panel">
-    <span class="part-alerts__icon"><BellPlus :size="22" /></span>
-    <div class="part-alerts__body">
+  <section class="part-alerts">
+    <PartRender name="spark-plug" class="part-alerts__part" />
+    <div>
       <h2>Cannot find your part?</h2>
       <p>Leave a chassis code and get a notification as soon as a matching part is posted.</p>
 
@@ -113,30 +114,18 @@ function handleRemove(alert) {
 
 <style scoped>
 .part-alerts {
-  display: flex;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-}
-
-.part-alerts__icon {
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.part-alerts__body {
-  flex: 1;
-  min-width: 0;
+  grid-template-columns: clamp(72px, 14vw, 140px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-8);
+  padding-block: var(--space-6);
+  border-block: 1px solid var(--color-border);
 }
 
 .part-alerts h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 22px;
 }
 
 .part-alerts p {

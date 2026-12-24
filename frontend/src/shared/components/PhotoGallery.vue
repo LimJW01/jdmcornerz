@@ -307,9 +307,6 @@ function handleSwipeEnd(event) {
   bottom: 20px;
 }
 
-.gallery__empty {
-}
-
 .gallery__no-photos {
   display: grid;
   place-items: center;

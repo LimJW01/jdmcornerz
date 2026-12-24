@@ -104,19 +104,14 @@ async function handleSubmit() {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-star) 40%, var(--color-border));
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-star) 10%, transparent),
-    transparent 70%
-  );
   animation: fade-up 0.3s ease-out;
 }
 
 .review-form__ask {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .review-form__picker {
@@ -140,8 +135,7 @@ async function handleSubmit() {
   cursor: pointer;
   transition:
     transform 0.15s,
-    color 0.15s,
-    text-shadow 0.15s;
+    color 0.15s;
 }
 
 .review-form__stars button:hover {
@@ -150,16 +144,10 @@ async function handleSubmit() {
 
 .review-form__stars .review-form__star--on {
   color: var(--color-star);
-  text-shadow: 0 0 14px color-mix(in srgb, var(--color-star) 60%, transparent);
 }
 
 .review-form__word {
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-star) 20%, transparent);
-  color: var(--color-amber);
-  font-size: 13px;
-  font-weight: 800;
+  color: var(--color-text-muted);
 }
 
 .review-form__word-enter-active,

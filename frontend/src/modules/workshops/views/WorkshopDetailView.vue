@@ -4,7 +4,6 @@ import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeft,
   CalendarCheck,
-  CircleCheck,
   LayoutDashboard,
   Pencil,
   SearchX,
@@ -55,7 +54,7 @@ const HOW_IT_WORKS = [
 </script>
 
 <template>
-  <section class="workshop-page">
+  <section>
     <RouterLink :to="{ name: 'workshops' }" class="back-link">
       <ArrowLeft :size="16" /> All workshops
     </RouterLink>
@@ -72,8 +71,7 @@ const HOW_IT_WORKS = [
     </EmptyState>
 
     <template v-else>
-      <!-- Header card -->
-      <article class="workshop-hero surface-card">
+      <header class="workshop-hero">
         <EntityHeading
           size="page"
           :icon="workshopIcon(workshop)"
@@ -84,13 +82,11 @@ const HOW_IT_WORKS = [
         >
           <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
         </EntityHeading>
-        <div class="workshop-hero__body">
-          <p class="workshop-hero__description seller-text">{{ workshop.description }}</p>
-          <ListedBy class="workshop-hero__lister" v-bind="listedByWorkshop(workshop)" />
-        </div>
-      </article>
+        <p class="workshop-hero__description seller-text">{{ workshop.description }}</p>
+        <ListedBy v-bind="listedByWorkshop(workshop)" />
+      </header>
 
-      <div class="workshop-layout">
+      <div class="workshop-layout open-sections">
         <div class="workshop-main">
           <WorkshopContact :workshop="workshop" />
 
@@ -128,7 +124,7 @@ const HOW_IT_WORKS = [
         <!-- Booking panel (stays in view on wide screens) -->
         <aside v-if="isMine" class="surface-card panel book-panel">
           <h2>This is your workshop</h2>
-          <p class="book-panel__steps">Add your address, phone and opening hours to its page.</p>
+          <p>Add your address, phone and opening hours to its page.</p>
           <div class="button-row">
             <BaseButton :to="{ name: 'edit-workshop' }"><Pencil :size="15" /> Edit page</BaseButton>
             <BaseButton :to="{ name: 'workshop-dashboard' }" variant="ghost">
@@ -138,9 +134,11 @@ const HOW_IT_WORKS = [
         </aside>
         <aside v-else class="surface-card panel book-panel">
           <h2>Book a service</h2>
-          <p class="book-panel__free">Free to book. No payment online.</p>
+          <p>Free to book. No payment online.</p>
           <ol class="book-panel__steps">
-            <li v-for="step in HOW_IT_WORKS" :key="step"><CircleCheck :size="16" /> {{ step }}</li>
+            <li v-for="(step, index) in HOW_IT_WORKS" :key="step">
+              <span>{{ index + 1 }}</span> {{ step }}
+            </li>
           </ol>
           <BaseButton :to="bookRoute" class="book-panel__button">
             <CalendarCheck :size="17" /> Book appointment
@@ -152,39 +150,22 @@ const HOW_IT_WORKS = [
 </template>
 
 <style scoped>
-.workshop-page {
-  display: grid;
-  gap: var(--space-6);
-  padding-bottom: var(--space-8);
-}
-
-/* ---------- Header card ---------- */
 .workshop-hero {
-  border-radius: 20px;
-  overflow: hidden;
-  animation: fade-up 0.45s ease-out backwards;
-}
-
-.workshop-hero__body {
-  padding: 0 28px 26px;
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
 }
 
 .workshop-hero__description {
-  margin: 0;
   max-width: 680px;
-}
-
-.workshop-hero__lister {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  font-size: 17px;
 }
 
 /* ---------- Two columns: details + booking panel ---------- */
 .workshop-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-8) clamp(var(--space-6), 5vw, 80px);
   align-items: start;
 }
 
@@ -198,7 +179,7 @@ const HOW_IT_WORKS = [
   grid-template-columns: 110px 1fr;
   gap: var(--space-3);
   align-items: baseline;
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
 }
 
 .panel__row + .panel__row {
@@ -206,8 +187,6 @@ const HOW_IT_WORKS = [
 }
 
 .panel__label {
-  font-size: 13px;
-  font-weight: 600;
   color: var(--color-text-muted);
 }
 
@@ -215,60 +194,47 @@ const HOW_IT_WORKS = [
 .book-panel {
   position: sticky;
   top: 96px;
-  box-shadow: var(--shadow-popup);
 }
 
-.book-panel h2 {
-  margin: 0;
-  font-size: 19px;
-}
-
-.book-panel__free {
-  margin: 4px 0 var(--space-4);
-  font-size: 13px;
-  color: var(--color-success);
-  font-weight: 600;
+.book-panel p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
 }
 
 .book-panel__steps {
-  list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   padding: 0;
-  display: grid;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--color-text-muted);
+  list-style: none;
 }
 
 .book-panel__steps li {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
 }
 
-.book-panel__steps svg {
-  margin-top: 2px;
-  color: var(--color-success);
+.book-panel__steps span {
+  flex-shrink: 0;
+  width: 20px;
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-size: 14px;
 }
 
 .book-panel__button {
   width: 100%;
-  padding: 12px 16px;
-  font-size: 15px;
 }
 
 @media (max-width: 860px) {
   .workshop-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* on phones the booking panel comes right after the header */
   .book-panel {
     position: static;
     order: -1;
-  }
-
-  .workshop-hero__body {
-    padding: 0 20px 22px;
   }
 }
 </style>

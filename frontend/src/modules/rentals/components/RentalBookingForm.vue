@@ -1,11 +1,12 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { ArrowRight, BadgePercent, CalendarClock, CircleAlert, Info, Send } from 'lucide-vue-next'
+import { ArrowRight, CircleAlert, Info, Send } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
+import BaseSwitch from '@/shared/components/BaseSwitch.vue'
 import BaseTimePicker from '@/shared/components/BaseTimePicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import {
@@ -140,12 +141,7 @@ function handleSubmit() {
 
 <template>
   <form class="rental-booking surface-card" @submit.prevent="handleSubmit">
-    <header class="rental-booking__head">
-      <h2><CalendarClock :size="19" /> Book this car</h2>
-      <span class="rental-booking__rate">
-        {{ formatPrice(car.dailyRate) }}<small> / day</small>
-      </span>
-    </header>
+    <h2>Book this car</h2>
 
     <!-- When -->
     <div class="rental-booking__times">
@@ -177,7 +173,7 @@ function handleSubmit() {
       </button>
     </div>
 
-    <p v-if="problem" class="rental-booking__problem" role="alert">
+    <p v-if="problem" class="form-message form-message--error" role="alert">
       <CircleAlert :size="16" /> {{ problem }}
     </p>
 
@@ -201,7 +197,7 @@ function handleSubmit() {
         </dd>
         <template v-if="makingOffer && !offerProblem">
           <dt>Your offer</dt>
-          <dd class="rental-booking__offer-line">{{ formatPrice(offerTotal) }}</dd>
+          <dd>{{ formatPrice(offerTotal) }}</dd>
         </template>
         <template v-if="car.deposit">
           <dt>Deposit, refunded on return</dt>
@@ -213,20 +209,13 @@ function handleSubmit() {
     </div>
 
     <!-- Offer -->
-    <button
-      type="button"
-      class="rental-booking__offer-switch"
-      role="switch"
-      :aria-checked="makingOffer"
+    <BaseSwitch
+      :model-value="makingOffer"
+      label="Make an offer"
+      hint="Suggest your own price. The owner accepts or declines."
       :disabled="!!problem"
-      @click="toggleOffer"
-    >
-      <span class="rental-booking__switch" aria-hidden="true"><span /></span>
-      <span>
-        <strong><BadgePercent :size="16" /> Make an offer</strong>
-        <small>Suggest your own price. The owner accepts or declines.</small>
-      </span>
-    </button>
+      @update:model-value="toggleOffer"
+    />
 
     <div v-if="makingOffer && !problem" class="rental-booking__offer">
       <div class="rental-booking__chips">
@@ -254,7 +243,7 @@ function handleSubmit() {
         Your offer for the whole rental
         <BaseNumberInput v-model="offerTotal" prefix="RM" :min="lowestOffer" />
       </label>
-      <p v-if="offerProblem" class="rental-booking__problem">
+      <p v-if="offerProblem" class="form-message form-message--error">
         <CircleAlert :size="16" /> {{ offerProblem }}
       </p>
       <p v-else class="rental-booking__saving">
@@ -288,7 +277,7 @@ function handleSubmit() {
     <BaseButton type="submit" :loading="busy" :disabled="!!problem || !!offerProblem">
       <Send :size="16" /> {{ submitLabel }}
     </BaseButton>
-    <p class="rental-booking__footnote">
+    <p class="form-hint">
       <Info :size="14" /> Nothing is charged now. You pay the owner at pick-up, once they accept.
     </p>
   </form>
@@ -298,39 +287,10 @@ function handleSubmit() {
 .rental-booking {
   display: grid;
   gap: var(--space-4);
-  padding: 20px;
 }
 
-.rental-booking__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.rental-booking__head h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.rental-booking h2 {
   margin: 0;
-  font-size: 18px;
-}
-
-.rental-booking__head h2 svg {
-  color: var(--color-accent);
-}
-
-.rental-booking__rate {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.rental-booking__rate small {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-muted);
 }
 
 /* ---------- Times ---------- */
@@ -351,8 +311,7 @@ function handleSubmit() {
 
 .rental-booking__times legend {
   margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -362,37 +321,12 @@ function handleSubmit() {
   gap: var(--space-2);
 }
 
-.rental-booking__chips .choice-chip:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.rental-booking__problem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.rental-booking__problem svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
 /* ---------- Summary ---------- */
 .rental-booking__summary {
   display: grid;
   gap: var(--space-3);
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface-alt) 50%, var(--color-surface));
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
 }
 
 .rental-booking__trip {
@@ -413,12 +347,13 @@ function handleSubmit() {
 }
 
 .rental-booking__trip small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .rental-booking__trip strong {
   font-size: 14px;
+  font-weight: 600;
 }
 
 .rental-booking__lines {
@@ -426,8 +361,6 @@ function handleSubmit() {
   grid-template-columns: 1fr auto;
   gap: 6px var(--space-3);
   margin: 0;
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--color-border);
   font-size: 14px;
 }
 
@@ -437,7 +370,7 @@ function handleSubmit() {
 
 .rental-booking__lines dd {
   margin: 0;
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -446,95 +379,27 @@ function handleSubmit() {
   text-decoration: line-through;
 }
 
-.rental-booking__offer-line {
-  color: var(--color-success);
-}
-
 .rental-booking__lines .rental-booking__total {
-  padding-top: 6px;
-  border-top: 1px solid var(--color-border);
+  align-self: center;
   color: var(--color-text);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
+}
+
+.rental-booking__lines dd.rental-booking__total {
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 /* ---------- Offer ---------- */
-.rental-booking__offer-switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 12px 14px;
-  border: 1px dashed color-mix(in srgb, var(--color-purple) 45%, var(--color-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-purple) 6%, var(--color-surface));
-  color: var(--color-text);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.rental-booking__offer-switch:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.rental-booking__offer-switch strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.rental-booking__offer-switch strong svg {
-  color: var(--color-purple);
-}
-
-.rental-booking__offer-switch small {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.rental-booking__switch {
-  position: relative;
-  flex-shrink: 0;
-  width: 40px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  transition: background 0.2s;
-}
-
-.rental-booking__switch span {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-  transition: transform 0.2s;
-}
-
-[aria-checked='true'] .rental-booking__switch {
-  background: var(--color-purple);
-}
-
-[aria-checked='true'] .rental-booking__switch span {
-  transform: translateX(18px);
-}
-
 .rental-booking__offer {
   display: grid;
   gap: var(--space-3);
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-purple) 6%, var(--color-surface));
 }
 
 .rental-booking__slider {
   width: 100%;
-  accent-color: var(--color-purple);
+  accent-color: var(--color-led);
   cursor: pointer;
 }
 
@@ -542,15 +407,6 @@ function handleSubmit() {
   margin: 0;
   color: var(--color-success);
   font-size: 14px;
-  font-weight: 700;
-}
-
-.rental-booking__footnote {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-muted);
+  font-weight: 600;
 }
 </style>

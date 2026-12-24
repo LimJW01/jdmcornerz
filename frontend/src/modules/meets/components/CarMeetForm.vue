@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { CalendarClock, Flag, MapPin, UsersRound } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
@@ -70,7 +69,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="meet" />
 
-    <FormSection :step="1" title="The event" hint="What kind of meet it is" :icon="Flag">
+    <FormSection :step="1" title="The event" hint="What kind of meet it is">
       <label>
         Title
         <input
@@ -95,12 +94,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="When"
-      hint="The day and time people should arrive"
-      :icon="CalendarClock"
-    >
+    <FormSection :step="2" title="When" hint="The day and time people should arrive">
       <div class="form-row">
         <label>
           Date
@@ -113,7 +107,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="3" title="Where" hint="Where everyone meets up" :icon="MapPin">
+    <FormSection :step="3" title="Where" hint="Where everyone meets up">
       <label>
         Venue
         <input
@@ -155,7 +149,6 @@ function handleSubmit() {
       :step="4"
       title="Details and organiser"
       hint="What people should know before they come"
-      :icon="UsersRound"
     >
       <label>
         Details (optional)

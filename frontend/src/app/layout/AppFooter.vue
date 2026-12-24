@@ -99,7 +99,7 @@ const columns = computed(() => [
   position: absolute;
   right: -110px;
   bottom: -150px;
-  width: 460px;
+  width: 340px;
   pointer-events: none;
 }
 
@@ -177,7 +177,7 @@ const columns = computed(() => [
 }
 
 /* Phones: the wheel gets its own space under the links. */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .app-footer {
     padding-bottom: 130px;
   }

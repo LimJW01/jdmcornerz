@@ -82,10 +82,10 @@ const breakdown = computed(() =>
 }
 
 .reviews-panel__score strong {
-  font-family: var(--font-heading);
-  font-size: 46px;
-  line-height: 1;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 400;
   letter-spacing: -0.03em;
   color: var(--color-text);
 }

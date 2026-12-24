@@ -1,6 +1,5 @@
 <script setup>
 import { reactive } from 'vue'
-import { MapPin, Wrench } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCheckboxGroup from '@/shared/components/BaseCheckboxGroup.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
@@ -44,12 +43,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormSection
-      :step="1"
-      title="Where you are"
-      hint="So customers can find and call you"
-      :icon="MapPin"
-    >
+    <FormSection :step="1" title="Where you are" hint="So customers can find and call you">
       <label>
         Address (optional)
         <input
@@ -92,12 +86,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="What you do"
-      hint="Customers filter workshops by these"
-      :icon="Wrench"
-    >
+    <FormSection :step="2" title="What you do" hint="Customers filter workshops by these">
       <div class="form-stack">
         <span class="form-label">Car brands you work on</span>
         <BaseCheckboxGroup v-model="form.brands" :options="CAR_BRAND_OPTIONS" label="Car brands" />

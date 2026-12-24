@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { Camera, CarFront, MapPin, Phone, Tag } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
@@ -75,7 +74,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="rental listing" />
 
-    <FormSection :step="1" title="The car" hint="What renters will drive" :icon="CarFront">
+    <FormSection :step="1" title="The car" hint="What renters will drive">
       <label>
         Title
         <input
@@ -149,12 +148,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="Price and rules"
-      hint="Renters can still make you an offer"
-      :icon="Tag"
-    >
+    <FormSection :step="2" title="Price and rules" hint="Renters can still make you an offer">
       <div class="form-row">
         <label>
           Price per day
@@ -189,7 +183,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="3" title="Pick-up" hint="Where renters collect the car" :icon="MapPin">
+    <FormSection :step="3" title="Pick-up" hint="Where renters collect the car">
       <div class="form-row">
         <label>
           State
@@ -219,7 +213,6 @@ function handleSubmit() {
       :step="4"
       title="Photos and description"
       hint="Clear photos and house rules build trust"
-      :icon="Camera"
     >
       <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
       <label>
@@ -233,7 +226,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection :step="5" title="How renters reach you" hint="Shown on your listing" :icon="Phone">
+    <FormSection :step="5" title="How renters reach you" hint="Shown on your listing">
       <div class="form-row">
         <label>
           Your name

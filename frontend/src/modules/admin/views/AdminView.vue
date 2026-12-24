@@ -78,7 +78,6 @@ async function handleApprove(application) {
     title: `Approve ${application.businessName}?`,
     message: 'Their business goes live on JDM Cornerz straight away.',
     confirmLabel: 'Approve',
-    tone: 'question',
   })
   if (!confirmed) return
   runApplicationAction(
@@ -223,18 +222,15 @@ async function handleRemoveReported(report) {
 <style scoped>
 .admin {
   display: grid;
-  gap: var(--space-8);
-  padding-bottom: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
 }
 
 .admin__count {
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
+  margin-left: var(--space-2);
   color: var(--color-accent);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0;
 }
 
 .admin__history {

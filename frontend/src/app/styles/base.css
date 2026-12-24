@@ -147,12 +147,12 @@ input:autofill:not(.input-shell > input),
 }
 
 /* ---------- Choice chips ----------
-   Round buttons to pick from, e.g. car brands (BaseCheckboxGroup) or a car from My garage. */
+   Small buttons to pick from, e.g. car brands (BaseCheckboxGroup) or a car from My garage. */
 .choice-chip {
   display: inline-flex;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
@@ -172,6 +172,124 @@ input:autofill:not(.input-shell > input),
   border-color: var(--color-text);
   background: var(--color-action);
   color: var(--color-on-action);
+}
+
+.choice-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Choice cards ----------
+   Bigger choices with a title (<strong>) and a line of help (<small>), e.g. how to pay. The
+   chosen one has a dark edge, with the LED strip along the bottom. */
+.choice-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.choice-card::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--led-strip);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s steps(14);
+}
+
+.choice-card:hover,
+.choice-card--on {
+  border-color: var(--color-text);
+}
+
+.choice-card--on::after {
+  clip-path: inset(0);
+}
+
+.choice-card:has(:disabled) {
+  border-color: var(--color-border);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.choice-card strong,
+.choice-card small {
+  display: block;
+}
+
+.choice-card strong {
+  font-weight: 600;
+}
+
+.choice-card small {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---------- Tabs ----------
+   Text tabs on a thin line; the LED strip lies under the open one. */
+.tabs {
+  display: flex;
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: var(--led-strip);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s steps(7);
+}
+
+.tab:hover,
+.tab--on {
+  color: var(--color-text);
+}
+
+.tab--on::after {
+  clip-path: inset(0);
+}
+
+/* how many are waiting */
+.tab__count {
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* ---------- Tick-boxes ---------- */
@@ -266,7 +384,7 @@ input[aria-invalid='true']:not(.input-shell > input),
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- Pickers (BaseSelect and BaseDatePicker) ----------
@@ -426,23 +544,49 @@ form label,
   margin-top: 0;
 }
 
-/* The layout of a car or part page: photos on the left, details on the right (stacked on phones) */
+/* A name someone typed (a car, a meet, a workshop) as the title of its page: the reading font,
+   so a long name stays easy to read. */
+.name-title {
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+/* A page whose sections sit straight on it, each under a thin line, instead of in boxes. */
+.open-sections .surface-card {
+  padding: var(--space-6) 0 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+.open-sections .surface-card > p:last-child {
+  margin-bottom: 0;
+}
+
+.open-sections h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+}
+
+/* Two equal columns: details on the left, a form or a log on the right (stacked on phones) */
 .detail-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-8) clamp(var(--space-6), 4vw, 64px);
   align-items: start;
 }
 
-/* something that spans both columns, e.g. a notice or the description */
+/* something that spans both columns */
 .detail-layout__full {
   grid-column: 1 / -1;
 }
 
-/* ---------- A car or part for sale ----------
-   Photos, "At a glance", the description and the seller's reviews on the left; the price, the
-   seller and "Bought this?" on the right, staying in view while the left side scrolls. On a phone
-   the price and seller come straight after the photos. */
+/* ---------- A car or part for sale, or a car for rent ----------
+   Photos, the facts, the description and the reviews on the left; the price, the seller and the
+   booking on the right, staying in view while the left side scrolls. On a phone the price and
+   seller come straight after the photos. */
 .listing-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
@@ -454,19 +598,6 @@ form label,
   grid-template-rows: auto auto auto 1fr;
   gap: var(--space-8) clamp(var(--space-6), 4vw, 64px);
   align-items: start;
-}
-
-/* Its sections sit straight on the page, each under a thin line, instead of in boxes. */
-.listing-layout .surface-card {
-  padding: var(--space-6) 0 0;
-  border-width: 1px 0 0;
-  border-radius: 0;
-  background: none;
-}
-
-.listing-layout h2 {
-  margin: 0 0 var(--space-3);
-  font-size: 20px;
 }
 
 .listing-layout__gallery {
@@ -519,10 +650,6 @@ form label,
 
 .price-card h1 {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(26px, 2.6vw, 34px);
-  line-height: 1.12;
 }
 
 .price-card__meta {
@@ -554,16 +681,7 @@ form label,
 /* the side column next to the photos: the details card, the seller card and buttons, stacked */
 .detail-stack {
   display: grid;
-  gap: var(--space-4);
-}
-
-.detail-layout h1 {
-  margin: var(--space-1) 0 var(--space-3);
-}
-
-.detail-layout h2 {
-  margin: 0 0 var(--space-2);
-  font-size: 16px;
+  gap: var(--space-8);
 }
 
 /* label / value pairs, e.g. "Year  1999" */
@@ -728,7 +846,7 @@ form label,
 
 /* A long form split into numbered steps (FormSection) gets more room between the steps. */
 .form-stack:has(> .form-section) {
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 /* two or three fields side by side (they wrap onto new lines on phones) */
@@ -747,7 +865,7 @@ form label,
 
 /* Section headings */
 .section-title {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   font-size: 26px;
 }
 
@@ -778,20 +896,12 @@ form label,
   gap: 6px;
 }
 
-/* The black brand panel (about, the login page) with white text */
-.brand-banner {
-  position: relative;
+/* A dark studio for cars lit only from their edges (CarTeaser.vue), whose lights come on while the
+   mouse is over it. Add data-theme="dark" too, so the text and buttons in it suit the dark. */
+.car-studio {
   overflow: hidden;
-  color: #fff;
-  background: var(--color-ink);
-}
-
-/* the small line above a banner title */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
+  background: radial-gradient(90% 90% at 72% 46%, #40484f, #101214 78%);
+  color: var(--color-text);
 }
 
 /* A yellow notice, e.g. the prototype warning or "this car is marked as sold" */
@@ -826,6 +936,8 @@ form label,
 
 /* Feedback under a form or list: "form-message form-message--error" or "--success" */
 .form-message {
+  display: flex;
+  gap: 8px;
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--radius-md);
@@ -835,6 +947,10 @@ form label,
 /* on a page (not inside a form) it needs some space above and below */
 section > .form-message {
   margin: var(--space-3) 0;
+}
+
+.form-message svg {
+  margin-top: 4px;
 }
 
 .form-message--error {
@@ -861,14 +977,14 @@ section > .form-message {
 }
 
 .panel .section-title {
-  font-size: 18px;
+  font-size: 20px;
 }
 
-/* The card around a long form */
+/* The card around a form */
 .form-panel {
   max-width: 760px;
   margin-top: var(--space-4);
-  padding: 24px 26px;
+  padding: clamp(18px, 4vw, 40px) clamp(16px, 4vw, 40px);
 }
 
 /* A page that is mainly one form (Sell your car, Book a workshop...): the title and the form share
@@ -887,12 +1003,6 @@ section > .form-message {
 
 .form-page .form-panel {
   max-width: none;
-}
-
-@media (max-width: 640px) {
-  .form-panel {
-    padding: 18px 16px;
-  }
 }
 
 .filter-row {
@@ -1007,7 +1117,7 @@ details[open] > summary::before {
 }
 
 /* ---------- Top bar menus ----------
-   The round buttons in the top bar that open a small menu: the notification bell and the
+   The buttons in the top bar that open a small menu: the notification bell and the
    appointments shortcut. Each component adds only what is special to it. */
 .top-bar-menu {
   position: relative;
@@ -1046,7 +1156,7 @@ details[open] > summary::before {
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 15px;
   text-align: center;
 }
@@ -1092,13 +1202,8 @@ details[open] > summary::before {
 }
 
 .top-bar-panel__count {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
 }
 
 /* A small text button or link in the menu, e.g. "Mark all as read" */
@@ -1137,7 +1242,7 @@ details[open] > summary::before {
   font-size: 13px;
 }
 
-/* One row in the menu: a round icon, then a title and details */
+/* One row in the menu: an icon, then a title and details */
 .top-bar-item {
   position: relative;
   display: flex;
@@ -1160,42 +1265,14 @@ details[open] > summary::before {
   background: var(--color-surface-alt);
 }
 
-.top-bar-item--unread {
-  background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
-}
-
 .top-bar-item__icon {
   display: grid;
   flex-shrink: 0;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-}
-
-.top-bar-item__icon--blue {
-  background: var(--color-blue-soft);
-  color: var(--color-blue);
-}
-
-.top-bar-item__icon--green {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.top-bar-item__icon--amber {
-  background: var(--color-amber-soft);
-  color: var(--color-amber);
-}
-
-.top-bar-item__icon--purple {
-  background: var(--color-purple-soft);
-  color: var(--color-purple);
-}
-
-.top-bar-item__icon--red {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
 }
 
 .top-bar-item__text {
@@ -1209,10 +1286,6 @@ details[open] > summary::before {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
-}
-
-.top-bar-item--unread strong {
-  font-weight: 700;
 }
 
 .top-bar-item__text small {
@@ -1247,17 +1320,6 @@ details[open] > summary::before {
   gap: 6px;
   padding: 28px 24px 32px;
   text-align: center;
-}
-
-.top-bar-panel__empty-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: var(--color-surface-alt);
-  color: var(--color-text);
 }
 
 .top-bar-panel__empty p {

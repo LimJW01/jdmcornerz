@@ -1,6 +1,5 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { CalendarClock, CarFront, UserRound } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
@@ -97,12 +96,7 @@ async function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="booking request" />
 
-    <FormSection
-      :step="1"
-      title="Your car"
-      hint="So the workshop knows what to expect"
-      :icon="CarFront"
-    >
+    <FormSection :step="1" title="Your car" hint="So the workshop knows what to expect">
       <label>
         Your car
         <input
@@ -141,12 +135,7 @@ async function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="When"
-      hint="Pick a free slot; the workshop confirms it"
-      :icon="CalendarClock"
-    >
+    <FormSection :step="2" title="When" hint="Pick a free slot; the workshop confirms it">
       <label>
         Preferred date
         <BaseDatePicker v-model="preferredDate" required :min="today" />
@@ -163,12 +152,7 @@ async function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection
-      :step="3"
-      title="Your details"
-      hint="How the workshop reaches you"
-      :icon="UserRound"
-    >
+    <FormSection :step="3" title="Your details" hint="How the workshop reaches you">
       <div class="form-row">
         <label>
           Your name

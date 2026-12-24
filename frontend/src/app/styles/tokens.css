@@ -31,7 +31,6 @@
 
   /* The main buttons, and whatever is switched on or chosen */
   --color-action: #111315;
-  --color-action-hover: #33383c;
   --color-on-action: #ffffff;
 
   /* The gloss paint of the main buttons */
@@ -42,24 +41,13 @@
   --color-led: #e3202f;
   --led-strip: repeating-linear-gradient(90deg, var(--color-led) 0 10px, transparent 10px 13px);
 
-  /* A black panel with white text, the same in both themes */
-  --color-ink: #111315;
-
   /* Red: mistakes, new messages, a saved heart */
   --color-accent: #b3202c;
-  --color-accent-hover: #8f1822;
   --color-accent-soft: #faebec;
   --color-on-accent: #ffffff;
 
-  /* Status colours, each with a soft tint for backgrounds */
-  --color-blue: #2f527f;
-  --color-blue-soft: #eaeff5;
-  --color-teal: #245f59;
-  --color-teal-soft: #e7efee;
-  --color-purple: #55497a;
-  --color-purple-soft: #eeecf4;
+  /* Status colours, and the soft tint behind a success message */
   --color-amber: #7d4f12;
-  --color-amber-soft: #f6efe2;
   --color-success: #1f6b43;
   --color-success-soft: #e7f1eb;
   --color-star: var(--color-text);
@@ -68,10 +56,6 @@
   --color-warning-bg: #f8f5ec;
   --color-warning-border: #e5dcc3;
   --color-warning-text: #5e4a18;
-
-  /* The drawn cars (LegendCar.vue) on a black panel */
-  --scene-car-edge: rgba(255, 255, 255, 0.6);
-  --scene-beam: 0.4;
 
   /* Only what floats above the page (menus, pop-ups) has a shadow */
   --shadow-popup: 0 1px 2px rgba(17, 19, 21, 0.06), 0 12px 32px rgba(17, 19, 21, 0.12);
@@ -108,28 +92,17 @@
   --studio-dark: #1c2022;
 
   --color-action: #eceeef;
-  --color-action-hover: #ffffff;
   --color-on-action: #121416;
 
   --paint: linear-gradient(180deg, #ffffff 0%, #dfe3e5 46%, #c6cbce 54%, #e6e9eb 100%);
   --paint-shine: rgba(255, 255, 255, 0.95);
   --color-led: #ff3344;
 
-  --color-ink: #202427;
-
   --color-accent: #f0818a;
-  --color-accent-hover: #f7a6ac;
   --color-accent-soft: #3a2225;
   --color-on-accent: #121416;
 
-  --color-blue: #a3bfe2;
-  --color-blue-soft: #222c38;
-  --color-teal: #93c9c2;
-  --color-teal-soft: #1f302e;
-  --color-purple: #beb3df;
-  --color-purple-soft: #2b2838;
   --color-amber: #dfb877;
-  --color-amber-soft: #352b1b;
   --color-success: #8ccaa3;
   --color-success-soft: #1e3226;
 

@@ -1,6 +1,5 @@
 <script setup>
 import { reactive } from 'vue'
-import { MapPin, Wallet } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
@@ -44,12 +43,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormSection
-      :step="1"
-      title="Your service"
-      hint="What it costs and how it works"
-      :icon="Wallet"
-    >
+    <FormSection :step="1" title="Your service" hint="What it costs and how it works">
       <div class="form-row">
         <label>
           Price from (optional)
@@ -84,12 +78,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="Where you are"
-      hint="So customers can find and call you"
-      :icon="MapPin"
-    >
+    <FormSection :step="2" title="Where you are" hint="So customers can find and call you">
       <div class="form-row">
         <label>
           Area

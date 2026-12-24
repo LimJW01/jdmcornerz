@@ -59,29 +59,22 @@ async function handleAddCar() {
     </p>
 
     <!-- A real form, so pressing Enter also adds the car -->
-    <form class="form-panel surface-card garage__add" @submit.prevent="handleAddCar">
-      <div class="form-row garage__add-row">
-        <label>
-          Car
-          <input
-            v-model="carName"
-            type="text"
-            required
-            maxlength="80"
-            placeholder="e.g. Mazda RX-7 FD3S"
-          />
-        </label>
-        <label>
-          Note (optional)
-          <input
-            v-model="carNote"
-            type="text"
-            maxlength="120"
-            placeholder="e.g. 13B rebuilt 2024"
-          />
-        </label>
-        <BaseButton type="submit" :loading="adding"><Plus :size="16" /> Add car</BaseButton>
-      </div>
+    <form class="garage__add" @submit.prevent="handleAddCar">
+      <label>
+        Car
+        <input
+          v-model="carName"
+          type="text"
+          required
+          maxlength="80"
+          placeholder="e.g. Mazda RX-7 FD3S"
+        />
+      </label>
+      <label>
+        Note (optional)
+        <input v-model="carNote" type="text" maxlength="120" placeholder="e.g. 13B rebuilt 2024" />
+      </label>
+      <BaseButton type="submit" :loading="adding"><Plus :size="16" /> Add car</BaseButton>
     </form>
     <p v-if="addError" class="form-message form-message--error">{{ addError }}</p>
 
@@ -103,13 +96,13 @@ async function handleAddCar() {
   margin-top: var(--space-3);
 }
 
-.garage__add {
-  max-width: none;
-  margin-bottom: var(--space-4);
-}
-
 /* the button lines up with the bottom of the two fields */
-.garage__add-row {
+.garage__add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   align-items: end;
+  gap: var(--space-3);
+  max-width: 860px;
+  margin-block: var(--space-6) var(--space-8);
 }
 </style>

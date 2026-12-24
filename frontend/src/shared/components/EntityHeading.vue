@@ -30,7 +30,11 @@ const isPage = computed(() => props.size === 'page')
     </span>
     <div class="entity-heading__text">
       <small v-if="kicker" class="entity-heading__kicker">{{ kicker }}</small>
-      <component :is="isPage ? 'h1' : 'h3'" class="entity-heading__name">
+      <component
+        :is="isPage ? 'h1' : 'h3'"
+        class="entity-heading__name"
+        :class="{ 'name-title': isPage }"
+      >
         <RouterLink v-if="to" :to="to">{{ name }}</RouterLink>
         <template v-else>{{ name }}</template>
         <span
@@ -58,7 +62,6 @@ const isPage = computed(() => props.size === 'page')
 
 .entity-heading--page {
   gap: 20px;
-  padding: 28px 28px 20px;
 }
 
 .entity-heading__tile {
@@ -89,14 +92,12 @@ const isPage = computed(() => props.size === 'page')
 
 .entity-heading__name {
   margin: 0;
+}
+
+h3.entity-heading__name {
   font-size: 17px;
   letter-spacing: -0.01em;
   line-height: 1.25;
-}
-
-.entity-heading--page .entity-heading__name {
-  font-size: clamp(26px, 3.4vw, 38px);
-  letter-spacing: -0.03em;
 }
 
 .entity-heading__name a {
@@ -137,10 +138,6 @@ const isPage = computed(() => props.size === 'page')
 }
 
 @media (max-width: 560px) {
-  .entity-heading--page {
-    padding: 24px 20px 18px;
-  }
-
   .entity-heading--page .entity-heading__tile {
     width: 54px;
     height: 54px;

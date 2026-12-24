@@ -185,7 +185,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
         <button
           v-if="index > 0"
           type="button"
-          class="photo-picker__round photo-picker__round--earlier"
+          class="photo-picker__button photo-picker__button--earlier"
           :aria-label="`Move photo ${index + 1} earlier`"
           @click="move(index, index - 1)"
         >
@@ -193,7 +193,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
         </button>
         <button
           type="button"
-          class="photo-picker__round photo-picker__round--remove"
+          class="photo-picker__button photo-picker__button--remove"
           :aria-label="`Remove photo ${index + 1}`"
           @click="remove(index)"
         >
@@ -226,9 +226,9 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 22px 16px;
-  border: 1.5px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 28px 16px;
+  border: 1px dashed color-mix(in srgb, var(--color-text) 35%, var(--color-border));
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-muted);
   font-family: inherit;
@@ -239,19 +239,20 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
     background-color 0.15s;
 }
 
-.photo-picker__box svg {
-  color: var(--color-accent);
+.photo-picker__box svg,
+.photo-picker__box strong {
+  color: var(--color-text);
 }
 
 .photo-picker__box strong {
-  color: var(--color-text);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .photo-picker__box:hover:not(:disabled),
 .photo-picker__box--active {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
+  border-color: var(--color-text);
+  background: var(--color-surface-alt);
 }
 
 .photo-picker__box:disabled {
@@ -305,10 +306,9 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   gap: 4px;
   padding: 3px 8px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
 }
 
 .photo-picker__label--cover {
@@ -326,7 +326,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   background: rgba(0, 0, 0, 0.85);
 }
 
-.photo-picker__round {
+.photo-picker__button {
   position: absolute;
   top: 6px;
   display: grid;
@@ -334,21 +334,21 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   width: 26px;
   height: 26px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
   cursor: pointer;
 }
 
-.photo-picker__round--earlier {
+.photo-picker__button--earlier {
   left: 6px;
 }
 
-.photo-picker__round--remove {
+.photo-picker__button--remove {
   right: 6px;
 }
 
-.photo-picker__round:hover {
-  background: var(--color-accent);
+.photo-picker__button:hover {
+  background: #000;
 }
 </style>

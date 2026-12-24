@@ -2,9 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bell, BellRing, CheckCheck, Wrench } from 'lucide-vue-next'
+import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { useDropdown } from '@/shared/composables/useDropdown'
 import { useNotifications } from '@/modules/notifications/composables/useNotifications'
-import { notificationLook } from '@/modules/notifications/constants/notifications'
+import { notificationIcon } from '@/modules/notifications/constants/notifications'
 import { formatTimeAgo } from '@/shared/utils/format'
 
 // The bell in the top bar. A red count shows unread notifications; the bell rings when a new one
@@ -87,19 +88,21 @@ function openNotification(notification) {
         </button>
       </div>
 
-      <div class="notification-bell__tabs" role="tablist">
+      <div class="tabs notification-bell__tabs" role="tablist">
         <button
           v-for="option in TABS"
           :key="option.value"
           type="button"
           role="tab"
-          class="notification-bell__tab"
-          :class="{ 'notification-bell__tab--on': tab === option.value }"
+          class="tab"
+          :class="{ 'tab--on': tab === option.value }"
           :aria-selected="tab === option.value"
           @click="tab = option.value"
         >
           {{ option.label }}
-          <span v-if="option.value === 'unread' && unreadCount">{{ unreadCount }}</span>
+          <span v-if="option.value === 'unread' && unreadCount" class="tab__count">
+            {{ unreadCount }}
+          </span>
         </button>
       </div>
 
@@ -111,20 +114,13 @@ function openNotification(notification) {
             v-for="reminder in reminders"
             :key="reminder.id"
             :to="reminder.link"
-            class="top-bar-item notification-bell__reminder"
+            class="top-bar-item"
             @click="open = false"
           >
-            <span class="top-bar-item__icon top-bar-item__icon--amber">
-              <Wrench :size="17" />
-            </span>
+            <span class="top-bar-item__icon"><Wrench :size="17" /></span>
             <span class="top-bar-item__text">
               <strong>{{ reminder.title }}</strong>
-              <span
-                class="notification-bell__status"
-                :class="`notification-bell__status--${reminder.status.tone}`"
-              >
-                {{ reminder.status.label }}
-              </span>
+              <StatusBadge v-bind="reminder.status" />
             </span>
           </RouterLink>
           <p v-if="shown.length" class="top-bar-panel__section">Latest</p>
@@ -142,11 +138,8 @@ function openNotification(notification) {
             :class="{ 'top-bar-item--unread': !notification.readAt }"
             @click="openNotification(notification)"
           >
-            <span
-              class="top-bar-item__icon"
-              :class="`top-bar-item__icon--${notificationLook(notification.kind).tone}`"
-            >
-              <component :is="notificationLook(notification.kind).icon" :size="17" />
+            <span class="top-bar-item__icon">
+              <component :is="notificationIcon(notification.kind)" :size="17" />
             </span>
             <span class="top-bar-item__text">
               <strong>{{ notification.title }}</strong>
@@ -163,7 +156,7 @@ function openNotification(notification) {
           v-if="!loading && !shown.length && !(reminders.length && tab === 'all')"
           class="top-bar-panel__empty"
         >
-          <span class="top-bar-panel__empty-icon"><CheckCheck :size="26" /></span>
+          <CheckCheck :size="26" />
           <strong>You're all caught up</strong>
           <p>
             We'll let you know when a workshop replies, someone joins your meet or saves your
@@ -211,48 +204,8 @@ function openNotification(notification) {
   background: var(--color-amber);
 }
 
-/* "All / Unread", as a small switch */
 .notification-bell__tabs {
-  display: flex;
-  gap: 4px;
   margin: 0 16px 8px;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
-}
-
-.notification-bell__tab {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.notification-bell__tab--on {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.notification-bell__tab span {
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 11px;
-}
-
-.notification-bell__reminder {
-  background: color-mix(in srgb, var(--color-amber) 8%, var(--color-surface));
 }
 
 .notification-bell__body {
@@ -272,24 +225,6 @@ function openNotification(notification) {
   height: 8px;
   margin-top: -4px;
   border-radius: 50%;
-  background: var(--color-blue);
-}
-
-.notification-bell__status {
-  width: fit-content;
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.notification-bell__status--danger {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.notification-bell__status--warning {
-  background: var(--color-amber-soft);
-  color: var(--color-amber);
+  background: var(--color-led);
 }
 </style>

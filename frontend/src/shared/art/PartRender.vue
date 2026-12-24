@@ -2,8 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { reportError } from '@backend/shared/errorReportService'
 
-// A realistic car part. It is a picture (shared/art/renders/) until the mouse is over the card or
-// link it is on: then the 3D model takes over, moving the way the real part does and turning
+// A realistic car part. It is a picture (shared/art/renders/) until the mouse is over the card,
+// link or button it is on: then the 3D model takes over, moving the way the real part does and turning
 // towards the mouse. On touch screens, and for people who ask for less motion, it stays a picture.
 //   <PartRender name="piston" />     names: see shared/three/partModels.js
 const props = defineProps({
@@ -39,7 +39,7 @@ function end() {
 }
 
 onMounted(() => {
-  host = root.value.closest('article') ?? root.value.closest('a') ?? root.value
+  host = root.value.closest('article') ?? root.value.closest('a, button') ?? root.value
   host.addEventListener('pointerenter', start)
   host.addEventListener('pointerleave', end)
 })

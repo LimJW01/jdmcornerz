@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { Camera, Cog, Phone, Tag } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
@@ -71,7 +70,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="listing" />
 
-    <FormSection :step="1" title="The part" hint="What it is and which cars it fits" :icon="Cog">
+    <FormSection :step="1" title="The part" hint="What it is and which cars it fits">
       <label>
         Title
         <input
@@ -138,12 +137,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection
-      :step="2"
-      title="Price and location"
-      hint="Where the part can be collected"
-      :icon="Tag"
-    >
+    <FormSection :step="2" title="Price and location" hint="Where the part can be collected">
       <div class="form-row">
         <label>
           Price
@@ -166,7 +160,6 @@ function handleSubmit() {
       :step="3"
       title="Photos and details"
       hint="Show the condition, any damage and the part numbers"
-      :icon="Camera"
     >
       <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.parts" required />
       <label>
@@ -180,7 +173,7 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing" :icon="Phone">
+    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing">
       <div class="form-row">
         <label>
           Seller name

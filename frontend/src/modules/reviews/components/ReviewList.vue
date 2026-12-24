@@ -1,5 +1,5 @@
 <script setup>
-import { BadgeCheck, Quote } from 'lucide-vue-next'
+import { BadgeCheck } from 'lucide-vue-next'
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { RATING_WORDS } from '@/modules/reviews/constants/reviews'
 import { formatDate, toInitials } from '@/shared/utils/format'
@@ -16,7 +16,7 @@ defineProps({
     <li
       v-for="(review, index) in reviews"
       :key="review.id"
-      class="review-list__item surface-card"
+      class="review-list__item"
       :style="{ animationDelay: `${Math.min(index, 6) * 60}ms` }"
     >
       <div class="review-list__top">
@@ -32,9 +32,7 @@ defineProps({
           <small>{{ RATING_WORDS[review.rating - 1] }}</small>
         </span>
       </div>
-      <p v-if="review.comment" class="review-list__comment">
-        <Quote :size="16" class="review-list__quote" />{{ review.comment }}
-      </p>
+      <p v-if="review.comment" class="review-list__comment">{{ review.comment }}</p>
       <small class="review-list__date">{{ formatDate(review.createdAt) }}</small>
     </li>
   </ul>
@@ -46,12 +44,16 @@ defineProps({
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .review-list__item {
-  padding: 16px;
   animation: fade-up 0.4s ease-out backwards;
+}
+
+.review-list__item + .review-list__item {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .review-list__top {
@@ -67,10 +69,9 @@ defineProps({
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-alt));
-  color: var(--color-accent);
+  background: var(--color-surface-alt);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .review-list__who {
@@ -83,9 +84,8 @@ defineProps({
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-success);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .review-list__score {
@@ -94,24 +94,14 @@ defineProps({
 }
 
 .review-list__score small {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-amber);
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 .review-list__comment {
-  position: relative;
   margin: var(--space-3) 0 var(--space-2);
-  padding-left: 26px;
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-
-.review-list__quote {
-  position: absolute;
-  top: 2px;
-  left: 0;
-  color: color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
 .review-list__date {

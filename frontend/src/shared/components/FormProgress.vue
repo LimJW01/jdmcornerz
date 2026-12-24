@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { CircleCheckBig, Sparkles } from 'lucide-vue-next'
+import { CircleCheckBig } from 'lucide-vue-next'
 import { useFieldCompletion } from '@/shared/composables/useFieldCompletion'
 
 // The bar at the top of a long form: "Your listing is 60% ready", filling up as the required
@@ -22,7 +22,7 @@ const left = computed(() => total.value - filled.value)
   <div ref="bar" class="form-progress" :class="{ 'form-progress--done': isDone }">
     <div class="form-progress__text">
       <strong>
-        <component :is="isDone ? CircleCheckBig : Sparkles" :size="16" />
+        <CircleCheckBig v-if="isDone" :size="16" />
         {{ isDone ? `Your ${noun} is ready to send` : `Your ${noun} is ${percent}% ready` }}
       </strong>
       <span v-if="!isDone">{{ left }} required {{ left === 1 ? 'field' : 'fields' }} to go</span>
@@ -43,47 +43,27 @@ const left = computed(() => total.value - filled.value)
 <style scoped>
 .form-progress {
   display: grid;
-  gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-blue) 5%, var(--color-surface));
-  transition:
-    background 0.3s,
-    border-color 0.3s;
-}
-
-.form-progress--done {
-  border-color: color-mix(in srgb, var(--color-success) 40%, var(--color-border));
-  background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
+  gap: 10px;
+  padding-bottom: var(--space-3);
 }
 
 .form-progress__text {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 4px var(--space-3);
-  font-size: 14px;
 }
 
 .form-progress__text strong {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-text);
-}
-
-.form-progress__text strong > svg {
-  color: var(--color-blue);
+  font-weight: 500;
 }
 
 .form-progress--done .form-progress__text strong {
   color: var(--color-success);
-}
-
-.form-progress--done .form-progress__text strong > svg {
-  color: inherit;
 }
 
 .form-progress__text span {
@@ -91,23 +71,19 @@ const left = computed(() => total.value - filled.value)
   color: var(--color-text-muted);
 }
 
+/* a row of LEDs that lights up from left to right, like shift lights */
 .form-progress__track {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--color-border) 0 10px, transparent 10px 13px);
 }
 
 .form-progress__fill {
   height: 100%;
-  border-radius: inherit;
-  background: var(--color-action);
-  transition:
-    width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.3s;
+  background: var(--led-strip);
+  transition: width 0.4s steps(12);
 }
 
 .form-progress--done .form-progress__fill {
-  background: var(--color-success);
+  background: repeating-linear-gradient(90deg, var(--color-success) 0 10px, transparent 10px 13px);
 }
 </style>

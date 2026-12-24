@@ -1,20 +1,11 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import {
-  CalendarClock,
-  CarFront,
-  CircleAlert,
-  Crosshair,
-  ExternalLink,
-  Info,
-  MapPin,
-  Wallet,
-  Zap,
-} from 'lucide-vue-next'
+import { CircleAlert, Crosshair, ExternalLink, Info } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
+import BaseSwitch from '@/shared/components/BaseSwitch.vue'
 import BaseTimePicker from '@/shared/components/BaseTimePicker.vue'
 import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
@@ -142,7 +133,7 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="appointment" />
 
-    <FormSection :step="1" title="Your car" hint="Which car the service is for" :icon="CarFront">
+    <FormSection :step="1" title="Your car" hint="Which car the service is for">
       <div class="form-row">
         <label>
           Car
@@ -194,7 +185,6 @@ function handleSubmit() {
             ? 'Where and when they should come to you'
             : 'When you will come in'
       "
-      :icon="asksLocation ? MapPin : CalendarClock"
     >
       <template v-if="asksLocation">
         <label>
@@ -211,38 +201,26 @@ function handleSubmit() {
           />
         </label>
         <div class="service-form__where">
-          <button
-            type="button"
-            class="service-form__gps"
-            :disabled="locating"
-            @click="useCurrentLocation"
-          >
-            <Crosshair :size="16" :class="{ 'service-form__spin': locating }" />
+          <BaseButton variant="ghost" :loading="locating" @click="useCurrentLocation">
+            <Crosshair :size="16" />
             {{ locating ? 'Finding you...' : 'Use my current location' }}
-          </button>
+          </BaseButton>
           <a v-if="mapsLink" :href="mapsLink" target="_blank" rel="noopener">
             Check on Google Maps <ExternalLink :size="13" />
           </a>
         </div>
-        <p v-if="locationError" class="service-form__problem">
+        <p v-if="locationError" class="form-message form-message--error">
           <CircleAlert :size="16" /> {{ locationError }}
         </p>
       </template>
 
-      <button
+      <BaseSwitch
         v-if="isTowing"
-        type="button"
-        class="service-form__asap"
-        role="switch"
-        :aria-checked="form.asap"
-        @click="toggleAsap"
-      >
-        <span class="service-form__switch" aria-hidden="true"><span /></span>
-        <span>
-          <strong><Zap :size="16" /> As soon as possible</strong>
-          <small>The tow company calls you back right away with the arrival time.</small>
-        </span>
-      </button>
+        :model-value="form.asap"
+        label="As soon as possible"
+        hint="The tow company calls you back right away with the arrival time."
+        @update:model-value="toggleAsap"
+      />
 
       <div v-if="!form.asap" class="form-row">
         <label>
@@ -254,7 +232,7 @@ function handleSubmit() {
           <BaseTimePicker v-model="form.time" required />
         </label>
       </div>
-      <p v-if="timeProblem" class="service-form__problem" role="alert">
+      <p v-if="timeProblem" class="form-message form-message--error" role="alert">
         <CircleAlert :size="16" /> {{ timeProblem }}
       </p>
       <p v-else-if="!form.asap" class="form-hint">
@@ -262,21 +240,13 @@ function handleSubmit() {
       </p>
     </FormSection>
 
-    <FormSection
-      :step="3"
-      title="Payment and contact"
-      hint="How you pay and how they reach you"
-      :icon="Wallet"
-    >
+    <FormSection :step="3" title="Payment and contact" hint="How you pay and how they reach you">
       <div class="service-form__payments" role="radiogroup" aria-label="Payment">
         <label
           v-for="method in paymentMethods"
           :key="method.value"
-          class="service-form__payment"
-          :class="{
-            'service-form__payment--on': form.paymentMethod === method.value,
-            'service-form__payment--off': method.disabled,
-          }"
+          class="choice-card"
+          :class="{ 'choice-card--on': form.paymentMethod === method.value }"
         >
           <input
             v-model="form.paymentMethod"
@@ -302,11 +272,11 @@ function handleSubmit() {
           placeholder="e.g. Allianz, Etiqa, Takaful Malaysia"
         />
       </label>
-      <p v-if="form.paymentMethod === 'insurance_claim'" class="service-form__price">
+      <p v-if="form.paymentMethod === 'insurance_claim'" class="form-hint">
         Have your policy number ready. If the tow goes further than your policy covers, the extra
         distance is paid to the driver.
       </p>
-      <p v-else class="service-form__price">
+      <p v-else class="form-hint">
         <template v-if="vendor.priceFrom">
           From <strong>{{ formatPrice(vendor.priceFrom) }}</strong> {{ vendor.priceUnit }}.
         </template>
@@ -343,7 +313,7 @@ function handleSubmit() {
     <BaseButton type="submit" :loading="busy" :disabled="!!timeProblem">
       {{ isTowing && form.asap ? 'Request a tow now' : 'Book appointment' }}
     </BaseButton>
-    <p class="service-form__footnote">
+    <p class="form-hint">
       <Info :size="14" /> Nothing is charged now. The vendor confirms, and you get a notification.
     </p>
   </form>
@@ -358,105 +328,7 @@ function handleSubmit() {
   font-size: 14px;
 }
 
-.service-form__where a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-blue);
-  font-weight: 600;
-}
-
-.service-form__gps {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--color-blue);
-  border-radius: var(--radius-pill);
-  background: var(--color-blue-soft);
-  color: var(--color-blue);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.service-form__gps:disabled {
-  cursor: progress;
-}
-
-.service-form__spin {
-  animation: service-form-spin 1s linear infinite;
-}
-
-@keyframes service-form-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* "As soon as possible", as a switch in the alert colour */
-.service-form__asap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
-  color: var(--color-text);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.service-form__asap strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.service-form__asap strong svg {
-  color: var(--color-accent);
-}
-
-.service-form__asap small {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.service-form__switch {
-  position: relative;
-  flex-shrink: 0;
-  width: 40px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  transition: background 0.2s;
-}
-
-.service-form__switch span {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-  transition: transform 0.2s;
-}
-
-[aria-checked='true'] .service-form__switch {
-  background: var(--color-accent);
-}
-
-[aria-checked='true'] .service-form__switch span {
-  transform: translateX(18px);
-}
-
-.service-form__plate {
+.service-form__plate:not(:placeholder-shown) {
   text-transform: uppercase;
 }
 
@@ -467,81 +339,14 @@ function handleSubmit() {
   gap: var(--space-2);
 }
 
-.service-form__problem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* Payment choices as two cards; online payment is shown but not available yet. */
+/* Online payment is shown but not available yet. */
 .service-form__payments {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-2);
 }
 
-.service-form__payment {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 12px 14px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.service-form__payment input {
-  accent-color: var(--color-accent);
-}
-
-.service-form__payment span {
-  display: grid;
-}
-
-.service-form__payment strong {
-  font-size: 14px;
-}
-
-.service-form__payment small {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.service-form__payment--on {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
-}
-
-.service-form__payment--off {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.service-form__price {
-  margin: 0;
-  font-size: 14px;
-  color: var(--color-text-muted);
-}
-
-.service-form__price strong {
-  color: var(--color-text);
-}
-
-.service-form__footnote {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-muted);
+.service-form__payments input {
+  accent-color: var(--color-text);
 }
 </style>

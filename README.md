@@ -82,7 +82,8 @@ frontend/
                      UserMenu, ThemeToggle, PrototypeBanner
       plugins/       formErrors: our own message under a form field instead of the browser bubble
       styles/        tokens.css: colours, fonts and sizes for the light and dark themes
-                     base.css:   site-wide styles and shared classes (surface-card, form-message, ...)
+                     base.css:   site-wide styles and shared classes (surface-card, open-sections,
+                                 choice-card, tabs, car-studio, form-message, ...)
     modules/<module>/  One folder per feature (see the table above), with the parts it needs:
       views/         Full pages, one file per page, names end in "View"
       components/    That feature's cards, forms and panels
@@ -94,16 +95,16 @@ frontend/
       components/    Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                      BaseNumberInput (RM / km, with commas), BasePhoneInput (+60),
                      BaseSearchInput, BaseEmailInput (spots typos), BasePasswordInput,
-                     BaseTextarea, PhotoPicker, BaseCheckboxGroup, ResultsBar.
+                     BaseTextarea, PhotoPicker, BaseCheckboxGroup, BaseSwitch, ResultsBar.
                      Feedback: ConfirmDialog, ToastList, LoadingSkeleton, EmptyState.
                      Others: BaseButton, BaseCard, BaseTag, CardMedia, EntityHeading (the
                      heading of workshop and service cards and pages), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
-                     turns into the moving 3D model on hover), CarTeaser and LegendCar (the Four
-                     Kings, in a dark studio and in colour). renders/ holds pictures of the 3D models
-                     as they stand still: take them again when a model changes
+                     turns into the moving 3D model on hover) and CarTeaser (the Four Kings in a dark
+                     studio). renders/ holds pictures of the 3D models as they stand still: take them
+                     again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels, liveParts (the part
                      under the mouse), and the home page's DC2 Integra Type R: engineModel (its
