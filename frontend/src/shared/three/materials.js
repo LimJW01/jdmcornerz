@@ -21,6 +21,8 @@ export const MATERIALS = {
   darkSteel: metal('#6b7076', 0.34),
   aluminium: metal('#dfe2e4', 0.4),
   castIron: metal('#8b8f93', 0.62),
+  castAluminium: metal('#b9bec2', 0.58),
+  brushed: metal('#e4e7e9', 0.32),
   chrome: metal('#f2f4f5', 0.08),
   bronze: metal('#8f6d4e', 0.36),
   brass: metal('#cba66a', 0.3),

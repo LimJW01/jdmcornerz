@@ -81,9 +81,9 @@ export function pistonGeometries() {
   return { crown, rings, skirts, bosses, pin }
 }
 
-// The rod hangs from the piston pin at y = 0; its big end is ROD_LENGTH below.
-export const ROD_LENGTH = 1.45
-export function rodGeometries() {
+// The rod hangs from the piston pin at y = 0; its big end is `length` below.
+const ROD_LENGTH = 1.45
+export function rodGeometries(length = ROD_LENGTH) {
   const end = (y, outer, inner, depth, bevel = 0.018) => {
     const shape = disc(outer)
     shape.holes.push(hole(0, 0, inner))
@@ -94,8 +94,8 @@ export function rodGeometries() {
       polygon([
         [side * 0.115, -0.1],
         [side * 0.075, -0.1],
-        [side * 0.115, -1.24],
-        [side * 0.175, -1.24],
+        [side * 0.115, 0.21 - length],
+        [side * 0.175, 0.21 - length],
       ]),
       0.2,
       0.012,
@@ -104,28 +104,28 @@ export function rodGeometries() {
     polygon([
       [-0.09, -0.1],
       [0.09, -0.1],
-      [0.14, -1.24],
-      [-0.14, -1.24],
+      [0.14, 0.21 - length],
+      [-0.14, 0.21 - length],
     ]),
     0.07,
     0,
   )
   const bolts = [-1, 1].map((side) =>
-    cylinder(0.042, 0.46, 24).translate(side * 0.285, -ROD_LENGTH - 0.02, 0),
+    cylinder(0.042, 0.46, 24).translate(side * 0.285, -length - 0.02, 0),
   )
   const shoulders = [-1, 1].map((side) =>
-    new RoundedBoxGeometry(0.15, 0.34, 0.19, 3, 0.03).translate(side * 0.285, -ROD_LENGTH, 0),
+    new RoundedBoxGeometry(0.15, 0.34, 0.19, 3, 0.03).translate(side * 0.285, -length, 0),
   )
   return {
     body: [
       end(0, 0.175, 0.112, 0.22),
-      end(-ROD_LENGTH, 0.3, 0.215, 0.22),
+      end(-length, 0.3, 0.215, 0.22),
       flange(-1),
       flange(1),
       web,
       ...shoulders,
     ],
-    bearing: end(-ROD_LENGTH, 0.222, 0.186, 0.24, 0.004),
+    bearing: end(-length, 0.222, 0.186, 0.24, 0.004),
     bolts,
   }
 }
@@ -746,8 +746,7 @@ function headlight() {
 const GAUGE_START = -2.25 // radians from the top, clockwise
 const GAUGE_SWEEP = 4.5
 
-// `setNeedle` takes thousands of revs (0 to 10), `setLight` the lighting behind the dial (0 to 1).
-export function createGauge() {
+function gauge() {
   const object = new Group()
   const face = print(1024, 1024, (ctx) => {
     ctx.fillStyle = '#0c0d0e'
@@ -824,21 +823,11 @@ export function createGauge() {
   object.add(dial, ring, needle, cap, cover)
   return {
     object,
-    setNeedle(thousands) {
+    turn: [8, -26],
+    move(t) {
+      const thousands = 0.9 + 7.2 * wave(t, 2.2)
       needle.rotation.z = -(GAUGE_START + (GAUGE_SWEEP * thousands) / 10)
     },
-    setLight(level) {
-      dial.material.emissiveIntensity = 0.04 + 0.6 * level
-    },
-  }
-}
-
-function gauge() {
-  const { object, setNeedle } = createGauge()
-  return {
-    object,
-    turn: [8, -26],
-    move: (t) => setNeedle(0.9 + 7.2 * wave(t, 2.2)),
   }
 }
 

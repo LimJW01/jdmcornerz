@@ -100,15 +100,15 @@ frontend/
                      heading of workshop and service cards and pages), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
-      art/           AppLogo (the turbo logo), EngineRender (the running straight-six on the home
-                     page), PartRender (piston, gears, wheel...: a picture that turns into the
+      art/           AppLogo (the turbo logo), EngineRender (the running engine and dashboard on the
+                     home page), PartRender (piston, gears, wheel...: a picture that turns into the
                      moving 3D model on hover), CarTeaser and LegendCar (the Four Kings, in a dark
                      studio and in colour). renders/ holds pictures of the 3D models as they stand
                      still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
-                     camera), materials, shapes (modelling helpers), partModels, engineModel,
-                     dashModel (the engine's key, rev counter and pedal), liveParts (the part under
-                     the mouse)
+                     camera), materials, shapes (modelling helpers), partModels, liveParts (the part
+                     under the mouse), and the home page's DC2 Integra Type R: engineModel (its
+                     B18C), dashModel (dashboard, ignition, pedals) and gaugeCluster
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
       constants/     Site name and contact email, photo size and type rules

@@ -3,29 +3,28 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import enginePicture from '@/shared/art/renders/engine.webp'
 import { reportError } from '@backend/shared/errorReportService'
 
-// The running 3D straight-six on the home page, with real controls: an ignition key that starts and
-// stops it, a rev counter with shift lights, and a pedal that revs it for as long as it is held
-// (models: shared/three/engineModel.js and dashModel.js). They sit in one console under the engine,
-// drawn on a canvas; the buttons lie over it, so they work with the keyboard and screen readers
-// like any other button.
+// The running engine of the home page, a 3D B18C from the DC2 Integra Type R, over the driver's side
+// of the same car (models: shared/three/engineModel.js and dashModel.js). The ignition key starts
+// and stops it, and the accelerator revs it for as long as it is held. Both are drawn on a canvas;
+// the buttons lie over them, so they work with the keyboard and screen readers like any other
+// button.
 //
 // The engine starts by itself, except for people who ask for less motion: for them it stands still
 // until they turn the key. It rests while it is off the screen. A picture stands in until the model
 // has loaded, and stays when a device cannot show 3D.
 
 const IDLE_RPM = 850
-const LIMIT_RPM = 8150 // the rev limiter cuts in here, and the revs bounce
-const SHIFT_RPM = 7400 // the big shift lamp comes on
+const LIMIT_RPM = 8700 // the red zone starts at 8,400; here the rev limiter cuts in and the revs bounce
+const WILD_RPM = 5800 // from here the engine uses its wild cam lobes (VTEC)
 // How fast the model turns (turns per second): much slower than a real engine, or it would only be
 // a blur.
 const IDLE_TURNS = 0.35
 const LIMIT_TURNS = 2.4
-const CRANK_SECONDS = 0.75 // the starter motor turns the engine before it catches
-const SWEEP_SECONDS = 1.4 // the needle goes all the way round and back when it is switched on
-const KEY = { off: 0, on: 60, start: 104 } // degrees
-const VIEW = { yaw: -28, pitch: 13 } // degrees
-const ENGINE_ROOM = 0.93 // how close the camera is
-const NARROW = 480 // pixels: below this the rev counter sits above the key and pedal
+const CRANK_SECONDS = 0.9 // the starter motor turns the engine before it catches
+const FUEL = 0.78 // of a full tank
+const VIEW = { yaw: -26, pitch: 13 } // degrees
+const ENGINE_ROOM = 0.96 // how close the camera is
+const NARROW = 480 // pixels: below this the ends of the dashboard are left out
 
 const engineStage = ref(null)
 const dashStage = ref(null)
@@ -36,6 +35,15 @@ const revving = ref(false)
 const overKey = ref(false)
 const overPedal = ref(false)
 
+// Where the buttons lie over the key and the pedal, once the dashboard is there.
+const places = ref({})
+const placeOf = ({ x, y, width, height }, area) => ({
+  left: `${((x + area.width / 2) / area.width) * 100}%`,
+  top: `${((area.height / 2 - y) / area.height) * 100}%`,
+  width: `${(width / area.width) * 100}%`,
+  height: `${(height / area.height) * 100}%`,
+})
+
 const radians = (degrees) => (degrees * Math.PI) / 180
 
 // ---------- What moves ----------
@@ -45,6 +53,11 @@ const now = {
   running: 0, // seconds since the key was turned
   cutUntil: 0, // the rev limiter
   power: 0, // of the lighting in the dials
+  warning: 0, // of the warning lamps
+  temperature: 0, // of the water, and the fuel gauge: 0 to 1
+  fuel: 0,
+  cover: 0, // of the engine: 0 is closed, 1 is lifted off
+  wild: 0, // how much of the wild cam lobes is in use
   press: 0, // of the pedal
   turn: 0, // of the key
   glow: 0, // of the ring round the lock
@@ -60,10 +73,11 @@ function targets() {
   const cranking = isOn.value && now.running < CRANK_SECONDS
   return {
     press: revving.value ? 1 : overPedal.value ? 0.12 : 0,
-    turn: !isOn.value ? KEY.off : cranking ? KEY.start : KEY.on,
+    turn: keyPositions[!isOn.value ? '0' : cranking ? 'III' : 'II'],
     // pressing the pedal of an engine that is off points to the key
-    glow: overKey.value || (revving.value && !isOn.value) ? 1 : isOn.value ? 0.25 : 0.5,
+    glow: overKey.value || (revving.value && !isOn.value) ? 1 : isOn.value ? 0.12 : 0.4,
     power: isOn.value ? 1 : 0,
+    warning: isOn.value && now.running < CRANK_SECONDS + 0.5 ? 1 : 0,
     cranking,
   }
 }
@@ -77,7 +91,7 @@ function advance(seconds) {
   else {
     if (now.rpm > LIMIT_RPM) now.cutUntil = now.running + 0.1
     const isCut = now.running < now.cutUntil
-    const wanted = isCut ? LIMIT_RPM - 850 : revving.value ? LIMIT_RPM + 450 : IDLE_RPM
+    const wanted = isCut ? LIMIT_RPM - 800 : revving.value ? LIMIT_RPM + 450 : IDLE_RPM
     now.rpm = towards(now.rpm, wanted, isCut ? 5 : revving.value ? 3.2 : 2.6, seconds)
   }
   if (now.rpm < 20 && !isOn.value) now.rpm = 0
@@ -89,6 +103,11 @@ function advance(seconds) {
   now.press = towards(now.press, target.press, 18, seconds)
   now.glow = towards(now.glow, target.glow, 10, seconds)
   now.power = towards(now.power, target.power, 8, seconds)
+  now.warning = towards(now.warning, target.warning, 14, seconds)
+  now.temperature = towards(now.temperature, target.power * 0.45, isOn.value ? 0.25 : 2, seconds)
+  now.fuel = towards(now.fuel, target.power * FUEL, 2, seconds)
+  now.cover = towards(now.cover, target.power, 2.4, seconds)
+  now.wild = towards(now.wild, now.rpm > WILD_RPM ? 1 : 0, 12, seconds)
   const turnedBefore = now.turn
   now.turn = towards(now.turn, target.turn, 16, seconds)
 
@@ -108,12 +127,15 @@ function isMoving() {
     Math.abs(now.turn - target.turn) > 0.1 ||
     Math.abs(now.glow - target.glow) > 0.01 ||
     now.power > 0.01 ||
+    now.cover > 0.002 ||
+    now.fuel > 0.005 ||
     Math.abs(now.swing) + Math.abs(now.swingSpeed) > 0.01
   )
 }
 
 // ---------- Drawing ----------
 let engineView
+let keyPositions = {}
 let dashView
 let isOnScreen = false
 let isGone = false
@@ -134,18 +156,10 @@ function draw(share = 0) {
     radians(VIEW.yaw + look.x * 12),
     (Math.random() - 0.5) * share * 0.012, // it shakes a little at high revs
   )
-  model.setAngle(now.angle)
+  model.update(now.angle, now.wild, now.cover, now.rpm > 0)
   studio.renderer.render(studio.scene, studio.camera)
 
-  const sweep = isOn.value ? Math.sin(Math.PI * Math.min(1, now.running / SWEEP_SECONDS)) * 10 : 0
-  const needle = Math.max(now.rpm / 1000, sweep)
-  dashView.model.update({
-    ...now,
-    needle,
-    digits: isOn.value ? String(Math.round(now.rpm / 10) * 10) : '',
-    lit: Math.round((needle / (LIMIT_RPM / 1000)) * dashView.lights),
-    shift: isOn.value && needle * 1000 > SHIFT_RPM,
-  })
+  dashView.model.update(now)
   dashView.studio.renderer.render(dashView.studio.scene, dashView.studio.camera)
 }
 
@@ -166,7 +180,7 @@ function step(time) {
 }
 
 async function load() {
-  const [{ createStudio }, { createEngine }, { createDash, SHIFT_LIGHTS }] = await Promise.all([
+  const [{ createStudio }, { createEngine }, { createDash, KEY_POSITIONS }] = await Promise.all([
     import('@/shared/three/studio'),
     import('@/shared/three/engineModel'),
     import('@/shared/three/dashModel'),
@@ -180,19 +194,24 @@ async function load() {
     return { model, studio }
   }
   engineView = show(createEngine(), engineStage.value)
-  dashView = { ...show(createDash(), dashStage.value), lights: SHIFT_LIGHTS }
+  dashView = show(createDash(), dashStage.value)
+  keyPositions = KEY_POSITIONS
+  now.turn = targets().turn
   now.glow = targets().glow
+  if (isOn.value) now.cover = 1 // as in the picture that stood in for it
 
   sizeObserver = new ResizeObserver(() => {
     const { clientWidth, clientHeight } = engineStage.value
     engineView.studio.resize(clientWidth, clientHeight)
     engineView.model.object.rotation.set(radians(VIEW.pitch), radians(VIEW.yaw), 0)
+    engineView.model.update(now.angle, 0, 1) // leaves room for the cover to lift off
     engineView.studio.fit(engineView.model.object, ENGINE_ROOM)
 
     const { clientWidth: width, clientHeight: height } = dashStage.value
     const area = dashView.model.arrange(width < NARROW)
     dashView.studio.resize(width, height)
     dashView.studio.frame(area.width, area.height)
+    places.value = { key: placeOf(area.key, area), pedal: placeOf(area.pedal, area) }
     draw()
     isReady.value = true // the picture goes only once the model is there
   })
@@ -256,7 +275,7 @@ onBeforeUnmount(() => {
       ref="engineStage"
       class="engine__stage"
       role="img"
-      aria-label="Cutaway straight-six engine"
+      aria-label="Cutaway of the engine of a DC2 Integra Type R"
       @pointermove="follow"
       @pointerleave="lookAhead"
     >
@@ -268,6 +287,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="engine__control engine__control--key"
+        :style="places.key"
         @click="isOn = !isOn"
         @pointerenter="overKey = true"
         @pointerleave="overKey = false"
@@ -277,6 +297,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="engine__control engine__control--pedal"
+        :style="places.pedal"
         @pointerenter="overPedal = true"
         @pointerdown="revving = true"
         @pointerup="revving = false"
@@ -302,7 +323,7 @@ onBeforeUnmount(() => {
 
 .engine__stage {
   position: relative;
-  aspect-ratio: 14 / 8;
+  aspect-ratio: 14 / 9;
 }
 
 .engine__stage > img,
@@ -317,46 +338,44 @@ onBeforeUnmount(() => {
 
 .engine__dash {
   position: relative;
-  margin-top: -14px;
+  width: 88%;
+  margin: -20px auto 0; /* the engine stands just over the hood of the dashboard */
 }
 
-/* the same proportions as the console (see arrange in dashModel.js) */
+/* the same proportions as the dashboard (see arrange in dashModel.js) */
 .engine__dash-stage {
   position: relative;
-  aspect-ratio: 7.45 / 3;
+  aspect-ratio: 7.5 / 4.55;
 }
 
-/* The buttons cover the key and the pedal; their words stand underneath, on the console. */
+/* The buttons cover the key and the pedal; their words stand beside and under them. */
 .engine__control {
   position: absolute;
-  top: 0;
-  bottom: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 28%;
-  padding: 0 0 4.2cqi;
+  padding: 0;
   border: 0;
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .engine__control:focus-visible {
   outline-color: #fff;
-  outline-offset: -8px;
 }
 
 .engine__control--key {
-  left: 3.5%;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 /* holding it on a phone does not scroll the page or select the text */
 .engine__control--pedal {
-  right: 3.5%;
   touch-action: none;
   user-select: none;
 }
@@ -383,14 +402,20 @@ onBeforeUnmount(() => {
 }
 
 @container (max-width: 479px) {
+  .engine__stage {
+    aspect-ratio: 14 / 11;
+  }
+
+  .engine__dash {
+    width: 100%;
+  }
+
   .engine__dash-stage {
-    aspect-ratio: 4.6 / 5.3;
+    aspect-ratio: 5.5 / 4.55;
   }
 
   .engine__control {
-    top: 52%;
-    width: 44%;
-    padding-bottom: 7cqi;
+    font-size: 12px;
   }
 }
 </style>
