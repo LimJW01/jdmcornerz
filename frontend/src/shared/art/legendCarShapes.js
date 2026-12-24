@@ -71,7 +71,14 @@ export function carBodyPath(car) {
   )
 }
 
+// The car that a chassis code belongs to, e.g. "bnr34" -> 'gtr' (undefined for other cars).
+export function legendCarFor(chassis) {
+  const code = chassis.toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return Object.keys(LEGEND_CARS).find((model) => LEGEND_CARS[model].chassis.includes(code))
+}
+
 // ---------- The cars ----------
+//   chassis  the chassis codes with this shape
 //   sill     height of the body's bottom edge between the wheels
 //   wheels   rear and front wheel: centre x, height of the centre (h) and radius (r)
 //   outline  points from the front wheel arch, round the nose, roof and tail to the rear arch
@@ -81,6 +88,7 @@ export const LEGEND_CARS = {
   // Nissan Skyline GT-R (R34) - real length 4600 mm
   gtr: {
     length: 4600,
+    chassis: ['BNR34'],
     lengthPx: 476,
     noseH: 51,
     tailH: 67,
@@ -138,6 +146,7 @@ export const LEGEND_CARS = {
   // Toyota Supra (A80 / MK4) - real length 4515 mm
   supra: {
     length: 4515,
+    chassis: ['JZA80'],
     lengthPx: 424,
     noseH: 38,
     tailH: 60,
@@ -194,6 +203,7 @@ export const LEGEND_CARS = {
   // Mazda RX-7 (FD3S) - real length 4285 mm
   rx7: {
     length: 4285,
+    chassis: ['FD3S'],
     lengthPx: 446,
     noseH: 38,
     tailH: 53,
@@ -248,6 +258,7 @@ export const LEGEND_CARS = {
   // Honda NSX (NA1) - real length 4405 mm
   nsx: {
     length: 4405,
+    chassis: ['NA1', 'NA2'],
     lengthPx: 343,
     noseH: 28,
     tailH: 46,

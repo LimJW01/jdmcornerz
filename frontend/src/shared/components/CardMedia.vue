@@ -1,7 +1,8 @@
 <script setup>
 // The plain grey area across the top of a card when there is no photo (used inside BaseCard's
 // #media slot). It shows a monogram (e.g. a chassis code or a date), or an icon when there is
-// none, and an optional badge on the right.
+// none, and an optional badge on the right. In a full-size photo area, a drawing can go in the
+// default slot: it fills the middle, with the monogram in the corner.
 defineProps({
   icon: { type: [Object, Function], default: null },
   monogram: { type: String, default: '' },
@@ -12,6 +13,7 @@ defineProps({
 
 <template>
   <div class="card-media">
+    <slot />
     <span v-if="monogram" class="card-media__monogram">{{ monogram }}</span>
     <component :is="icon" v-else-if="icon" :size="30" />
     <span v-if="badge" class="card-media__badge">
@@ -22,6 +24,8 @@ defineProps({
 
 <style scoped>
 .card-media {
+  --part-background: var(--color-surface-alt);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,10 +37,9 @@ defineProps({
 }
 
 .card-media__monogram {
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -49,20 +52,26 @@ defineProps({
   white-space: nowrap;
 }
 
-/* In place of a photo it fills the whole photo area, with the code large in the middle. */
+/* In place of a photo it fills the whole photo area: the drawing in the middle, the code and the
+   badge in the bottom corners. */
 .card-photo:not(.card-photo--short) > .card-media {
   position: relative;
-  justify-content: center;
+  align-items: flex-end;
   height: 100%;
+  padding: clamp(14px, 4cqi, 32px);
 }
 
 .card-photo:not(.card-photo--short) .card-media__monogram {
-  font-size: clamp(30px, 15cqi, 104px);
+  font-size: clamp(15px, 4.6cqi, 34px);
+  line-height: 1;
 }
 
-.card-photo:not(.card-photo--short) .card-media__badge {
+.card-media > :slotted(svg) {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-4);
+  inset: 0;
+  width: 78%;
+  height: 62%;
+  margin: auto;
+  color: var(--color-text);
 }
 </style>

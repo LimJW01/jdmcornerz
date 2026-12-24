@@ -30,10 +30,12 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(30px, 4vw, 44px);
-  margin: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.7vw, 34px);
+  font-weight: 400;
+  margin: var(--space-2) 0 var(--space-3);
   letter-spacing: -0.03em;
-  line-height: 1.08;
+  line-height: 1.25;
   width: fit-content;
   max-width: 100%;
 }
@@ -520,6 +522,8 @@ form label,
 
 .price-card h1 {
   margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
   font-size: clamp(26px, 2.6vw, 34px);
   line-height: 1.12;
 }
@@ -745,8 +749,9 @@ form label,
 
 /* the bigger price at the top of a car or part page */
 .price--large {
-  font-size: 24px;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 400;
 }
 
 /* A row of buttons or tags with even spacing between them */
@@ -911,7 +916,7 @@ section > .form-message {
   }
 }
 
-/* Turning on the spot: loading spinners */
+/* Turning on the spot: loading spinners, and the wheels and gears in the drawings */
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -955,6 +960,24 @@ summary::before {
 
 details[open] > summary::before {
   transform: rotate(45deg);
+}
+
+/* ---------- Movement tied to scrolling ----------
+   Browsers without it (and people who ask for less motion) simply see the finished page. */
+@supports (animation-timeline: view()) {
+  /* a section that rises into place as it comes into view */
+  .rise-in {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
 }
 
 /* ---------- Moving between pages: each new page fades in (see App.vue) ---------- */

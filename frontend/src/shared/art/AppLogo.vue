@@ -28,8 +28,16 @@ const housing =
     <svg class="logo__mark" viewBox="7 12 51 45" aria-hidden="true">
       <rect x="53" y="13" width="4.5" height="17" fill="currentColor" />
       <path :d="housing" fill="currentColor" fill-rule="evenodd" />
-      <path :d="blades" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      <circle :cx="CX" :cy="CY" r="3" fill="currentColor" />
+      <g class="logo__wheel" :style="{ transformOrigin: `${CX}px ${CY}px` }">
+        <path
+          :d="blades"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <circle :cx="CX" :cy="CY" r="3" fill="currentColor" />
+      </g>
     </svg>
     <span class="logo__name">JDM Cornerz</span>
   </span>
@@ -48,10 +56,17 @@ const housing =
 }
 
 .logo__name {
-  font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 14px;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+/* the turbo's wheel turns as the page is scrolled */
+@supports (animation-timeline: scroll()) {
+  .logo__wheel {
+    animation: spin linear;
+    animation-timeline: scroll(root);
+  }
 }
 </style>

@@ -25,6 +25,11 @@
   height: 100%;
 }
 
+/* a drawing on the card moves while the mouse is over it */
+.base-card:hover {
+  --part-motion: running;
+}
+
 .base-card__body {
   flex: 1; /* takes all spare space, which pushes the footer to the bottom */
   display: flex;

@@ -11,7 +11,10 @@
 :root {
   color-scheme: light; /* makes built-in controls (date picker, scrollbars) match the theme */
 
-  /* One typeface for everything, loaded in main.js */
+  /* Fonts, loaded in main.js. The display font is wide and technical, like the lettering on a
+     dashboard: only for the logo, page titles, chassis codes and big numbers. Names people typed
+     and everything meant for reading stay in the body font. */
+  --font-display: 'Michroma', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-heading: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: var(--font-heading);
 

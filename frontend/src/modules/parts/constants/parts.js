@@ -1,16 +1,17 @@
 // Shared choices for parts for sale.
 
-// What kind of part it is. The values match the "category" column in the database.
+// What kind of part it is. The values match the "category" column in the database; `drawing` (from
+// PartDrawing.vue) stands in for a missing photo.
 export const PART_CATEGORIES = [
-  { value: 'half_cut', label: 'Half-cut' },
-  { value: 'engine', label: 'Engine' },
-  { value: 'gearbox', label: 'Gearbox' },
-  { value: 'suspension', label: 'Suspension' },
-  { value: 'body', label: 'Body panels' },
-  { value: 'interior', label: 'Interior' },
-  { value: 'wheels', label: 'Wheels & tyres' },
-  { value: 'electrical', label: 'Electrical & ECU' },
-  { value: 'other', label: 'Other' },
+  { value: 'half_cut', label: 'Half-cut', drawing: 'disc' },
+  { value: 'engine', label: 'Engine', drawing: 'piston' },
+  { value: 'gearbox', label: 'Gearbox', drawing: 'gears' },
+  { value: 'suspension', label: 'Suspension', drawing: 'coilover' },
+  { value: 'body', label: 'Body panels', drawing: 'headlight' },
+  { value: 'interior', label: 'Interior', drawing: 'steering-wheel' },
+  { value: 'wheels', label: 'Wheels & tyres', drawing: 'wheel' },
+  { value: 'electrical', label: 'Electrical & ECU', drawing: 'spark-plug' },
+  { value: 'other', label: 'Other', drawing: 'disc' },
 ]
 
 export function partCategoryLabel(value) {

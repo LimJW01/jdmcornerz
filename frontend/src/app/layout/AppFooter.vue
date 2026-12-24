@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import AppLogo from '@/shared/art/AppLogo.vue'
+import PartDrawing from '@/shared/art/PartDrawing.vue'
 
 // The footer at the bottom of every page: logo, link columns and copyright.
 
@@ -52,6 +53,7 @@ const columns = computed(() => [
 
 <template>
   <footer class="app-footer">
+    <PartDrawing name="wheel" class="app-footer__wheel" />
     <div class="app-footer__inner">
       <div class="app-footer__brand">
         <RouterLink :to="{ name: 'home' }" class="app-footer__logo" aria-label="JDM Cornerz, home">
@@ -86,8 +88,32 @@ const columns = computed(() => [
 
 <style scoped>
 .app-footer {
+  position: relative;
   margin-top: var(--space-section);
   border-top: 1px solid var(--color-border);
+  overflow: clip;
+}
+
+/* a big faint wheel, half out of the corner, that rolls as the page is scrolled */
+.app-footer__wheel {
+  position: absolute;
+  right: -110px;
+  bottom: -150px;
+  width: 460px;
+  color: color-mix(in srgb, var(--color-text) 16%, var(--color-bg));
+  pointer-events: none;
+}
+
+.app-footer__inner,
+.app-footer__bottom {
+  position: relative;
+}
+
+@supports (animation-timeline: scroll()) {
+  .app-footer__wheel :deep(.part-drawing__spin) {
+    animation: spin linear reverse;
+    animation-timeline: scroll(root);
+  }
 }
 
 .app-footer__inner,

@@ -11,7 +11,8 @@ Status: **prototype**. All data is made-up sample data.
 - [Vue 3](https://vuejs.org/) (plain JavaScript) with [Vite](https://vite.dev/)
 - [Vue Router](https://router.vuejs.org/) for pages
 - ESLint + Prettier for code quality and formatting
-- Font: Hanken Grotesk, bundled with the site via `@fontsource-variable`
+- Fonts: Hanken Grotesk for text and Michroma for page titles, chassis codes and big numbers,
+  bundled with the site via `@fontsource`
 - Icons: [Lucide](https://lucide.dev/) (`lucide-vue-next`)
 
 ## Getting started
@@ -99,7 +100,9 @@ frontend/
                      heading of workshop and service cards and pages), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
-      art/           AppLogo (the turbo logo), LegendCar (the Four Kings)
+      art/           Drawings: AppLogo (the turbo logo), EngineDrawing (the running straight-six on
+                     the home page), PartDrawing (piston, gears, wheel... with one movement each),
+                     CarOutline and LegendCar (the Four Kings, as lines and in colour)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
       constants/     Site name and contact email, photo size and type rules

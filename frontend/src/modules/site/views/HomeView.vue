@@ -3,6 +3,8 @@ import { RouterLink } from 'vue-router'
 import { ArrowRight } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import CallToAction from '@/shared/components/CallToAction.vue'
+import EngineDrawing from '@/shared/art/EngineDrawing.vue'
+import PartDrawing from '@/shared/art/PartDrawing.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import GettingStarted from '@/modules/site/components/GettingStarted.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -16,46 +18,54 @@ const { isLoggedIn } = useAuth()
 const { data: latestCars } = useAsyncData(() => fetchCarListings(3))
 const { data: stats } = useAsyncData(fetchSiteStats, {})
 
-// Everything on the site. `stat` is the live number shown at the end of the row (statsService.js).
+// Everything on the site. `part` is the drawing in front (PartDrawing.vue), `stat` the live number
+// at the end of the row (statsService.js).
 const sections = [
   {
     to: { name: 'workshops' },
     title: 'Workshops',
     text: 'Rotary, turbo, gearbox and restoration specialists, rated by real customers.',
+    part: 'gears',
     stat: 'workshops',
   },
   {
     to: { name: 'part-listings' },
     title: 'Half-cut and parts',
     text: 'Search used Japan parts by chassis code or engine.',
+    part: 'piston',
     stat: 'parts',
   },
   {
     to: { name: 'car-listings' },
     title: 'Cars for sale',
     text: 'From private sellers and dealers across Malaysia.',
+    part: 'wheel',
     stat: 'cars',
   },
   {
     to: { name: 'rental-cars' },
     title: 'Car rentals',
     text: 'Rent a JDM car from its owner, or make an offer on the price.',
+    part: 'steering-wheel',
   },
   {
     to: { name: 'car-services' },
     title: 'Car services',
     text: 'Towing, road tax, insurance, inspections and JPJ runners.',
+    part: 'spark-plug',
   },
   {
     to: { name: 'car-meets' },
     title: 'Meets and events',
     text: 'JDM meets, touge runs, track days and car shows.',
+    part: 'headlight',
     stat: 'meets',
   },
   {
     to: { name: 'garage' },
     title: 'My garage',
     text: 'Service history for each car, with road tax and insurance reminders.',
+    part: 'gauge',
   },
 ]
 
@@ -78,8 +88,8 @@ const steps = [
 <template>
   <div class="home">
     <section class="home__intro">
-      <h1>Everything your JDM needs, in one place.</h1>
       <div>
+        <h1>Everything your JDM needs, in one place.</h1>
         <p>
           Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent,
           across Malaysia.
@@ -89,9 +99,10 @@ const steps = [
           <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
         </div>
       </div>
+      <EngineDrawing />
     </section>
 
-    <section v-if="latestCars.length">
+    <section v-if="latestCars.length" class="rise-in">
       <div class="home__heading">
         <h2>Latest cars</h2>
         <RouterLink :to="{ name: 'car-listings' }">See all cars</RouterLink>
@@ -107,6 +118,7 @@ const steps = [
     <nav aria-labelledby="home-sections">
       <h2 id="home-sections">Explore JDM Cornerz</h2>
       <RouterLink v-for="item in sections" :key="item.title" :to="item.to" class="home__row">
+        <PartDrawing :name="item.part" class="home__row-part" />
         <strong>{{ item.title }}</strong>
         <span class="home__row-text">{{ item.text }}</span>
         <span class="home__row-count">
@@ -116,7 +128,7 @@ const steps = [
       </RouterLink>
     </nav>
 
-    <section>
+    <section class="rise-in">
       <h2>How it works</h2>
       <ol class="home__steps">
         <li v-for="step in steps" :key="step.title">
@@ -148,20 +160,19 @@ const steps = [
   font-size: 26px;
 }
 
-/* ---------- The opening: a large line on the left, what it is and where to go on the right ---------- */
+/* ---------- The opening: what this is on the left, the running engine on the right ---------- */
 .home__intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
-  align-items: end;
-  gap: var(--space-6) var(--space-8);
-  padding-top: clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: var(--space-8) clamp(var(--space-8), 5vw, 80px);
+  padding-top: clamp(16px, 3vw, 48px);
 }
 
 .home__intro h1 {
-  margin: 0;
-  font-size: clamp(42px, 7vw, 92px);
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  margin: 0 0 var(--space-6);
+  font-size: clamp(27px, 3.5vw, 48px);
+  line-height: 1.22;
 }
 
 .home__intro p {
@@ -192,10 +203,10 @@ const steps = [
 /* ---------- Everything on the site, one ruled row each ---------- */
 .home__row {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) 80px 20px;
+  grid-template-columns: 72px minmax(180px, 1fr) minmax(0, 2fr) 80px 20px;
   align-items: center;
   gap: var(--space-6);
-  padding: 22px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--color-border);
   text-decoration: none;
 }
@@ -221,15 +232,28 @@ const steps = [
   font-variant-numeric: tabular-nums;
 }
 
-.home__row svg {
+.home__row > :last-child {
   transition: transform 0.2s;
 }
 
-.home__row:hover {
+.home__row-part {
+  width: 72px;
+}
+
+.home__row:hover,
+.home__row:focus-visible {
+  --part-motion: running;
   border-top-color: var(--color-text);
 }
 
-.home__row:hover svg {
+/* touch screens have no mouse to start the drawings, so they run by themselves */
+@media (hover: none) {
+  .home__row {
+    --part-motion: running;
+  }
+}
+
+.home__row:hover > :last-child {
   transform: translateX(4px);
 }
 
@@ -261,16 +285,21 @@ const steps = [
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* name and arrow on the first line, the description under them */
+  /* the drawing on the left; name and arrow on the first line, the description under them */
   .home__row {
-    grid-template-columns: minmax(0, 1fr) auto 20px;
-    gap: 4px var(--space-3);
-    padding: 18px 0;
+    grid-template-columns: 56px minmax(0, 1fr) auto 20px;
+    gap: 2px var(--space-3);
+  }
+
+  .home__row-part {
+    grid-row: 1 / 3;
+    width: 56px;
   }
 
   .home__row-text {
     grid-row: 2;
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
+    font-size: 14px;
   }
 }
 </style>

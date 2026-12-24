@@ -310,6 +310,11 @@ function handleSwipeEnd(event) {
 .gallery__empty {
 }
 
+/* a drawing in place of the photos moves while the mouse is over it */
+.gallery__empty:hover {
+  --part-motion: running;
+}
+
 .gallery__no-photos {
   display: grid;
   place-items: center;

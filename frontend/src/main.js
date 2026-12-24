@@ -1,5 +1,6 @@
-// The font is bundled with the site (not loaded from Google), which is faster and more private.
+// Fonts are bundled with the site (not loaded from Google), which is faster and more private.
 import '@fontsource-variable/hanken-grotesk'
+import '@fontsource/michroma'
 
 import './app/styles/tokens.css'
 import './app/styles/base.css'
