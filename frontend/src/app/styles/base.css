@@ -603,6 +603,11 @@ form label,
   gap: var(--space-3);
 }
 
+/* On phones the buttons drop below the title: keep them off what follows */
+.page-header > :last-child {
+  margin-bottom: var(--space-4);
+}
+
 /* ---------- Pieces shared by the cards (workshops, cars, parts) ---------- */
 
 /* the photo at the top of a card; links to the item's page */

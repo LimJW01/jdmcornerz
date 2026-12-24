@@ -68,8 +68,8 @@ async function handleDeleteAccount() {
   const confirmed = await askConfirm({
     title: 'Delete your account?',
     message:
-      'Your garage, bookings, reviews, listings, meets and saved items are deleted for good. ' +
-      'This cannot be undone.',
+      'Your garage, bookings, reviews, listings, meets and saved items are deleted for good, ' +
+      'and your business page if you have one. This cannot be undone.',
     confirmLabel: 'Delete my account',
   })
   if (!confirmed) return
@@ -90,7 +90,7 @@ async function handleDeleteAccount() {
 <template>
   <section>
     <h1>Account settings</h1>
-    <p class="page-subtitle">Signed in as {{ user.email }}</p>
+    <p class="page-subtitle">Signed in as {{ user?.email }}</p>
 
     <div class="detail-layout">
       <section class="glass-card panel">
@@ -128,8 +128,9 @@ async function handleDeleteAccount() {
       <section class="glass-card panel detail-layout__full account__danger">
         <h2 class="section-title"><Trash2 :size="18" /> Delete account</h2>
         <p>
-          Deletes your account and everything you added: your garage, bookings, reviews, car and
-          part listings with their photos, meets and saved items.
+          Deletes your account and everything you added: your garage, bookings, reviews, listings
+          and rental cars with their photos, meets, saved items and part alerts. If you run a
+          business here, its page is removed too, and customers with a booking are told.
         </p>
         <BaseButton variant="ghost" :loading="deleting" @click="handleDeleteAccount">
           Delete my account

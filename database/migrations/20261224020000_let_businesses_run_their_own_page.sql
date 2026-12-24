@@ -4,6 +4,7 @@
 --      have their own page, price and dashboard to answer appointments.
 --   3) Plans change: a workshop can move a confirmed booking, and a workshop, service vendor or car
 --      owner can back out after saying yes. The customer is told straight away.
+--   4) Closing the account of a business also removes its page, and tells its customers.
 
 
 -- ---------- 1) A WORKSHOP'S OWN PAGE ----------
@@ -436,5 +437,48 @@ begin
       '/rentals/mine?tab=trips');
   end if;
   return new;
+end;
+$$;
+
+
+-- ---------- CLOSING THE ACCOUNT OF A BUSINESS ----------
+-- The business page goes together with the account that runs it, so nobody can book a business that
+-- can no longer answer. Customers who still had a booking are told.
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'You need to be logged in to delete your account';
+  end if;
+
+  perform public.notify(
+    b.user_id,
+    'booking_update',
+    w.name || ' is no longer on JDM Cornerz',
+    'Your booking for ' || to_char(b.preferred_date, 'Dy, FMDD Mon') || ' is cancelled. Take a look at the other workshops.',
+    '/workshops')
+  from public.bookings b
+  join public.workshops w on w.id = b.workshop_id
+  where w.manager_id = auth.uid() and b.user_id <> auth.uid()
+    and b.status in ('pending', 'rescheduled', 'confirmed');
+
+  perform public.notify(
+    a.user_id,
+    'service_cancelled',
+    v.name || ' is no longer on JDM Cornerz',
+    'Your appointment for ' || public.rental_time_label(a.appointment_at) || ' is cancelled. Take a look at the other vendors.',
+    '/services')
+  from public.service_appointments a
+  join public.service_vendors v on v.id = a.service_vendor_id
+  where v.manager_id = auth.uid() and a.user_id <> auth.uid()
+    and a.status in ('pending', 'confirmed');
+
+  delete from public.workshops where manager_id = auth.uid();
+  delete from public.service_vendors where manager_id = auth.uid();
+  delete from auth.users where id = auth.uid();
 end;
 $$;

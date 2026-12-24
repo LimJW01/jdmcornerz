@@ -46,9 +46,9 @@ async function handleSubmit() {
       <BaseButton type="submit" :loading="saving">Save new password</BaseButton>
     </form>
 
-    <template v-else>
+    <div v-else class="form-stack">
       <p class="notice">This link has expired or was already used.</p>
       <BaseButton :to="{ name: 'forgot-password' }">Send a new link</BaseButton>
-    </template>
+    </div>
   </AuthLayout>
 </template>

@@ -61,7 +61,7 @@ defineExpose({ reset })
     </div>
     <div class="form-row">
       <label>
-        What was done
+        Work done
         <input
           v-model="form.description"
           type="text"

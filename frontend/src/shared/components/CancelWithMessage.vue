@@ -27,7 +27,7 @@ const message = ref('')
         v-model="message"
         type="text"
         maxlength="500"
-        placeholder="e.g. Sorry, we have to close that day"
+        placeholder="e.g. Sorry, something came up that day"
       />
     </label>
     <div class="button-row">

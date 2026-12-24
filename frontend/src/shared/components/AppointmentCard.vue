@@ -210,7 +210,7 @@ const day = computed(() => {
   flex-shrink: 0;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.95);
+  background: var(--color-surface);
   color: var(--tone);
   font-size: 12px;
   font-weight: 800;
