@@ -5,8 +5,9 @@ import { reportError } from '@backend/shared/errorReportService'
 
 // The running 3D straight-six on the home page, with real controls: an ignition key that starts and
 // stops it, a rev counter with shift lights, and a pedal that revs it for as long as it is held
-// (models: shared/three/engineModel.js and dashModel.js). The controls are drawn on a canvas; the
-// buttons lie over them, so they work with the keyboard and screen readers like any other button.
+// (models: shared/three/engineModel.js and dashModel.js). They sit in one console under the engine,
+// drawn on a canvas; the buttons lie over it, so they work with the keyboard and screen readers
+// like any other button.
 //
 // The engine starts by itself, except for people who ask for less motion: for them it stands still
 // until they turn the key. It rests while it is off the screen. A picture stands in until the model
@@ -316,16 +317,16 @@ onBeforeUnmount(() => {
 
 .engine__dash {
   position: relative;
-  margin-top: -8px;
-  padding-bottom: 30px; /* the words under the key and the pedal */
+  margin-top: -14px;
 }
 
+/* the same proportions as the console (see arrange in dashModel.js) */
 .engine__dash-stage {
   position: relative;
-  aspect-ratio: 7.6 / 2.66;
+  aspect-ratio: 7.45 / 3;
 }
 
-/* The buttons cover the key and the pedal; their words stand underneath. */
+/* The buttons cover the key and the pedal; their words stand underneath, on the console. */
 .engine__control {
   position: absolute;
   top: 0;
@@ -334,29 +335,35 @@ onBeforeUnmount(() => {
   align-items: flex-end;
   justify-content: center;
   width: 28%;
-  padding: 0;
+  padding: 0 0 4.2cqi;
   border: 0;
   background: none;
-  color: var(--color-text);
+  color: #fff;
   font: inherit;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
+.engine__control:focus-visible {
+  outline-color: #fff;
+  outline-offset: -8px;
+}
+
 .engine__control--key {
-  left: 0;
+  left: 3.5%;
 }
 
 /* holding it on a phone does not scroll the page or select the text */
 .engine__control--pedal {
-  right: 0;
+  right: 3.5%;
   touch-action: none;
   user-select: none;
 }
 
 .engine__control span {
   position: relative;
-  padding: 4px 0 7px;
+  padding: 2px 0 5px;
 }
 
 .engine__control span::after {
@@ -365,9 +372,9 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 3px;
+  height: 2px;
   background: var(--led-strip);
-  clip-path: inset(0 calc(100% - 10px) 0 0);
+  clip-path: inset(0 100% 0 0);
   transition: clip-path 0.3s steps(7);
 }
 
@@ -377,12 +384,13 @@ onBeforeUnmount(() => {
 
 @container (max-width: 479px) {
   .engine__dash-stage {
-    aspect-ratio: 4.5 / 5;
+    aspect-ratio: 4.6 / 5.3;
   }
 
   .engine__control {
     top: 52%;
-    width: 48%;
+    width: 44%;
+    padding-bottom: 7cqi;
   }
 }
 </style>

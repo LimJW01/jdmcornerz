@@ -1,10 +1,14 @@
 import {
+  BackSide,
+  BoxGeometry,
   CircleGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
+  RepeatWrapping,
   RingGeometry,
   SphereGeometry,
   TorusGeometry,
@@ -103,31 +107,18 @@ function revCounter() {
     return { light, glow }
   })
 
-  // the big shift lamp on its bracket
+  // the shift lamp, in the dial above the needle
   const lamp = facing(new Group())
-  lamp.position.set(1.2, 0.1, 0.12)
-  lamp.add(
-    mesh(
-      turned([
-        [0, -0.24],
-        [0.13, -0.24],
-        [0.185, -0.12],
-        [0.185, 0.08],
-        [0.165, 0.1],
-        [0.15, 0.06],
-      ]),
-      M.black,
-    ),
-  )
+  lamp.position.set(0, 0.33, 0.01)
+  lamp.add(mesh(new TorusGeometry(0.088, 0.014, 12, 48).rotateX(Math.PI / 2), M.chrome))
   const bulb = mesh(
-    new SphereGeometry(0.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+    new SphereGeometry(0.085, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
     lampMaterial('#ff2235'),
   )
-  bulb.position.y = 0.05
-  bulb.scale.y = 0.6
+  bulb.scale.y = 0.5
   lamp.add(bulb)
-  const flash = halo(1.5, '#ff2235')
-  flash.position.set(1.2, 0.1, 0.4)
+  const flash = halo(0.95, '#ff2235')
+  flash.position.set(0, 0.33, 0.07)
   object.add(lamp, flash)
 
   return {
@@ -205,13 +196,8 @@ function accelerator() {
   pedal.position.y = -0.05
   hinge.add(pedal)
   object.add(base, hinge)
-  object.position.y = -0.85
-
-  const whole = new Group()
-  whole.add(object)
-  whole.rotation.set(radians(14), radians(-34), 0)
   return {
-    object: whole,
+    object,
     // `press`: 0 (up) to 1 (flat to the floor)
     update: (press) => {
       hinge.rotation.x = radians(-16 - 34 * press)
@@ -228,7 +214,6 @@ function ignition() {
     ctx.translate(512, 512)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = '54px Michroma'
     for (const [text, angle, colour] of [
       ['OFF', 0, '#e8ebed'],
       ['ON', 60, '#e8ebed'],
@@ -237,8 +222,9 @@ function ignition() {
       ctx.save()
       ctx.rotate(radians(angle))
       ctx.fillStyle = colour
-      ctx.fillText(text, 0, -424)
-      ctx.fillRect(-5, -372, 10, 34)
+      ctx.font = `${text === 'START' ? 66 : 84}px Michroma`
+      ctx.fillText(text, 0, -412)
+      ctx.fillRect(-7, -352, 14, 30)
       ctx.restore()
     }
   })
@@ -362,11 +348,8 @@ function ignition() {
   hanging.add(ring, tag)
   object.add(hanging)
 
-  const whole = new Group()
-  whole.add(object)
-  whole.rotation.set(radians(10), radians(-36), 0)
   return {
-    object: whole,
+    object,
     // `turn`: degrees clockwise from OFF; `swing`: radians; `glow`: 0 to 1
     update({ turn, swing, glow }) {
       turning.rotation.z = -radians(turn)
@@ -378,28 +361,140 @@ function ignition() {
   }
 }
 
+// ---------- The console they are mounted in ----------
+
+// Woven carbon fibre: each square of the pattern is a strand going over or under the next.
+function carbonFibre() {
+  const weave = print(64, 64, (ctx) => {
+    for (let x = 0; x < 4; x++) {
+      for (let y = 0; y < 4; y++) {
+        const isUpright = (x + y) % 4 < 2
+        const strand = isUpright
+          ? ctx.createLinearGradient(x * 16, 0, x * 16 + 16, 0)
+          : ctx.createLinearGradient(0, y * 16, 0, y * 16 + 16)
+        strand.addColorStop(0, isUpright ? '#0c0d0e' : '#17191b')
+        strand.addColorStop(0.5, isUpright ? '#1d2022' : '#34383c')
+        strand.addColorStop(1, isUpright ? '#0c0d0e' : '#17191b')
+        ctx.fillStyle = strand
+        ctx.fillRect(x * 16, y * 16, 16, 16)
+      }
+    }
+  })
+  weave.wrapS = weave.wrapT = RepeatWrapping
+  weave.repeat.set(4.5, 4.5) // per unit of length
+  return new MeshPhysicalMaterial({
+    map: weave,
+    roughness: 0.45,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+  })
+}
+
+// A rectangle with its top left and bottom right corners cut off, like the buttons of the site.
+function cutRectangle(width, height, cut, x = 0, y = 0) {
+  const [w, h] = [width / 2, height / 2]
+  return [
+    [x - w + cut, y + h],
+    [x + w, y + h],
+    [x + w, y - h + cut],
+    [x + w - cut, y - h],
+    [x - w, y - h],
+    [x - w, y + h - cut],
+  ]
+}
+
+// The panel itself, with an opening for the pedal (its middle at `opening`) and a red line along
+// the bottom.
+function panel(width, height, opening, carbon) {
+  const cutOut = (shape, grow) => {
+    const points = cutRectangle(FOOTWELL.width + grow, FOOTWELL.height + grow, 0.2, ...opening)
+    shape.holes.push(polygon(points))
+    return shape
+  }
+  const group = new Group()
+  const line = new Mesh(
+    new PlaneGeometry(width - 1, 0.022),
+    new MeshBasicMaterial({ color: '#e3202f', toneMapped: false }),
+  )
+  line.position.set(0, -height / 2 + 0.13, 0.02)
+  group.add(
+    mesh(plate(cutOut(polygon(cutRectangle(width, height, 0.34)), 0), 0.3, 0.03), M.black, {
+      z: -0.17,
+    }),
+    mesh(
+      plate(cutOut(polygon(cutRectangle(width - 0.12, height - 0.12, 0.31)), 0.1), 0.04, 0.012),
+      carbon,
+      { z: -0.005 },
+    ),
+    line,
+  )
+  return group
+}
+
+// The space the pedal is pressed into: a dark box behind the panel, with a bright rim.
+const FOOTWELL = { width: 1.24, height: 1.42, depth: 1.1 }
+function footwell() {
+  const group = new Group()
+  const { width, height, depth } = FOOTWELL
+  const inside = mesh(
+    new BoxGeometry(width, height, depth),
+    new MeshStandardMaterial({ color: '#1b1d1f', roughness: 0.9, side: BackSide }),
+    { z: -depth / 2 },
+  )
+  inside.castShadow = false
+  const rim = polygon(cutRectangle(width + 0.07, height + 0.07, 0.21))
+  rim.holes.push(polygon(cutRectangle(width, height, 0.2)))
+  group.add(inside, mesh(plate(rim, 0.06, 0.012), M.chrome, { z: 0.01 }))
+  return group
+}
+
 export function createDash() {
   const object = new Group()
   const counter = revCounter()
   const pedal = accelerator()
   const lock = ignition()
-  object.add(counter.object, pedal.object, lock.object)
-  counter.object.rotation.set(radians(4), 0, 0)
+
+  // Each control with its mounting, sized to its place: the rev counter leads, and the key and the
+  // pedal match each other.
+  const counterMount = new Group()
+  counter.object.scale.setScalar(1.06)
+  counter.object.position.z = 0.3
+  counterMount.add(counter.object)
+
+  const lockMount = new Group()
+  lock.object.scale.setScalar(0.72)
+  lock.object.position.z = 0.16
+  lock.object.rotation.y = radians(-14) // turned a little, so that the key is seen from the side
+  lockMount.add(lock.object)
+
+  const pedalMount = new Group()
+  pedal.object.scale.setScalar(0.72)
+  pedal.object.position.set(0, -0.63, 0.02)
+  pedalMount.add(footwell(), pedal.object)
+
+  const carbon = carbonFibre()
+  const PLACES = {
+    wide: { counter: [0, 0.3], lock: [-2.42, 0.32], pedal: [2.42, 0.32] },
+    narrow: { counter: [0, 1.12], lock: [-1.1, -0.95], pedal: [1.1, -0.95] },
+  }
+  // Under the key and the pedal there is room for their words (see EngineRender.vue).
+  const wide = panel(7.2, 2.5, PLACES.wide.pedal, carbon)
+  const narrow = panel(4.4, 5.1, PLACES.narrow.pedal, carbon)
+  object.add(wide, narrow, counterMount, lockMount, pedalMount)
+  object.rotation.x = radians(7) // seen from slightly above
 
   return {
     object,
     // Side by side, or on a phone the rev counter above the other two. Returns the size it needs.
     arrange(isNarrow) {
-      if (isNarrow) {
-        counter.object.position.set(-0.08, 1.18, 0)
-        lock.object.position.set(-0.98, -1.32, 0)
-        pedal.object.position.set(1.18, -1.4, 0)
-        return { width: 4.5, height: 5 }
-      }
-      counter.object.position.set(-0.08, -0.06, 0)
-      lock.object.position.set(-2.42, 0.05, 0)
-      pedal.object.position.set(2.62, -0.1, 0)
-      return { width: 7.6, height: 2.66 }
+      wide.visible = !isNarrow
+      narrow.visible = isNarrow
+      const places = isNarrow ? PLACES.narrow : PLACES.wide
+      counterMount.position.set(...places.counter, 0)
+      lockMount.position.set(...places.lock, 0)
+      pedalMount.position.set(...places.pedal, 0)
+      object.position.y = isNarrow ? 0 : -0.18
+      return isNarrow ? { width: 4.6, height: 5.3 } : { width: 7.45, height: 3 }
     },
     update(state) {
       counter.update(state)
