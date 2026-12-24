@@ -18,8 +18,8 @@ const PERKS = [
 </script>
 
 <template>
-  <section class="auth glass-card">
-    <aside class="auth__brand brand-banner speed-lines" aria-hidden="true">
+  <section class="auth surface-card">
+    <aside class="auth__brand brand-banner" aria-hidden="true">
       <AppLogo class="auth__logo" />
       <p class="auth__tagline">Malaysia's home for JDM owners.</p>
       <ul class="auth__perks">
@@ -47,7 +47,7 @@ const PERKS = [
   margin: var(--space-6) auto var(--space-8);
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
   animation: fade-up 0.45s ease-out backwards;
 }
 

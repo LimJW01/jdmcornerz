@@ -1,112 +1,74 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import {
-  ArrowRight,
-  CalendarCheck,
-  CalendarDays,
-  CarFront,
-  ClipboardCheck,
-  Cog,
-  KeyRound,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Warehouse,
-  Wrench,
-} from 'lucide-vue-next'
+import { ArrowRight } from 'lucide-vue-next'
+import BaseButton from '@/shared/components/BaseButton.vue'
 import CallToAction from '@/shared/components/CallToAction.vue'
-import HeroArt from '@/shared/art/HeroArt.vue'
+import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import GettingStarted from '@/modules/site/components/GettingStarted.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
+import { fetchCarListings } from '@backend/cars/carListingService'
 import { fetchSiteStats } from '@backend/site/statsService'
 
 const { isLoggedIn } = useAuth()
 
-// Live numbers from the database. While loading (or if it fails) the numbers show as "-".
-const { data: stats } = useAsyncData(fetchSiteStats, null)
+// Live from the database. If one fails to load, the page simply goes without it.
+const { data: latestCars } = useAsyncData(() => fetchCarListings(3))
+const { data: stats } = useAsyncData(fetchSiteStats, {})
 
-const statItems = [
-  { key: 'workshops', label: 'Trusted workshops', icon: Wrench },
-  { key: 'parts', label: 'Half-cut & parts listings', icon: Cog },
-  { key: 'cars', label: 'Cars for sale', icon: CarFront },
-  { key: 'meets', label: 'Upcoming meets', icon: CalendarDays },
-]
-
-// Each feature tile has its own colour, taken from the colour system in tokens.css.
-const tiles = [
+// Everything on the site. `stat` is the live number shown at the end of the row (statsService.js).
+const sections = [
   {
     to: { name: 'workshops' },
-    icon: Wrench,
-    title: 'Trusted workshops',
+    title: 'Workshops',
     text: 'Rotary, turbo, gearbox and restoration specialists, rated by real customers.',
-    color: 'var(--color-blue)',
-    soft: 'var(--color-blue-soft)',
+    stat: 'workshops',
   },
   {
     to: { name: 'part-listings' },
-    icon: Cog,
-    title: 'Half-cut & parts',
-    text: 'Search used Japan parts by chassis code or engine, from sellers you can trust.',
-    color: 'var(--color-amber)',
-    soft: 'var(--color-amber-soft)',
+    title: 'Half-cut and parts',
+    text: 'Search used Japan parts by chassis code or engine.',
+    stat: 'parts',
   },
   {
     to: { name: 'car-listings' },
-    icon: CarFront,
     title: 'Cars for sale',
-    text: 'Buy or sell JDM cars with photos, from private sellers and dealers.',
-    color: 'var(--color-accent)',
-    soft: 'var(--color-accent-soft)',
+    text: 'From private sellers and dealers across Malaysia.',
+    stat: 'cars',
   },
   {
     to: { name: 'rental-cars' },
-    icon: KeyRound,
     title: 'Car rentals',
-    text: 'Rent a JDM car from its owner for a weekend, or make an offer on the price.',
-    color: 'var(--color-success)',
-    soft: 'var(--color-success-soft)',
+    text: 'Rent a JDM car from its owner, or make an offer on the price.',
   },
   {
     to: { name: 'car-services' },
-    icon: ClipboardCheck,
     title: 'Car services',
-    text: 'Towing, road tax, insurance, inspections and JPJ runners, booked in a minute.',
-    color: 'var(--color-blue)',
-    soft: 'var(--color-blue-soft)',
+    text: 'Towing, road tax, insurance, inspections and JPJ runners.',
   },
   {
     to: { name: 'car-meets' },
-    icon: CalendarDays,
-    title: 'Meets & events',
-    text: 'JDM meets, touge runs, track days and car shows. Tap “I’m going” to join.',
-    color: 'var(--color-purple)',
-    soft: 'var(--color-purple-soft)',
+    title: 'Meets and events',
+    text: 'JDM meets, touge runs, track days and car shows.',
+    stat: 'meets',
   },
   {
     to: { name: 'garage' },
-    icon: Warehouse,
     title: 'My garage',
-    text: 'Service history for each car, plus road tax, insurance and service reminders.',
-    color: 'var(--color-teal)',
-    soft: 'var(--color-teal-soft)',
+    text: 'Service history for each car, with road tax and insurance reminders.',
   },
 ]
 
 const steps = [
   {
-    icon: Search,
     title: 'Find what you need',
     text: 'Filter workshops by brand and specialty, or search parts and cars by chassis code.',
   },
   {
-    icon: CalendarCheck,
     title: 'Book or get in touch',
     text: 'Request a service slot online, or message a seller straight away on WhatsApp.',
   },
   {
-    icon: Star,
     title: 'Share your experience',
     text: 'After your service, leave a verified review and help the community choose well.',
   },
@@ -115,79 +77,55 @@ const steps = [
 
 <template>
   <div class="home">
-    <!-- Hero banner -->
-    <section class="hero brand-banner">
-      <div class="hero__copy">
-        <span class="eyebrow"><Sparkles :size="14" /> Malaysia's JDM community hub</span>
-        <h1>Everything your JDM needs, in one place.</h1>
+    <section class="home__intro">
+      <h1>Everything your JDM needs, in one place.</h1>
+      <div>
         <p>
-          Find trusted workshops, source hard-to-find half-cut and used parts, buy, sell or rent a
-          JDM car, book a tow or road tax, join meets near you, and keep your own car's service log.
+          Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent,
+          across Malaysia.
         </p>
-        <div class="hero__actions">
-          <RouterLink :to="{ name: 'workshops' }" class="hero__button hero__button--solid">
-            Find a workshop <ArrowRight :size="16" />
-          </RouterLink>
-          <RouterLink :to="{ name: 'car-listings' }" class="hero__button hero__button--outline"
-            >Browse cars</RouterLink
-          >
+        <div class="button-row">
+          <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
+          <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
         </div>
-        <ul class="hero__points">
-          <li><ShieldCheck :size="16" /> Verified reviews</li>
-          <li><ShieldCheck :size="16" /> Free to use</li>
-          <li><ShieldCheck :size="16" /> Made for Malaysia</li>
-        </ul>
       </div>
-      <HeroArt class="hero__art" />
     </section>
 
-    <!-- Live numbers -->
-    <section class="stats" aria-label="Site statistics">
-      <div v-for="item in statItems" :key="item.key" class="stats__item glass-card">
-        <span class="stats__icon"><component :is="item.icon" :size="22" /></span>
-        <div>
-          <strong>{{ stats ? stats[item.key] : '-' }}</strong>
-          <span>{{ item.label }}</span>
-        </div>
+    <section v-if="latestCars.length">
+      <div class="home__heading">
+        <h2>Latest cars</h2>
+        <RouterLink :to="{ name: 'car-listings' }">See all cars</RouterLink>
+      </div>
+      <div class="home__cars">
+        <CarListingCard v-for="car in latestCars" :key="car.id" :car="car" />
       </div>
     </section>
 
     <!-- First steps for members (hides itself once done) -->
     <GettingStarted v-if="isLoggedIn" />
 
-    <!-- Feature tiles -->
-    <section>
-      <h2 class="section-title">Explore JDM Cornerz</h2>
-      <div class="tile-grid stagger-in">
-        <RouterLink
-          v-for="tile in tiles"
-          :key="tile.title"
-          :to="tile.to"
-          class="home-tile glass-card"
-          :style="{ '--tile-color': tile.color, '--tile-soft': tile.soft }"
-        >
-          <span class="home-tile__icon"><component :is="tile.icon" :size="24" /></span>
-          <h3>{{ tile.title }}</h3>
-          <p>{{ tile.text }}</p>
-          <span class="home-tile__link">Explore <ArrowRight :size="15" /></span>
-        </RouterLink>
-      </div>
-    </section>
+    <nav aria-labelledby="home-sections">
+      <h2 id="home-sections">Explore JDM Cornerz</h2>
+      <RouterLink v-for="item in sections" :key="item.title" :to="item.to" class="home__row">
+        <strong>{{ item.title }}</strong>
+        <span class="home__row-text">{{ item.text }}</span>
+        <span class="home__row-count">
+          <template v-if="stats[item.stat]">{{ stats[item.stat] }} listed</template>
+        </span>
+        <ArrowRight :size="20" />
+      </RouterLink>
+    </nav>
 
-    <!-- How it works -->
     <section>
-      <h2 class="section-title">How it works</h2>
-      <ol class="steps">
-        <li v-for="(step, index) in steps" :key="step.title" class="steps__item glass-card">
-          <span class="steps__number">{{ index + 1 }}</span>
-          <component :is="step.icon" :size="26" class="steps__icon" />
+      <h2>How it works</h2>
+      <ol class="home__steps">
+        <li v-for="step in steps" :key="step.title">
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
         </li>
       </ol>
     </section>
 
-    <!-- Call to action -->
     <CallToAction
       v-if="!isLoggedIn"
       title="Join Malaysia's JDM community"
@@ -201,293 +139,138 @@ const steps = [
 <style scoped>
 .home {
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
 }
 
-/* ---------- Hero ---------- */
-.hero {
+.home h2 {
+  margin: 0 0 var(--space-6);
+  font-size: 26px;
+}
+
+/* ---------- The opening: a large line on the left, what it is and where to go on the right ---------- */
+.home__intro {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  align-items: end;
+  gap: var(--space-6) var(--space-8);
+  padding-top: clamp(24px, 5vw, 72px);
+}
+
+.home__intro h1 {
+  margin: 0;
+  font-size: clamp(42px, 7vw, 92px);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.home__intro p {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* ---------- Latest cars ---------- */
+.home__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.home__heading a {
+  text-underline-offset: 4px;
+}
+
+.home__cars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
+/* ---------- Everything on the site, one ruled row each ---------- */
+.home__row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) 80px 20px;
   align-items: center;
   gap: var(--space-6);
-  padding: 44px 40px;
-  border-radius: 24px;
-  box-shadow: 0 24px 60px rgba(150, 20, 70, 0.28);
-}
-
-/* decorative orange glow and a fine grid inside the banner */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(520px 320px at 100% 0%, rgba(255, 140, 60, 0.45), transparent 70%),
-    radial-gradient(420px 300px at 0% 100%, rgba(120, 60, 255, 0.4), transparent 70%);
-  pointer-events: none;
-}
-
-.hero__copy,
-.hero__art {
-  position: relative;
-  z-index: 1;
-}
-
-.hero h1 {
-  margin: var(--space-4) 0 var(--space-3);
-  font-size: 40px;
-  line-height: 1.1;
-}
-
-.hero p {
-  margin: 0 0 var(--space-6);
-  max-width: 480px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.hero__button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: var(--radius-md);
-  font-weight: 700;
-  font-size: 15px;
+  padding: 22px 0;
+  border-top: 1px solid var(--color-border);
   text-decoration: none;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
 
-.hero__button:hover {
-  transform: translateY(-2px);
+.home__row:last-child {
+  border-bottom: 1px solid var(--color-border);
 }
 
-.hero__button--solid {
-  background: #fff;
-  color: #a3195b;
-  box-shadow: 0 8px 22px rgba(30, 0, 60, 0.3);
-}
-
-.hero__button--outline {
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  color: #fff;
-}
-
-.hero__points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  list-style: none;
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  font-size: 13px;
+.home__row strong {
+  font-size: 22px;
   font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-.hero__points li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* ---------- Stats ---------- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-4);
-  margin-top: calc(var(--space-6) * -1); /* tucks up under the banner */
-  padding: 0 var(--space-4);
-  position: relative;
-  z-index: 2;
-}
-
-.stats__item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.stats__icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
-  background: var(--gradient-cool);
-  color: #fff;
-}
-
-.stats__item strong {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 26px;
-  line-height: 1.1;
-}
-
-.stats__item span:not(.stats__icon) {
-  font-size: 13px;
+.home__row-text,
+.home__row-count {
   color: var(--color-text-muted);
 }
 
-/* ---------- Feature tiles ---------- */
-/* Four across on wide screens, two across on tablets, one on phones. */
-.tile-grid {
+.home__row-count {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.home__row svg {
+  transition: transform 0.2s;
+}
+
+.home__row:hover {
+  border-top-color: var(--color-text);
+}
+
+.home__row:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---------- How it works ---------- */
+.home__steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.home-tile {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  padding: var(--space-6) var(--space-4) var(--space-4);
-  text-decoration: none;
-}
-
-/* a coloured glow in the corner that brightens on hover */
-.home-tile::before {
-  content: '';
-  position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  background: var(--tile-soft);
-  filter: blur(20px);
-  opacity: 0.9;
-  transition: transform 0.3s;
-}
-
-.home-tile:hover {
-  transform: translateY(-4px);
-  border-color: var(--tile-color);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.home-tile:hover::before {
-  transform: scale(1.4);
-}
-
-.home-tile > * {
-  position: relative;
-}
-
-.home-tile__icon {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
-  background: var(--tile-soft);
-  color: var(--tile-color);
-  margin-bottom: var(--space-4);
-}
-
-.home-tile h3 {
+.home__steps h3 {
   margin: 0 0 var(--space-2);
   font-size: 18px;
 }
 
-.home-tile p {
-  margin: 0 0 var(--space-4);
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.home-tile__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--tile-color);
-}
-
-.home-tile:hover .home-tile__link svg {
-  transform: translateX(4px);
-}
-
-.home-tile__link svg {
-  transition: transform 0.2s;
-}
-
-/* ---------- How it works ---------- */
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-4);
-}
-
-.steps__item {
-  position: relative;
-  padding: var(--space-6) var(--space-4) var(--space-4);
-}
-
-.steps__number {
-  position: absolute;
-  top: -14px;
-  left: var(--space-4);
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--gradient-brand);
-  color: #fff;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 40%, transparent);
-}
-
-.steps__icon {
-  color: var(--color-blue);
-  margin-bottom: var(--space-3);
-}
-
-.steps__item h3 {
-  margin: 0 0 var(--space-2);
-  font-size: 17px;
-}
-
-.steps__item p {
+.home__steps p {
+  max-width: 40ch;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 820px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding: 32px 22px 28px;
+  .home__intro,
+  .home__cars {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero h1 {
-    font-size: 32px;
+  /* name and arrow on the first line, the description under them */
+  .home__row {
+    grid-template-columns: minmax(0, 1fr) auto 20px;
+    gap: 4px var(--space-3);
+    padding: 18px 0;
   }
 
-  .hero__art {
-    max-width: 400px;
-  }
-
-  .stats {
-    margin-top: 0;
-    padding: 0;
+  .home__row-text {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 </style>

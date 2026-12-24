@@ -101,7 +101,7 @@ const left = computed(() => total.value - filled.value)
 .form-progress__fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--gradient-cool);
+  background: var(--color-action);
   transition:
     width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     background 0.3s;

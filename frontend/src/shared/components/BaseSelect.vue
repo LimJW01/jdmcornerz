@@ -266,7 +266,7 @@ function handleKeydown(event) {
   width: 4px;
   height: 16px;
   border-radius: 2px;
-  background: var(--gradient-brand);
+  background: var(--color-action);
 }
 
 .base-select__group-count {

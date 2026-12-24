@@ -82,7 +82,7 @@ async function handleSubmit(fields) {
         </template>
       </EmptyState>
 
-      <div v-else-if="latest" class="form-panel glass-card application-status">
+      <div v-else-if="latest" class="form-panel surface-card application-status">
         <div class="title-row">
           <strong>{{ latest.businessName }}</strong>
           <StatusBadge v-bind="APPLICATION_STATUS[latest.status]" />
@@ -99,7 +99,7 @@ async function handleSubmit(fields) {
         </p>
       </div>
 
-      <div v-if="canApply" class="form-panel glass-card">
+      <div v-if="canApply" class="form-panel surface-card">
         <BusinessApplicationForm
           :busy="busy"
           :error-message="errorMessage"

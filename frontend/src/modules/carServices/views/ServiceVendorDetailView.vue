@@ -27,7 +27,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { showToast } from '@/shared/composables/useToast'
-import { SERVICE_CATEGORIES, serviceCategory } from '@/modules/carServices/constants/carServices'
+import { serviceCategory } from '@/modules/carServices/constants/carServices'
 import { reportError } from '@backend/shared/errorReportService'
 import { refusalMessage } from '@backend/shared/refusals'
 import { fetchReviews } from '@backend/reviews/reviewService'
@@ -102,11 +102,10 @@ async function handleSubmit(fields) {
 
     <div v-else class="detail-layout">
       <div class="detail-stack">
-        <section class="glass-card service-vendor">
+        <section class="surface-card service-vendor">
           <EntityHeading
             size="page"
             :icon="category.icon"
-            :tone="SERVICE_CATEGORIES.indexOf(category)"
             :kicker="category.label"
             :name="vendor.name"
             :verified="vendor.verified"
@@ -117,10 +116,8 @@ async function handleSubmit(fields) {
           <div class="panel">
             <ServicePrice class="price--large" :vendor="vendor" />
             <div class="tag-row">
-              <BaseTag v-if="vendor.comesToYou" tone="purple">
-                <Truck :size="13" /> Comes to you
-              </BaseTag>
-              <BaseTag v-if="vendor.turnaround" tone="blue">
+              <BaseTag v-if="vendor.comesToYou"> <Truck :size="13" /> Comes to you </BaseTag>
+              <BaseTag v-if="vendor.turnaround">
                 <Clock :size="13" /> {{ vendor.turnaround }}
               </BaseTag>
             </div>
@@ -128,7 +125,7 @@ async function handleSubmit(fields) {
           </div>
         </section>
 
-        <section class="glass-card panel">
+        <section class="surface-card panel">
           <h2 class="service-vendor__tip"><Lightbulb :size="17" /> Good to know</h2>
           <p>{{ category.tip }}</p>
           <div v-if="category.officialLinks.length" class="button-row">
@@ -160,7 +157,7 @@ async function handleSubmit(fields) {
         />
       </div>
 
-      <section v-if="isMine" class="glass-card panel">
+      <section v-if="isMine" class="surface-card panel">
         <h2>This is your page</h2>
         <p class="form-hint">Set your price, and tell customers what is included.</p>
         <div class="button-row">
@@ -172,14 +169,14 @@ async function handleSubmit(fields) {
           </BaseButton>
         </div>
       </section>
-      <section v-else-if="!isLoggedIn" class="glass-card panel">
+      <section v-else-if="!isLoggedIn" class="surface-card panel">
         <h2>Book an appointment</h2>
         <p class="form-hint">Log in to choose a date and time with {{ vendor.name }}.</p>
         <BaseButton :to="{ name: 'login', query: { redirect: route.fullPath } }">
           <LogIn :size="16" /> Log in to book
         </BaseButton>
       </section>
-      <section v-else class="glass-card panel">
+      <section v-else class="surface-card panel">
         <h2>Book an appointment</h2>
         <ServiceAppointmentForm
           :vendor="vendor"

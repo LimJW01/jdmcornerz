@@ -143,9 +143,8 @@ const freeCount = computed(
 /* The chosen slot glows in the brand colours. */
 .time-slot-picker__slot--chosen {
   border-color: transparent;
-  background: var(--gradient-brand);
-  color: #fff;
-  box-shadow: var(--shadow-glow);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .time-slot-picker__slot--chosen svg {

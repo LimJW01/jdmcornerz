@@ -141,8 +141,7 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
   padding: 22px;
   overflow: clip; /* clip, not hidden: the glow sticks out and must never scroll the panel */
   border-radius: var(--radius-lg);
-  background: var(--gradient-hero);
-  box-shadow: var(--shadow-glow);
+  background: var(--color-ink);
   color: #fff;
 }
 

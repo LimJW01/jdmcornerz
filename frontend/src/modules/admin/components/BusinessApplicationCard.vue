@@ -28,7 +28,6 @@ const rejectReason = ref('')
   <BaseCard>
     <template #media>
       <CardMedia
-        :tone="application.id"
         :icon="type.icon"
         :monogram="toInitials(application.businessName)"
         :badge="type.label"
@@ -58,8 +57,8 @@ const rejectReason = ref('')
     </div>
 
     <div v-if="application.brands.length || application.specialties.length" class="tag-row">
-      <BaseTag v-for="brand in application.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
-      <BaseTag v-for="specialty in application.specialties" :key="specialty" tone="teal">
+      <BaseTag v-for="brand in application.brands" :key="brand">{{ brand }}</BaseTag>
+      <BaseTag v-for="specialty in application.specialties" :key="specialty">
         {{ specialty }}
       </BaseTag>
     </div>

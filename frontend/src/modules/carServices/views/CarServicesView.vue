@@ -84,7 +84,7 @@ const shownVendors = computed(() =>
         v-for="option in SERVICE_CATEGORIES"
         :key="option.value"
         type="button"
-        class="car-services__category glass-card"
+        class="car-services__category surface-card"
         :class="[
           `car-services__category--${option.tone}`,
           { 'car-services__category--on': category === option },
@@ -102,7 +102,7 @@ const shownVendors = computed(() =>
     </div>
 
     <!-- Tips and official channels for the chosen kind -->
-    <aside v-if="category" class="car-services__guide glass-card">
+    <aside v-if="category" class="car-services__guide surface-card">
       <p class="car-services__tip"><Lightbulb :size="17" /> {{ category.tip }}</p>
       <div v-if="category.officialLinks.length" class="car-services__links">
         <span>Official channels:</span>
@@ -210,7 +210,7 @@ const shownVendors = computed(() =>
 
 .car-services__category:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
 }
 
 .car-services__category--on {

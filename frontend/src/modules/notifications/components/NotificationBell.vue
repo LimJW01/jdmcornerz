@@ -202,11 +202,11 @@ function openNotification(notification) {
 /* A small amber dot when only garage reminders are waiting */
 .notification-bell__dot {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 6px;
+  right: 7px;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-bg);
   border-radius: 50%;
   background: var(--color-amber);
 }
@@ -241,7 +241,6 @@ function openNotification(notification) {
 .notification-bell__tab--on {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-card);
 }
 
 .notification-bell__tab span {

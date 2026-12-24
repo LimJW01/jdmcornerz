@@ -75,7 +75,7 @@ const isVisible = computed(
 </script>
 
 <template>
-  <section v-if="isVisible" class="getting-started glass-card panel" aria-label="Get set up">
+  <section v-if="isVisible" class="getting-started" aria-label="Get set up">
     <div class="title-row">
       <div>
         <h2 class="getting-started__title">
@@ -128,7 +128,7 @@ const isVisible = computed(
 
 .getting-started__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 26px;
 }
 
 .getting-started__count {
@@ -154,8 +154,7 @@ const isVisible = computed(
 }
 
 .getting-started__bar {
-  height: 8px;
-  border-radius: var(--radius-pill);
+  height: 2px;
   background: var(--color-surface-alt);
   overflow: hidden;
 }
@@ -163,15 +162,14 @@ const isVisible = computed(
 .getting-started__bar span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--gradient-brand);
+  background: var(--color-action);
   transition: width 0.5s ease;
 }
 
 .getting-started__steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -182,31 +180,23 @@ const isVisible = computed(
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .getting-started__step strong {
   display: block;
-  font-size: 14px;
+  font-weight: 500;
 }
 
 .getting-started__step small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .getting-started__icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-text-muted);
 }
 
 .getting-started__step--done {
@@ -218,7 +208,6 @@ const isVisible = computed(
 }
 
 .getting-started__step--done .getting-started__icon {
-  background: var(--color-success-soft);
   color: var(--color-success);
 }
 </style>

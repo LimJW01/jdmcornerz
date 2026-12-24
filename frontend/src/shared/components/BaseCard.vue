@@ -1,7 +1,8 @@
 <script setup>
 // The standard card used across the whole site, so every card has the same structure:
 //
-//   #media   (optional) a coloured or photo area across the top
+//   #media   (optional) a photo area across the top. A card with one has no outline: the photo
+//            and the text under it sit straight on the page
 //   default  the main content
 //   #footer  (optional) the buttons. It is always pinned to the bottom of the card, so buttons line up
 //            in a row of cards even when one card has less text than its neighbours.
@@ -10,7 +11,7 @@
 </script>
 
 <template>
-  <article class="base-card glass-card lift-on-hover">
+  <article class="base-card" :class="$slots.media ? 'base-card--open' : 'surface-card'">
     <div v-if="$slots.media" class="base-card__media"><slot name="media" /></div>
     <div class="base-card__body"><slot /></div>
     <footer v-if="$slots.footer" class="base-card__footer"><slot name="footer" /></footer>
@@ -22,7 +23,6 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
 }
 
 .base-card__body {
@@ -38,6 +38,14 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   padding: 0 var(--space-4) var(--space-4);
+}
+
+.base-card--open .base-card__body {
+  padding: var(--space-3) 0 0;
+}
+
+.base-card--open .base-card__footer {
+  padding: var(--space-3) 0 0;
 }
 
 /* Buttons in a footer share the width equally. */

@@ -131,7 +131,7 @@ const FEATURES = [
 
 <template>
   <div class="about">
-    <section class="about__hero brand-banner speed-lines">
+    <section class="about__hero brand-banner">
       <div class="about__hero-copy">
         <span class="eyebrow"><HeartHandshake :size="15" /> Built by JDM owners</span>
         <h1>Keeping Japan's legends on Malaysian roads.</h1>
@@ -152,7 +152,7 @@ const FEATURES = [
         <article
           v-for="item in PROBLEMS"
           :key="item.title"
-          class="about-card glass-card panel lift-on-hover"
+          class="about-card surface-card panel lift-on-hover"
         >
           <component :is="item.icon" :size="22" class="about-card__icon" />
           <h3>{{ item.title }}</h3>
@@ -167,7 +167,7 @@ const FEATURES = [
         <article
           v-for="item in FEATURES"
           :key="item.title"
-          class="about-card glass-card panel lift-on-hover"
+          class="about-card surface-card panel lift-on-hover"
           :style="{ '--tile-color': item.color, '--tile-soft': item.soft }"
         >
           <span class="about-card__badge"><component :is="item.icon" :size="20" /></span>
@@ -201,7 +201,7 @@ const FEATURES = [
   gap: var(--space-6);
   padding: 40px 40px 36px;
   border-radius: 24px;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
   animation: fade-up 0.45s ease-out backwards;
 }
 

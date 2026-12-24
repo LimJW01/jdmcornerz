@@ -295,8 +295,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
 .appointments-shortcut__date small {
   width: 100%;
   padding: 2px 0;
-  background: var(--gradient-brand);
-  color: #fff;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;

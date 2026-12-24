@@ -102,15 +102,15 @@ const day = computed(() => {
 }
 
 .appointment-card__head--cool {
-  background: var(--gradient-cool);
+  background: var(--color-action);
 }
 
 .appointment-card__head--brand {
-  background: var(--gradient-brand);
+  background: var(--color-action);
 }
 
 .appointment-card__head--hero {
-  background: var(--gradient-hero);
+  background: var(--color-ink);
 }
 
 .appointment-card__head::after {

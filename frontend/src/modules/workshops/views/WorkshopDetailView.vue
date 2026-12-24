@@ -73,11 +73,10 @@ const HOW_IT_WORKS = [
 
     <template v-else>
       <!-- Header card -->
-      <article class="workshop-hero glass-card">
+      <article class="workshop-hero surface-card">
         <EntityHeading
           size="page"
           :icon="workshopIcon(workshop)"
-          :tone="workshop.id"
           :name="workshop.name"
           :verified="workshop.verified"
           verified-label="Verified workshop"
@@ -98,13 +97,13 @@ const HOW_IT_WORKS = [
           <!-- What they work on -->
           <section
             v-if="workshop.brands.length || workshop.specialties.length"
-            class="glass-card panel"
+            class="surface-card panel"
           >
             <h2 class="section-title">What they work on</h2>
             <div v-if="workshop.brands.length" class="panel__row">
               <span class="panel__label">Car brands</span>
               <div class="tag-row">
-                <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">
+                <BaseTag v-for="brand in workshop.brands" :key="brand">
                   {{ brand }}
                 </BaseTag>
               </div>
@@ -112,7 +111,7 @@ const HOW_IT_WORKS = [
             <div v-if="workshop.specialties.length" class="panel__row">
               <span class="panel__label">Specialties</span>
               <div class="tag-row">
-                <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
+                <BaseTag v-for="specialty in workshop.specialties" :key="specialty">
                   {{ specialty }}
                 </BaseTag>
               </div>
@@ -127,7 +126,7 @@ const HOW_IT_WORKS = [
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
-        <aside v-if="isMine" class="glass-card panel book-panel">
+        <aside v-if="isMine" class="surface-card panel book-panel">
           <h2>This is your workshop</h2>
           <p class="book-panel__steps">Add your address, phone and opening hours to its page.</p>
           <div class="button-row">
@@ -137,7 +136,7 @@ const HOW_IT_WORKS = [
             </BaseButton>
           </div>
         </aside>
-        <aside v-else class="glass-card panel book-panel">
+        <aside v-else class="surface-card panel book-panel">
           <h2>Book a service</h2>
           <p class="book-panel__free">Free to book. No payment online.</p>
           <ol class="book-panel__steps">
@@ -216,7 +215,7 @@ const HOW_IT_WORKS = [
 .book-panel {
   position: sticky;
   top: 96px;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
 }
 
 .book-panel h2 {

@@ -103,7 +103,7 @@ async function handleBooking(request) {
           <template #empty><CarListingCover :car="car" /></template>
         </PhotoGallery>
 
-        <section class="glass-card panel">
+        <section class="surface-card panel">
           <div class="price price--large">
             {{ formatPrice(car.dailyRate) }}<span class="rental-car__per"> / day</span>
           </div>
@@ -154,7 +154,7 @@ async function handleBooking(request) {
           </ul>
         </section>
 
-        <section v-if="car.description" class="glass-card panel">
+        <section v-if="car.description" class="surface-card panel">
           <h2>About this car</h2>
           <p class="seller-text">{{ car.description }}</p>
         </section>
@@ -168,7 +168,7 @@ async function handleBooking(request) {
 
       <div class="detail-stack">
         <!-- When it is already taken -->
-        <section v-if="bookedTimes.length" class="glass-card panel rental-car__booked">
+        <section v-if="bookedTimes.length" class="surface-card panel rental-car__booked">
           <h2><CalendarX :size="17" /> Already booked</h2>
           <ul>
             <li v-for="booked in bookedTimes" :key="booked.pickupAt">
@@ -178,7 +178,7 @@ async function handleBooking(request) {
         </section>
 
         <template v-if="isMine">
-          <section class="glass-card panel">
+          <section class="surface-card panel">
             <h2>This is your car</h2>
             <p class="form-hint">
               Requests and offers for it appear in My rentals, and you get a notification.
@@ -192,7 +192,7 @@ async function handleBooking(request) {
           </section>
         </template>
 
-        <section v-else-if="!isLoggedIn" class="glass-card panel">
+        <section v-else-if="!isLoggedIn" class="surface-card panel">
           <h2>Book this car</h2>
           <p class="form-hint">Log in to choose your dates and send a request or an offer.</p>
           <BaseButton :to="{ name: 'login', query: { redirect: route.fullPath } }">

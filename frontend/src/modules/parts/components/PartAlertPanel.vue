@@ -66,7 +66,7 @@ function handleRemove(alert) {
 </script>
 
 <template>
-  <section class="part-alerts glass-card panel">
+  <section class="part-alerts surface-card panel">
     <span class="part-alerts__icon"><BellPlus :size="22" /></span>
     <div class="part-alerts__body">
       <h2>Cannot find your part?</h2>

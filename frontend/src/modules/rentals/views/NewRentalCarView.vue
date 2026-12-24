@@ -37,7 +37,7 @@ async function handleSubmit({ fields, photos }) {
     <p class="page-subtitle">
       Renters pick their dates or make an offer, and you accept or decline each request.
     </p>
-    <div class="form-panel glass-card">
+    <div class="form-panel surface-card">
       <RentalCarForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>

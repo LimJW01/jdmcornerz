@@ -19,7 +19,7 @@ defineProps({
       <p class="page-subtitle">Last updated {{ formatDate(document.updated) }}</p>
     </header>
 
-    <nav class="legal__contents glass-card" aria-label="On this page">
+    <nav class="legal__contents surface-card" aria-label="On this page">
       <strong>On this page</strong>
       <a v-for="section in document.sections" :key="section.id" :href="`#${section.id}`">
         {{ section.heading }}
@@ -27,7 +27,7 @@ defineProps({
       <a href="#contact">Contact us</a>
     </nav>
 
-    <article class="legal__body glass-card">
+    <article class="legal__body surface-card">
       <p class="legal__intro">{{ document.intro }}</p>
 
       <section v-for="section in document.sections" :id="section.id" :key="section.id">

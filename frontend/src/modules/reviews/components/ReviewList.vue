@@ -16,7 +16,7 @@ defineProps({
     <li
       v-for="(review, index) in reviews"
       :key="review.id"
-      class="review-list__item glass-card"
+      class="review-list__item surface-card"
       :style="{ animationDelay: `${Math.min(index, 6) * 60}ms` }"
     >
       <div class="review-list__top">

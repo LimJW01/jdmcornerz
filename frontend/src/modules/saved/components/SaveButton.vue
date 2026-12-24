@@ -54,13 +54,14 @@ function handleClick() {
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
+  margin: -8px -8px -8px 0; /* the heart lines up with the text; the space around it is still easy to tap */
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
   color: var(--color-text-muted);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
   transition:
     color 0.15s,
@@ -71,19 +72,17 @@ function handleClick() {
 .save-button--labelled {
   width: auto;
   height: auto;
+  margin: 0;
   padding: 9px 16px;
-  border-radius: var(--radius-md);
+  border-color: var(--color-border);
   color: var(--color-text);
 }
 
 .save-button:hover {
-  border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
-.save-button--saved {
-  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
-  background: var(--color-accent-soft);
+.save-button--saved .save-button__heart {
   color: var(--color-accent);
 }
 

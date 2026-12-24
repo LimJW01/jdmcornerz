@@ -17,7 +17,7 @@ const place = computed(() => {
 </script>
 
 <template>
-  <section class="glass-card panel">
+  <section class="surface-card panel">
     <h2 class="section-title">Find and contact them</h2>
     <ul class="workshop-contact">
       <li>

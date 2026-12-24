@@ -42,7 +42,7 @@ usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
         <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm
         your request or suggest another time.
       </p>
-      <div class="form-panel glass-card"><BookingForm :workshop="workshop" /></div>
+      <div class="form-panel surface-card"><BookingForm :workshop="workshop" /></div>
     </template>
   </section>
 </template>

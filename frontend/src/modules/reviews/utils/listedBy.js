@@ -9,14 +9,12 @@ import { sellerType } from '@/modules/reviews/constants/sellers'
 const MEMBER_FALLBACK_NAME = 'JDM Cornerz member'
 
 // Workshops and service vendors without a manager are run by the site team.
-const SITE_TEAM = { name: SITE_TEAM_NAME, label: 'Official', tone: 'purple', icon: ShieldCheck }
+const SITE_TEAM = { name: SITE_TEAM_NAME, label: 'Official', icon: ShieldCheck }
 
 function managedBy(item, label, icon) {
   const team = !item.listedBy
   return {
-    ...(team
-      ? SITE_TEAM
-      : { name: item.listedBy.name || MEMBER_FALLBACK_NAME, label, tone: 'teal', icon }),
+    ...(team ? SITE_TEAM : { name: item.listedBy.name || MEMBER_FALLBACK_NAME, label, icon }),
     rating: item.rating,
     reviewCount: item.reviewCount,
     memberSince: item.listedBy?.memberSince ?? null,
@@ -37,7 +35,7 @@ export function listedByRentalCar(car) {
   return {
     name: car.ownerName,
     label: 'Car owner',
-    tone: 'blue',
+
     icon: KeyRound,
     rating: car.rating,
     reviewCount: car.reviewCount,
@@ -51,7 +49,6 @@ export function listedBySeller(listing) {
   return {
     name: listing.sellerName || SITE_TEAM_NAME,
     label: type.label,
-    tone: type.tone,
     icon: type.icon,
     rating: listing.listedBy?.sellerRating ?? null,
     reviewCount: listing.listedBy?.sellerReviewCount ?? 0,

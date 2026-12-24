@@ -79,8 +79,7 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
 }
 
 .user-menu__button:hover {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent);
+  border-color: var(--color-text);
 }
 
 .user-menu__avatar {
@@ -89,10 +88,10 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 
@@ -112,7 +111,7 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
   animation: menu-in 0.15s ease-out;
 }
 
@@ -170,10 +169,6 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
 
 .user-menu__item:hover {
   background: var(--color-surface-alt);
-}
-
-.user-menu__item:hover svg {
-  color: var(--color-accent);
 }
 
 .user-menu__item--logout {

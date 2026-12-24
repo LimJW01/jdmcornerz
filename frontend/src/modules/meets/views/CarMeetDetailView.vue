@@ -137,7 +137,7 @@ async function handleDelete() {
       <div class="car-meet-detail">
         <CarMeetTicket :meet="meet" :is-going="isGoing" />
 
-        <section v-if="meet.description" class="glass-card panel">
+        <section v-if="meet.description" class="surface-card panel">
           <h2 class="car-meet-detail__heading"><Info :size="17" /> About this meet</h2>
           <p class="seller-text">{{ meet.description }}</p>
         </section>
@@ -195,7 +195,7 @@ async function handleDelete() {
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-border));
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-success) 8%, var(--color-card));
+  background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
   font-size: 14px;
   color: var(--color-text);
 }

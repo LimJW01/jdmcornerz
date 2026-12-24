@@ -110,7 +110,7 @@ function handleReviewed(review) {
 
 <template>
   <!-- ---------- The seller ---------- -->
-  <section v-if="shown && isSeller && purchases.length" class="glass-card panel rate-seller">
+  <section v-if="shown && isSeller && purchases.length" class="surface-card panel rate-seller">
     <h2 class="rate-seller__title"><Handshake :size="18" /> Buyers</h2>
     <p v-if="soldTo" class="rate-seller__state rate-seller__state--good">
       <BadgeCheck :size="16" /> Sold to {{ soldTo.buyerName }}. They can now rate you.
@@ -134,7 +134,7 @@ function handleReviewed(review) {
   <!-- ---------- A buyer ---------- -->
   <section
     v-else-if="shown && !isSeller && (myPurchase || listing.status === 'active')"
-    class="glass-card panel rate-seller"
+    class="surface-card panel rate-seller"
   >
     <template v-if="!myPurchase">
       <h2 class="rate-seller__title"><ShoppingBag :size="18" /> Bought this?</h2>
@@ -142,7 +142,7 @@ function handleReviewed(review) {
         Let {{ listing.sellerName }} confirm the sale, then rate them. Ratings help every member buy
         with confidence.
       </p>
-      <BaseButton :disabled="busy" @click="handleRequest">I bought this</BaseButton>
+      <BaseButton variant="ghost" :disabled="busy" @click="handleRequest">I bought this</BaseButton>
     </template>
 
     <template v-else-if="myPurchase.status === 'pending'">
@@ -177,12 +177,6 @@ function handleReviewed(review) {
 .rate-seller {
   display: grid;
   gap: var(--space-3);
-  border-color: color-mix(in srgb, var(--color-star) 35%, var(--color-border));
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-star) 9%, transparent),
-    transparent 60%
-  );
 }
 
 .rate-seller__title {
@@ -191,10 +185,6 @@ function handleReviewed(review) {
   gap: 8px;
   margin: 0;
   font-size: 16px;
-}
-
-.rate-seller__title svg {
-  color: var(--color-amber);
 }
 
 .rate-seller__text {

@@ -1,6 +1,5 @@
-// Fonts are bundled with the site (not loaded from Google), which is faster and more private.
-import '@fontsource-variable/inter'
-import '@fontsource-variable/sora'
+// The font is bundled with the site (not loaded from Google), which is faster and more private.
+import '@fontsource-variable/hanken-grotesk'
 
 import './app/styles/tokens.css'
 import './app/styles/base.css'

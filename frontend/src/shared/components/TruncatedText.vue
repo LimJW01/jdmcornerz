@@ -91,7 +91,7 @@ onBeforeUnmount(hide)
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 13px;

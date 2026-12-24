@@ -23,7 +23,6 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
     <!-- the tile shows the icon of the workshop's main specialty (gauge for turbo, cog for gearbox...) -->
     <EntityHeading
       :icon="workshopIcon(workshop)"
-      :tone="workshop.id"
       :name="workshop.name"
       :to="detailRoute"
       :verified="workshop.verified"
@@ -34,8 +33,8 @@ const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.w
     <p class="two-lines">{{ workshop.description }}</p>
 
     <div class="workshop-tags tag-row">
-      <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">{{ brand }}</BaseTag>
-      <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
+      <BaseTag v-for="brand in workshop.brands" :key="brand">{{ brand }}</BaseTag>
+      <BaseTag v-for="specialty in workshop.specialties" :key="specialty">
         {{ specialty }}
       </BaseTag>
     </div>

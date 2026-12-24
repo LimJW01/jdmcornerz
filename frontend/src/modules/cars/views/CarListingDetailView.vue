@@ -1,27 +1,14 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import {
-  ArrowLeft,
-  CalendarDays,
-  CarFront,
-  Clock,
-  Cog,
-  Gauge,
-  Hash,
-  MapPin,
-  Pencil,
-  SearchX,
-  TriangleAlert,
-} from 'lucide-vue-next'
+import { ArrowLeft, Clock, Gauge, MapPin, Pencil, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import BaseTag from '@/shared/components/BaseTag.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/modules/reviews/components/SellerContact.vue'
-import SpecTiles from '@/shared/components/SpecTiles.vue'
+import SpecSheet from '@/shared/components/SpecSheet.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
 import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
@@ -32,14 +19,13 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { useSellerReviews } from '@/modules/reviews/composables/useSellerReviews'
 import { transmissionLabel } from '@/modules/cars/constants/cars'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
-import { sellerType } from '@/modules/reviews/constants/sellers'
 import { fetchCarListingById } from '@backend/cars/carListingService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
-import { formatMileage, formatPrice, formatTimeAgo } from '@/shared/utils/format'
+import { formatMileage, formatPrice, formatTimeAgo, keepHyphens } from '@/shared/utils/format'
 import { isExpired } from '@/modules/cars/utils/expiry'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
-// One car for sale: photos, "At a glance" facts, the description and what buyers say about the
+// One car for sale: photos, the details, the description and what buyers say about the
 // seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
 // or a report form for everyone else, on the right.
 
@@ -52,7 +38,6 @@ usePageTitle(() => car.value?.title)
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
 const isSold = computed(() => car.value?.status === 'sold')
 const hasExpired = computed(() => !!car.value && isExpired(car.value))
-const seller = computed(() => sellerType(car.value?.sellerType))
 
 const { reviews: sellerReviews, reload: reloadSellerReviews } = useSellerReviews(car)
 
@@ -63,12 +48,12 @@ async function handlePurchaseChanged() {
 }
 
 const facts = computed(() => [
-  { icon: CarFront, label: 'Brand / model', value: `${car.value.brand} ${car.value.model}` },
-  { icon: Hash, label: 'Chassis', value: car.value.chassis },
-  { icon: CalendarDays, label: 'Year', value: String(car.value.year) },
-  { icon: Gauge, label: 'Mileage', value: formatMileage(car.value.mileageKm) },
-  { icon: Cog, label: 'Transmission', value: transmissionLabel(car.value.transmission) },
-  { icon: MapPin, label: 'Location', value: car.value.state },
+  { label: 'Brand / model', value: `${car.value.brand} ${car.value.model}` },
+  { label: 'Chassis', value: car.value.chassis },
+  { label: 'Year', value: String(car.value.year) },
+  { label: 'Mileage', value: formatMileage(car.value.mileageKm) },
+  { label: 'Transmission', value: transmissionLabel(car.value.transmission) },
+  { label: 'Location', value: car.value.state },
 ])
 </script>
 
@@ -106,19 +91,12 @@ const facts = computed(() => [
         </PhotoGallery>
 
         <aside class="listing-layout__aside">
-          <section class="glass-card panel price-card">
-            <div class="tag-row">
-              <BaseTag :tone="seller.tone">
-                <component :is="seller.icon" :size="12" /> {{ seller.label }}
-              </BaseTag>
-              <BaseTag tone="blue">{{ car.brand }}</BaseTag>
-              <BaseTag v-if="car.chassis" tone="amber">{{ car.chassis }}</BaseTag>
-            </div>
+          <section class="surface-card panel price-card">
+            <h1>{{ keepHyphens(car.title) }}</h1>
             <div class="title-row">
               <div class="price price--large">{{ formatPrice(car.price) }}</div>
               <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
             </div>
-            <h1>{{ car.title }}</h1>
             <p class="price-card__meta">
               <span><Gauge :size="14" /> {{ formatMileage(car.mileageKm) }}</span>
               <span><MapPin :size="14" /> {{ car.state }}</span>
@@ -146,9 +124,9 @@ const facts = computed(() => [
           <ReportForm v-if="!isMine" kind="car" :item-id="car.id" />
         </aside>
 
-        <SpecTiles class="listing-layout__facts" :items="facts" />
+        <SpecSheet class="listing-layout__facts" :items="facts" />
 
-        <section v-if="car.description" class="glass-card panel listing-layout__description">
+        <section v-if="car.description" class="surface-card panel listing-layout__description">
           <h2>Description</h2>
           <p class="seller-text">{{ car.description }}</p>
         </section>

@@ -71,7 +71,7 @@ const whatsAppLink = computed(() =>
     <p v-if="part.includes" class="two-lines"><strong>Includes:</strong> {{ part.includes }}</p>
 
     <div class="part-listing-card__price">
-      <BaseTag tone="amber">{{ partCategoryLabel(part.category) }}</BaseTag>
+      <BaseTag>{{ partCategoryLabel(part.category) }}</BaseTag>
       <span class="price">{{ formatPrice(part.price) }}</span>
     </div>
 

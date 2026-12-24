@@ -50,7 +50,7 @@ const { toasts, dismissToast } = useToastList()
   border-radius: 14px;
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
   font-size: 14px;
   pointer-events: auto;
 }

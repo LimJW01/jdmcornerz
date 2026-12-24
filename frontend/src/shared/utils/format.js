@@ -84,3 +84,8 @@ export function formatReviewCount(count) {
 export function formatMonthYear(timestamp) {
   return new Date(timestamp).toLocaleDateString('en-MY', { month: 'short', year: 'numeric' })
 }
+
+// Keeps names such as "GT-R" and "V-Spec" on one line by using hyphens that never break.
+export function keepHyphens(text) {
+  return text.replaceAll('-', '\u2011')
+}

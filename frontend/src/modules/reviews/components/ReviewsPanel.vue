@@ -33,7 +33,7 @@ const breakdown = computed(() =>
   <section class="reviews-panel">
     <h2 class="section-title">{{ title }}</h2>
 
-    <div v-if="reviews.length" class="glass-card panel reviews-panel__summary">
+    <div v-if="reviews.length" class="surface-card panel reviews-panel__summary">
       <div class="reviews-panel__score">
         <strong>{{ average.toFixed(1) }}</strong>
         <StarRating :value="average" />
@@ -65,34 +65,14 @@ const breakdown = computed(() =>
 
 <style scoped>
 .reviews-panel__summary {
-  position: relative;
   display: grid;
   grid-template-columns: 160px 1fr;
   gap: var(--space-6);
   align-items: center;
   margin-bottom: var(--space-3);
-  overflow: clip;
-}
-
-/* a soft golden glow behind the score */
-.reviews-panel__summary::before {
-  content: '';
-  position: absolute;
-  top: -60px;
-  left: -40px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-star) 22%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
 }
 
 .reviews-panel__score {
-  position: relative;
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -105,15 +85,13 @@ const breakdown = computed(() =>
   font-family: var(--font-heading);
   font-size: 46px;
   line-height: 1;
-  background: linear-gradient(135deg, var(--color-star), var(--color-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
 }
 
 .reviews-panel__word {
-  font-weight: 800;
-  color: var(--color-amber);
+  color: var(--color-text);
 }
 
 .reviews-panel__bars {
@@ -134,7 +112,7 @@ const breakdown = computed(() =>
 }
 
 .reviews-panel__track {
-  height: 9px;
+  height: 4px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-alt);
   overflow: hidden;
@@ -144,7 +122,7 @@ const breakdown = computed(() =>
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-star), var(--color-accent));
+  background: var(--color-text);
   transform-origin: left;
   animation: reviews-panel-grow 0.7s ease-out backwards;
 }

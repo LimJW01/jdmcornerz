@@ -35,7 +35,7 @@ async function handleSubmit(fields) {
     <p class="page-subtitle">
       Share a car meet, touge run, track day or car show. It shows up for everyone straight away.
     </p>
-    <div class="form-panel glass-card">
+    <div class="form-panel surface-card">
       <CarMeetForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>

@@ -87,8 +87,8 @@ const isDone = computed(() => !isOptional.value && filled.value === total.value)
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--gradient-cool);
-  color: #fff;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-size: 15px;
   font-weight: 800;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-blue) 35%, transparent);

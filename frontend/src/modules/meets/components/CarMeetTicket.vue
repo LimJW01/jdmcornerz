@@ -58,7 +58,7 @@ const calendarLink = computed(() =>
 <template>
   <!-- The cut-out notches would also cut off a normal shadow, so the shadow goes on a wrapper. -->
   <div class="meet-ticket-shadow">
-    <article class="meet-ticket glass-card">
+    <article class="meet-ticket surface-card">
       <div class="meet-ticket__stub" aria-hidden="true">
         <span class="meet-ticket__month">{{ month }}</span>
         <span class="meet-ticket__day">{{ start.getDate() }}</span>
@@ -158,7 +158,7 @@ const calendarLink = computed(() =>
   justify-content: center;
   overflow: clip; /* the corner icon sticks out; clip so it can never scroll */
   padding: var(--space-6) var(--space-3);
-  background: var(--gradient-hero);
+  background: var(--color-ink);
   color: #fff;
   text-align: center;
 }

@@ -56,7 +56,7 @@ async function handleSubmit(fields) {
     <template v-else>
       <h1>Edit your page</h1>
       <p class="page-subtitle">What customers see about {{ vendor.name }}.</p>
-      <div class="form-panel glass-card">
+      <div class="form-panel surface-card">
         <ServiceVendorPageForm
           :vendor="vendor"
           :busy="busy"

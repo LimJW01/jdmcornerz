@@ -42,36 +42,22 @@ defineProps({
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  padding: 36px 24px;
+  padding: 56px 24px;
   text-align: center;
   color: var(--color-text-muted);
-  border: 1.5px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-card);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  border-block: 1px solid var(--color-border);
 }
 
 .empty-state__icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
   margin-bottom: var(--space-1);
-  border-radius: 16px;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.empty-state--error .empty-state__icon {
-  color: var(--color-amber);
-  background: var(--color-amber-soft);
 }
 
 .empty-state__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 17px;
+  font-size: 19px;
   color: var(--color-text);
 }
 
@@ -81,8 +67,7 @@ defineProps({
 }
 
 .empty-state__text :deep(a) {
-  color: var(--color-accent);
-  font-weight: 600;
+  color: var(--color-text);
 }
 
 .empty-state__text :deep(p) {

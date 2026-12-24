@@ -59,7 +59,7 @@ async function handleAddCar() {
     </p>
 
     <!-- A real form, so pressing Enter also adds the car -->
-    <form class="form-panel glass-card garage__add" @submit.prevent="handleAddCar">
+    <form class="form-panel surface-card garage__add" @submit.prevent="handleAddCar">
       <div class="form-row garage__add-row">
         <label>
           Car

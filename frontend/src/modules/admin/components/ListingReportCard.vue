@@ -29,20 +29,12 @@ const cover = computed(() => props.report.item.photoPaths?.[0])
       <div v-if="cover" class="card-photo card-photo--short">
         <img :src="getPhotoUrl(kind.bucket, cover)" :alt="report.item.title" loading="lazy" />
       </div>
-      <CardMedia
-        v-else
-        :tone="report.item.id"
-        :icon="kind.icon"
-        :badge="kind.label"
-        :badge-icon="kind.icon"
-      />
+      <CardMedia v-else :icon="kind.icon" :badge="kind.label" :badge-icon="kind.icon" />
     </template>
 
     <div class="tag-row">
-      <BaseTag tone="red"><Flag :size="12" /> {{ kind.label }} reported</BaseTag>
-      <BaseTag tone="amber">
-        <TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }}
-      </BaseTag>
+      <BaseTag><Flag :size="12" /> {{ kind.label }} reported</BaseTag>
+      <BaseTag> <TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }} </BaseTag>
     </div>
 
     <h3 class="card-title">

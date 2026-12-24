@@ -48,7 +48,7 @@ watch(request, async (current) => {
   border-radius: 20px;
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-popup);
 }
 
 .confirm-dialog[open] {
@@ -57,8 +57,6 @@ watch(request, async (current) => {
 
 .confirm-dialog::backdrop {
   background: rgba(10, 12, 25, 0.55);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
 }
 
 .confirm-dialog__body {

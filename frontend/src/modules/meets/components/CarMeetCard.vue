@@ -6,7 +6,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import CardMedia from '@/shared/components/CardMedia.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
-import { MEET_TYPES, meetTypeIcon, meetTypeLabel } from '@/modules/meets/constants/meets'
+import { meetTypeIcon, meetTypeLabel } from '@/modules/meets/constants/meets'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatDateTime } from '@/shared/utils/format'
 
@@ -23,9 +23,6 @@ const shortDate = computed(() =>
     .toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })
     .toUpperCase(),
 )
-
-// Each kind of meet gets its own colour.
-const tone = computed(() => MEET_TYPES.findIndex((type) => type.value === props.meet.meetType))
 </script>
 
 <template>
@@ -33,7 +30,6 @@ const tone = computed(() => MEET_TYPES.findIndex((type) => type.value === props.
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo card-photo--short">
         <CardMedia
-          :tone="tone"
           :icon="meetTypeIcon(meet.meetType)"
           :monogram="shortDate"
           :badge="meetTypeLabel(meet.meetType)"

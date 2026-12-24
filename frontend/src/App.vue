@@ -2,19 +2,17 @@
 import { RouterView } from 'vue-router'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import ToastList from '@/shared/components/ToastList.vue'
-import AppBackdrop from '@/app/layout/AppBackdrop.vue'
 import AppFooter from '@/app/layout/AppFooter.vue'
 import AppHeader from '@/app/layout/AppHeader.vue'
 import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
 
-// The frame around every page: background scene, header, prototype notice, the page itself, footer,
+// The frame around every page: header, prototype notice, the page itself, footer,
 // plus the "Are you sure?" box and the slide-in messages that any page can open.
 </script>
 
 <template>
   <!-- for people using the keyboard: jumps over the menu -->
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <AppBackdrop />
   <div class="app-shell">
     <AppHeader />
     <main id="main-content" class="app-main" tabindex="-1">
@@ -40,8 +38,8 @@ import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
   z-index: 100;
   padding: var(--space-2) var(--space-4);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
   transform: translateY(-110%);
 }
@@ -62,7 +60,7 @@ import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
   width: 100%;
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: var(--space-4);
+  padding: var(--space-6) var(--page-gutter);
 }
 
 /* only focused by "Skip to content", so it needs no outline of its own */

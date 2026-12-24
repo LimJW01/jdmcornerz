@@ -70,7 +70,7 @@ async function handleClear() {
     </EmptyState>
 
     <ol v-else class="error-report-list__items">
-      <li v-for="report in reports" :key="report.id" class="glass-card error-report-list__item">
+      <li v-for="report in reports" :key="report.id" class="surface-card error-report-list__item">
         <div class="title-row">
           <strong><Bug :size="15" /> {{ report.message }}</strong>
           <span class="error-report-list__time">{{ formatDateTime(report.createdAt) }}</span>

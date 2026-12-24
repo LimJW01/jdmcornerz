@@ -1,27 +1,14 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import {
-  ArrowLeft,
-  BadgeCheck,
-  CarFront,
-  Clock,
-  Cog,
-  Gauge,
-  MapPin,
-  PackageCheck,
-  Pencil,
-  SearchX,
-  TriangleAlert,
-} from 'lucide-vue-next'
+import { ArrowLeft, Clock, MapPin, Pencil, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import BaseTag from '@/shared/components/BaseTag.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/modules/reviews/components/SellerContact.vue'
-import SpecTiles from '@/shared/components/SpecTiles.vue'
+import SpecSheet from '@/shared/components/SpecSheet.vue'
 import PartListingCover from '@/modules/parts/components/PartListingCover.vue'
 import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
@@ -32,13 +19,12 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { useSellerReviews } from '@/modules/reviews/composables/useSellerReviews'
 import { partCategoryLabel } from '@/modules/parts/constants/parts'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
-import { sellerType } from '@/modules/reviews/constants/sellers'
 import { fetchPartListingById } from '@backend/parts/partListingService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatPrice, formatTimeAgo } from '@/shared/utils/format'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
-// One part for sale: photos, "At a glance" facts, the description and what buyers say about the
+// One part for sale: photos, the details, the description and what buyers say about the
 // seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
 // or a report form for everyone else, on the right.
 
@@ -54,8 +40,6 @@ usePageTitle(() => part.value?.title)
 
 const isMine = computed(() => !!part.value && part.value.userId === user.value?.id)
 
-const seller = computed(() => sellerType(part.value?.sellerType))
-
 const { reviews: sellerReviews, reload: reloadSellerReviews } = useSellerReviews(part)
 
 // A sale was confirmed (the part is now sold) or the seller was rated.
@@ -65,12 +49,12 @@ async function handlePurchaseChanged() {
 }
 
 const facts = computed(() => [
-  { icon: Cog, label: 'Type', value: partCategoryLabel(part.value.category) },
-  { icon: CarFront, label: 'Fits', value: `${part.value.brand} ${part.value.chassis}`.trim() },
-  { icon: Gauge, label: 'Engine', value: part.value.engine },
-  { icon: BadgeCheck, label: 'Grade', value: part.value.grade },
-  { icon: MapPin, label: 'Location', value: part.value.state },
-  { icon: PackageCheck, label: 'What is included', value: part.value.includes, wide: true },
+  { label: 'Type', value: partCategoryLabel(part.value.category) },
+  { label: 'Fits', value: `${part.value.brand} ${part.value.chassis}`.trim() },
+  { label: 'Engine', value: part.value.engine },
+  { label: 'Grade', value: part.value.grade },
+  { label: 'Location', value: part.value.state },
+  { label: 'What is included', value: part.value.includes, wide: true },
 ])
 </script>
 
@@ -107,22 +91,12 @@ const facts = computed(() => [
         </PhotoGallery>
 
         <aside class="listing-layout__aside">
-          <section class="glass-card panel price-card">
-            <div class="tag-row">
-              <BaseTag :tone="seller.tone">
-                <component :is="seller.icon" :size="12" /> {{ seller.label }}
-              </BaseTag>
-              <BaseTag tone="amber"
-                ><Cog :size="12" /> {{ partCategoryLabel(part.category) }}</BaseTag
-              >
-              <BaseTag tone="blue">{{ part.brand }}</BaseTag>
-              <BaseTag v-if="part.chassis" tone="purple">{{ part.chassis }}</BaseTag>
-            </div>
+          <section class="surface-card panel price-card">
+            <h1>{{ part.title }}</h1>
             <div class="title-row">
               <div class="price price--large">{{ formatPrice(part.price) }}</div>
               <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />
             </div>
-            <h1>{{ part.title }}</h1>
             <p class="price-card__meta">
               <span><MapPin :size="14" /> {{ part.state }}</span>
               <span title="When it was listed"
@@ -151,9 +125,9 @@ const facts = computed(() => [
           <ReportForm v-if="part.userId && !isMine" kind="part" :item-id="part.id" />
         </aside>
 
-        <SpecTiles class="listing-layout__facts" :items="facts" />
+        <SpecSheet class="listing-layout__facts" :items="facts" />
 
-        <section v-if="part.description" class="glass-card panel listing-layout__description">
+        <section v-if="part.description" class="surface-card panel listing-layout__description">
           <h2>Description</h2>
           <p class="seller-text">{{ part.description }}</p>
         </section>

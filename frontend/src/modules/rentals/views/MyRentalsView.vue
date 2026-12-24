@@ -289,9 +289,7 @@ async function handleCancelTrip(trip) {
   padding: 4px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--color-card);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: var(--color-surface);
 }
 
 .my-rentals__tab {
@@ -310,9 +308,8 @@ async function handleCancelTrip(trip) {
 }
 
 .my-rentals__tab--on {
-  background: var(--gradient-brand);
-  color: #fff;
-  box-shadow: var(--shadow-glow);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .my-rentals__count {

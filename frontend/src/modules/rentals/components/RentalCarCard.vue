@@ -57,9 +57,9 @@ const detailRoute = computed(() => ({ name: 'rental-car-detail', params: { id: p
     </div>
 
     <div class="rental-car-card__tags tag-row">
-      <BaseTag v-if="car.minDays > 1" tone="blue">Min {{ car.minDays }} days</BaseTag>
-      <BaseTag v-if="car.deposit" tone="neutral">Deposit {{ formatPrice(car.deposit) }}</BaseTag>
-      <BaseTag tone="purple">Offers welcome</BaseTag>
+      <BaseTag v-if="car.minDays > 1">Min {{ car.minDays }} days</BaseTag>
+      <BaseTag v-if="car.deposit">Deposit {{ formatPrice(car.deposit) }}</BaseTag>
+      <BaseTag>Offers welcome</BaseTag>
     </div>
 
     <ListedBy compact v-bind="listedByRentalCar(car)" />

@@ -243,7 +243,7 @@ async function removeRecord(record) {
 
       <div class="detail-layout">
         <!-- Details & next service -->
-        <section class="glass-card panel">
+        <section class="surface-card panel">
           <h2 class="section-title">Details &amp; next service</h2>
           <form class="form-stack" @submit.prevent="saveDetails">
             <div class="form-row">
@@ -270,7 +270,7 @@ async function removeRecord(record) {
         </section>
 
         <!-- Service log -->
-        <section class="glass-card panel">
+        <section class="surface-card panel">
           <h2 class="section-title">Service log</h2>
           <ServiceRecordForm ref="recordForm" :busy="addingRecord" @submit="addRecord" />
           <p v-if="recordError" class="form-message form-message--error">{{ recordError }}</p>

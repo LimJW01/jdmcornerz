@@ -12,7 +12,7 @@ defineProps({
 <template>
   <div role="status" aria-label="Loading">
     <div v-if="layout === 'cards'" class="card-grid">
-      <div v-for="index in count" :key="index" class="glass-card loading-skeleton__card">
+      <div v-for="index in count" :key="index">
         <div class="loading-skeleton__shape loading-skeleton__photo" />
         <div class="loading-skeleton__lines">
           <div class="loading-skeleton__shape loading-skeleton__title" />
@@ -28,7 +28,7 @@ defineProps({
       <div class="loading-skeleton__shape loading-skeleton__heading" />
       <div class="loading-skeleton__shape loading-skeleton__line loading-skeleton__line--short" />
       <div class="detail-layout">
-        <div v-for="index in 2" :key="index" class="glass-card panel loading-skeleton__lines">
+        <div v-for="index in 2" :key="index" class="surface-card panel loading-skeleton__lines">
           <div class="loading-skeleton__shape loading-skeleton__title" />
           <div
             v-for="line in 4"
@@ -42,14 +42,10 @@ defineProps({
 </template>
 
 <style scoped>
-.loading-skeleton__card {
-  overflow: hidden;
-}
-
 .loading-skeleton__lines {
   display: grid;
   gap: 10px;
-  padding: 16px;
+  padding: 16px 0;
 }
 
 .loading-skeleton__page {
@@ -59,7 +55,7 @@ defineProps({
 
 /* every grey shape shimmers: a lighter band slides across it */
 .loading-skeleton__shape {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     var(--color-surface-alt) 25%,
@@ -71,8 +67,7 @@ defineProps({
 }
 
 .loading-skeleton__photo {
-  aspect-ratio: 16 / 10;
-  border-radius: 0;
+  aspect-ratio: 4 / 3;
 }
 
 .loading-skeleton__heading {

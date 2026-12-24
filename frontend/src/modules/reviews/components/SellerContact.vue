@@ -26,7 +26,7 @@ const whatsAppLink = computed(() =>
 </script>
 
 <template>
-  <section class="seller-contact glass-card panel">
+  <section class="seller-contact surface-card panel">
     <h2>{{ heading }}</h2>
     <ListedBy class="seller-contact__lister" v-bind="lister" />
     <div class="button-row">
@@ -44,11 +44,6 @@ const whatsAppLink = computed(() =>
 </template>
 
 <style scoped>
-.seller-contact h2 {
-  margin: 0 0 var(--space-2);
-  font-size: 16px;
-}
-
 .seller-contact__lister {
   margin: var(--space-3) 0 var(--space-4);
 }

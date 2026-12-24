@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   CalendarCheck,
@@ -39,20 +39,6 @@ const accountName = computed(() => displayName.value || user.value?.email || '')
 
 // On phones the links are hidden behind a button. This remembers whether they are showing.
 const menuOpen = ref(false)
-
-// Gets a stronger shadow once the page has been scrolled a little.
-const scrolled = ref(false)
-
-function handleScroll() {
-  scrolled.value = window.scrollY > 8
-}
-
-onMounted(() => {
-  handleScroll()
-  window.addEventListener('scroll', handleScroll, { passive: true })
-})
-
-onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
 
 // Close the phone menu after choosing a page.
 watch(
@@ -120,11 +106,7 @@ async function handleLogOut() {
 </script>
 
 <template>
-  <header
-    class="app-header"
-    :class="{ 'app-header--scrolled': scrolled }"
-    @keydown.esc="menuOpen = false"
-  >
+  <header class="app-header" @keydown.esc="menuOpen = false">
     <div class="app-header__bar">
       <RouterLink
         :to="{ name: 'home' }"
@@ -163,7 +145,7 @@ async function handleLogOut() {
 
         <button
           type="button"
-          class="app-header__burger"
+          class="top-bar-button app-header__burger"
           :aria-expanded="menuOpen"
           aria-controls="app-header-panel"
           :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
@@ -207,75 +189,23 @@ async function handleLogOut() {
 </template>
 
 <style scoped>
-/* The header is a floating, rounded glass bar that stays at the top while you scroll. */
+/* A plain bar with a thin line under it, which stays at the top while you scroll. */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: 10px var(--space-4) 0;
-  pointer-events: none; /* the empty space around the bar does not block clicks */
-}
-
-.app-header__bar,
-.app-header__panel {
-  pointer-events: auto;
-  max-width: var(--page-max-width);
-  margin: 0 auto;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .app-header__bar {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: 8px 12px 8px 16px;
-  border-radius: 22px;
-  background: var(--header-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: var(--shadow-card);
-  transition:
-    box-shadow 0.25s,
-    padding 0.25s;
-}
-
-.app-header--scrolled .app-header__bar {
-  box-shadow:
-    0 10px 34px rgba(22, 27, 51, 0.16),
-    0 2px 6px rgba(22, 27, 51, 0.08);
-}
-
-/* A thin gradient edge whose colours slowly flow around the bar */
-.app-header__bar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: linear-gradient(
-    110deg,
-    var(--color-accent),
-    var(--color-purple),
-    var(--color-blue),
-    var(--color-accent)
-  );
-  background-size: 300% 100%;
-  animation: edge-flow 10s linear infinite;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-@keyframes edge-flow {
-  to {
-    background-position: 300% 0;
-  }
+  gap: var(--space-6);
+  max-width: var(--page-max-width);
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
 }
 
 .app-header__logo {
@@ -286,51 +216,44 @@ async function handleLogOut() {
 /* ---------- Links in the middle ---------- */
 .app-header__nav {
   display: flex;
-  align-items: center;
+  align-self: stretch;
   margin: 0 auto;
 }
 
 .app-header__nav a {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 9px 11px;
-  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  border-block: 2px solid transparent; /* the bottom one shows on the page you are on */
   color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 600;
   text-decoration: none;
   white-space: nowrap; /* a menu label always stays on one line */
-  transition:
-    color 0.15s,
-    background-color 0.15s;
+  transition: color 0.15s;
 }
 
 .app-header__nav a:hover {
   color: var(--color-text);
-  background: var(--color-surface-alt);
 }
 
-/* Vue Router adds this class to the link of the page you are on. */
+/* Vue Router adds this class to the link of the page you are on: a line along the bar's edge. */
 .app-header__nav a.router-link-active {
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 38%, transparent);
+  color: var(--color-text);
+  border-bottom-color: currentColor;
 }
 
 /* ---------- Right side ---------- */
 .app-header__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-.app-header__login {
-  padding: 9px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  font-weight: 600;
+.app-header__login,
+.app-header__signup {
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .app-header__login:hover {
@@ -338,85 +261,48 @@ async function handleLogOut() {
 }
 
 .app-header__signup {
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .app-header__signup:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-glow);
+  background: var(--color-action-hover);
 }
 
 /* The menu button only appears on small screens. */
 .app-header__burger {
   display: none;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  color: var(--color-text);
-  cursor: pointer;
 }
 
 /* ---------- Phone menu ---------- */
 .app-header__panel {
   display: grid;
-  gap: 2px;
-  margin-top: 8px;
-  padding: var(--space-2);
-  max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 64px);
+  padding: var(--space-2) var(--page-gutter) var(--space-6);
   overflow-y: auto;
-  background: var(--header-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card-hover);
-  animation: panel-in 0.2s ease-out;
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+  border-top: 1px solid var(--color-border);
+  animation: fade-up 0.15s ease-out;
 }
 
 .app-header__section {
-  margin: var(--space-2) var(--space-3) 0;
-  padding-top: var(--space-3);
+  margin: var(--space-4) 0 var(--space-1);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 .app-header__row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 13px var(--space-3);
+  padding: 13px 0;
   background: none;
   border: 0;
-  border-radius: var(--radius-md);
   color: var(--color-text);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -426,28 +312,24 @@ async function handleLogOut() {
   color: var(--color-text-muted);
 }
 
-.app-header__row:hover,
 .app-header__row.router-link-active {
-  background: var(--color-surface-alt);
+  font-weight: 600;
 }
 
 .app-header__row.router-link-active svg {
-  color: var(--color-accent);
+  color: inherit;
 }
 
 .app-header__row--cta {
-  margin-top: var(--space-2);
-  background: var(--gradient-brand);
-  color: var(--color-on-accent);
+  justify-content: center;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .app-header__row--cta svg {
-  color: var(--color-on-accent);
-}
-
-.app-header__row--cta:hover {
-  background: var(--gradient-brand);
-  filter: brightness(1.08);
+  color: inherit;
 }
 
 /* ---------- Small screens: the links move behind the menu button (six links need about 980px) ---------- */
@@ -461,12 +343,6 @@ async function handleLogOut() {
 
   .app-header__actions {
     margin-left: auto;
-    gap: var(--space-2);
-  }
-
-  .app-header__bar {
-    gap: var(--space-2);
-    padding: 8px 10px 8px 12px;
   }
 
   .app-header__burger {
@@ -474,9 +350,9 @@ async function handleLogOut() {
   }
 }
 
-/* Phones: a logged-in person has two more buttons, which only fit next to the logo's picture. */
-@media (max-width: 440px) {
-  .app-header__logo--compact :deep(.logo__text) {
+/* The smallest phones: a logged-in person's extra buttons only fit next to the logo's picture. */
+@media (max-width: 350px) {
+  .app-header__logo--compact :deep(.logo__name) {
     display: none;
   }
 }

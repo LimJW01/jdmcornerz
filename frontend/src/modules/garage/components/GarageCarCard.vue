@@ -21,7 +21,7 @@ const detailRoute = computed(() => ({ name: 'garage-car-detail', params: { id: p
   <BaseCard>
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo card-photo--short">
-        <CardMedia :tone="car.id + 1" :icon="CarFront" badge="In my garage" />
+        <CardMedia :icon="CarFront" badge="In my garage" />
       </RouterLink>
     </template>
 

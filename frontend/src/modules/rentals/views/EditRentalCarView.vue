@@ -56,7 +56,7 @@ async function handleSubmit({ fields, photos }) {
     <template v-else>
       <h1>Edit rental car</h1>
       <p class="page-subtitle">New prices apply to new requests; earlier ones keep their price.</p>
-      <div class="form-panel glass-card">
+      <div class="form-panel surface-card">
         <RentalCarForm
           :car="car"
           :busy="busy"

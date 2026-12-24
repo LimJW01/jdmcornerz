@@ -7,7 +7,7 @@ import BaseTag from '@/shared/components/BaseTag.vue'
 import EntityHeading from '@/shared/components/EntityHeading.vue'
 import ServicePrice from '@/modules/carServices/components/ServicePrice.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
-import { SERVICE_CATEGORIES, serviceCategory } from '@/modules/carServices/constants/carServices'
+import { serviceCategory } from '@/modules/carServices/constants/carServices'
 import { listedByServiceVendor } from '@/modules/reviews/utils/listedBy'
 
 // One service vendor (towing, road tax, insurance, inspection or JPJ runner) in the Services list.
@@ -17,8 +17,6 @@ const props = defineProps({
 })
 
 const category = computed(() => serviceCategory(props.vendor.category))
-// Each kind of service keeps its own heading colour.
-const tone = computed(() => SERVICE_CATEGORIES.indexOf(category.value))
 const detailRoute = computed(() => ({
   name: 'car-service-vendor',
   params: { id: props.vendor.id },
@@ -30,7 +28,6 @@ const detailRoute = computed(() => ({
     <!-- the tile and the label above the name show the kind of service (road tax, insurance...) -->
     <EntityHeading
       :icon="category.icon"
-      :tone="tone"
       :kicker="category.label"
       :name="vendor.name"
       :to="detailRoute"
@@ -41,10 +38,8 @@ const detailRoute = computed(() => ({
     <ServicePrice :vendor="vendor" />
 
     <div class="tag-row">
-      <BaseTag v-if="vendor.comesToYou" tone="purple"><Truck :size="13" /> Comes to you</BaseTag>
-      <BaseTag v-if="vendor.turnaround" tone="blue">
-        <Clock :size="13" /> {{ vendor.turnaround }}
-      </BaseTag>
+      <BaseTag v-if="vendor.comesToYou"><Truck :size="13" /> Comes to you</BaseTag>
+      <BaseTag v-if="vendor.turnaround"> <Clock :size="13" /> {{ vendor.turnaround }} </BaseTag>
     </div>
 
     <ListedBy compact v-bind="listedByServiceVendor(vendor)" />

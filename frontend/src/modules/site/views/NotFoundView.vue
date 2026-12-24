@@ -43,7 +43,7 @@ import LegendCar from '@/shared/art/LegendCar.vue'
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  background: var(--gradient-hero);
+  background: var(--color-ink);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

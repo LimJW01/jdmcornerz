@@ -4,10 +4,10 @@ import { Sparkles, Store, UserRound, Wrench } from 'lucide-vue-next'
 // sets from the seller's account type (so a seller cannot pick it themselves).
 // Cars are sold by private sellers and dealers; parts also by workshops, and sample parts have none.
 export const SELLER_TYPES = {
-  individual: { label: 'Private seller', tone: 'neutral', icon: UserRound },
-  workshop: { label: 'Workshop', tone: 'teal', icon: Wrench },
-  dealer: { label: 'Dealer', tone: 'purple', icon: Store },
-  sample: { label: 'Sample listing', tone: 'amber', icon: Sparkles },
+  individual: { label: 'Private seller', icon: UserRound },
+  workshop: { label: 'Workshop', icon: Wrench },
+  dealer: { label: 'Dealer', icon: Store },
+  sample: { label: 'Sample listing', icon: Sparkles },
 }
 
 // The seller type of a listing; listings saved before seller types existed count as private.

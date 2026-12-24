@@ -93,7 +93,7 @@ async function handleDeleteAccount() {
     <p class="page-subtitle">Signed in as {{ user?.email }}</p>
 
     <div class="detail-layout">
-      <section class="glass-card panel">
+      <section class="surface-card panel">
         <h2 class="section-title"><UserRound :size="18" /> Your details</h2>
         <form class="form-stack" @submit.prevent="saveDetails">
           <label>
@@ -113,7 +113,7 @@ async function handleDeleteAccount() {
         </form>
       </section>
 
-      <section class="glass-card panel">
+      <section class="surface-card panel">
         <h2 class="section-title"><KeyRound :size="18" /> Password</h2>
         <form class="form-stack" @submit.prevent="savePassword">
           <label>
@@ -125,7 +125,7 @@ async function handleDeleteAccount() {
         </form>
       </section>
 
-      <section class="glass-card panel detail-layout__full account__danger">
+      <section class="surface-card panel detail-layout__full account__danger">
         <h2 class="section-title"><Trash2 :size="18" /> Delete account</h2>
         <p>
           Deletes your account and everything you added: your garage, bookings, reviews, listings

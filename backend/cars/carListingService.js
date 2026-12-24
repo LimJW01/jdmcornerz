@@ -53,13 +53,16 @@ function toEditableColumns(fields) {
 // ---------- Reading ----------
 
 // Live listings for everyone to browse (the database hides sold and expired ones).
-export async function fetchCarListings() {
-  const { data, error } = await supabase
+// Newest first; `limit` asks for only the latest few.
+export async function fetchCarListings(limit) {
+  let query = supabase
     .from('car_listings')
     .select(CAR_LISTING_COLUMNS)
     .eq('status', 'active')
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false })
+  if (limit) query = query.limit(limit)
+  const { data, error } = await query
   if (error) throw error
   return attachListedBy(data.map(toCarListing), (car) => car.userId)
 }

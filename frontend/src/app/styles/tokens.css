@@ -1,6 +1,9 @@
 /* Design tokens: the site's colours, fonts, spacing and sizes in one place.
    Change a value here and the whole site updates.
 
+   The look is a showroom: white space, black type and large photos, so the cars are the only
+   colour on the page. Red is kept for what needs attention (mistakes, new messages, a saved heart).
+
    Two themes live here:
    - the light theme (the default) is in :root
    - the dark theme is in [data-theme='dark'], switched on by the button in the header */
@@ -8,79 +11,57 @@
 :root {
   color-scheme: light; /* makes built-in controls (date picker, scrollbars) match the theme */
 
-  /* Fonts: Sora for headings (modern, techy), Inter for text. Both are loaded in main.js. */
-  --font-heading: 'Sora Variable', 'Inter Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* One typeface for everything, loaded in main.js */
+  --font-heading: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-heading);
 
   /* Surfaces and text */
-  --color-bg: #f3f5fc;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-card: rgba(255, 255, 255, 0.86); /* slightly see-through "glass" cards */
-  --color-surface-alt: #eceff8;
-  --color-border: #dde2ef;
-  --color-text: #161b33;
-  --color-text-muted: #596280;
+  --color-surface-alt: #f0f2f2; /* photo areas, hovered rows */
+  --color-border: #dde1e2;
+  --color-text: #111315;
+  --color-text-muted: #5a6166;
+  --color-cover-text: #798186; /* the big chassis code where a photo is missing */
 
-  /* Brand: JDM red, used for main buttons and prices */
-  --color-accent: #d62839;
-  --color-accent-hover: #b81e2e;
-  --color-accent-soft: #fde8ea;
-  --color-on-accent: #ffffff; /* text on top of the brand colour */
+  /* The main buttons, and whatever is switched on or chosen */
+  --color-action: #111315;
+  --color-action-hover: #33383c;
+  --color-on-action: #ffffff;
 
-  /* Supporting colours, each with a soft tint for backgrounds */
-  --color-blue: #2457d6;
-  --color-blue-soft: #e6edff;
-  --color-teal: #0a7066;
-  --color-teal-soft: #d8f4ef;
-  --color-purple: #6a3cd0;
-  --color-purple-soft: #eee8ff;
-  --color-amber: #a85a05;
-  --color-amber-soft: #fff0d4;
-  --color-success: #15803d;
-  --color-success-soft: #dcfce7;
-  --color-star: #f5a524;
+  /* A black panel with white text, the same in both themes */
+  --color-ink: #111315;
+
+  /* Red: mistakes, new messages, a saved heart */
+  --color-accent: #b3202c;
+  --color-accent-hover: #8f1822;
+  --color-accent-soft: #faebec;
+  --color-on-accent: #ffffff;
+
+  /* Status colours, each with a soft tint for backgrounds */
+  --color-blue: #2f527f;
+  --color-blue-soft: #eaeff5;
+  --color-teal: #245f59;
+  --color-teal-soft: #e7efee;
+  --color-purple: #55497a;
+  --color-purple-soft: #eeecf4;
+  --color-amber: #7d4f12;
+  --color-amber-soft: #f6efe2;
+  --color-success: #1f6b43;
+  --color-success-soft: #e7f1eb;
+  --color-star: var(--color-text);
 
   /* Notice banners (e.g. the prototype warning) */
-  --color-warning-bg: #fff6dc;
-  --color-warning-border: #f2d587;
-  --color-warning-text: #7a4b00;
+  --color-warning-bg: #f8f5ec;
+  --color-warning-border: #e5dcc3;
+  --color-warning-text: #5e4a18;
 
-  /* Gradients */
-  --gradient-hero: linear-gradient(125deg, #c8102e 0%, #d62839 28%, #a3195b 62%, #5b21b6 100%);
-  --gradient-brand: linear-gradient(120deg, #d62839 0%, #d1450b 100%); /* main buttons */
-  --gradient-cool: linear-gradient(120deg, #2457d6 0%, #6a3cd0 100%);
-  --gradient-title: linear-gradient(90deg, #161b33 0%, #3a2f9e 55%, #d62839 100%);
+  /* The drawn cars (LegendCar.vue) on a black panel */
+  --scene-car-edge: rgba(255, 255, 255, 0.6);
+  --scene-beam: 0.4;
 
-  /* Background glow blobs and the faint grid behind the whole site */
-  --glow-1: rgba(214, 40, 57, 0.13);
-  --glow-2: rgba(36, 87, 214, 0.14);
-  --glow-3: rgba(106, 60, 208, 0.1);
-
-  --header-bg: rgba(255, 255, 255, 0.78);
-
-  /* The scene behind the pages (AppBackdrop.vue): a sunset over Mount Fuji and a neon road */
-  --scene-sun-a: #ffc27a;
-  --scene-sun-b: #ff6f8e;
-  --scene-sun-c: #b65bd8;
-  --scene-sun-opacity: 0.55;
-  --scene-far: rgba(120, 132, 220, 0.2);
-  --scene-fuji: rgba(84, 96, 200, 0.32);
-  --scene-snow: rgba(255, 255, 255, 0.85);
-  --scene-streak: rgba(214, 40, 57, 0.16);
-  --scene-stars: 0;
-  /* the touge road, trees, guardrail and the Four Kings cars */
-  --scene-pines: rgba(66, 76, 166, 0.5);
-  --scene-road: rgba(44, 48, 110, 0.72);
-  --scene-road-dash: rgba(255, 255, 255, 0.85);
-  --scene-guard: rgba(60, 68, 150, 0.6);
-  --scene-roadline: rgba(255, 255, 255, 0.7);
-  --scene-car-edge: rgba(255, 255, 255, 0.5);
-  --scene-beam: 0.18;
-
-  /* Soft shadows make cards lift off the page; the glow is a coloured shadow */
-  --shadow-card: 0 1px 2px rgba(22, 27, 51, 0.06), 0 6px 18px rgba(22, 27, 51, 0.06);
-  --shadow-card-hover: 0 2px 4px rgba(22, 27, 51, 0.08), 0 14px 34px rgba(22, 27, 51, 0.14);
-  --shadow-glow: 0 8px 26px rgba(214, 40, 57, 0.3);
+  /* Only what floats above the page (menus, pop-ups) has a shadow */
+  --shadow-popup: 0 1px 2px rgba(17, 19, 21, 0.06), 0 12px 32px rgba(17, 19, 21, 0.12);
 
   /* Spacing and shapes */
   --space-1: 4px;
@@ -89,72 +70,53 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 40px;
+  --space-section: clamp(56px, 8vw, 104px); /* between the big sections of a page */
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
   --radius-pill: 999px;
 
-  --page-max-width: 1120px;
+  --page-gutter: clamp(16px, 3vw, 40px); /* the space at the sides of every page */
+  --page-max-width: 1360px; /* including the gutters */
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0b0e1d;
-  --color-surface: #151a2e;
-  --color-card: rgba(21, 26, 46, 0.78);
-  --color-surface-alt: #202643;
-  --color-border: #2a3152;
-  --color-text: #eef0fb;
-  --color-text-muted: #a0a8c6;
+  --color-bg: #121416;
+  --color-surface: #181b1d;
+  --color-surface-alt: #23272a;
+  --color-border: #343a3e;
+  --color-text: #eceeef;
+  --color-text-muted: #a4abb0;
+  --color-cover-text: #7d868c;
 
-  --color-accent: #d92d40;
-  --color-accent-hover: #f0667a;
-  --color-accent-soft: rgba(229, 56, 74, 0.18);
+  --color-action: #eceeef;
+  --color-action-hover: #ffffff;
+  --color-on-action: #121416;
 
-  --color-blue: #8fb0ff;
-  --color-blue-soft: rgba(110, 150, 255, 0.18);
-  --color-teal: #5eead4;
-  --color-teal-soft: rgba(45, 212, 191, 0.16);
-  --color-purple: #c4a8ff;
-  --color-purple-soft: rgba(167, 139, 250, 0.2);
-  --color-amber: #fbbf6a;
-  --color-amber-soft: rgba(251, 191, 36, 0.16);
-  --color-success: #4ade80;
-  --color-success-soft: rgba(74, 222, 128, 0.16);
+  --color-ink: #202427;
 
-  --color-warning-bg: #2b2410;
-  --color-warning-border: #5c4a14;
-  --color-warning-text: #f1d27a;
+  --color-accent: #f0818a;
+  --color-accent-hover: #f7a6ac;
+  --color-accent-soft: #3a2225;
+  --color-on-accent: #121416;
 
-  --gradient-hero: linear-gradient(125deg, #8a0b26 0%, #a4163a 30%, #6d1a6b 64%, #3b1a8f 100%);
-  --gradient-title: linear-gradient(90deg, #ffffff 0%, #c9d3ff 55%, #ff8a96 100%);
+  --color-blue: #a3bfe2;
+  --color-blue-soft: #222c38;
+  --color-teal: #93c9c2;
+  --color-teal-soft: #1f302e;
+  --color-purple: #beb3df;
+  --color-purple-soft: #2b2838;
+  --color-amber: #dfb877;
+  --color-amber-soft: #352b1b;
+  --color-success: #8ccaa3;
+  --color-success-soft: #1e3226;
 
-  --glow-1: rgba(229, 56, 74, 0.2);
-  --glow-2: rgba(70, 110, 255, 0.22);
-  --glow-3: rgba(140, 90, 255, 0.16);
+  --color-warning-bg: #25221a;
+  --color-warning-border: #453d29;
+  --color-warning-text: #dccb9c;
 
-  --header-bg: rgba(11, 14, 29, 0.74);
-
-  --scene-sun-a: #ff9a5a;
-  --scene-sun-b: #ff3d7f;
-  --scene-sun-c: #7a3cff;
-  --scene-sun-opacity: 0.6;
-  --scene-far: rgba(60, 70, 170, 0.5);
-  --scene-fuji: rgba(50, 60, 150, 0.8);
-  --scene-snow: rgba(200, 210, 255, 0.6);
-  --scene-streak: rgba(120, 170, 255, 0.3);
-  --scene-stars: 0.9;
-  --scene-pines: #090d28;
-  --scene-road: #060818;
-  --scene-road-dash: rgba(255, 205, 90, 0.9);
-  --scene-guard: rgba(130, 150, 255, 0.45);
-  --scene-roadline: rgba(255, 190, 120, 0.8);
-  --scene-car-edge: rgba(255, 90, 165, 0.85);
-  --scene-beam: 0.55;
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);
-  --shadow-glow: 0 8px 28px rgba(229, 56, 74, 0.35);
+  --shadow-popup: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
 }

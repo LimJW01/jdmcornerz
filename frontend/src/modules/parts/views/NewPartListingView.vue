@@ -37,7 +37,7 @@ async function handleSubmit({ fields, photos }) {
     <p class="page-subtitle">
       Your part goes live straight away. Buyers contact you directly on WhatsApp or by phone.
     </p>
-    <div class="form-panel glass-card">
+    <div class="form-panel surface-card">
       <PartListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>

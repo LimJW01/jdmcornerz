@@ -55,7 +55,7 @@ const columns = computed(() => [
     <div class="app-footer__inner">
       <div class="app-footer__brand">
         <RouterLink :to="{ name: 'home' }" class="app-footer__logo" aria-label="JDM Cornerz, home">
-          <AppLogo size="lg" tagline />
+          <AppLogo />
         </RouterLink>
         <p>
           Trusted workshops, hard-to-find parts, JDM cars to buy or rent, and car services, all in
@@ -86,45 +86,22 @@ const columns = computed(() => [
 
 <style scoped>
 .app-footer {
-  position: relative;
-  margin-top: var(--space-8);
-  /* A clear strip at the very bottom: the touge road and the Four Kings drive past here. */
-  padding-bottom: 104px;
-  border-top: 1px solid transparent;
-  border-image: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-accent),
-      var(--color-purple),
-      transparent
-    )
-    1;
+  margin-top: var(--space-section);
+  border-top: 1px solid var(--color-border);
 }
 
-/* The footer's glass panel fades away towards the bottom so the scene shows through. */
-.app-footer::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--header-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent 100%);
-  pointer-events: none;
-}
-
-.app-footer > * {
-  position: relative;
+.app-footer__inner,
+.app-footer__bottom {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
 }
 
 .app-footer__inner {
-  max-width: var(--page-max-width);
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-4) var(--space-6);
+  padding-block: 56px;
   display: grid;
-  grid-template-columns: 1.6fr repeat(3, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: var(--space-8) var(--space-6);
 }
 
 .app-footer__logo {
@@ -133,53 +110,45 @@ const columns = computed(() => [
 }
 
 .app-footer__brand p {
-  margin: var(--space-3) 0 0;
-  max-width: 320px;
+  margin: var(--space-4) 0 0;
+  max-width: 340px;
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 .app-footer__column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 10px;
 }
 
 .app-footer__column h2 {
   margin: 0 0 var(--space-1);
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 15px;
+  letter-spacing: 0;
 }
 
 .app-footer__column a {
   color: var(--color-text-muted);
-  font-size: 14px;
   text-decoration: none;
   width: fit-content;
 }
 
-.app-footer__column a:hover {
-  color: var(--color-accent);
+.app-footer__column a:hover,
+.app-footer__bottom a:hover {
+  color: var(--color-text);
 }
 
 .app-footer__bottom {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--color-border);
-  padding: var(--space-4);
-  font-size: 13px;
+  gap: var(--space-2) var(--space-6);
+  padding-bottom: var(--space-8);
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .app-footer__bottom a {
   color: inherit;
-}
-
-.app-footer__bottom a:hover {
-  color: var(--color-accent);
 }
 
 @media (max-width: 760px) {

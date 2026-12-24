@@ -88,7 +88,7 @@ defineExpose({ close })
 </script>
 
 <template>
-  <article class="renewal-card glass-card" :class="`renewal-card--${status.tone}`">
+  <article class="renewal-card surface-card" :class="`renewal-card--${status.tone}`">
     <header class="renewal-card__head">
       <span class="renewal-card__icon"><component :is="KIND_ICONS[kind]" :size="20" /></span>
       <h3>{{ settings.label }}</h3>

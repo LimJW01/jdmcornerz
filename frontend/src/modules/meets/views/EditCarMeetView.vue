@@ -55,7 +55,7 @@ async function handleSubmit(fields) {
 
     <template v-else>
       <h1>Edit meet</h1>
-      <div class="form-panel glass-card">
+      <div class="form-panel surface-card">
         <CarMeetForm
           :meet="meet"
           :busy="busy"

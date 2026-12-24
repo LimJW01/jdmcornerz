@@ -139,7 +139,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <form class="rental-booking glass-card" @submit.prevent="handleSubmit">
+  <form class="rental-booking surface-card" @submit.prevent="handleSubmit">
     <header class="rental-booking__head">
       <h2><CalendarClock :size="19" /> Book this car</h2>
       <span class="rental-booking__rate">

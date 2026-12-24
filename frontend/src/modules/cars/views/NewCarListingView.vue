@@ -37,7 +37,7 @@ async function handleSubmit({ fields, photos }) {
     <p class="page-subtitle">
       Your listing goes live straight away and stays up for 60 days. You can renew it later.
     </p>
-    <div class="form-panel glass-card">
+    <div class="form-panel surface-card">
       <CarListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />
     </div>
   </section>

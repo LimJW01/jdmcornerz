@@ -312,8 +312,8 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
 }
 
 .photo-picker__label--cover {
-  background: var(--gradient-brand);
-  color: #fff;
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .photo-picker__label--button {
