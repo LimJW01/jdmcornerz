@@ -17,6 +17,7 @@ const body = carBodyPath(car)
 const [length, height] = [car.lengthPx, car.lengthPx * 0.34]
 const cut = props.half ? length * 0.46 : 0
 const REFLECTION = height * 0.22
+const archTop = Math.max(...car.wheels.map((wheel) => wheel.h + wheel.r + 5))
 </script>
 
 <template>
@@ -59,6 +60,9 @@ const REFLECTION = height * 0.22
         <feGaussianBlur stdDeviation="7" />
       </filter>
       <clipPath :id="`${uid}-body`"><path :d="body" /></clipPath>
+      <clipPath :id="`${uid}-upper`">
+        <rect x="-5" :y="archTop" :width="length + 10" :height="height" />
+      </clipPath>
       <mask :id="`${uid}-floor`">
         <rect
           x="-20"
@@ -96,7 +100,13 @@ const REFLECTION = height * 0.22
           stroke="#59626a"
           stroke-width="0.5"
         />
-        <path :d="body" fill="none" :stroke="`url(#${uid}-edge)`" stroke-width="1.3" />
+        <path
+          :d="body"
+          fill="none"
+          :stroke="`url(#${uid}-edge)`"
+          stroke-width="1.3"
+          :clip-path="`url(#${uid}-upper)`"
+        />
       </g>
     </defs>
 

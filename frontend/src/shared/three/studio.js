@@ -7,7 +7,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   NeutralToneMapping,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -51,7 +51,7 @@ export function createStudio() {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true })
   renderer.toneMapping = NeutralToneMapping // keeps paint and anodised colours true
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFSoftShadowMap
+  renderer.shadowMap.type = PCFShadowMap
 
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
@@ -94,6 +94,14 @@ export function createStudio() {
     aimLamp(Math.max(size.x, size.y) * 0.62)
   }
 
+  // Places the camera so that a flat area of this size, around the middle, just fits.
+  function frame(width, height) {
+    const half = Math.max(height, width / camera.aspect) / 2
+    camera.position.set(0, 0, half / Math.tan((camera.fov * Math.PI) / 360))
+    camera.lookAt(0, 0, 0)
+    aimLamp(Math.max(width, height) * 0.6)
+  }
+
   function resize(width, height) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(width, height, false)
@@ -107,5 +115,5 @@ export function createStudio() {
     renderer.setPixelRatio(1)
   }
 
-  return { renderer, scene, camera, fit, resize, lighten }
+  return { renderer, scene, camera, fit, frame, resize, lighten }
 }

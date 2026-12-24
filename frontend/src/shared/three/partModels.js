@@ -1,27 +1,28 @@
 import {
-  CanvasTexture,
   CircleGeometry,
   Group,
   MeshBasicMaterial,
   MeshStandardMaterial,
   RingGeometry,
   SphereGeometry,
-  SRGBColorSpace,
   TorusGeometry,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { MATERIALS as M } from '@/shared/three/materials'
 import {
   arc,
+  around,
   coil,
   cylinder,
   disc,
+  facing,
   gear,
   hexagon,
   hole,
   mesh,
   plate,
   polygon,
+  print,
   turned,
 } from '@/shared/three/shapes'
 
@@ -31,23 +32,7 @@ import {
 //   move     moves it to where it is after `t` seconds, the way the real part moves
 
 const TAU = Math.PI * 2
-const around = (count, place) =>
-  Array.from({ length: count }, (_, i) => place((i * TAU) / count, i))
 const wave = (t, seconds) => 0.5 - 0.5 * Math.cos((t / seconds) * TAU) // 0 to 1 and back
-const facing = (object) => {
-  object.rotation.x = Math.PI / 2 // lathe work stands up; this turns its top to the camera
-  return object
-}
-
-// Text or a dial drawn on a small canvas, to stick on a part.
-function print(width, height, draw) {
-  const canvas = Object.assign(document.createElement('canvas'), { width, height })
-  draw(canvas.getContext('2d'))
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  texture.anisotropy = 8
-  return texture
-}
 
 // ---------- Piston and connecting rod ----------
 export function pistonGeometries() {
@@ -758,10 +743,12 @@ function headlight() {
 }
 
 // ---------- Rev counter ----------
-function gauge() {
+const GAUGE_START = -2.25 // radians from the top, clockwise
+const GAUGE_SWEEP = 4.5
+
+// `setNeedle` takes thousands of revs (0 to 10), `setLight` the lighting behind the dial (0 to 1).
+export function createGauge() {
   const object = new Group()
-  const start = -2.25 // radians from the top, clockwise
-  const sweep = 4.5
   const face = print(1024, 1024, (ctx) => {
     ctx.fillStyle = '#0c0d0e'
     ctx.fillRect(0, 0, 1024, 1024)
@@ -769,7 +756,7 @@ function gauge() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     for (let i = 0; i <= 50; i++) {
-      const angle = start + (i / 50) * sweep
+      const angle = GAUGE_START + (i / 50) * GAUGE_SWEEP
       const major = i % 5 === 0
       ctx.save()
       ctx.rotate(angle)
@@ -837,10 +824,21 @@ function gauge() {
   object.add(dial, ring, needle, cap, cover)
   return {
     object,
-    turn: [8, -26],
-    move(t) {
-      needle.rotation.z = -(start + sweep * (0.09 + 0.72 * wave(t, 2.2)))
+    setNeedle(thousands) {
+      needle.rotation.z = -(GAUGE_START + (GAUGE_SWEEP * thousands) / 10)
     },
+    setLight(level) {
+      dial.material.emissiveIntensity = 0.04 + 0.6 * level
+    },
+  }
+}
+
+function gauge() {
+  const { object, setNeedle } = createGauge()
+  return {
+    object,
+    turn: [8, -26],
+    move: (t) => setNeedle(0.9 + 7.2 * wave(t, 2.2)),
   }
 }
 

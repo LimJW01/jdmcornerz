@@ -164,9 +164,12 @@ const steps = [
 .home__intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: center;
   gap: var(--space-8) clamp(var(--space-8), 5vw, 80px);
-  padding-top: clamp(16px, 3vw, 48px);
+}
+
+/* level with the engine, not with its controls */
+.home__intro > :first-child {
+  padding-top: clamp(16px, 6vw, 88px);
 }
 
 .home__intro h1 {

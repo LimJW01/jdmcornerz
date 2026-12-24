@@ -107,7 +107,8 @@ frontend/
                      still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels, engineModel,
-                     liveParts (the part under the mouse)
+                     dashModel (the engine's key, rev counter and pedal), liveParts (the part under
+                     the mouse)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
       constants/     Site name and contact email, photo size and type rules

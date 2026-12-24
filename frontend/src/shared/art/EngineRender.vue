@@ -1,78 +1,151 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import BaseButton from '@/shared/components/BaseButton.vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import enginePicture from '@/shared/art/renders/engine.webp'
 import { reportError } from '@backend/shared/errorReportService'
 
-// The running 3D straight-six on the home page (shared/three/engineModel.js), with a row of shift
-// lights and the revs. It idles by itself, revs while the button is held, turns a little towards
-// the mouse, and can be switched off. A picture stands in until the model has loaded, and stays
-// when a device cannot show 3D. It rests while it is off the screen. For people who ask for less
-// motion it only runs once they start it.
+// The running 3D straight-six on the home page, with real controls: an ignition key that starts and
+// stops it, a rev counter with shift lights, and a pedal that revs it for as long as it is held
+// (models: shared/three/engineModel.js and dashModel.js). The controls are drawn on a canvas; the
+// buttons lie over them, so they work with the keyboard and screen readers like any other button.
+//
+// The engine starts by itself, except for people who ask for less motion: for them it stands still
+// until they turn the key. It rests while it is off the screen. A picture stands in until the model
+// has loaded, and stays when a device cannot show 3D.
 
 const IDLE_RPM = 850
-const REDLINE_RPM = 7800
-// How fast the model turns at those speeds (turns per second): much slower than a real engine,
-// or it would only be a blur.
+const LIMIT_RPM = 8150 // the rev limiter cuts in here, and the revs bounce
+const SHIFT_RPM = 7400 // the big shift lamp comes on
+// How fast the model turns (turns per second): much slower than a real engine, or it would only be
+// a blur.
 const IDLE_TURNS = 0.35
-const REDLINE_TURNS = 2.4
+const LIMIT_TURNS = 2.4
+const CRANK_SECONDS = 0.75 // the starter motor turns the engine before it catches
+const SWEEP_SECONDS = 1.4 // the needle goes all the way round and back when it is switched on
+const KEY = { off: 0, on: 60, start: 104 } // degrees
 const VIEW = { yaw: -28, pitch: 13 } // degrees
 const ENGINE_ROOM = 0.93 // how close the camera is
-const SHIFT_LIGHTS = 12
+const NARROW = 480 // pixels: below this the rev counter sits above the key and pedal
 
-const stage = ref(null)
-const rpm = ref(0)
-const isOn = ref(false)
+const engineStage = ref(null)
+const dashStage = ref(null)
 const isReady = ref(false)
-const canRun = ref(true)
+const canShow = ref(true)
+const isOn = ref(false)
 const revving = ref(false)
+const overKey = ref(false)
+const overPedal = ref(false)
 
-let studio
-let engine
-let sizeObserver
-let screenObserver
+const radians = (degrees) => (degrees * Math.PI) / 180
+
+// ---------- What moves ----------
+const now = {
+  angle: 40, // of the crankshaft
+  rpm: 0,
+  running: 0, // seconds since the key was turned
+  cutUntil: 0, // the rev limiter
+  power: 0, // of the lighting in the dials
+  press: 0, // of the pedal
+  turn: 0, // of the key
+  glow: 0, // of the ring round the lock
+  swing: 0, // of the tag on the key
+  swingSpeed: 0,
+}
+const mouse = { x: 0, y: 0 }
+const look = { x: 0, y: 0 }
+
+const towards = (from, to, rate, seconds) => from + (to - from) * (1 - Math.exp(-seconds * rate))
+
+function targets() {
+  const cranking = isOn.value && now.running < CRANK_SECONDS
+  return {
+    press: revving.value ? 1 : overPedal.value ? 0.12 : 0,
+    turn: !isOn.value ? KEY.off : cranking ? KEY.start : KEY.on,
+    // pressing the pedal of an engine that is off points to the key
+    glow: overKey.value || (revving.value && !isOn.value) ? 1 : isOn.value ? 0.25 : 0.5,
+    power: isOn.value ? 1 : 0,
+    cranking,
+  }
+}
+
+function advance(seconds) {
+  now.running = isOn.value ? now.running + seconds : 0
+  const target = targets()
+
+  if (!isOn.value) now.rpm = towards(now.rpm, 0, 2.2, seconds)
+  else if (target.cranking) now.rpm = 240 + 60 * Math.sin(now.running * 38)
+  else {
+    if (now.rpm > LIMIT_RPM) now.cutUntil = now.running + 0.1
+    const isCut = now.running < now.cutUntil
+    const wanted = isCut ? LIMIT_RPM - 850 : revving.value ? LIMIT_RPM + 450 : IDLE_RPM
+    now.rpm = towards(now.rpm, wanted, isCut ? 5 : revving.value ? 3.2 : 2.6, seconds)
+  }
+  if (now.rpm < 20 && !isOn.value) now.rpm = 0
+
+  const share = Math.max(0, (now.rpm - IDLE_RPM) / (LIMIT_RPM - IDLE_RPM))
+  const turns = Math.min(1, now.rpm / IDLE_RPM) * IDLE_TURNS + share * (LIMIT_TURNS - IDLE_TURNS)
+  now.angle = (now.angle + turns * 360 * seconds) % 720
+
+  now.press = towards(now.press, target.press, 18, seconds)
+  now.glow = towards(now.glow, target.glow, 10, seconds)
+  now.power = towards(now.power, target.power, 8, seconds)
+  const turnedBefore = now.turn
+  now.turn = towards(now.turn, target.turn, 16, seconds)
+
+  // The tag swings when the key turns, and trembles with the engine.
+  const push = (now.turn - turnedBefore) * 0.05 + (Math.random() - 0.5) * share * 25 * seconds
+  now.swingSpeed += push - (now.swing * 55 + now.swingSpeed * 1.8) * seconds
+  now.swing += now.swingSpeed * seconds
+  return share
+}
+
+function isMoving() {
+  const target = targets()
+  return (
+    isOn.value ||
+    now.rpm > 0 ||
+    Math.abs(now.press - target.press) > 0.003 ||
+    Math.abs(now.turn - target.turn) > 0.1 ||
+    Math.abs(now.glow - target.glow) > 0.01 ||
+    now.power > 0.01 ||
+    Math.abs(now.swing) + Math.abs(now.swingSpeed) > 0.01
+  )
+}
+
+// ---------- Drawing ----------
+let engineView
+let dashView
 let isOnScreen = false
+let isGone = false
 let frame
 let lastTime
 let frames = 0
 let slowFrames = 0
-let angle = 40
-const mouse = { x: 0, y: 0 }
-const look = { x: 0, y: 0 }
+let loading
+let screenObserver
+let sizeObserver
 
-const radians = (degrees) => (degrees * Math.PI) / 180
-
-async function load() {
-  const [{ createStudio }, { createEngine }] = await Promise.all([
-    import('@/shared/three/studio'),
-    import('@/shared/three/engineModel'),
-  ])
-  if (!stage.value) return // the visitor has already left the page
-  studio = createStudio()
-  engine = createEngine()
-  studio.scene.add(engine.object)
-  sizeObserver = new ResizeObserver(() => {
-    studio.resize(stage.value.clientWidth, stage.value.clientHeight)
-    engine.object.rotation.set(radians(VIEW.pitch), radians(VIEW.yaw), 0)
-    studio.fit(engine.object, ENGINE_ROOM)
-    draw(0)
-    isReady.value = true // the picture goes only once the model is there
-  })
-  sizeObserver.observe(stage.value)
-  stage.value.append(studio.renderer.domElement)
-}
-
-function draw(share) {
+function draw(share = 0) {
+  const { studio, model } = engineView
   look.x += (mouse.x - look.x) * 0.06
   look.y += (mouse.y - look.y) * 0.06
-  const shake = share * 0.012
-  engine.object.rotation.set(
+  model.object.rotation.set(
     radians(VIEW.pitch + look.y * 5),
     radians(VIEW.yaw + look.x * 12),
-    (Math.random() - 0.5) * shake,
+    (Math.random() - 0.5) * share * 0.012, // it shakes a little at high revs
   )
-  engine.setAngle(angle)
+  model.setAngle(now.angle)
   studio.renderer.render(studio.scene, studio.camera)
+
+  const sweep = isOn.value ? Math.sin(Math.PI * Math.min(1, now.running / SWEEP_SECONDS)) * 10 : 0
+  const needle = Math.max(now.rpm / 1000, sweep)
+  dashView.model.update({
+    ...now,
+    needle,
+    digits: isOn.value ? String(Math.round(now.rpm / 10) * 10) : '',
+    lit: Math.round((needle / (LIMIT_RPM / 1000)) * dashView.lights),
+    shift: isOn.value && needle * 1000 > SHIFT_RPM,
+  })
+  dashView.studio.renderer.render(dashView.studio.scene, dashView.studio.camera)
 }
 
 function step(time) {
@@ -82,44 +155,70 @@ function step(time) {
   if (frames < 60) {
     frames++
     if (seconds > 0.034) slowFrames++
-    if (frames === 60 && slowFrames > 30) studio.lighten()
+    if (frames === 60 && slowFrames > 30) {
+      engineView.studio.lighten()
+      dashView.studio.lighten()
+    }
   }
-  const target = isOn.value ? (revving.value ? REDLINE_RPM : IDLE_RPM) : 0
-  rpm.value += (target - rpm.value) * (1 - Math.exp(-seconds * 3.2))
-  const share = Math.max(0, (rpm.value - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM))
-  const turns =
-    Math.min(1, rpm.value / IDLE_RPM) * IDLE_TURNS + share * (REDLINE_TURNS - IDLE_TURNS)
-  angle = (angle + turns * 360 * seconds) % 720
-  draw(share)
-  if (isOn.value || rpm.value > 20) frame = requestAnimationFrame(step)
-  else rpm.value = 0
+  draw(advance(seconds))
+  if (isMoving()) frame = requestAnimationFrame(step)
+}
+
+async function load() {
+  const [{ createStudio }, { createEngine }, { createDash, SHIFT_LIGHTS }] = await Promise.all([
+    import('@/shared/three/studio'),
+    import('@/shared/three/engineModel'),
+    import('@/shared/three/dashModel'),
+    document.fonts.load('40px Michroma'), // for the dials
+  ])
+  if (isGone) return
+  const show = (model, stage) => {
+    const studio = createStudio()
+    studio.scene.add(model.object)
+    stage.append(studio.renderer.domElement)
+    return { model, studio }
+  }
+  engineView = show(createEngine(), engineStage.value)
+  dashView = { ...show(createDash(), dashStage.value), lights: SHIFT_LIGHTS }
+  now.glow = targets().glow
+
+  sizeObserver = new ResizeObserver(() => {
+    const { clientWidth, clientHeight } = engineStage.value
+    engineView.studio.resize(clientWidth, clientHeight)
+    engineView.model.object.rotation.set(radians(VIEW.pitch), radians(VIEW.yaw), 0)
+    engineView.studio.fit(engineView.model.object, ENGINE_ROOM)
+
+    const { clientWidth: width, clientHeight: height } = dashStage.value
+    const area = dashView.model.arrange(width < NARROW)
+    dashView.studio.resize(width, height)
+    dashView.studio.frame(area.width, area.height)
+    draw()
+    isReady.value = true // the picture goes only once the model is there
+  })
+  sizeObserver.observe(engineStage.value)
 }
 
 async function run() {
   cancelAnimationFrame(frame)
-  if (!isOnScreen || (!isOn.value && !rpm.value)) return
+  if (!isOnScreen) return
   try {
-    if (!engine) await (loading ??= load())
+    await (loading ??= load())
   } catch (err) {
     reportError(err, 'EngineRender: load')
-    canRun.value = false
+    canShow.value = false
     return
   }
-  if (!engine) return
+  if (isGone || !isOnScreen) return
   cancelAnimationFrame(frame)
   lastTime = performance.now()
   frame = requestAnimationFrame(step)
 }
-let loading
 
-function toggle() {
-  isOn.value = !isOn.value
-  run()
-}
+watch([isOn, revving, overKey, overPedal], run)
 
 function follow(event) {
   if (event.pointerType !== 'mouse') return
-  const box = stage.value.getBoundingClientRect()
+  const box = engineStage.value.getBoundingClientRect()
   mouse.x = ((event.clientX - box.left) / box.width) * 2 - 1
   mouse.y = ((event.clientY - box.top) / box.height) * 2 - 1
 }
@@ -135,27 +234,25 @@ onMounted(() => {
     isOnScreen = entry.isIntersecting
     run()
   })
-  screenObserver.observe(stage.value)
+  screenObserver.observe(engineStage.value.parentElement)
 })
 
 onBeforeUnmount(() => {
+  isGone = true
   screenObserver.disconnect()
   sizeObserver?.disconnect()
   cancelAnimationFrame(frame)
-  studio?.renderer.dispose()
-  studio?.renderer.forceContextLoss()
+  for (const view of [engineView, dashView]) {
+    view?.studio.renderer.dispose()
+    view?.studio.renderer.forceContextLoss()
+  }
 })
-
-// The shift lights come on one by one: green, amber, then red near the limit.
-const lightsOn = () => Math.round((rpm.value / (REDLINE_RPM - 300)) * SHIFT_LIGHTS)
-const lightColour = (light) =>
-  light > SHIFT_LIGHTS - 3 ? 'red' : light > SHIFT_LIGHTS - 6 ? 'amber' : 'green'
 </script>
 
 <template>
   <figure class="engine">
     <div
-      ref="stage"
+      ref="engineStage"
       class="engine__stage"
       role="img"
       aria-label="Cutaway straight-six engine"
@@ -165,53 +262,51 @@ const lightColour = (light) =>
       <img v-show="!isReady" :src="enginePicture" alt="" />
     </div>
 
-    <figcaption v-if="canRun" class="engine__controls">
-      <span class="engine__dash" aria-hidden="true">
-        <span class="engine__lights">
-          <i
-            v-for="light in SHIFT_LIGHTS"
-            :key="light"
-            :class="light <= lightsOn() && `engine__light--${lightColour(light)}`"
-          />
-        </span>
-        <span class="engine__rpm">
-          {{ (Math.round(rpm / 10) * 10).toLocaleString() }} <small>rpm</small>
-        </span>
-      </span>
-      <BaseButton variant="ghost" @click="toggle">
-        {{ isOn ? 'Stop engine' : 'Start engine' }}
-      </BaseButton>
-      <BaseButton
-        v-if="isOn"
-        class="engine__rev"
+    <figcaption v-if="canShow" class="engine__dash">
+      <div ref="dashStage" class="engine__dash-stage" aria-hidden="true" />
+      <button
+        type="button"
+        class="engine__control engine__control--key"
+        @click="isOn = !isOn"
+        @pointerenter="overKey = true"
+        @pointerleave="overKey = false"
+      >
+        <span>{{ isOn ? 'Stop engine' : 'Start engine' }}</span>
+      </button>
+      <button
+        type="button"
+        class="engine__control engine__control--pedal"
+        @pointerenter="overPedal = true"
         @pointerdown="revving = true"
         @pointerup="revving = false"
-        @pointerleave="revving = false"
-        @pointercancel="revving = false"
+        @pointerleave="overPedal = revving = false"
+        @pointercancel="overPedal = revving = false"
         @keydown.space.prevent="revving = true"
         @keydown.enter="revving = true"
         @keyup="revving = false"
         @blur="revving = false"
         @contextmenu.prevent
       >
-        Hold to rev
-      </BaseButton>
+        <span>Hold to rev</span>
+      </button>
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .engine {
+  container-type: inline-size;
   margin: 0;
 }
 
 .engine__stage {
   position: relative;
-  aspect-ratio: 14 / 9;
+  aspect-ratio: 14 / 8;
 }
 
 .engine__stage > img,
-.engine__stage :deep(canvas) {
+.engine__stage :deep(canvas),
+.engine__dash-stage :deep(canvas) {
   position: absolute;
   inset: 0;
   display: block;
@@ -219,71 +314,75 @@ const lightColour = (light) =>
   height: 100%;
 }
 
-.engine__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
 .engine__dash {
-  display: grid;
-  gap: 10px;
-  margin-right: auto;
+  position: relative;
+  margin-top: -8px;
+  padding-bottom: 30px; /* the words under the key and the pedal */
 }
 
-.engine__lights {
+.engine__dash-stage {
+  position: relative;
+  aspect-ratio: 7.6 / 2.66;
+}
+
+/* The buttons cover the key and the pedal; their words stand underneath. */
+.engine__control {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   display: flex;
-  gap: 5px;
+  align-items: flex-end;
+  justify-content: center;
+  width: 28%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.engine__lights i {
-  width: 11px;
-  height: 5px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--color-text) 14%, var(--color-bg));
-}
-
-.engine__lights .engine__light--green {
-  background: #1fae5c;
-  box-shadow: 0 0 8px #1fae5c80;
-}
-
-.engine__lights .engine__light--amber {
-  background: #f0a019;
-  box-shadow: 0 0 8px #f0a01980;
-}
-
-.engine__lights .engine__light--red {
-  background: var(--color-led);
-  box-shadow: 0 0 10px var(--color-led);
-}
-
-.engine__rpm {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.engine__rpm small {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
-@media (max-width: 520px) {
-  .engine__dash {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    width: 100%;
-    margin-bottom: var(--space-2);
-  }
+.engine__control--key {
+  left: 0;
 }
 
 /* holding it on a phone does not scroll the page or select the text */
-.engine__rev {
+.engine__control--pedal {
+  right: 0;
   touch-action: none;
   user-select: none;
+}
+
+.engine__control span {
+  position: relative;
+  padding: 4px 0 7px;
+}
+
+.engine__control span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--led-strip);
+  clip-path: inset(0 calc(100% - 10px) 0 0);
+  transition: clip-path 0.3s steps(7);
+}
+
+.engine__control:is(:hover, :focus-visible) span::after {
+  clip-path: inset(0);
+}
+
+@container (max-width: 479px) {
+  .engine__dash-stage {
+    aspect-ratio: 4.5 / 5;
+  }
+
+  .engine__control {
+    top: 52%;
+    width: 48%;
+  }
 }
 </style>

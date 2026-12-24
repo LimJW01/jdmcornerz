@@ -1,4 +1,6 @@
 import {
+  CanvasTexture,
+  SRGBColorSpace,
   CylinderGeometry,
   ExtrudeGeometry,
   LatheGeometry,
@@ -115,3 +117,22 @@ class Helix extends Curve {
 // `detail`: how many straight pieces each turn is made of, and how round the wire is.
 export const coil = (radius, height, turns, wire, detail = 48, roundness = 12) =>
   new TubeGeometry(new Helix(radius, height, turns), Math.round(turns * detail), wire, roundness)
+
+// Places `count` things evenly round a circle: place(angle, index).
+export const around = (count, place) =>
+  Array.from({ length: count }, (_, i) => place((i * (Math.PI * 2)) / count, i))
+
+export const facing = (object) => {
+  object.rotation.x = Math.PI / 2 // lathe work stands up; this turns its top to the camera
+  return object
+}
+
+// Text or a dial drawn on a small canvas, to stick on a part.
+export function print(width, height, draw) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  draw(canvas.getContext('2d'))
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
