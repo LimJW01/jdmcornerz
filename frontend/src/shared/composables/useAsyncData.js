@@ -1,4 +1,5 @@
 import { onMounted, ref } from 'vue'
+import { reportError } from '@backend/shared/errorReportService'
 
 // Runs a loading function when the page opens and tracks its progress, so a page can show
 // "Loading...", the result, or an error message.
@@ -21,4 +22,3 @@ export function useAsyncData(load, initialValue = []) {
 
   return { data, loading, error }
 }
-import { reportError } from '@backend/shared/errorReportService'

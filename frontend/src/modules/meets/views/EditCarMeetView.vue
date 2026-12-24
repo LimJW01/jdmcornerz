@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { TriangleAlert } from 'lucide-vue-next'
+import { SearchX, TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import CarMeetForm from '@/modules/meets/components/CarMeetForm.vue'
@@ -44,7 +44,14 @@ async function handleSubmit(fields) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this meet. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!meet || meet.userId !== user.id">Meet not found.</EmptyState>
+    <EmptyState
+      v-else-if="!meet || meet.userId !== user.id"
+      :icon="SearchX"
+      title-tag="h1"
+      title="Meet not found"
+    >
+      Only the organiser can edit a meet, and this one may have been removed.
+    </EmptyState>
 
     <template v-else>
       <h1>Edit meet</h1>

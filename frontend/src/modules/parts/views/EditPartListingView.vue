@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { TriangleAlert } from 'lucide-vue-next'
+import { SearchX, TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PartListingForm from '@/modules/parts/components/PartListingForm.vue'
@@ -48,7 +48,14 @@ async function handleSubmit({ fields, photos }) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this part. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!part || part.userId !== user.id">Part not found.</EmptyState>
+    <EmptyState
+      v-else-if="!part || part.userId !== user.id"
+      :icon="SearchX"
+      title-tag="h1"
+      title="Part not found"
+    >
+      Only the seller can edit a listing, and this one may have been removed.
+    </EmptyState>
 
     <template v-else>
       <h1>Edit part</h1>

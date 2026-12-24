@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { TriangleAlert } from 'lucide-vue-next'
+import { SearchX, TriangleAlert } from 'lucide-vue-next'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import CarListingForm from '@/modules/cars/components/CarListingForm.vue'
@@ -44,7 +44,14 @@ async function handleSubmit({ fields, photos }) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!car || car.userId !== user.id">Car not found.</EmptyState>
+    <EmptyState
+      v-else-if="!car || car.userId !== user.id"
+      :icon="SearchX"
+      title-tag="h1"
+      title="Car not found"
+    >
+      Only the seller can edit a listing, and this one may have been removed.
+    </EmptyState>
 
     <template v-else>
       <h1>Edit listing</h1>

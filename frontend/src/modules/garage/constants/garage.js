@@ -3,8 +3,8 @@
 // The three reminder dates each car can have. `field` is the name used in the site's code.
 // Road tax and insurance are renewed (see RENEWAL_KINDS); the next service is just a date.
 export const GARAGE_REMINDERS = [
-  { field: 'roadTaxExpiry', label: 'Road tax', renewalKind: 'road_tax' },
-  { field: 'insuranceExpiry', label: 'Insurance', renewalKind: 'insurance' },
+  { field: 'roadTaxExpiry', label: 'Road tax' },
+  { field: 'insuranceExpiry', label: 'Insurance' },
   { field: 'nextServiceDate', label: 'Next service' },
 ]
 

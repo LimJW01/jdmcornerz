@@ -1,12 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import {
-  ArrowLeft,
-  CalendarCheck,
-  CircleCheck,
-  TriangleAlert,
-} from 'lucide-vue-next'
+import { ArrowLeft, CalendarCheck, CircleCheck, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import EntityHeading from '@/shared/components/EntityHeading.vue'
@@ -51,9 +46,11 @@ const HOW_IT_WORKS = [
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this workshop. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!workshop">
-      This workshop does not exist.
-      <RouterLink :to="{ name: 'workshops' }">See all workshops</RouterLink>
+    <EmptyState v-else-if="!workshop" :icon="SearchX" title-tag="h1" title="Workshop not found">
+      It may have been removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'workshops' }">See all workshops</BaseButton>
+      </template>
     </EmptyState>
 
     <template v-else>

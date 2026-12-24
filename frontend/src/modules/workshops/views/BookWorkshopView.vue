@@ -1,10 +1,12 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, MapPin, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, MapPin, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BookingForm from '@/modules/workshops/components/BookingForm.vue'
+import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
+import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
 
 const route = useRoute()
@@ -15,6 +17,7 @@ const {
   loading,
   error,
 } = useAsyncData(() => fetchWorkshopById(route.params.id), null)
+usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
 </script>
 
 <template>
@@ -23,8 +26,11 @@ const {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this workshop. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!workshop">
-      Workshop not found. <RouterLink :to="{ name: 'workshops' }">Back to workshops</RouterLink>
+    <EmptyState v-else-if="!workshop" :icon="SearchX" title-tag="h1" title="Workshop not found">
+      It may have been removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'workshops' }">See all workshops</BaseButton>
+      </template>
     </EmptyState>
 
     <template v-else>

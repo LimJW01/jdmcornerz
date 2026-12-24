@@ -11,6 +11,7 @@ import {
   Hash,
   MapPin,
   Pencil,
+  SearchX,
   TriangleAlert,
 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
@@ -81,8 +82,11 @@ const facts = computed(() => [
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!car">
-      This listing is not available. It may have been sold or removed.
+    <EmptyState v-else-if="!car" :icon="SearchX" title-tag="h1" title="This car is not available">
+      It may have been sold or removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'car-listings' }">See all cars</BaseButton>
+      </template>
     </EmptyState>
 
     <template v-else>

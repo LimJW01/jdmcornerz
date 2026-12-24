@@ -11,6 +11,7 @@ import {
   MapPin,
   PackageCheck,
   Pencil,
+  SearchX,
   TriangleAlert,
 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
@@ -82,8 +83,11 @@ const facts = computed(() => [
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this part. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!part">
-      This part is not available. It may have been sold or removed.
+    <EmptyState v-else-if="!part" :icon="SearchX" title-tag="h1" title="This part is not available">
+      It may have been sold or removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'part-listings' }">See all parts</BaseButton>
+      </template>
     </EmptyState>
 
     <template v-else>

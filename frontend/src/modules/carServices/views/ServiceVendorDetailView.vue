@@ -8,6 +8,7 @@ import {
   Lightbulb,
   LogIn,
   Truck,
+  SearchX,
   TriangleAlert,
 } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
@@ -25,6 +26,7 @@ import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { showToast } from '@/shared/composables/useToast'
 import { SERVICE_CATEGORIES, serviceCategory } from '@/modules/carServices/constants/carServices'
 import { reportError } from '@backend/shared/errorReportService'
+import { refusalMessage } from '@backend/shared/refusals'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { createServiceAppointment } from '@backend/carServices/serviceAppointmentService'
 import { fetchServiceVendorById } from '@backend/carServices/serviceVendorService'
@@ -48,9 +50,6 @@ const category = computed(() => serviceCategory(vendor.value?.category))
 const busy = ref(false)
 const errorMessage = ref('')
 
-// The database explains its refusals in plain words (e.g. "too soon"), with code P0001.
-const READABLE_ERROR_CODE = 'P0001'
-
 async function handleSubmit(fields) {
   errorMessage.value = ''
   busy.value = true
@@ -59,12 +58,11 @@ async function handleSubmit(fields) {
     showToast(`Appointment request sent to ${vendor.value.name}`)
     router.push({ name: 'my-bookings' })
   } catch (err) {
-    if (err.code === READABLE_ERROR_CODE) {
-      errorMessage.value = `${err.message}.`
-    } else {
-      reportError(err, 'ServiceVendorDetailView: handleSubmit')
-      errorMessage.value = 'Could not book the appointment. Please check the details and try again.'
-    }
+    // An expected "no" (e.g. too soon) is shown to the visitor, not a problem to log.
+    const refusal = refusalMessage(err)
+    if (!refusal) reportError(err, 'ServiceVendorDetailView: handleSubmit')
+    errorMessage.value =
+      refusal || 'Could not book the appointment. Please check the details and try again.'
   } finally {
     busy.value = false
   }
@@ -84,7 +82,17 @@ async function handleSubmit(fields) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this service. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!vendor">This service is no longer available.</EmptyState>
+    <EmptyState
+      v-else-if="!vendor"
+      :icon="SearchX"
+      title-tag="h1"
+      title="This service is not available"
+    >
+      The vendor may have been removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'car-services' }">See all services</BaseButton>
+      </template>
+    </EmptyState>
 
     <div v-else class="detail-layout">
       <div class="detail-stack">

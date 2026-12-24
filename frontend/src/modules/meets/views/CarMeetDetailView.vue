@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CircleCheck, Info, ShieldCheck, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, CircleCheck, Info, ShieldCheck, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -22,8 +22,9 @@ import {
   leaveCarMeet,
 } from '@backend/meets/carMeetService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
+import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
 
-// One car meet: when, where, what, how many are going, and an "I'm going" button.
+// One car meet: when, where, what, how many are going, and an "I'm going" button (until it is over).
 // The organiser (and admins) can also edit or delete it.
 
 const route = useRoute()
@@ -39,8 +40,10 @@ const { data: myMeetIds } = useAsyncData(() =>
 )
 const isGoing = computed(() => myMeetIds.value.includes(meet.value?.id))
 const isOrganiser = computed(() => !!meet.value && meet.value.userId === user.value?.id)
+const isOver = computed(() => !!meet.value && daysUntilMeet(meet.value) < 0)
 
 const busy = ref(false)
+const deleting = ref(false)
 
 async function toggleGoing() {
   busy.value = true
@@ -70,6 +73,7 @@ async function handleDelete() {
     confirmLabel: 'Delete meet',
   })
   if (!confirmed) return
+  deleting.value = true
   try {
     await deleteCarMeet(meet.value.id)
     showToast('Meet deleted')
@@ -77,6 +81,7 @@ async function handleDelete() {
   } catch (err) {
     reportError(err, 'CarMeetDetailView: handleDelete')
     showToast('Could not delete this meet. Please try again.', 'error')
+    deleting.value = false
   }
 }
 </script>
@@ -91,7 +96,12 @@ async function handleDelete() {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this meet. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!meet">This meet does not exist, or it was removed.</EmptyState>
+    <EmptyState v-else-if="!meet" :icon="SearchX" title-tag="h1" title="Meet not found">
+      The organiser may have removed it.
+      <template #actions>
+        <BaseButton :to="{ name: 'car-meets' }">See all meets</BaseButton>
+      </template>
+    </EmptyState>
 
     <template v-else>
       <div class="page-header">
@@ -103,21 +113,23 @@ async function handleDelete() {
         </div>
         <div class="button-row">
           <SaveButton :kind="SAVED_ITEM_KINDS.carMeet" :item-id="meet.id" with-label />
-          <BaseButton
-            v-if="!isLoggedIn"
-            :to="{ name: 'login', query: { redirect: route.fullPath } }"
-          >
-            Log in to join
-          </BaseButton>
-          <BaseButton
-            v-else
-            :variant="isGoing ? 'ghost' : 'primary'"
-            :disabled="busy"
-            @click="toggleGoing"
-          >
-            <CircleCheck v-if="isGoing" :size="16" />
-            {{ isGoing ? "You're going (tap to cancel)" : "I'm going" }}
-          </BaseButton>
+          <template v-if="!isOver">
+            <BaseButton
+              v-if="!isLoggedIn"
+              :to="{ name: 'login', query: { redirect: route.fullPath } }"
+            >
+              Log in to join
+            </BaseButton>
+            <BaseButton
+              v-else
+              :variant="isGoing ? 'ghost' : 'primary'"
+              :disabled="busy"
+              @click="toggleGoing"
+            >
+              <CircleCheck v-if="isGoing" :size="16" />
+              {{ isGoing ? "You're going (tap to cancel)" : "I'm going" }}
+            </BaseButton>
+          </template>
         </div>
       </div>
 
@@ -145,7 +157,9 @@ async function handleDelete() {
           >
             Edit meet
           </BaseButton>
-          <BaseButton variant="ghost" @click="handleDelete">Delete meet</BaseButton>
+          <BaseButton variant="ghost" :loading="deleting" @click="handleDelete">
+            Delete meet
+          </BaseButton>
         </div>
       </div>
     </template>

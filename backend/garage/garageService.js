@@ -75,15 +75,14 @@ export async function createGarageCar({ name, note }) {
   return toGarageCar(data)
 }
 
-// Saves the name, note and reminder dates. An empty date clears that reminder.
+// Saves the name, note and next service date. An empty date clears that reminder.
+// (Road tax and insurance dates follow the renewals below.)
 export async function updateGarageCar(id, fields) {
   const { error } = await supabase
     .from('garage_cars')
     .update({
       name: fields.name,
       note: fields.note,
-      road_tax_expiry: fields.roadTaxExpiry || null,
-      insurance_expiry: fields.insuranceExpiry || null,
       next_service_date: fields.nextServiceDate || null,
     })
     .eq('id', id)

@@ -9,9 +9,11 @@ export function formatMileage(km) {
 }
 
 // Turns a date ("2026-11-05") or a database timestamp ("2026-11-05T09:30:00+00:00")
-// into "Thu, 5 Nov 2026". Only the date part is used, so the day never shifts by time zone.
+// into "Thu, 5 Nov 2026". A plain date stays that day everywhere; a timestamp becomes the day it
+// was in the visitor's own time zone.
 export function formatDate(isoDate) {
-  return new Date(`${isoDate.slice(0, 10)}T00:00:00`).toLocaleDateString('en-MY', {
+  const isPlainDate = isoDate.length === 10
+  return new Date(isPlainDate ? `${isoDate}T00:00:00` : isoDate).toLocaleDateString('en-MY', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

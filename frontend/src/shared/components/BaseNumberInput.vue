@@ -9,12 +9,14 @@ import { onlyDigits, showTidiedText } from '@/shared/utils/textField'
 //   prefix / suffix  a unit shown inside the box, e.g. prefix="RM" or suffix="km"
 //   min / max        the allowed range; the form will not submit outside it
 //   groupDigits      false for numbers like a year (2005, not 2,005)
+//   label            read aloud by screen readers when the field has no <label> around it
 const props = defineProps({
   prefix: { type: String, default: '' },
   suffix: { type: String, default: '' },
   min: { type: Number, default: null },
   max: { type: Number, default: null },
   groupDigits: { type: Boolean, default: true },
+  label: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   placeholder: { type: String, default: '' },
 })
@@ -66,6 +68,7 @@ watchEffect(() => input.value?.setCustomValidity(rangeMessage.value))
       :value="toText(value)"
       :required="required"
       :placeholder="placeholder"
+      :aria-label="label"
       @input="handleInput"
     />
     <span v-if="suffix" class="input-shell__unit">{{ suffix }}</span>

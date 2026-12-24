@@ -12,6 +12,7 @@ import PhotoPicker from '@/shared/components/PhotoPicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import {
   CAR_BRAND_OPTIONS,
+  CAR_YEARS,
   MALAYSIAN_STATE_OPTIONS,
   TRANSMISSIONS,
 } from '@/modules/cars/constants/cars'
@@ -120,8 +121,8 @@ function handleSubmit() {
           <BaseNumberInput
             v-model="form.year"
             required
-            :min="1950"
-            :max="2100"
+            :min="CAR_YEARS.oldest"
+            :max="CAR_YEARS.newest"
             :group-digits="false"
           />
         </label>

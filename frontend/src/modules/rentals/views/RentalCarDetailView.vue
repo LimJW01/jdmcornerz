@@ -1,7 +1,15 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CalendarX, Gauge, KeyRound, LogIn, TriangleAlert } from 'lucide-vue-next'
+import {
+  ArrowLeft,
+  CalendarX,
+  Gauge,
+  KeyRound,
+  LogIn,
+  SearchX,
+  TriangleAlert,
+} from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -18,6 +26,7 @@ import { showToast } from '@/shared/composables/useToast'
 import { transmissionLabel } from '@/modules/cars/constants/cars'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { reportError } from '@backend/shared/errorReportService'
+import { refusalMessage } from '@backend/shared/refusals'
 import { createRentalBooking } from '@backend/rentals/rentalBookingService'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { fetchRentalCarBookedTimes, fetchRentalCarById } from '@backend/rentals/rentalCarService'
@@ -42,9 +51,6 @@ const isMine = computed(() => !!car.value && car.value.userId === user.value?.id
 const busy = ref(false)
 const errorMessage = ref('')
 
-// The database explains its refusals in plain words (e.g. "already booked"), with code P0001.
-const READABLE_ERROR_CODE = 'P0001'
-
 async function handleBooking(request) {
   errorMessage.value = ''
   busy.value = true
@@ -53,13 +59,11 @@ async function handleBooking(request) {
     showToast(request.offerTotal ? 'Offer sent to the owner' : 'Booking request sent to the owner')
     router.push({ name: 'my-rentals', query: { tab: 'trips' } })
   } catch (err) {
-    if (err.code === READABLE_ERROR_CODE) {
-      // An expected "no" (e.g. already booked): shown to the visitor, not a problem to log.
-      errorMessage.value = `${err.message}.`
-    } else {
-      reportError(err, 'RentalCarDetailView: handleBooking')
-      errorMessage.value = 'Could not send your request. Please check the details and try again.'
-    }
+    // An expected "no" (e.g. already booked) is shown to the visitor, not a problem to log.
+    const refusal = refusalMessage(err)
+    if (!refusal) reportError(err, 'RentalCarDetailView: handleBooking')
+    errorMessage.value =
+      refusal || 'Could not send your request. Please check the details and try again.'
   } finally {
     busy.value = false
   }
@@ -76,8 +80,16 @@ async function handleBooking(request) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!car">
-      This car is not available for rent. The owner may have paused or removed it.
+    <EmptyState
+      v-else-if="!car"
+      :icon="SearchX"
+      title-tag="h1"
+      title="This car is not available for rent"
+    >
+      The owner may have paused or removed it.
+      <template #actions>
+        <BaseButton :to="{ name: 'rental-cars' }">See all rental cars</BaseButton>
+      </template>
     </EmptyState>
 
     <div v-else class="detail-layout">

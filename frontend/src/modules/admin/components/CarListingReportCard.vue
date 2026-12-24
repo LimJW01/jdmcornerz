@@ -37,7 +37,9 @@ const emit = defineEmits(['delete-car', 'dismiss'])
     <!-- "Reported" sits here rather than on the header, which already holds the code and year -->
     <div class="tag-row">
       <BaseTag tone="red"><Flag :size="12" /> Reported</BaseTag>
-      <BaseTag tone="amber"><TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }}</BaseTag>
+      <BaseTag tone="amber"
+        ><TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }}</BaseTag
+      >
     </div>
 
     <h3 v-if="report.car" class="card-title">

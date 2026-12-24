@@ -53,12 +53,7 @@ onBeforeUnmount(hide)
 </script>
 
 <template>
-  <component
-    :is="tag"
-    ref="el"
-    class="truncated-text"
-    @mouseenter="show"
-    @mouseleave="hide"
+  <component :is="tag" ref="el" class="truncated-text" @mouseenter="show" @mouseleave="hide"
     >{{ text
     }}<Teleport to="body"
       ><Transition name="truncated-tip"
@@ -74,7 +69,6 @@ onBeforeUnmount(hide)
       ></Teleport
     ></component
   >
-
 </template>
 
 <style scoped>

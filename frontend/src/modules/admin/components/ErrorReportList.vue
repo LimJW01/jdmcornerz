@@ -6,7 +6,11 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { askConfirm } from '@/shared/composables/useConfirm'
 import { showToast } from '@/shared/composables/useToast'
-import { clearErrorReports, fetchErrorReports } from '@backend/shared/errorReportService'
+import {
+  clearErrorReports,
+  fetchErrorReports,
+  reportError,
+} from '@backend/shared/errorReportService'
 import { formatDateTime } from '@/shared/utils/format'
 
 // The problem log on the Admin page: the latest unexpected errors from visitors' devices,
@@ -19,6 +23,10 @@ async function reload() {
   busy.value = true
   try {
     reports.value = await fetchErrorReports()
+    error.value = null
+  } catch (err) {
+    reportError(err, 'ErrorReportList: reload')
+    showToast('Could not load the problem log. Please try again.', 'error')
   } finally {
     busy.value = false
   }
@@ -31,9 +39,14 @@ async function handleClear() {
     confirmLabel: 'Clear log',
   })
   if (!confirmed) return
-  await clearErrorReports()
-  reports.value = []
-  showToast('Problem log cleared')
+  try {
+    await clearErrorReports()
+    reports.value = []
+    showToast('Problem log cleared')
+  } catch (err) {
+    reportError(err, 'ErrorReportList: handleClear')
+    showToast('Could not clear the problem log. Please try again.', 'error')
+  }
 }
 </script>
 

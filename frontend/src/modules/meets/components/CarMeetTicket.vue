@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { CalendarPlus, Clock, ExternalLink, MapPin, Navigation, Users } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import { MEET_LENGTH_HOURS, meetTypeIcon, meetTypeLabel } from '@/modules/meets/constants/meets'
-import { daysUntil, toIsoDate } from '@/shared/utils/dates'
+import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
 import { toGoogleCalendarLink, toMapsLink } from '@/shared/utils/links'
 
 // The top of a meet's page, shaped like an event ticket: a tear-off date on the left, then when,
@@ -29,7 +29,7 @@ const time = computed(() =>
 )
 
 // "In 6 days", "Tomorrow", "Today" or "Already happened"
-const daysLeft = computed(() => daysUntil(toIsoDate(start.value)))
+const daysLeft = computed(() => daysUntilMeet(props.meet))
 const countdown = computed(() => {
   if (daysLeft.value < 0) return 'Already happened'
   if (daysLeft.value === 0) return 'Today'
@@ -38,6 +38,7 @@ const countdown = computed(() => {
 })
 
 const goingHint = computed(() => {
+  if (daysLeft.value < 0) return 'This meet is over'
   if (props.isGoing) return "You're one of them"
   return props.meet.goingCount ? 'Join them' : 'Be the first to join'
 })
@@ -96,7 +97,7 @@ const calendarLink = computed(() =>
           <li>
             <span class="meet-ticket__icon"><Users :size="18" /></span>
             <div>
-              <strong>{{ meet.goingCount }} going</strong>
+              <strong>{{ meet.goingCount }} {{ daysLeft < 0 ? 'went' : 'going' }}</strong>
               <span>{{ goingHint }}</span>
             </div>
           </li>

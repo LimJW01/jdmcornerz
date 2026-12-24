@@ -60,6 +60,7 @@ const { busyId, run } = useRowAction((updated) => {
     <EmptyState
       v-else-if="!dashboard.workshop"
       :icon="Store"
+      title-tag="h1"
       title="No workshop linked to this account"
     >
       Workshop owners get a dashboard here to confirm, reschedule and complete bookings. Register

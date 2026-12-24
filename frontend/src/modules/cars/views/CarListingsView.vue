@@ -72,7 +72,12 @@ const filteredCars = computed(() => {
       <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
       <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
       <BaseSelect v-model="filters.sellerType" label="All sellers" :options="sellerOptions" />
-      <BaseNumberInput v-model="filters.maxPrice" prefix="RM" placeholder="Max price" />
+      <BaseNumberInput
+        v-model="filters.maxPrice"
+        prefix="RM"
+        placeholder="Max price"
+        label="Max price"
+      />
     </div>
 
     <LoadingSkeleton v-if="loading" />

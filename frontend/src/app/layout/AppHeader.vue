@@ -114,7 +114,12 @@ async function handleLogOut() {
 <template>
   <header class="app-header" :class="{ 'app-header--scrolled': scrolled }">
     <div class="app-header__bar">
-      <RouterLink :to="{ name: 'home' }" class="app-header__logo" aria-label="JDM Cornerz, home">
+      <RouterLink
+        :to="{ name: 'home' }"
+        class="app-header__logo"
+        :class="{ 'app-header__logo--compact': isLoggedIn }"
+        aria-label="JDM Cornerz, home"
+      >
         <AppLogo />
       </RouterLink>
 
@@ -454,6 +459,13 @@ async function handleLogOut() {
 
   .app-header__burger {
     display: grid;
+  }
+}
+
+/* Phones: a logged-in person has two more buttons, which only fit next to the logo's picture. */
+@media (max-width: 440px) {
+  .app-header__logo--compact :deep(.logo__text) {
+    display: none;
   }
 }
 </style>

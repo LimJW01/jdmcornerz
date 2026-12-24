@@ -6,7 +6,7 @@ import { fetchMyBookings, fetchWorkshopBookings } from '@backend/workshops/booki
 import { fetchMyRentalTrips, fetchRentalRequests } from '@backend/rentals/rentalBookingService'
 import { fetchMyServiceAppointments } from '@backend/carServices/serviceAppointmentService'
 import { fetchManagedWorkshop } from '@backend/workshops/workshopService'
-import { todayIsoDate } from '@/shared/utils/dates'
+import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 
 // The appointments shortcut in the top bar, shared by the whole site:
 //   myBookings        the bookings this person made for their own car
@@ -121,13 +121,15 @@ export function useAppointments() {
     )
   })
 
-  // Car service appointments still to come, waiting for the vendor or confirmed.
-  const upcomingServices = computed(() => {
-    const now = new Date().toISOString()
-    return serviceVisits.value.filter(
-      (a) => ['pending', 'confirmed'].includes(a.status) && a.appointmentAt > now,
-    )
-  })
+  // Car service appointments from today onwards, waiting for the vendor or confirmed (a tow asked
+  // for "as soon as possible" is booked for that very moment, so it stays all day).
+  const upcomingServices = computed(() =>
+    serviceVisits.value.filter(
+      (a) =>
+        ['pending', 'confirmed'].includes(a.status) &&
+        toIsoDate(new Date(a.appointmentAt)) >= today,
+    ),
+  )
 
   // The number on the button: requests to answer, plus new times suggested to me.
   const needsAction = computed(

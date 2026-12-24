@@ -40,14 +40,19 @@ function toEditableColumns(fields) {
 
 // ---------- Reading ----------
 
+// Midnight in the visitor's own time zone: a meet stays listed until the end of its day.
+export function startOfToday() {
+  const midnight = new Date()
+  midnight.setHours(0, 0, 0, 0)
+  return midnight.toISOString()
+}
+
 // Meets from today onwards, soonest first.
 export async function fetchUpcomingCarMeets() {
-  const startOfToday = new Date()
-  startOfToday.setHours(0, 0, 0, 0) // midnight in the visitor's own time zone
   const { data, error } = await supabase
     .from('car_meets')
     .select(CAR_MEET_COLUMNS)
-    .gte('starts_at', startOfToday.toISOString())
+    .gte('starts_at', startOfToday())
     .order('starts_at')
   if (error) throw error
   return data.map(toCarMeet)

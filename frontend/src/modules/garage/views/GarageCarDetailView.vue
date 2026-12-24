@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ClipboardList, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft, ClipboardList, Trash2, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
@@ -16,7 +16,7 @@ import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { askConfirm } from '@/shared/composables/useConfirm'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { showToast } from '@/shared/composables/useToast'
-import { GARAGE_REMINDERS, RENEWAL_KINDS } from '@/modules/garage/constants/garage'
+import { RENEWAL_KINDS } from '@/modules/garage/constants/garage'
 import { reportError } from '@backend/shared/errorReportService'
 import {
   createGarageRenewal,
@@ -44,22 +44,22 @@ const { data: records } = useAsyncData(() => fetchGarageServiceRecords(carId))
 const { data: renewals } = useAsyncData(() => fetchGarageRenewals(carId))
 usePageTitle(() => car.value?.name)
 
-// ---------- Car details & reminders ----------
-const details = reactive({
-  name: '',
-  note: '',
-  roadTaxExpiry: '',
-  insuranceExpiry: '',
-  nextServiceDate: '',
-})
+// ---------- Car details & next service ----------
+// (The road tax and insurance dates are set by recording a renewal, see below.)
+const details = reactive({ name: '', note: '', nextServiceDate: '' })
 
-// Fill the form once the car has loaded (a date that is not set becomes an empty field).
-watch(car, (loaded) => {
-  if (!loaded) return
-  details.name = loaded.name
-  details.note = loaded.note
-  for (const { field } of GARAGE_REMINDERS) details[field] = loaded[field] ?? ''
-})
+// Fill the form once, when the car has loaded: recording a renewal reloads the car, and that must
+// not undo what is being typed here.
+watch(
+  car,
+  (loaded) => {
+    if (!loaded) return
+    details.name = loaded.name
+    details.note = loaded.note
+    details.nextServiceDate = loaded.nextServiceDate ?? ''
+  },
+  { once: true },
+)
 
 const savingDetails = ref(false)
 const detailsError = ref('')
@@ -69,9 +69,9 @@ async function saveDetails() {
   savingDetails.value = true
   try {
     await updateGarageCar(carId, {
-      ...details,
       name: details.name.trim(),
       note: details.note.trim(),
+      nextServiceDate: details.nextServiceDate,
     })
     car.value = await fetchGarageCarById(carId)
     refreshGarageReminders()
@@ -88,9 +88,6 @@ async function saveDetails() {
 // Recording a renewal moves the car's expiry date (the database does it), so both are reloaded.
 const renewalCards = {}
 const renewingKind = ref('')
-
-// The dates set by renewing are left out of the details form below.
-const plainReminders = GARAGE_REMINDERS.filter((reminder) => !reminder.renewalKind)
 
 const renewalsByKind = computed(() =>
   Object.fromEntries(
@@ -198,7 +195,17 @@ async function removeRecord(record) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load this car. Please try again later.
     </EmptyState>
-    <EmptyState v-else-if="!car">This car is not in your garage.</EmptyState>
+    <EmptyState
+      v-else-if="!car"
+      :icon="SearchX"
+      title-tag="h1"
+      title="This car is not in your garage"
+    >
+      It may have been removed.
+      <template #actions>
+        <BaseButton :to="{ name: 'garage' }">Back to My garage</BaseButton>
+      </template>
+    </EmptyState>
 
     <template v-else>
       <div class="page-header">
@@ -249,12 +256,12 @@ async function removeRecord(record) {
                 <input v-model="details.note" type="text" maxlength="120" />
               </label>
             </div>
-            <label v-for="reminder in plainReminders" :key="reminder.field">
+            <label>
               <span class="title-row">
-                {{ reminder.label }}
-                <StatusBadge v-bind="getReminderStatus(car[reminder.field])" />
+                Next service
+                <StatusBadge v-bind="getReminderStatus(car.nextServiceDate)" />
               </span>
-              <BaseDatePicker v-model="details[reminder.field]" label="Not set" />
+              <BaseDatePicker v-model="details.nextServiceDate" label="Not set" />
             </label>
             <p class="form-hint">Clear the date to turn the service reminder off.</p>
             <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>

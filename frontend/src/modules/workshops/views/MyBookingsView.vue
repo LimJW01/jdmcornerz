@@ -23,25 +23,34 @@ import {
   fetchMyServiceAppointments,
 } from '@backend/carServices/serviceAppointmentService'
 import { replaceById } from '@/shared/utils/collections'
+import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 
 const { user } = useAuth()
+const today = todayIsoDate()
 
 const { data: bookings, loading, error } = useAsyncData(() => fetchMyBookings(user.value.id))
 const { data: reviews } = useAsyncData(() => fetchMyReviews(user.value.id))
-const { data: appointments } = useAsyncData(() => fetchMyServiceAppointments(user.value.id))
+const {
+  data: appointments,
+  loading: loadingAppointments,
+  error: appointmentsError,
+} = useAsyncData(() => fetchMyServiceAppointments(user.value.id))
 
 // The bookings in three groups, most urgent first; empty groups are not shown.
 // "Needs your answer": the workshop suggested another time. Upcoming: soonest first. Past: newest first.
+function sectionOf(booking) {
+  if (booking.status === 'rescheduled') return 'Needs your answer'
+  const isOpen = ['pending', 'confirmed'].includes(booking.status)
+  return isOpen && booking.preferredDate >= today ? 'Upcoming' : 'Past'
+}
+
 const sections = computed(() => {
   const byDate = (a, b) => a.preferredDate.localeCompare(b.preferredDate)
-  const withStatus = (statuses) => bookings.value.filter((b) => statuses.includes(b.status))
+  const inSection = (title) => bookings.value.filter((b) => sectionOf(b) === title).sort(byDate)
   return [
-    { title: 'Needs your answer', bookings: withStatus(['rescheduled']).sort(byDate) },
-    { title: 'Upcoming', bookings: withStatus(['pending', 'confirmed']).sort(byDate) },
-    {
-      title: 'Past',
-      bookings: withStatus(['completed', 'declined', 'cancelled']).sort((a, b) => byDate(b, a)),
-    },
+    { title: 'Needs your answer', bookings: inSection('Needs your answer') },
+    { title: 'Upcoming', bookings: inSection('Upcoming') },
+    { title: 'Past', bookings: inSection('Past').reverse() },
   ].filter((section) => section.bookings.length)
 })
 
@@ -68,13 +77,16 @@ function handleAccept(booking) {
   run(booking, () => acceptProposedTime(booking), 'New time accepted')
 }
 
-// ---------- Car service appointments (road tax, insurance, inspection, JPJ runner) ----------
-// Still to come first (soonest first), then the rest (newest first).
+// ---------- Car service appointments (road tax, insurance, inspection, JPJ runner, towing) ----------
+// Open ones from today onwards first (soonest first), then the rest (newest first). A tow asked for
+// "as soon as possible" is booked for that very moment, so today counts as still to come.
 const sortedAppointments = computed(() => {
-  const now = new Date().toISOString()
-  const coming = appointments.value.filter((a) => a.appointmentAt > now)
-  const past = appointments.value.filter((a) => a.appointmentAt <= now).reverse()
-  return [...coming, ...past]
+  const isComing = (a) =>
+    ['pending', 'confirmed'].includes(a.status) && toIsoDate(new Date(a.appointmentAt)) >= today
+  return [
+    ...appointments.value.filter(isComing),
+    ...appointments.value.filter((a) => !isComing(a)).reverse(),
+  ]
 })
 
 // Waiting for the vendor: any time. Confirmed: until the appointment time (the database agrees).
@@ -111,8 +123,8 @@ async function handleCancelAppointment(appointment) {
       Your workshop bookings and car service appointments, and where each one stands.
     </p>
 
-    <LoadingSkeleton v-if="loading" />
-    <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
+    <LoadingSkeleton v-if="loading || loadingAppointments" />
+    <EmptyState v-else-if="error || appointmentsError" tone="error" :icon="TriangleAlert">
       Could not load your bookings. Please try again later.
     </EmptyState>
     <template v-else-if="bookings.length || appointments.length">

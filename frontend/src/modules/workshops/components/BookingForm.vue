@@ -14,6 +14,7 @@ import { useGarage } from '@/modules/garage/composables/useGarage'
 import { showToast } from '@/shared/composables/useToast'
 import { createBooking, fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
+import { refusalMessage } from '@backend/shared/refusals'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
 
 const props = defineProps({
@@ -31,30 +32,28 @@ const problem = ref('')
 const preferredDate = ref(addDays(today, 1))
 const preferredTime = ref('')
 
-// The slots already taken on the chosen day, loaded whenever the day changes.
+// The slots already taken on the chosen day, loaded whenever the day changes. If they cannot be
+// loaded, every slot can be picked: the database still refuses one that is taken.
 const takenTimes = ref([])
 const loadingTimes = ref(false)
 
-watch(
-  preferredDate,
-  async (day) => {
-    if (!day) return
-    loadingTimes.value = true
-    try {
-      takenTimes.value = await fetchWorkshopTakenTimes(props.workshop.id, day)
-      if (takenTimes.value.includes(preferredTime.value)) preferredTime.value = ''
-    } catch (err) {
-      reportError(err, 'BookingForm: load taken times')
-      takenTimes.value = []
-    } finally {
-      loadingTimes.value = false
-    }
-  },
-  { immediate: true },
-)
+async function loadTakenTimes(day) {
+  if (!day) return
+  loadingTimes.value = true
+  let times = []
+  try {
+    times = await fetchWorkshopTakenTimes(props.workshop.id, day)
+  } catch (err) {
+    reportError(err, 'BookingForm: loadTakenTimes')
+  }
+  if (day !== preferredDate.value) return // another day was picked while this one was loading
+  takenTimes.value = times
+  if (times.includes(preferredTime.value)) preferredTime.value = ''
+  loadingTimes.value = false
+}
 
-// The database explains its refusals in plain words (e.g. "just taken"), with code P0001.
-const READABLE_ERROR_CODE = 'P0001'
+watch(preferredDate, loadTakenTimes, { immediate: true })
+
 const customerName = ref(displayName.value)
 const contactPhone = ref(phone.value) // your saved number, see Account settings
 
@@ -83,15 +82,11 @@ async function handleSubmit() {
     showToast('Request sent. The workshop will confirm or suggest another time.')
     router.push({ name: 'my-bookings' })
   } catch (err) {
-    if (err.code === READABLE_ERROR_CODE) {
-      // e.g. someone took the slot a moment ago: show it, and refresh the slots.
-      errorMessage.value = `${err.message}.`
-      takenTimes.value = await fetchWorkshopTakenTimes(props.workshop.id, preferredDate.value)
-      preferredTime.value = ''
-    } else {
-      reportError(err, 'BookingForm: handleSubmit')
-      errorMessage.value = 'Could not send your request. Please try again.'
-    }
+    // e.g. someone took the slot a moment ago: say so, and refresh the slots.
+    const refusal = refusalMessage(err)
+    if (refusal) loadTakenTimes(preferredDate.value)
+    else reportError(err, 'BookingForm: handleSubmit')
+    errorMessage.value = refusal || 'Could not send your request. Please try again.'
   } finally {
     submitting.value = false
   }

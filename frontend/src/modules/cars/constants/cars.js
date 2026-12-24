@@ -67,6 +67,9 @@ export const CAR_BRAND_OPTIONS = [
   { group: 'Other', options: ['Other'] },
 ]
 
+// The years a car can be from (next year's models are already sold this year).
+export const CAR_YEARS = { oldest: 1950, newest: new Date().getFullYear() + 1 }
+
 export const TRANSMISSIONS = [
   { value: 'manual', label: 'Manual' },
   { value: 'automatic', label: 'Automatic' },
