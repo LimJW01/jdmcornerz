@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import AppLogo from '@/shared/art/AppLogo.vue'
-import PartDrawing from '@/shared/art/PartDrawing.vue'
+import wheelPicture from '@/shared/art/renders/wheel-front.webp'
 
 // The footer at the bottom of every page: logo, link columns and copyright.
 
@@ -53,7 +53,7 @@ const columns = computed(() => [
 
 <template>
   <footer class="app-footer">
-    <PartDrawing name="wheel" class="app-footer__wheel" />
+    <img :src="wheelPicture" alt="" class="app-footer__wheel" loading="lazy" />
     <div class="app-footer__inner">
       <div class="app-footer__brand">
         <RouterLink :to="{ name: 'home' }" class="app-footer__logo" aria-label="JDM Cornerz, home">
@@ -94,13 +94,12 @@ const columns = computed(() => [
   overflow: clip;
 }
 
-/* a big faint wheel, half out of the corner, that rolls as the page is scrolled */
+/* a big wheel, half out of the corner, that rolls as the page is scrolled */
 .app-footer__wheel {
   position: absolute;
   right: -110px;
   bottom: -150px;
   width: 460px;
-  color: color-mix(in srgb, var(--color-text) 16%, var(--color-bg));
   pointer-events: none;
 }
 
@@ -110,7 +109,7 @@ const columns = computed(() => [
 }
 
 @supports (animation-timeline: scroll()) {
-  .app-footer__wheel :deep(.part-drawing__spin) {
+  .app-footer__wheel {
     animation: spin linear reverse;
     animation-timeline: scroll(root);
   }
@@ -177,7 +176,18 @@ const columns = computed(() => [
   color: inherit;
 }
 
+/* Phones: the wheel gets its own space under the links. */
 @media (max-width: 760px) {
+  .app-footer {
+    padding-bottom: 130px;
+  }
+
+  .app-footer__wheel {
+    right: -70px;
+    bottom: -100px;
+    width: 250px;
+  }
+
   .app-footer__inner {
     grid-template-columns: 1fr 1fr;
   }

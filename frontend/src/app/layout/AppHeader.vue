@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-vue-next'
 import AppLogo from '@/shared/art/AppLogo.vue'
+import BaseButton from '@/shared/components/BaseButton.vue'
 import AppointmentsShortcut from '@/modules/notifications/components/AppointmentsShortcut.vue'
 import NotificationBell from '@/modules/notifications/components/NotificationBell.vue'
 import ThemeToggle from '@/app/layout/ThemeToggle.vue'
@@ -140,7 +141,7 @@ async function handleLogOut() {
         />
         <template v-else>
           <RouterLink :to="{ name: 'login' }" class="app-header__login">Log in</RouterLink>
-          <RouterLink :to="{ name: 'signup' }" class="app-header__signup">Sign up</RouterLink>
+          <BaseButton :to="{ name: 'signup' }" class="app-header__signup">Sign up</BaseButton>
         </template>
 
         <button
@@ -223,8 +224,8 @@ async function handleLogOut() {
 .app-header__nav a {
   display: inline-flex;
   align-items: center;
+  position: relative;
   padding: 0 14px;
-  border-block: 2px solid transparent; /* the bottom one shows on the page you are on */
   color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap; /* a menu label always stays on one line */
@@ -235,10 +236,27 @@ async function handleLogOut() {
   color: var(--color-text);
 }
 
-/* Vue Router adds this class to the link of the page you are on: a line along the bar's edge. */
+/* The LED strip along the bar's edge opens from the middle, and stays on for the page you are on
+   (Vue Router adds router-link-active to its link). */
+.app-header__nav a::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: -1px;
+  left: 14px;
+  height: 3px;
+  background: var(--color-led);
+  clip-path: inset(0 50%);
+  transition: clip-path 0.22s ease-out;
+}
+
+.app-header__nav a:hover::after,
+.app-header__nav a.router-link-active::after {
+  clip-path: inset(0);
+}
+
 .app-header__nav a.router-link-active {
   color: var(--color-text);
-  border-bottom-color: currentColor;
 }
 
 /* ---------- Right side ---------- */
@@ -248,8 +266,7 @@ async function handleLogOut() {
   gap: var(--space-2);
 }
 
-.app-header__login,
-.app-header__signup {
+.app-header__login {
   padding: 8px 14px;
   border-radius: var(--radius-md);
   text-decoration: none;
@@ -258,15 +275,6 @@ async function handleLogOut() {
 
 .app-header__login:hover {
   background: var(--color-surface-alt);
-}
-
-.app-header__signup {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.app-header__signup:hover {
-  background: var(--color-action-hover);
 }
 
 /* The menu button only appears on small screens. */

@@ -2,17 +2,19 @@
 // The plain grey area across the top of a card when there is no photo (used inside BaseCard's
 // #media slot). It shows a monogram (e.g. a chassis code or a date), or an icon when there is
 // none, and an optional badge on the right. In a full-size photo area, a drawing can go in the
-// default slot: it fills the middle, with the monogram in the corner.
+// default slot: it fills the middle, with the monogram in the corner. `dark` turns the grey into a
+// dark studio.
 defineProps({
   icon: { type: [Object, Function], default: null },
   monogram: { type: String, default: '' },
   badge: { type: String, default: '' },
   badgeIcon: { type: [Object, Function], default: null },
+  dark: { type: Boolean, default: false },
 })
 </script>
 
 <template>
-  <div class="card-media">
+  <div class="card-media" :class="{ 'card-media--dark': dark }">
     <slot />
     <span v-if="monogram" class="card-media__monogram">{{ monogram }}</span>
     <component :is="icon" v-else-if="icon" :size="30" />
@@ -24,8 +26,6 @@ defineProps({
 
 <style scoped>
 .card-media {
-  --part-background: var(--color-surface-alt);
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -66,12 +66,38 @@ defineProps({
   line-height: 1;
 }
 
-.card-media > :slotted(svg) {
+/* a studio backdrop: lit from behind the object, falling off to the corners */
+.card-photo:not(.card-photo--short) > .card-media {
+  background: radial-gradient(75% 70% at 50% 42%, var(--studio-light), var(--studio-dark));
+}
+
+.card-photo:not(.card-photo--short) > .card-media--dark {
+  background: radial-gradient(70% 60% at 50% 46%, #454d54, #101214);
+  color: #aeb6bc;
+}
+
+.card-media--dark .card-media__badge {
+  color: #aeb6bc;
+}
+
+.card-media__monogram,
+.card-media__badge {
+  position: relative;
+  z-index: 1;
+}
+
+.card-media > :slotted(.part-render) {
   position: absolute;
   inset: 0;
-  width: 78%;
-  height: 62%;
+  height: 76%;
   margin: auto;
-  color: var(--color-text);
+}
+
+.card-media > :slotted(.teaser) {
+  position: absolute;
+  inset: 0;
+  width: 84%;
+  height: 70%;
+  margin: auto;
 }
 </style>

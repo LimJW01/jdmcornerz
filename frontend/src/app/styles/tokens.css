@@ -26,11 +26,21 @@
   --color-text: #111315;
   --color-text-muted: #5a6166;
   --color-cover-text: #798186; /* the big chassis code where a photo is missing */
+  --studio-light: #fafbfb; /* the backdrop behind a part where a photo is missing */
+  --studio-dark: #dfe3e4;
 
   /* The main buttons, and whatever is switched on or chosen */
   --color-action: #111315;
   --color-action-hover: #33383c;
   --color-on-action: #ffffff;
+
+  /* The gloss paint of the main buttons */
+  --paint: linear-gradient(180deg, #34393e 0%, #17191b 46%, #0b0c0d 54%, #1a1c1f 100%);
+  --paint-shine: rgba(255, 255, 255, 0.34);
+
+  /* The LED strip under buttons, links and photos: a row of red segments */
+  --color-led: #e3202f;
+  --led-strip: repeating-linear-gradient(90deg, var(--color-led) 0 10px, transparent 10px 13px);
 
   /* A black panel with white text, the same in both themes */
   --color-ink: #111315;
@@ -93,11 +103,17 @@
   --color-border: #343a3e;
   --color-text: #eceeef;
   --color-text-muted: #a4abb0;
-  --color-cover-text: #7d868c;
+  --color-cover-text: #939ca2;
+  --studio-light: #4a5157;
+  --studio-dark: #1c2022;
 
   --color-action: #eceeef;
   --color-action-hover: #ffffff;
   --color-on-action: #121416;
+
+  --paint: linear-gradient(180deg, #ffffff 0%, #dfe3e5 46%, #c6cbce 54%, #e6e9eb 100%);
+  --paint-shine: rgba(255, 255, 255, 0.95);
+  --color-led: #ff3344;
 
   --color-ink: #202427;
 

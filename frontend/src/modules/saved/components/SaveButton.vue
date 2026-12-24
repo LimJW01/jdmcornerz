@@ -74,7 +74,6 @@ function handleClick() {
   height: auto;
   margin: 0;
   padding: 9px 16px;
-  border-color: var(--color-border);
   color: var(--color-text);
 }
 

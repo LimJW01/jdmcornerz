@@ -13,9 +13,6 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
 }
 
 /* ---------- Text ---------- */
@@ -629,11 +626,25 @@ form label,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.2s;
 }
 
-.card-photo:hover img {
-  opacity: 0.92;
+/* the LED strip runs along the bottom of a photo while the mouse is over its card */
+.card-photo::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--led-strip);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.4s steps(18);
+}
+
+:is(article, a, .gallery__empty):hover > .card-photo::after,
+.base-card:hover .card-photo::after,
+.card-photo:hover::after {
+  clip-path: inset(0);
 }
 
 /* a shorter header for cards without photos (car meets, garage cars) */
@@ -916,7 +927,7 @@ section > .form-message {
   }
 }
 
-/* Turning on the spot: loading spinners, and the wheels and gears in the drawings */
+/* Turning on the spot: loading spinners and wheels */
 @keyframes spin {
   to {
     transform: rotate(360deg);
