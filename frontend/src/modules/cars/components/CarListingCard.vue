@@ -11,7 +11,7 @@ import { transmissionLabel } from '@/modules/cars/constants/cars'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
-import { formatMileage, formatPrice } from '@/shared/utils/format'
+import { formatDate, formatMileage, formatPrice } from '@/shared/utils/format'
 import { isExpired } from '@/modules/cars/utils/expiry'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
@@ -26,10 +26,10 @@ const photoUrl = computed(() =>
   props.car.photoPaths.length ? getPhotoUrl(PHOTO_BUCKETS.cars, props.car.photoPaths[0]) : null,
 )
 
+const isLive = computed(() => props.car.status === 'active' && !isExpired(props.car))
 const statusText = computed(() => {
   if (props.car.status === 'sold') return 'Sold'
-  if (isExpired(props.car)) return 'Expired'
-  return 'Active'
+  return isLive.value ? `Active until ${formatDate(props.car.expiresAt)}` : 'Expired'
 })
 
 const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: props.car.id } }))
@@ -41,11 +41,7 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
       <RouterLink :to="detailRoute" class="card-photo">
         <img v-if="photoUrl" :src="photoUrl" :alt="car.title" loading="lazy" />
         <CarListingCover v-else :car="car" />
-        <span
-          v-if="showStatus"
-          class="status-pill"
-          :class="{ 'status-pill--active': statusText === 'Active' }"
-        >
+        <span v-if="showStatus" class="status-pill" :class="{ 'status-pill--active': isLive }">
           {{ statusText }}
         </span>
       </RouterLink>

@@ -2,6 +2,7 @@ import { supabase } from '@backend/supabaseClient'
 import { CAR_LISTING_COLUMNS, toCarListing } from '@backend/cars/carListingService'
 import { CAR_MEET_COLUMNS, toCarMeet } from '@backend/meets/carMeetService'
 import { PART_LISTING_COLUMNS, toPartListing } from '@backend/parts/partListingService'
+import { attachListedBy } from '@backend/reviews/memberProfileService'
 
 // Saved items: the cars, parts and meets a person put a heart on.
 // `kind` says what was saved; each kind is one column of the saved_items table.
@@ -47,9 +48,11 @@ export async function fetchSavedItems(userId) {
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return {
-    cars: data.filter((row) => row.car_listings).map((row) => toCarListing(row.car_listings)),
-    parts: data.filter((row) => row.part_listings).map((row) => toPartListing(row.part_listings)),
-    meets: data.filter((row) => row.car_meets).map((row) => toCarMeet(row.car_meets)),
-  }
+  const saved = (table) => data.map((row) => row[table]).filter(Boolean)
+  const sellerOf = (listing) => listing.userId
+  const [cars, parts] = await Promise.all([
+    attachListedBy(saved('car_listings').map(toCarListing), sellerOf),
+    attachListedBy(saved('part_listings').map(toPartListing), sellerOf),
+  ])
+  return { cars, parts, meets: saved('car_meets').map(toCarMeet) }
 }

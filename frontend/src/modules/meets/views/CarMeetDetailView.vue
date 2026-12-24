@@ -70,7 +70,7 @@ async function toggleGoing() {
 async function handleDelete() {
   const confirmed = await askConfirm({
     title: `Delete ${meet.value.title}?`,
-    message: 'Everyone who said they are going will no longer see it. This cannot be undone.',
+    message: 'Everyone who said they are going is told it is cancelled. This cannot be undone.',
     confirmLabel: 'Delete meet',
   })
   if (!confirmed) return

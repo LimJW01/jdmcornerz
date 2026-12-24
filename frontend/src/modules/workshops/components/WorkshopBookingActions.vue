@@ -10,7 +10,7 @@ import { addDays, todayIsoDate } from '@/shared/utils/dates'
 
 // The buttons a workshop sees on a waiting or confirmed booking. It does not talk to the database
 // itself: it announces what the workshop chose ("decline" also for backing out after confirming),
-// and the page does the saving.
+// and the page does the saving. "Mark as completed" appears from the day of the booking.
 const props = defineProps({
   booking: { type: Object, required: true },
   busy: { type: Boolean, default: false },
@@ -59,7 +59,13 @@ function submitProposal() {
     >
       Confirm
     </BaseButton>
-    <BaseButton v-else :disabled="busy" @click="emit('complete')">Mark as completed</BaseButton>
+    <BaseButton
+      v-else-if="booking.preferredDate <= today"
+      :disabled="busy"
+      @click="emit('complete')"
+    >
+      Mark as completed
+    </BaseButton>
     <BaseButton
       variant="ghost"
       :disabled="busy"

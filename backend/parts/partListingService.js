@@ -84,7 +84,7 @@ export async function fetchMyPartListings(userId) {
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toPartListing)
+  return attachListedBy(data.map(toPartListing), (part) => part.userId)
 }
 
 // ---------- Creating, changing, removing ----------

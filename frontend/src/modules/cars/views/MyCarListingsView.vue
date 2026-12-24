@@ -14,7 +14,7 @@ import {
   renewCarListing,
   setCarListingStatus,
 } from '@backend/cars/carListingService'
-import { isExpired } from '@/modules/cars/utils/expiry'
+import { canRenew } from '@/modules/cars/utils/expiry'
 
 // My car listings: the cars a user is selling, with buttons to edit, mark as sold, relist,
 // renew or delete.
@@ -75,7 +75,7 @@ async function handleDelete(car) {
             Relist
           </BaseButton>
           <BaseButton
-            v-if="isExpired(car)"
+            v-if="car.status === 'active' && canRenew(car)"
             :disabled="busyId === car.id"
             @click="run(car, () => renewCarListing(car.id), 'Renewed for another 60 days')"
           >

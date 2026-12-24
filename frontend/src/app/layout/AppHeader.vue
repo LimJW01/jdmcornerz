@@ -34,7 +34,8 @@ import { reportError } from '@backend/shared/errorReportService'
 
 const route = useRoute()
 const router = useRouter()
-const { isLoggedIn, role, isAdmin, displayName } = useAuth()
+const { user, isLoggedIn, role, isAdmin, displayName } = useAuth()
+const accountName = computed(() => displayName.value || user.value?.email || '')
 
 // On phones the links are hidden behind a button. This remembers whether they are showing.
 const menuOpen = ref(false)
@@ -151,7 +152,7 @@ async function handleLogOut() {
         <UserMenu
           v-if="isLoggedIn"
           class="app-header__user"
-          :name="displayName"
+          :name="accountName"
           :links="accountLinks"
           @logout="handleLogOut"
         />
@@ -180,7 +181,7 @@ async function handleLogOut() {
       </RouterLink>
 
       <template v-if="isLoggedIn">
-        <p class="app-header__section">{{ displayName }}</p>
+        <p class="app-header__section">{{ accountName }}</p>
         <RouterLink
           v-for="link in accountLinks"
           :key="link.label"

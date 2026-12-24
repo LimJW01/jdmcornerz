@@ -60,13 +60,23 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
       <section v-if="cars.length">
         <h2 class="section-title">Cars ({{ cars.length }})</h2>
         <div class="card-grid">
-          <CarListingCard v-for="car in cars" :key="car.id" :car="car" />
+          <CarListingCard
+            v-for="car in cars"
+            :key="car.id"
+            :car="car"
+            :show-status="car.status === 'sold'"
+          />
         </div>
       </section>
       <section v-if="parts.length">
         <h2 class="section-title">Parts ({{ parts.length }})</h2>
         <div class="card-grid">
-          <PartListingCard v-for="part in parts" :key="part.id" :part="part" />
+          <PartListingCard
+            v-for="part in parts"
+            :key="part.id"
+            :part="part"
+            :show-status="part.status === 'sold'"
+          />
         </div>
       </section>
       <section v-if="meets.length">

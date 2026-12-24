@@ -59,7 +59,7 @@ function handleSubmit() {
     <FormSection :step="1" title="Your business" hint="As registered with SSM" :icon="Store">
       <div class="form-row">
         <label>
-          I run a
+          Type of business
           <BaseSelect
             v-model="form.businessType"
             label="Choose type"

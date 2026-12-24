@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { CalendarClock, Flag, MapPin, UsersRound } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
@@ -11,7 +11,7 @@ import BaseTimePicker from '@/shared/components/BaseTimePicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
 import { MEET_TYPES } from '@/modules/meets/constants/meets'
-import { todayIsoDate, toIsoDate, toTimeOfDay } from '@/shared/utils/dates'
+import { combineDateAndTime, todayIsoDate, toIsoDate, toTimeOfDay } from '@/shared/utils/dates'
 
 // The form for posting a car meet (and for editing one: pass the existing `meet`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -44,8 +44,15 @@ const form = reactive({
 
 // A new meet cannot be in the past.
 const today = todayIsoDate()
+const timeProblem = ref('')
 
 function handleSubmit() {
+  // the fields give local date and time; the database stores an exact moment
+  const startsAt = combineDateAndTime(form.startDate, form.startTime)
+  timeProblem.value =
+    !isEdit.value && startsAt < new Date() ? 'That start time has already passed today.' : ''
+  if (timeProblem.value) return
+
   emit('submit', {
     title: form.title.trim(),
     meetType: form.meetType,
@@ -54,8 +61,7 @@ function handleSubmit() {
     state: form.state,
     description: form.description.trim(),
     organiserName: form.organiserName.trim(),
-    // the fields give local date and time; the database stores an exact moment
-    startsAt: new Date(`${form.startDate}T${form.startTime}`).toISOString(),
+    startsAt: startsAt.toISOString(),
   })
 }
 </script>
@@ -167,7 +173,9 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
+    <p v-if="timeProblem || errorMessage" class="form-message form-message--error">
+      {{ timeProblem || errorMessage }}
+    </p>
 
     <BaseButton type="submit" :loading="busy">{{ submitLabel }}</BaseButton>
   </form>

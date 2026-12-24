@@ -84,7 +84,7 @@ export async function fetchMyCarListings(userId) {
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data.map(toCarListing)
+  return attachListedBy(data.map(toCarListing), (car) => car.userId)
 }
 
 // ---------- Creating, changing, removing ----------

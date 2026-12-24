@@ -8,6 +8,7 @@
 --      workshop suggests a time or two people ask at the same moment.
 --   6) Renters are told when a car they booked is removed.
 --   7) Display names have a sensible length, and the problem log cannot fill up the database.
+--   8) Sellers can delete a listing (or their account) after confirming who bought it.
 
 
 -- ---------- 1) WHO GOES TO A MEET ----------
@@ -263,3 +264,23 @@ $$;
 create trigger error_reports_limit
   before insert on public.error_reports
   for each row execute function public.limit_error_reports();
+
+
+-- ---------- 8) DELETING A SOLD LISTING ----------
+-- Deleting a listing empties the link to it in listing_purchases. That is a change too, so the old
+-- version of this rule refused it, and the listing could not be deleted.
+create or replace function public.enforce_listing_purchase_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status = old.status then
+    return new;
+  end if;
+  if old.status <> 'pending' or new.status not in ('confirmed', 'declined') then
+    raise exception 'This purchase has already been answered';
+  end if;
+  return new;
+end;
+$$;

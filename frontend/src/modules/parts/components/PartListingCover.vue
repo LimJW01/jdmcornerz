@@ -13,7 +13,7 @@ defineProps({
   <CardMedia
     :tone="part.id + 2"
     :icon="Cog"
-    :monogram="part.chassis"
+    :monogram="part.chassis || part.brand"
     :badge="part.grade.replace('Auction grade', 'Grade')"
     :badge-icon="ShieldCheck"
   />

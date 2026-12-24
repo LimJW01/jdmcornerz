@@ -20,6 +20,7 @@ let firstErrorFocused = false
 
 // The words of the field's label, e.g. "Venue" (without hints in brackets like "(optional)").
 // That is the label's own text, or else its first part (e.g. <span>Email</span>).
+// A label that is a question ("Which service?") does not fit in the messages, so it counts as none.
 function fieldName(field) {
   const label = field.closest('label')
   if (!label) return ''
@@ -28,10 +29,11 @@ function fieldName(field) {
     .map((node) => node.textContent)
     .join(' ')
   const firstPart = label.firstElementChild?.contains(field) ? '' : label.firstElementChild
-  return (ownText.trim() || firstPart?.textContent || '')
+  const name = (ownText.trim() || firstPart?.textContent || '')
     .replace(/\(.*?\)/g, '')
     .trim()
-    .toLowerCase()
+    .replace(/\b[A-Z](?=[a-z])/g, (letter) => letter.toLowerCase()) // but "SSM" stays as it is
+  return name.endsWith('?') ? '' : name
 }
 
 function messageFor(field) {

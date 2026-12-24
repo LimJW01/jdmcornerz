@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  BellPlus,
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
@@ -24,6 +25,7 @@ export const NOTIFICATION_KINDS = {
   booking_customer: { icon: CalendarClock, tone: 'amber' },
   review_new: { icon: Star, tone: 'amber' },
   meet_going: { icon: Users, tone: 'purple' },
+  meet_changed: { icon: CalendarClock, tone: 'amber' },
   item_saved: { icon: Heart, tone: 'red' },
   application_new: { icon: Store, tone: 'blue' },
   application_decided: { icon: BadgeCheck, tone: 'green' },
@@ -36,6 +38,7 @@ export const NOTIFICATION_KINDS = {
   service_cancelled: { icon: ClipboardCheck, tone: 'amber' },
   purchase_request: { icon: ShoppingBag, tone: 'purple' },
   purchase_update: { icon: Handshake, tone: 'green' },
+  part_alert: { icon: BellPlus, tone: 'blue' },
 }
 
 export function notificationLook(kind) {

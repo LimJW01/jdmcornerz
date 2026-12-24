@@ -78,7 +78,9 @@ const isVisible = computed(
   <section v-if="isVisible" class="getting-started glass-card panel" aria-label="Get set up">
     <div class="title-row">
       <div>
-        <h2 class="getting-started__title">Welcome, {{ displayName }}! Get set up</h2>
+        <h2 class="getting-started__title">
+          Welcome{{ displayName && `, ${displayName}` }}! Get set up
+        </h2>
         <p class="getting-started__count">{{ doneCount }} of {{ steps.length }} done</p>
       </div>
       <button type="button" class="getting-started__hide" aria-label="Hide" @click="hide">

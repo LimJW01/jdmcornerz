@@ -197,10 +197,7 @@ const day = computed(() => {
   display: flex;
   align-items: center;
   gap: 5px;
-  overflow: hidden;
   font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   opacity: 0.92;
 }
 

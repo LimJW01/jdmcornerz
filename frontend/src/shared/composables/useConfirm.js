@@ -7,7 +7,7 @@ import { ref } from 'vue'
 //
 //   title         the question
 //   message       an optional line under it, e.g. "This cannot be undone."
-//   confirmLabel  the main button, e.g. "Delete" (the other button says "Cancel")
+//   confirmLabel  the main button, e.g. "Delete" (the other button says "Go back")
 //   tone          'danger' (warning icon, the default) for removing things,
 //                 'question' for other choices, such as approving a business
 

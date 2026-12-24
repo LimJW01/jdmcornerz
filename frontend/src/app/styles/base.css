@@ -431,6 +431,7 @@ input[aria-invalid='true']:not(.input-shell > input),
    (.form-label is the same look for a heading above a group of fields, such as tick-boxes.) */
 form label {
   display: grid;
+  align-content: start; /* stays level with the field beside it when that one shows an error */
   gap: var(--space-1);
 }
 

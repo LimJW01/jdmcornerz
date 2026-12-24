@@ -1,13 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { Check, CheckCheck, X } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import CancelWithMessage from '@/shared/components/CancelWithMessage.vue'
+import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 
 // The buttons a vendor (or an admin answering for one) sees on a waiting or confirmed appointment.
 // It does not talk to the database itself: it announces "confirm", "decline" (also for backing out
-// after confirming) or "complete", and the list does the saving.
-defineProps({
+// after confirming) or "complete" (from the day of the appointment), and the list does the saving.
+const props = defineProps({
   appointment: { type: Object, required: true },
   busy: { type: Boolean, default: false },
 })
@@ -15,6 +16,9 @@ defineProps({
 const emit = defineEmits(['confirm', 'decline', 'complete'])
 
 const note = ref('')
+const dayHasCome = computed(
+  () => toIsoDate(new Date(props.appointment.appointmentAt)) <= todayIsoDate(),
+)
 </script>
 
 <template>
@@ -38,7 +42,7 @@ const note = ref('')
     </div>
   </div>
   <template v-else>
-    <BaseButton :disabled="busy" @click="emit('complete')">
+    <BaseButton v-if="dayHasCome" :disabled="busy" @click="emit('complete')">
       <CheckCheck :size="16" /> Mark as done
     </BaseButton>
     <CancelWithMessage

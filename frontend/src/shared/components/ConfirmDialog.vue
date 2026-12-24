@@ -6,7 +6,7 @@ import { useConfirmDialog } from '@/shared/composables/useConfirm'
 
 // The themed "Are you sure?" box. It is placed once in App.vue; pages open it with askConfirm().
 // It uses the browser's <dialog> element, which keeps the keyboard inside the box while it is open
-// and closes on Escape. Clicking the dark area around the box also counts as "Cancel".
+// and closes on Escape. Clicking the dark area around the box also counts as "Go back".
 const { request, answer } = useConfirmDialog()
 const dialog = ref(null)
 
@@ -33,7 +33,7 @@ watch(request, async (current) => {
       <h2 id="confirm-dialog-title">{{ request.title }}</h2>
       <p v-if="request.message">{{ request.message }}</p>
       <div class="confirm-dialog__actions">
-        <BaseButton variant="ghost" @click="answer(false)">Cancel</BaseButton>
+        <BaseButton variant="ghost" @click="answer(false)">Go back</BaseButton>
         <BaseButton @click="answer(true)">{{ request.confirmLabel }}</BaseButton>
       </div>
     </div>
