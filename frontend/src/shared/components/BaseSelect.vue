@@ -22,7 +22,7 @@ const props = defineProps({
   required: { type: Boolean, default: false },
 })
 
-const selected = defineModel({ type: String, default: '' })
+const selected = defineModel({ type: [String, Number], default: '' })
 
 const uid = useId()
 
