@@ -2,10 +2,10 @@ import { supabase } from '@backend/supabaseClient'
 
 // Car meets & events, and who is going to them.
 
-// "car_meet_attendees(count)" also fetches how many people are going to each meet.
+// going_count is kept by the database: who is going is private, only the number is public.
 export const CAR_MEET_COLUMNS =
   'id, user_id, organiser_name, meet_type, title, starts_at, venue, area, state, description, ' +
-  'car_meet_attendees(count)'
+  'going_count'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 export function toCarMeet(row) {
@@ -20,7 +20,7 @@ export function toCarMeet(row) {
     area: row.area,
     state: row.state,
     description: row.description,
-    goingCount: row.car_meet_attendees[0]?.count ?? 0,
+    goingCount: row.going_count,
   }
 }
 

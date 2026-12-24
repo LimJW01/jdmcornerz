@@ -85,8 +85,10 @@ const subtitle = computed(() => {
         {{ paymentLabel(appointment.paymentMethod) }} ({{ appointment.insurer }})
       </strong>
       <strong v-else>
-        From {{ formatPrice(appointment.quotedPrice) }},
-        {{ paymentLabel(appointment.paymentMethod).toLowerCase() }}
+        <template v-if="appointment.quotedPrice">
+          From {{ formatPrice(appointment.quotedPrice) }},
+        </template>
+        {{ paymentLabel(appointment.paymentMethod) }}
       </strong>
     </div>
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- JDM Cornerz turbo logo (a still copy of src/components/art/AppLogo.vue), used as the browser-tab icon -->
+  <!-- JDM Cornerz turbo logo (a still copy of src/shared/art/AppLogo.vue), used as the browser-tab icon -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d2252"/><stop offset="100%" stop-color="#0b0e2a"/></linearGradient>
     <linearGradient id="housing" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#ff9a4a"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#8e1652"/></linearGradient>

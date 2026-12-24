@@ -84,18 +84,6 @@ export const MALAYSIAN_STATE_OPTIONS = [
   { group: 'East Malaysia (Borneo)', options: ['Labuan', 'Sabah', 'Sarawak'] },
 ]
 
-export const REPORT_REASONS = [
-  { value: 'scam', label: 'Looks like a scam' },
-  { value: 'fake_listing', label: 'Fake listing or photos' },
-  { value: 'already_sold', label: 'Car is already sold' },
-  { value: 'wrong_information', label: 'Wrong information' },
-  { value: 'other', label: 'Other' },
-]
-
-export function reportReasonLabel(value) {
-  return REPORT_REASONS.find((reason) => reason.value === value)?.label ?? value
-}
-
 export function transmissionLabel(value) {
   return TRANSMISSIONS.find((t) => t.value === value)?.label ?? value
 }

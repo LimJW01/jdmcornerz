@@ -2,10 +2,9 @@
 import { computed } from 'vue'
 import { CalendarClock, Flag, Store, TriangleAlert } from 'lucide-vue-next'
 import BusinessApplicationCard from '@/modules/admin/components/BusinessApplicationCard.vue'
-import CarListingReportCard from '@/modules/admin/components/CarListingReportCard.vue'
 import ErrorReportList from '@/modules/admin/components/ErrorReportList.vue'
-import ServiceAppointmentActions from '@/modules/carServices/components/ServiceAppointmentActions.vue'
-import ServiceAppointmentCard from '@/modules/carServices/components/ServiceAppointmentCard.vue'
+import ListingReportCard from '@/modules/admin/components/ListingReportCard.vue'
+import ServiceAppointmentList from '@/modules/carServices/components/ServiceAppointmentList.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { askConfirm } from '@/shared/composables/useConfirm'
@@ -16,19 +15,15 @@ import {
   fetchBusinessApplications,
   rejectBusinessApplication,
 } from '@backend/business/businessApplicationService'
+import { fetchUnmanagedAppointments } from '@backend/carServices/serviceAppointmentService'
 import {
-  deleteCarListing,
-  dismissCarListingReport,
-  fetchCarListingReports,
-} from '@backend/cars/carListingService'
-import {
-  completeServiceAppointment,
-  confirmServiceAppointment,
-  declineServiceAppointment,
-  fetchAllServiceAppointments,
-} from '@backend/carServices/serviceAppointmentService'
+  dismissListingReport,
+  fetchListingReports,
+  removeReportedItem,
+} from '@backend/reports/listingReportService'
+import { replaceById } from '@/shared/utils/collections'
 
-// The admin page: approve or reject workshops and dealers, handle scam reports, answer car service
+// The admin page: approve or reject businesses, handle reports, answer car service
 // appointments for vendors without a manager of their own, and read the problem log (errors from
 // visitors' devices).
 // Only admins can open it; the database also refuses these actions for anyone else.
@@ -43,25 +38,25 @@ const {
   data: reports,
   loading: reportsLoading,
   error: reportsError,
-} = useAsyncData(fetchCarListingReports)
+} = useAsyncData(fetchListingReports)
 
 const {
   data: appointments,
   loading: appointmentsLoading,
   error: appointmentsError,
-} = useAsyncData(fetchAllServiceAppointments)
+} = useAsyncData(fetchUnmanagedAppointments)
 
-// Still to answer or to do, soonest first (finished ones are not shown here).
-const openAppointments = computed(() =>
-  appointments.value.filter((a) => ['pending', 'confirmed'].includes(a.status)),
-)
 const waitingAppointments = computed(
-  () => openAppointments.value.filter((a) => a.status === 'pending').length,
+  () => appointments.value.filter((a) => a.status === 'pending').length,
 )
 
-const { busyId: busyAppointmentId, run: runAppointmentAction } = useRowAction(async () => {
-  appointments.value = await fetchAllServiceAppointments()
-})
+// Shows the change; an appointment that is done or declined leaves the list.
+function handleAppointmentUpdated(updated) {
+  appointments.value =
+    updated.status === 'confirmed'
+      ? replaceById(appointments.value, updated)
+      : appointments.value.filter((a) => a.id !== updated.id)
+}
 
 // Waiting applications first, then the decided ones (newest decision first).
 const pendingApplications = computed(() => applications.value.filter((a) => a.status === 'pending'))
@@ -75,7 +70,7 @@ const { busyId: busyApplicationId, run: runApplicationAction } = useRowAction(as
 })
 
 const { busyId: busyReportId, run: runReportAction } = useRowAction(async () => {
-  reports.value = await fetchCarListingReports()
+  reports.value = await fetchListingReports()
 })
 
 async function handleApprove(application) {
@@ -107,14 +102,14 @@ async function handleReject(application, reason) {
   )
 }
 
-async function handleDeleteCar(report) {
+async function handleRemoveReported(report) {
   const confirmed = await askConfirm({
-    title: `Remove ${report.car.title}?`,
+    title: `Remove ${report.item.title}?`,
     message: 'It disappears for everyone. This cannot be undone.',
-    confirmLabel: 'Remove listing',
+    confirmLabel: 'Remove',
   })
   if (!confirmed) return
-  runReportAction(report, () => deleteCarListing(report.car), 'Listing removed')
+  runReportAction(report, () => removeReportedItem(report), 'Removed')
 }
 </script>
 
@@ -123,8 +118,8 @@ async function handleDeleteCar(report) {
     <div>
       <h1>Admin</h1>
       <p class="page-subtitle">
-        Approve workshops and dealers, handle reported listings, answer service appointments, and
-        check the problem log.
+        Approve businesses, handle reported listings, answer service appointments, and check the
+        problem log.
       </p>
     </div>
 
@@ -152,7 +147,7 @@ async function handleDeleteCar(report) {
           />
         </div>
         <EmptyState v-else :icon="Store" title="Nothing waiting">
-          New workshop and dealer applications will appear here.
+          New workshop, dealer and car service applications will appear here.
         </EmptyState>
 
         <details v-if="decidedApplications.length" class="admin__history">
@@ -171,7 +166,7 @@ async function handleDeleteCar(report) {
     <!-- Scam / problem reports -->
     <section>
       <h2 class="section-title">
-        Reported car listings
+        Reports
         <span v-if="reports.length" class="admin__count">{{ reports.length }} open</span>
       </h2>
       <LoadingSkeleton v-if="reportsLoading" />
@@ -179,19 +174,19 @@ async function handleDeleteCar(report) {
         Could not load reports. Is this account an admin?
       </EmptyState>
       <div v-else-if="reports.length" class="card-grid">
-        <CarListingReportCard
+        <ListingReportCard
           v-for="report in reports"
           :key="report.id"
           :report="report"
           :busy="busyReportId === report.id"
-          @delete-car="handleDeleteCar(report)"
+          @remove="handleRemoveReported(report)"
           @dismiss="
-            runReportAction(report, () => dismissCarListingReport(report.id), 'Report dismissed')
+            runReportAction(report, () => dismissListingReport(report.id), 'Report dismissed')
           "
         />
       </div>
       <EmptyState v-else :icon="Flag" title="No open reports">
-        When a visitor reports a car listing, it will appear here.
+        When a member reports a car, part, rental car or meet, it will appear here.
       </EmptyState>
     </section>
 
@@ -205,49 +200,15 @@ async function handleDeleteCar(report) {
       </h2>
       <LoadingSkeleton v-if="appointmentsLoading" />
       <EmptyState v-else-if="appointmentsError" tone="error" :icon="TriangleAlert">
-        Could not load service appointments. Has their database table been created?
+        Could not load service appointments. Please try again later.
       </EmptyState>
-      <div v-else-if="openAppointments.length" class="card-grid">
-        <ServiceAppointmentCard
-          v-for="appointment in openAppointments"
-          :key="appointment.id"
-          :appointment="appointment"
-          audience="vendor"
-        >
-          <template #actions>
-            <ServiceAppointmentActions
-              :appointment="appointment"
-              :busy="busyAppointmentId === appointment.id"
-              @confirm="
-                (note) =>
-                  runAppointmentAction(
-                    appointment,
-                    () => confirmServiceAppointment(appointment.id, note),
-                    'Appointment confirmed',
-                  )
-              "
-              @decline="
-                (note) =>
-                  runAppointmentAction(
-                    appointment,
-                    () => declineServiceAppointment(appointment.id, note),
-                    'Appointment declined',
-                  )
-              "
-              @complete="
-                runAppointmentAction(
-                  appointment,
-                  () => completeServiceAppointment(appointment.id),
-                  'Marked as done',
-                )
-              "
-            />
-          </template>
-        </ServiceAppointmentCard>
-      </div>
+      <ServiceAppointmentList
+        v-else-if="appointments.length"
+        :appointments="appointments"
+        @updated="handleAppointmentUpdated"
+      />
       <EmptyState v-else :icon="CalendarClock" title="No open appointments">
-        When a member books a tow, road tax, insurance, an inspection or a JPJ runner, it appears
-        here.
+        Bookings with vendors that have no account of their own appear here for you to answer.
       </EmptyState>
     </section>
 

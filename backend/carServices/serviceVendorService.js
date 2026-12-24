@@ -1,7 +1,7 @@
 import { supabase } from '@backend/supabaseClient'
 import { attachListedBy } from '@backend/reviews/memberProfileService'
 
-// Businesses offering car services: road tax, insurance, inspection and JPJ runners
+// Businesses offering car services: towing, road tax, insurance, inspection and JPJ runners
 // (the service_vendors table). Appointments with them are in serviceAppointmentService.js.
 
 export const SERVICE_VENDOR_COLUMNS =
@@ -50,4 +50,34 @@ export async function fetchServiceVendorById(id) {
   if (!data) return null
   const [vendor] = await attachListedBy([toServiceVendor(data)], (item) => item.managerId)
   return vendor
+}
+
+// The vendor managed by this login account, or null if the account manages none.
+export async function fetchManagedServiceVendor(userId) {
+  const { data, error } = await supabase
+    .from('service_vendors')
+    .select(SERVICE_VENDOR_COLUMNS)
+    .eq('manager_id', userId)
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data && toServiceVendor(data)
+}
+
+// The details a vendor can change on their own page.
+export async function updateServiceVendor(id, fields) {
+  const { error } = await supabase
+    .from('service_vendors')
+    .update({
+      area: fields.area,
+      state: fields.state,
+      description: fields.description,
+      contact_phone: fields.contactPhone,
+      price_from: fields.priceFrom,
+      price_unit: fields.priceUnit,
+      turnaround: fields.turnaround,
+      comes_to_you: fields.comesToYou,
+    })
+    .eq('id', id)
+  if (error) throw error
 }

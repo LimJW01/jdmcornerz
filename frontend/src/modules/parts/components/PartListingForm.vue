@@ -96,7 +96,7 @@ function handleSubmit() {
           />
         </label>
         <label>
-          Fits brand
+          Car brand it fits
           <BaseSelect
             v-model="form.brand"
             label="Choose brand"
@@ -109,24 +109,12 @@ function handleSubmit() {
 
       <div class="form-row">
         <label>
-          Chassis code
-          <input
-            v-model="form.chassis"
-            type="text"
-            required
-            maxlength="20"
-            placeholder="e.g. FD3S"
-          />
+          Chassis code (optional)
+          <input v-model="form.chassis" type="text" maxlength="20" placeholder="e.g. FD3S" />
         </label>
         <label>
-          Engine code
-          <input
-            v-model="form.engine"
-            type="text"
-            required
-            maxlength="20"
-            placeholder="e.g. 13B-REW"
-          />
+          Engine code (optional)
+          <input v-model="form.engine" type="text" maxlength="20" placeholder="e.g. 13B-REW" />
         </label>
         <label>
           Grade (optional)

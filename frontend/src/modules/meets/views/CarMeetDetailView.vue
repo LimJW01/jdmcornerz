@@ -7,6 +7,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import CarMeetTicket from '@/modules/meets/components/CarMeetTicket.vue'
+import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { askConfirm } from '@/shared/composables/useConfirm'
@@ -161,6 +162,7 @@ async function handleDelete() {
             Delete meet
           </BaseButton>
         </div>
+        <ReportForm v-if="!isOrganiser" kind="meet" :item-id="meet.id" />
       </div>
     </template>
   </section>

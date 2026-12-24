@@ -2,13 +2,15 @@
 import { ref, watch } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
+import CancelWithMessage from '@/shared/components/CancelWithMessage.vue'
 import TimeSlotPicker from '@/modules/workshops/components/TimeSlotPicker.vue'
 import { fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
 
-// The buttons a workshop sees on a booking. It does not talk to the database itself:
-// it announces what the workshop chose, and the page does the saving.
+// The buttons a workshop sees on a waiting or confirmed booking. It does not talk to the database
+// itself: it announces what the workshop chose ("decline" also for backing out after confirming),
+// and the page does the saving.
 const props = defineProps({
   booking: { type: Object, required: true },
   busy: { type: Boolean, default: false },
@@ -39,8 +41,8 @@ function submitProposal() {
 </script>
 
 <template>
-  <div v-if="booking.status === 'pending'" class="actions">
-    <label>
+  <div class="actions">
+    <label v-if="booking.status === 'pending' || showProposal">
       Message to the customer (optional)
       <input
         v-model="note"
@@ -50,23 +52,42 @@ function submitProposal() {
       />
     </label>
 
-    <BaseButton :disabled="busy" @click="emit('confirm', note.trim())">Confirm</BaseButton>
-    <BaseButton variant="ghost" :disabled="busy" @click="showProposal = !showProposal">
+    <BaseButton
+      v-if="booking.status === 'pending'"
+      :disabled="busy"
+      @click="emit('confirm', note.trim())"
+    >
+      Confirm
+    </BaseButton>
+    <BaseButton v-else :disabled="busy" @click="emit('complete')">Mark as completed</BaseButton>
+    <BaseButton
+      variant="ghost"
+      :disabled="busy"
+      :aria-expanded="showProposal"
+      @click="showProposal = !showProposal"
+    >
       Propose another time
     </BaseButton>
-    <BaseButton variant="ghost" :disabled="busy" @click="emit('decline', note.trim())">
+    <BaseButton
+      v-if="booking.status === 'pending'"
+      variant="ghost"
+      :disabled="busy"
+      @click="emit('decline', note.trim())"
+    >
       Decline
     </BaseButton>
+    <CancelWithMessage
+      v-else
+      label="Cancel booking"
+      :busy="busy"
+      @cancel="(message) => emit('decline', message)"
+    />
 
     <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
       <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
       <TimeSlotPicker v-model="proposedTime" :date="proposedDate" :taken="takenTimes" required />
       <BaseButton type="submit" :loading="busy">Send new time</BaseButton>
     </form>
-  </div>
-
-  <div v-else-if="booking.status === 'confirmed'" class="actions">
-    <BaseButton :disabled="busy" @click="emit('complete')">Mark as completed</BaseButton>
   </div>
 </template>
 

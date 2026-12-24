@@ -5,8 +5,10 @@ import {
   ArrowLeft,
   Clock,
   ExternalLink,
+  LayoutDashboard,
   Lightbulb,
   LogIn,
+  Pencil,
   Truck,
   SearchX,
   TriangleAlert,
@@ -18,6 +20,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import SellerContact from '@/shared/components/SellerContact.vue'
 import ServiceAppointmentForm from '@/modules/carServices/components/ServiceAppointmentForm.vue'
+import ServicePrice from '@/modules/carServices/components/ServicePrice.vue'
 import RatingSummary from '@/modules/reviews/components/RatingSummary.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -30,15 +33,15 @@ import { refusalMessage } from '@backend/shared/refusals'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { createServiceAppointment } from '@backend/carServices/serviceAppointmentService'
 import { fetchServiceVendorById } from '@backend/carServices/serviceVendorService'
-import { formatPrice } from '@/shared/utils/format'
 import { listedByServiceVendor } from '@/modules/reviews/utils/listedBy'
 
 // One service vendor: what they do, who runs it and its customers' reviews, tips and official
-// links for that kind of service, and the appointment form.
+// links for that kind of service, and the appointment form (or, for the person who runs it, their
+// dashboard and "Edit your page").
 
 const route = useRoute()
 const router = useRouter()
-const { isLoggedIn } = useAuth()
+const { user, isLoggedIn } = useAuth()
 const vendorId = Number(route.params.id)
 
 const { data: vendor, loading, error } = useAsyncData(() => fetchServiceVendorById(vendorId), null)
@@ -46,6 +49,9 @@ const { data: reviews } = useAsyncData(() => fetchReviews('service', vendorId))
 usePageTitle(() => vendor.value?.name)
 
 const category = computed(() => serviceCategory(vendor.value?.category))
+const isMine = computed(
+  () => !!vendor.value?.managerId && vendor.value.managerId === user.value?.id,
+)
 
 const busy = ref(false)
 const errorMessage = ref('')
@@ -109,12 +115,7 @@ async function handleSubmit(fields) {
             <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
           </EntityHeading>
           <div class="panel">
-            <div class="price price--large">
-              <span class="service-vendor__from">From</span> {{ formatPrice(vendor.priceFrom) }}
-              <span v-if="vendor.priceUnit" class="service-vendor__from">{{
-                vendor.priceUnit
-              }}</span>
-            </div>
+            <ServicePrice class="price--large" :vendor="vendor" />
             <div class="tag-row">
               <BaseTag v-if="vendor.comesToYou" tone="purple">
                 <Truck :size="13" /> Comes to you
@@ -159,7 +160,19 @@ async function handleSubmit(fields) {
         />
       </div>
 
-      <section v-if="!isLoggedIn" class="glass-card panel">
+      <section v-if="isMine" class="glass-card panel">
+        <h2>This is your page</h2>
+        <p class="form-hint">Set your price, and tell customers what is included.</p>
+        <div class="button-row">
+          <BaseButton :to="{ name: 'edit-service-vendor' }">
+            <Pencil :size="15" /> Edit page
+          </BaseButton>
+          <BaseButton :to="{ name: 'service-dashboard' }" variant="ghost">
+            <LayoutDashboard :size="15" /> Appointments
+          </BaseButton>
+        </div>
+      </section>
+      <section v-else-if="!isLoggedIn" class="glass-card panel">
         <h2>Book an appointment</h2>
         <p class="form-hint">Log in to choose a date and time with {{ vendor.name }}.</p>
         <BaseButton :to="{ name: 'login', query: { redirect: route.fullPath } }">
@@ -189,12 +202,6 @@ async function handleSubmit(fields) {
   display: grid;
   gap: var(--space-3);
   padding-top: 0;
-}
-
-.service-vendor__from {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-muted);
 }
 
 .service-vendor__tip {

@@ -1,6 +1,7 @@
-import { computed, ref, watch } from 'vue'
-import { useAuth } from '@/modules/account/composables/useAuth'
+import { computed, ref } from 'vue'
+import { refreshProfile, useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
+import { watchForever } from '@/shared/utils/watchForever'
 import { GARAGE_REMINDERS } from '@/modules/garage/constants/garage'
 import { reportError } from '@backend/shared/errorReportService'
 import { fetchGarageCars } from '@backend/garage/garageService'
@@ -57,7 +58,7 @@ function watchLogin() {
   if (isWatchingLogin) return
   isWatchingLogin = true
   const { user } = useAuth()
-  watch(
+  watchForever(
     () => user.value?.id,
     async (userId) => {
       stopWatching?.()
@@ -70,6 +71,7 @@ function watchLogin() {
       loading.value = true
       const [latest, cars] = await Promise.allSettled([fetchNotifications(), fetchGarageCars()])
       loading.value = false
+      if (user.value?.id !== userId) return // someone else logged in meanwhile
       if (latest.status === 'fulfilled') notifications.value = latest.value
       else reportError(latest.reason, 'useNotifications: load notifications')
       if (cars.status === 'fulfilled') reminders.value = toReminders(cars.value)
@@ -79,6 +81,8 @@ function watchLogin() {
         notifications.value = [notification, ...notifications.value].slice(0, NOTIFICATIONS_SHOWN)
         ringCount.value += 1
         showToast(notification.title)
+        // An approved business gets its dashboard in the menu straight away.
+        if (notification.kind === 'application_decided') refreshProfile()
       })
     },
     { immediate: true },

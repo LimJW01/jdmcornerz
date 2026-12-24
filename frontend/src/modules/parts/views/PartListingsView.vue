@@ -7,6 +7,7 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
+import PartAlertPanel from '@/modules/parts/components/PartAlertPanel.vue'
 import PartListingCard from '@/modules/parts/components/PartListingCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
@@ -16,7 +17,7 @@ import { SELLER_TYPES, sellerTypeOptions } from '@/modules/reviews/constants/sel
 import { fetchPartListings } from '@backend/parts/partListingService'
 import { groupLike } from '@/shared/utils/collections'
 
-// Half-cut and used parts for sale, with search and filters.
+// Half-cut and used parts for sale, with search and filters, and alerts for parts not posted yet.
 
 const { data: parts, loading, error } = useAsyncData(fetchPartListings)
 
@@ -100,6 +101,7 @@ const filteredParts = computed(() => {
           <BaseButton :to="{ name: 'new-part-listing' }">Sell a part</BaseButton>
         </template>
       </EmptyState>
+      <PartAlertPanel :suggestion="filteredParts.length ? '' : filters.search" />
     </template>
   </section>
 </template>

@@ -12,6 +12,7 @@ import ReviewPrompt from '@/modules/reviews/components/ReviewPrompt.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { askConfirm } from '@/shared/composables/useConfirm'
+import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { MY_RENTALS_TABS } from '@/modules/rentals/constants/rentals'
 import {
@@ -54,18 +55,18 @@ async function loadAll() {
   return { requests, cars, trips, reviews }
 }
 
-const { data, loading, error } = useAsyncData(loadAll, {
+const { data, loading, error, reload } = useAsyncData(loadAll, {
   requests: [],
   cars: [],
   trips: [],
   reviews: [],
 })
 
+useReloadOnNotification(reload)
+
 // After each action, reload everything: one decision can change other requests too
 // (accepting one declines the others for the same time).
-const { busyId, run } = useRowAction(async () => {
-  data.value = await loadAll()
-})
+const { busyId, run } = useRowAction(reload)
 
 // Splits rental requests into groups, most urgent first; empty groups are not shown.
 function groupBookings(bookings, titles) {
@@ -93,8 +94,11 @@ const waitingCount = computed(
   () => requestGroups.value.find((g) => g.title === 'Needs your answer')?.bookings.length ?? 0,
 )
 
-function canCancel(trip) {
-  return ['pending', 'accepted'].includes(trip.status) && trip.pickupAt > new Date().toISOString()
+// Both sides can change their mind until the pick-up time.
+function canChange(booking) {
+  return (
+    ['pending', 'accepted'].includes(booking.status) && booking.pickupAt > new Date().toISOString()
+  )
 }
 
 // An accepted rental can be rated once the car has been returned (the database agrees).
@@ -112,7 +116,7 @@ function handleAccept(booking, note) {
 }
 
 function handleReject(booking, note) {
-  run(booking, () => rejectRentalBooking(booking.id, note), 'Declined. The renter has been told.')
+  run(booking, () => rejectRentalBooking(booking.id, note), 'The renter has been told')
 }
 
 function toggleAvailable(car) {
@@ -126,7 +130,9 @@ function toggleAvailable(car) {
 async function handleDeleteCar(car) {
   const confirmed = await askConfirm({
     title: `Delete ${car.title}?`,
-    message: 'The car, its photos and all its rental requests are removed. This cannot be undone.',
+    message:
+      'The car and its photos are removed, and its rental requests are cancelled, also the ones ' +
+      'you accepted. The renters are told. This cannot be undone.',
     confirmLabel: 'Delete',
   })
   if (!confirmed) return
@@ -191,7 +197,7 @@ async function handleCancelTrip(trip) {
             :booking="booking"
             audience="owner"
           >
-            <template v-if="group.title === 'Needs your answer'" #actions>
+            <template v-if="canChange(booking)" #actions>
               <RentalRequestActions
                 :booking="booking"
                 :busy="busyId === booking.id"
@@ -245,7 +251,7 @@ async function handleCancelTrip(trip) {
             :booking="trip"
             audience="renter"
           >
-            <template v-if="canCancel(trip) || hasEnded(trip)" #actions>
+            <template v-if="canChange(trip) || hasEnded(trip)" #actions>
               <ReviewPrompt
                 v-if="hasEnded(trip)"
                 kind="rental"

@@ -12,6 +12,12 @@ const root = path.join(import.meta.dirname, '..')
 const built = path.join(root, 'dist')
 const target = path.join(root, '.vercel', 'output')
 
+// The security headers every page is sent with are written once, in vercel.json.
+const vercelSettings = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'))
+const securityHeaders = Object.fromEntries(
+  vercelSettings.headers[0].headers.map(({ key, value }) => [key.toLowerCase(), value]),
+)
+
 if (!fs.existsSync(path.join(built, 'index.html')))
   fail('dist/ is empty: run "npm run build" first.')
 
@@ -23,6 +29,7 @@ fs.writeFileSync(
     {
       version: 3,
       routes: [
+        { src: '/(.*)', headers: securityHeaders, continue: true },
         // Built files never change their name, so browsers may keep them for a year.
         {
           src: '/assets/(.*)',
@@ -30,6 +37,8 @@ fs.writeFileSync(
           continue: true,
         },
         { handle: 'filesystem' },
+        // A built file from an older version is really gone: say so instead of sending the page.
+        { src: '/assets/(.*)', status: 404 },
         { src: '/(.*)', dest: '/index.html' },
       ],
     },

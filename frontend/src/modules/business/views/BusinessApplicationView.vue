@@ -7,9 +7,9 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
-import { useAuth } from '@/modules/account/composables/useAuth'
+import { refreshProfile, useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
-import { APPLICATION_STATUS, businessTypeLabel } from '@/modules/business/constants/business'
+import { APPLICATION_STATUS, businessType } from '@/modules/business/constants/business'
 import { reportError } from '@backend/shared/errorReportService'
 import {
   createBusinessApplication,
@@ -17,24 +17,27 @@ import {
 } from '@backend/business/businessApplicationService'
 import { formatDate } from '@/shared/utils/format'
 
-// Register my business: a car owner applies to become a workshop or a dealer, and can see
-// whether their application is waiting, approved or not approved.
+// Register my business: a car owner applies to become a workshop, a dealer or a car service, and
+// can see whether their application is waiting, approved or not approved.
 
 const { user, role } = useAuth()
 
-const {
-  data: applications,
-  loading,
-  error,
-} = useAsyncData(() => fetchMyBusinessApplications(user.value.id))
+async function loadApplications() {
+  const found = await fetchMyBusinessApplications(user.value.id)
+  // Approved while the site was open: pick up the new account type, also for the menu.
+  if (found[0]?.status === 'approved') await refreshProfile()
+  return found
+}
+
+const { data: applications, loading, error } = useAsyncData(loadApplications)
 
 const latest = computed(() => applications.value[0] ?? null)
-const isBusiness = computed(() => role.value === 'workshop' || role.value === 'dealer')
+const business = computed(() => businessType(role.value)) // undefined for other accounts
 
 // The form shows when there is nothing waiting and the account is not a business yet.
 const canApply = computed(
   () =>
-    !isBusiness.value && latest.value?.status !== 'pending' && latest.value?.status !== 'approved',
+    !business.value && latest.value?.status !== 'pending' && latest.value?.status !== 'approved',
 )
 
 const busy = ref(false)
@@ -60,7 +63,8 @@ async function handleSubmit(fields) {
   <section class="form-page">
     <h1>Register my business</h1>
     <p class="page-subtitle">
-      Run a workshop or sell cars? Get bookings and a verified badge on JDM Cornerz, free.
+      Run a workshop, sell cars, or offer towing, road tax or inspections? Get bookings and a
+      verified badge on JDM Cornerz, free.
     </p>
 
     <LoadingSkeleton v-if="loading" layout="page" />
@@ -69,10 +73,12 @@ async function handleSubmit(fields) {
     </EmptyState>
 
     <template v-else>
-      <EmptyState v-if="isBusiness" :icon="BadgeCheck" title="Your business is registered">
-        This account is a {{ businessTypeLabel(role).toLowerCase() }}.
-        <template v-if="role === 'workshop'" #actions>
-          <BaseButton :to="{ name: 'workshop-dashboard' }">Open workshop dashboard</BaseButton>
+      <EmptyState v-if="business" :icon="BadgeCheck" title="Your business is registered">
+        This account is a {{ business.label.toLowerCase() }}.
+        <template #actions>
+          <BaseButton :to="{ name: business.dashboard }">
+            {{ role === 'dealer' ? 'My car listings' : 'Open dashboard' }}
+          </BaseButton>
         </template>
       </EmptyState>
 
@@ -82,7 +88,7 @@ async function handleSubmit(fields) {
           <StatusBadge v-bind="APPLICATION_STATUS[latest.status]" />
         </div>
         <p class="form-hint">
-          {{ businessTypeLabel(latest.businessType) }} · sent {{ formatDate(latest.createdAt) }}
+          {{ businessType(latest.businessType).label }} · sent {{ formatDate(latest.createdAt) }}
         </p>
         <p v-if="latest.status === 'pending'">
           Thank you! We are checking your SSM number and will decide within 1–2 working days.

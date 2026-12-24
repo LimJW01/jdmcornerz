@@ -95,7 +95,10 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
               <BadgeCheck v-if="vendor.verified" :size="15" aria-label="Verified" />
             </strong>
             <small>
-              {{ vendor.area }}, {{ vendor.state }} · from {{ formatPrice(vendor.priceFrom) }}
+              {{ vendor.area }}, {{ vendor.state }}
+              <template v-if="vendor.priceFrom">
+                · from {{ formatPrice(vendor.priceFrom) }}
+              </template>
               <template v-if="vendor.turnaround"> · {{ vendor.turnaround }}</template>
             </small>
           </span>

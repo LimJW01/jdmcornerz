@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { ImagePlus, Star, X } from 'lucide-vue-next'
-import { ALLOWED_PHOTO_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES } from '@/shared/constants/photos'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { ChevronLeft, ImagePlus, Star, X } from 'lucide-vue-next'
+import { ALLOWED_PHOTO_TYPES, MAX_PHOTOS } from '@/shared/constants/photos'
+import { preparePhoto } from '@/shared/utils/preparePhoto'
 import { getPhotoUrl } from '@backend/shared/photoService'
 
 // Lets a seller choose a listing's photos: drag them onto the box (or click to choose),
@@ -34,6 +35,8 @@ function freePreview(preview) {
 const previews = ref(photos.value.map(toPreview))
 const errorMessage = ref('')
 const fileInput = ref(null)
+const requiredField = ref(null)
+const isPreparing = ref(false) // chosen photos are being made smaller
 const isDraggingFiles = ref(false) // files from the computer are over the drop box
 const draggedIndex = ref(null) // the preview being dragged to a new place
 
@@ -44,11 +47,11 @@ function setPreviews(list) {
   photos.value = list.map((preview) => preview.photo)
 }
 
-function addFiles(chosenFiles) {
+async function addFiles(chosenFiles) {
   errorMessage.value = ''
-  const added = []
+  isPreparing.value = true
   for (const file of chosenFiles) {
-    if (previews.value.length + added.length >= MAX_PHOTOS) {
+    if (isFull.value) {
       errorMessage.value = `You can add up to ${MAX_PHOTOS} photos.`
       break
     }
@@ -56,17 +59,21 @@ function addFiles(chosenFiles) {
       errorMessage.value = 'Photos must be JPG, PNG or WebP files.'
       continue
     }
-    if (file.size > MAX_PHOTO_BYTES) {
-      errorMessage.value = `"${file.name}" is bigger than 5 MB.`
-      continue
+    try {
+      const photo = await preparePhoto(file)
+      setPreviews([...previews.value, toPreview(photo)])
+    } catch {
+      errorMessage.value = `"${file.name}" could not be opened. Please choose another photo.`
     }
-    added.push(toPreview(file))
   }
-  setPreviews([...previews.value, ...added])
+  isPreparing.value = false
+  // Tell the form (its progress bar and mistake messages) once the photos are really there.
+  await nextTick()
+  requiredField.value?.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 function handleChosen(event) {
-  addFiles(event.target.files)
+  addFiles([...event.target.files])
   event.target.value = '' // lets the seller pick the same file again
 }
 
@@ -77,7 +84,7 @@ function handleDragOverBox(event) {
 
 function handleDropOnBox(event) {
   isDraggingFiles.value = false
-  if (!isFull.value) addFiles(event.dataTransfer.files)
+  if (!isFull.value) addFiles([...event.dataTransfer.files])
 }
 
 function move(from, to) {
@@ -111,7 +118,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       type="button"
       class="photo-picker__box"
       :class="{ 'photo-picker__box--active': isDraggingFiles }"
-      :disabled="isFull"
+      :disabled="isFull || isPreparing"
       @click="fileInput.click()"
       @dragenter.prevent="handleDragOverBox"
       @dragover.prevent="handleDragOverBox"
@@ -119,8 +126,11 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       @drop.prevent="handleDropOnBox"
     >
       <ImagePlus :size="26" />
-      <strong>{{ isFull ? 'Photo limit reached' : 'Drag photos here, or click to choose' }}</strong>
-      <span>JPG, PNG or WebP, up to 5 MB each</span>
+      <strong v-if="isPreparing">Preparing your photos...</strong>
+      <strong v-else>
+        {{ isFull ? 'Photo limit reached' : 'Drag photos here, or click to choose' }}
+      </strong>
+      <span>JPG, PNG or WebP, up to {{ MAX_PHOTOS }} photos</span>
     </button>
     <input
       ref="fileInput"
@@ -131,15 +141,21 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       @change="handleChosen"
     />
 
-    <!-- Invisible field so a "required" photo picker takes part in the form's normal checks. -->
+    <!-- Invisible field so a "required" photo picker takes part in the form's normal checks
+         (and the form waits until every chosen photo is ready). -->
     <input
       v-if="required"
+      ref="requiredField"
       class="validator-input"
       tabindex="-1"
       aria-hidden="true"
-      :value="previews.length ? 'has photos' : ''"
+      :value="previews.length && !isPreparing ? 'has photos' : ''"
       required
-      data-required-message="Please add at least one photo."
+      :data-required-message="
+        isPreparing
+          ? 'Your photos are almost ready. Please try again in a moment.'
+          : 'Please add at least one photo.'
+      "
     />
 
     <ol v-if="previews.length" class="photo-picker__photos">
@@ -167,8 +183,17 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
           Set as cover
         </button>
         <button
+          v-if="index > 0"
           type="button"
-          class="photo-picker__remove"
+          class="photo-picker__round photo-picker__round--earlier"
+          :aria-label="`Move photo ${index + 1} earlier`"
+          @click="move(index, index - 1)"
+        >
+          <ChevronLeft :size="15" />
+        </button>
+        <button
+          type="button"
+          class="photo-picker__round photo-picker__round--remove"
           :aria-label="`Remove photo ${index + 1}`"
           @click="remove(index)"
         >
@@ -176,7 +201,9 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
         </button>
       </li>
     </ol>
-    <p v-if="previews.length > 1" class="form-hint">Drag the photos to change their order.</p>
+    <p v-if="previews.length > 1" class="form-hint">
+      Drag the photos, or tap their arrows, to change the order.
+    </p>
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
   </section>
 </template>
@@ -299,10 +326,9 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   background: rgba(0, 0, 0, 0.85);
 }
 
-.photo-picker__remove {
+.photo-picker__round {
   position: absolute;
   top: 6px;
-  right: 6px;
   display: grid;
   place-items: center;
   width: 26px;
@@ -314,7 +340,15 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
   cursor: pointer;
 }
 
-.photo-picker__remove:hover {
+.photo-picker__round--earlier {
+  left: 6px;
+}
+
+.photo-picker__round--remove {
+  right: 6px;
+}
+
+.photo-picker__round:hover {
   background: var(--color-accent);
 }
 </style>

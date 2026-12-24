@@ -41,13 +41,14 @@ export async function fetchMyBookings(userId) {
   return data.map(toBooking)
 }
 
-// Bookings sent to one workshop (only its manager can read them).
+// Bookings sent to one workshop, soonest first (only its manager can read them).
 export async function fetchWorkshopBookings(workshopId) {
   const { data, error } = await supabase
     .from('bookings')
     .select(BOOKING_COLUMNS)
     .eq('workshop_id', workshopId)
-    .order('created_at', { ascending: false })
+    .order('preferred_date')
+    .order('preferred_time')
   if (error) throw error
   return data.map(toBooking)
 }

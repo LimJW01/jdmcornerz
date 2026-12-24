@@ -11,9 +11,9 @@ import { RENTAL_BOOKING_STATUS } from '@/modules/rentals/constants/rentals'
 import { formatTimeOfDay } from '@/shared/utils/format'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
-// through the menu. Mechanics see the requests sent to their workshop, owners the rental requests
-// for their cars, and everyone their own bookings, rental trips and car service appointments. The count is what needs an
-// answer. Pressing B opens it too.
+// through the menu. Workshops and service vendors see the requests sent to them, owners the rental
+// requests for their cars, and everyone their own bookings, rental trips and car service
+// appointments. The count is what needs an answer. Pressing B opens it too.
 
 const SHOWN_PER_SECTION = 4
 const SHORTCUT_KEY = 'b'
@@ -27,6 +27,8 @@ const {
   rentalQueue,
   upcomingTrips,
   upcomingServices,
+  vendor,
+  vendorQueue,
   needsAction,
   reload,
 } = useAppointments()
@@ -79,25 +81,28 @@ function rentalRow(booking, title, to) {
   }
 }
 
-function serviceVisitRow(appointment, to) {
+function serviceVisitRow(appointment, title, to) {
   const { weekday, time } = dayParts(appointment.appointmentAt)
   return {
     id: appointment.id,
     to,
     date: appointment.appointmentAt,
-    title: appointment.vendor?.name ?? 'Car service',
+    title,
     details: `${weekday}, ${time} · ${appointment.plateNumber}`,
     status: SERVICE_APPOINTMENT_STATUS[appointment.status],
   }
 }
 
 const DASHBOARD = { name: 'workshop-dashboard' }
+const SERVICE_DASHBOARD = { name: 'service-dashboard' }
 const MY_BOOKINGS = { name: 'my-bookings' }
 const RENTAL_REQUESTS = { name: 'my-rentals', query: { tab: 'requests' } }
 const RENTAL_TRIPS = { name: 'my-rentals', query: { tab: 'trips' } }
 
-// The sections of the menu. Workshop and rental sections only show when they have something;
-// "My bookings" always shows, with a way to find a workshop when it is empty.
+// The sections of the menu. The workshop and service sections show for whoever runs one, the rental
+// ones when they have something; "My bookings" always shows, with a way to find a workshop when it
+// is empty.
+const NO_REQUESTS = 'No requests waiting. New ones appear here straight away.'
 const sections = computed(() =>
   [
     workshop.value && {
@@ -105,10 +110,21 @@ const sections = computed(() =>
       title: workshop.value.name,
       link: DASHBOARD,
       linkLabel: 'Dashboard',
-      empty: 'No requests waiting. New ones appear here straight away.',
+      empty: NO_REQUESTS,
       rows: workshopQueue.value.map((b) => ({
         ...serviceRow(b, b.customerName, DASHBOARD),
         highlighted: b.status === 'pending',
+      })),
+    },
+    vendor.value && {
+      key: 'service',
+      title: vendor.value.name,
+      link: SERVICE_DASHBOARD,
+      linkLabel: 'Dashboard',
+      empty: NO_REQUESTS,
+      rows: vendorQueue.value.map((a) => ({
+        ...serviceVisitRow(a, a.customerName, SERVICE_DASHBOARD),
+        highlighted: a.status === 'pending',
       })),
     },
     rentalQueue.value.length && {
@@ -135,7 +151,9 @@ const sections = computed(() =>
       title: 'Car services',
       link: MY_BOOKINGS,
       linkLabel: 'View all',
-      rows: upcomingServices.value.map((a) => serviceVisitRow(a, MY_BOOKINGS)),
+      rows: upcomingServices.value.map((a) =>
+        serviceVisitRow(a, a.vendor?.name ?? 'Car service', MY_BOOKINGS),
+      ),
     },
     {
       key: 'mine',

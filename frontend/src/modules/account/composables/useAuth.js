@@ -43,11 +43,10 @@ export function initAuth() {
 
 export function useAuth() {
   const isLoggedIn = computed(() => user.value !== null)
-  const role = computed(() => profile.value?.role ?? null) // 'owner', 'workshop', 'dealer' or 'admin'
-  const isWorkshop = computed(() => role.value === 'workshop')
+  const role = computed(() => profile.value?.role ?? null) // 'owner', 'workshop', 'dealer', 'service' or 'admin'
   const isAdmin = computed(() => role.value === 'admin')
   const displayName = computed(() => profile.value?.displayName || user.value?.email || '')
   const phone = computed(() => profile.value?.phone ?? '') // fills in contact fields of forms
 
-  return { user, isLoggedIn, role, isWorkshop, isAdmin, displayName, phone }
+  return { user, isLoggedIn, role, isAdmin, displayName, phone }
 }

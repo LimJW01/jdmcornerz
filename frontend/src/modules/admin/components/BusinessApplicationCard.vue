@@ -1,24 +1,26 @@
 <script setup>
-import { ref } from 'vue'
-import { Calendar, CarFront, FileBadge, MapPin, Phone, Wrench } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { Calendar, FileBadge, MapPin, Phone } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import CardMedia from '@/shared/components/CardMedia.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
-import { APPLICATION_STATUS, businessTypeLabel } from '@/modules/business/constants/business'
+import { APPLICATION_STATUS, businessType } from '@/modules/business/constants/business'
+import { serviceCategory } from '@/modules/carServices/constants/carServices'
 import { formatDate, toInitials } from '@/shared/utils/format'
 import { toTelLink } from '@/shared/utils/phone'
 
 // One business application on the admin page. For a waiting application it shows Approve and
 // Reject (with an optional reason). The page does the actual approving and rejecting.
-defineProps({
+const props = defineProps({
   application: { type: Object, required: true },
   busy: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['approve', 'reject'])
 
+const type = computed(() => businessType(props.application.businessType))
 const rejectReason = ref('')
 </script>
 
@@ -27,10 +29,10 @@ const rejectReason = ref('')
     <template #media>
       <CardMedia
         :tone="application.id"
-        :icon="application.businessType === 'workshop' ? Wrench : CarFront"
+        :icon="type.icon"
         :monogram="toInitials(application.businessName)"
-        :badge="businessTypeLabel(application.businessType)"
-        :badge-icon="application.businessType === 'workshop' ? Wrench : CarFront"
+        :badge="type.label"
+        :badge-icon="type.icon"
       />
     </template>
 
@@ -40,7 +42,12 @@ const rejectReason = ref('')
     </div>
 
     <div class="card-meta">
-      <span>{{ businessTypeLabel(application.businessType) }}</span>
+      <span>
+        {{ type.label }}
+        <template v-if="application.serviceCategory">
+          · {{ serviceCategory(application.serviceCategory).label }}
+        </template>
+      </span>
       <span><FileBadge :size="14" /> SSM {{ application.ssmNumber }}</span>
       <span>
         <Phone :size="14" />

@@ -21,12 +21,14 @@ export const BOOKING_STATUS = {
 // A customer can cancel a booking until the workshop has declined it or the service is done.
 export const CANCELLABLE_STATUSES = ['pending', 'confirmed', 'rescheduled']
 
-// The order of bookings on the workshop dashboard: requests that need an answer come first.
-export const DASHBOARD_STATUS_ORDER = [
-  'pending',
-  'rescheduled',
-  'confirmed',
-  'completed',
-  'declined',
-  'cancelled',
+// The sections of the workshop dashboard: requests that need an answer come first.
+export const BOOKING_DASHBOARD_GROUPS = [
+  { title: 'Needs your answer', statuses: ['pending'] },
+  { title: 'Waiting for the customer', statuses: ['rescheduled'] },
+  { title: 'Confirmed', statuses: ['confirmed'] },
+  {
+    title: 'Done and closed',
+    statuses: ['completed', 'declined', 'cancelled'],
+    newestFirst: true,
+  },
 ]

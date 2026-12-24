@@ -4,7 +4,7 @@ import { attachListedBy } from '@backend/reviews/memberProfileService'
 // The columns the site shows. manager_id is only used to show who runs the workshop.
 const WORKSHOP_COLUMNS =
   'id, manager_id, name, area, state, brands, specialties, rating, review_count, verified, ' +
-  'description'
+  'description, address, contact_phone, opening_hours'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toWorkshop(row) {
@@ -20,6 +20,9 @@ function toWorkshop(row) {
     reviewCount: row.review_count,
     verified: row.verified,
     description: row.description,
+    address: row.address,
+    contactPhone: row.contact_phone,
+    openingHours: row.opening_hours,
   }
 }
 
@@ -45,10 +48,28 @@ export async function fetchWorkshopById(id) {
 export async function fetchManagedWorkshop(userId) {
   const { data, error } = await supabase
     .from('workshops')
-    .select('id, name, area, state')
+    .select(WORKSHOP_COLUMNS)
     .eq('manager_id', userId)
     .limit(1)
     .maybeSingle()
   if (error) throw error
-  return data
+  return data && toWorkshop(data)
+}
+
+// The details a workshop can change on its own page.
+export async function updateWorkshop(id, fields) {
+  const { error } = await supabase
+    .from('workshops')
+    .update({
+      area: fields.area,
+      state: fields.state,
+      address: fields.address,
+      contact_phone: fields.contactPhone,
+      opening_hours: fields.openingHours,
+      brands: fields.brands,
+      specialties: fields.specialties,
+      description: fields.description,
+    })
+    .eq('id', id)
+  if (error) throw error
 }

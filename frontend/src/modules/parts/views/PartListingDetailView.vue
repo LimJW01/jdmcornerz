@@ -23,6 +23,7 @@ import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/shared/components/SellerContact.vue'
 import SpecTiles from '@/shared/components/SpecTiles.vue'
 import PartListingCover from '@/modules/parts/components/PartListingCover.vue'
+import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -38,8 +39,8 @@ import { formatPrice, formatTimeAgo } from '@/shared/utils/format'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
 // One part for sale: photos, "At a glance" facts, the description and what buyers say about the
-// seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links
-// on the right.
+// seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
+// or a report form for everyone else, on the right.
 
 const route = useRoute()
 const { user } = useAuth()
@@ -147,6 +148,7 @@ const facts = computed(() => [
           />
           <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
           <RateSellerPanel listing-kind="part" :listing="part" @changed="handlePurchaseChanged" />
+          <ReportForm v-if="part.userId && !isMine" kind="part" :item-id="part.id" />
         </aside>
 
         <SpecTiles class="listing-layout__facts" :items="facts" />

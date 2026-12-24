@@ -28,13 +28,12 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
       class="user-menu__button"
       aria-label="Account menu"
       :aria-expanded="open"
-      aria-haspopup="menu"
       @click="open = !open"
     >
       <span class="user-menu__avatar">{{ initial }}</span>
     </button>
 
-    <div v-if="open" class="user-menu__panel" role="menu">
+    <div v-if="open" class="user-menu__panel">
       <div class="user-menu__who">
         <span class="user-menu__avatar user-menu__avatar--big">{{ initial }}</span>
         <div>
@@ -43,23 +42,12 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
         </div>
       </div>
 
-      <RouterLink
-        v-for="link in links"
-        :key="link.label"
-        :to="link.to"
-        class="user-menu__item"
-        role="menuitem"
-      >
+      <RouterLink v-for="link in links" :key="link.label" :to="link.to" class="user-menu__item">
         <component :is="link.icon" :size="17" />
         {{ link.label }}
       </RouterLink>
 
-      <button
-        type="button"
-        class="user-menu__item user-menu__item--logout"
-        role="menuitem"
-        @click="emit('logout')"
-      >
+      <button type="button" class="user-menu__item user-menu__item--logout" @click="emit('logout')">
         <LogOut :size="17" />
         Log out
       </button>

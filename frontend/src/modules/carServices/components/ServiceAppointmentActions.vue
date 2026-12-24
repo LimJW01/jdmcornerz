@@ -2,9 +2,11 @@
 import { ref } from 'vue'
 import { Check, CheckCheck, X } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import CancelWithMessage from '@/shared/components/CancelWithMessage.vue'
 
-// The buttons a vendor (or an admin answering for one) sees on an appointment. It does not talk to
-// the database itself: it announces "confirm", "decline" or "complete", and the page saves.
+// The buttons a vendor (or an admin answering for one) sees on a waiting or confirmed appointment.
+// It does not talk to the database itself: it announces "confirm", "decline" (also for backing out
+// after confirming) or "complete", and the list does the saving.
 defineProps({
   appointment: { type: Object, required: true },
   busy: { type: Boolean, default: false },
@@ -35,13 +37,16 @@ const note = ref('')
       </BaseButton>
     </div>
   </div>
-  <BaseButton
-    v-else-if="appointment.status === 'confirmed'"
-    :disabled="busy"
-    @click="emit('complete')"
-  >
-    <CheckCheck :size="16" /> Mark as done
-  </BaseButton>
+  <template v-else>
+    <BaseButton :disabled="busy" @click="emit('complete')">
+      <CheckCheck :size="16" /> Mark as done
+    </BaseButton>
+    <CancelWithMessage
+      label="Cancel appointment"
+      :busy="busy"
+      @cancel="(message) => emit('decline', message)"
+    />
+  </template>
 </template>
 
 <style scoped>

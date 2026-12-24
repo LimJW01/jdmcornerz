@@ -84,7 +84,7 @@ set seller_type = 'dealer'
 where seller_name in ('Legend Imports KL', 'Euro Prestige Cars');
 
 -- One reported listing, so the admin page has something to handle.
-insert into public.car_listing_reports (car_listing_id, reason, details)
+insert into public.listing_reports (car_listing_id, reason, details)
 select id, 'wrong_information', 'The photos look like a different car, and the mileage seems too low.'
 from public.car_listings
 where title = '2004 Mitsubishi Lancer Evolution VIII';

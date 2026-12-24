@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { initAuth, useAuth } from '@/modules/account/composables/useAuth'
 import { setPageTitle } from '@/shared/composables/usePageTitle'
+import { showToast } from '@/shared/composables/useToast'
 import { PRIVACY_POLICY } from '@/modules/site/content/privacyPolicy'
 import { TERMS_OF_USE } from '@/modules/site/content/termsOfUse'
 import HomeView from '@/modules/site/views/HomeView.vue'
@@ -99,6 +100,18 @@ const router = createRouter({
       component: () => import('@/modules/carServices/views/ServiceVendorDetailView.vue'),
     },
     {
+      path: '/services/dashboard',
+      name: 'service-dashboard',
+      component: () => import('@/modules/carServices/views/ServiceDashboardView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/services/dashboard/page',
+      name: 'edit-service-vendor',
+      component: () => import('@/modules/carServices/views/EditServiceVendorView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/rentals',
       name: 'rental-cars',
       component: () => import('@/modules/rentals/views/RentalCarsView.vue'),
@@ -184,6 +197,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/dashboard/page',
+      name: 'edit-workshop',
+      component: () => import('@/modules/workshops/views/EditWorkshopView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/business',
       name: 'business-application',
       component: () => import('@/modules/business/views/BusinessApplicationView.vue'),
@@ -242,8 +261,29 @@ const router = createRouter({
       component: () => import('@/modules/site/views/NotFoundView.vue'),
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Back and Forward return to where the page was scrolled; a new page starts at the top; and
+  // changing only the filters in the address does not move the page.
+  async scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      await waitForPageHeight(savedPosition.top)
+      return savedPosition
+    }
+    if (to.hash) return { el: to.hash, top: 90 }
+    return to.path === from.path ? false : { top: 0 }
+  },
 })
+
+// A list is still loading when its page opens, so wait (at most 2 seconds) until it is long enough
+// to scroll to.
+async function waitForPageHeight(top) {
+  const giveUpAt = Date.now() + 2000
+  while (
+    document.documentElement.scrollHeight < top + window.innerHeight &&
+    Date.now() < giveUpAt
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+}
 
 // The browser tab title of each page. Pages about one thing (a car, a meet...) show that
 // thing's name instead once it has loaded (see usePageTitle).
@@ -279,6 +319,9 @@ const PAGE_TITLES = {
   'saved-items': 'Saved',
   'account-settings': 'Account settings',
   'workshop-dashboard': 'Booking requests',
+  'edit-workshop': 'Edit your page',
+  'service-dashboard': 'Appointments',
+  'edit-service-vendor': 'Edit your page',
   'business-application': 'Register your business',
   admin: 'Admin',
   login: 'Log in',
@@ -291,7 +334,22 @@ const PAGE_TITLES = {
   'not-found': 'Page not found',
 }
 
-router.afterEach((to) => setPageTitle(PAGE_TITLES[to.name]))
+router.afterEach((to, from) => {
+  if (to.path !== from.path || !from.name) setPageTitle(PAGE_TITLES[to.name])
+})
+
+// A page's file could not be loaded: either a new version of the site was published while this tab
+// was open (loading the page fresh fixes that, tried once per address), or there is no connection.
+const RELOADED_KEY = 'jdmcornerz.reloadedFor'
+router.onError((error, to) => {
+  if (!/dynamically imported module|importing a module|preload CSS/i.test(error.message)) return
+  if (navigator.onLine && sessionStorage.getItem(RELOADED_KEY) !== to.fullPath) {
+    sessionStorage.setItem(RELOADED_KEY, to.fullPath)
+    window.location.assign(to.fullPath)
+  } else {
+    showToast('Could not open this page. Please check your connection and try again.', 'error')
+  }
+})
 
 // Runs before every page change: sends visitors to the right place based on login status.
 router.beforeEach(async (to) => {

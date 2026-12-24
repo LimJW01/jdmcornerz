@@ -10,6 +10,7 @@ import ReviewPrompt from '@/modules/reviews/components/ReviewPrompt.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { askConfirm } from '@/shared/composables/useConfirm'
 import { useAuth } from '@/modules/account/composables/useAuth'
+import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { CANCELLABLE_STATUSES } from '@/modules/workshops/constants/bookings'
 import {
@@ -28,13 +29,20 @@ import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 const { user } = useAuth()
 const today = todayIsoDate()
 
-const { data: bookings, loading, error } = useAsyncData(() => fetchMyBookings(user.value.id))
+const {
+  data: bookings,
+  loading,
+  error,
+  reload: reloadBookings,
+} = useAsyncData(() => fetchMyBookings(user.value.id))
 const { data: reviews } = useAsyncData(() => fetchMyReviews(user.value.id))
 const {
   data: appointments,
   loading: loadingAppointments,
   error: appointmentsError,
+  reload: reloadAppointments,
 } = useAsyncData(() => fetchMyServiceAppointments(user.value.id))
+useReloadOnNotification(() => Promise.all([reloadBookings(), reloadAppointments()]))
 
 // The bookings in three groups, most urgent first; empty groups are not shown.
 // "Needs your answer": the workshop suggested another time. Upcoming: soonest first. Past: newest first.

@@ -1,7 +1,15 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, CalendarCheck, CircleCheck, SearchX, TriangleAlert } from 'lucide-vue-next'
+import {
+  ArrowLeft,
+  CalendarCheck,
+  CircleCheck,
+  LayoutDashboard,
+  Pencil,
+  SearchX,
+  TriangleAlert,
+} from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import EntityHeading from '@/shared/components/EntityHeading.vue'
@@ -10,14 +18,20 @@ import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import RatingSummary from '@/modules/reviews/components/RatingSummary.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
+import WorkshopContact from '@/modules/workshops/components/WorkshopContact.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
+import { useAuth } from '@/modules/account/composables/useAuth'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
 import { workshopIcon } from '@/modules/workshops/constants/workshops'
 
+// One workshop: what they do, where they are and their reviews on the left; booking (or, for the
+// person who runs it, their dashboard and "Edit your page") on the right.
+
 const route = useRoute()
+const { user } = useAuth()
 
 const {
   data: workshop,
@@ -26,6 +40,10 @@ const {
 } = useAsyncData(() => fetchWorkshopById(route.params.id), null)
 const { data: reviews } = useAsyncData(() => fetchReviews('workshop', route.params.id))
 usePageTitle(() => workshop.value?.name)
+
+const isMine = computed(
+  () => !!workshop.value?.managerId && workshop.value.managerId === user.value?.id,
+)
 
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: route.params.id } }))
 
@@ -68,27 +86,32 @@ const HOW_IT_WORKS = [
           <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
         </EntityHeading>
         <div class="workshop-hero__body">
-          <p class="workshop-hero__description">{{ workshop.description }}</p>
+          <p class="workshop-hero__description seller-text">{{ workshop.description }}</p>
           <ListedBy class="workshop-hero__lister" v-bind="listedByWorkshop(workshop)" />
         </div>
       </article>
 
       <div class="workshop-layout">
         <div class="workshop-main">
+          <WorkshopContact :workshop="workshop" />
+
           <!-- What they work on -->
-          <section class="glass-card panel">
+          <section
+            v-if="workshop.brands.length || workshop.specialties.length"
+            class="glass-card panel"
+          >
             <h2 class="section-title">What they work on</h2>
-            <div class="panel__row">
+            <div v-if="workshop.brands.length" class="panel__row">
               <span class="panel__label">Car brands</span>
-              <div>
+              <div class="tag-row">
                 <BaseTag v-for="brand in workshop.brands" :key="brand" tone="blue">
                   {{ brand }}
                 </BaseTag>
               </div>
             </div>
-            <div class="panel__row">
+            <div v-if="workshop.specialties.length" class="panel__row">
               <span class="panel__label">Specialties</span>
-              <div>
+              <div class="tag-row">
                 <BaseTag v-for="specialty in workshop.specialties" :key="specialty" tone="teal">
                   {{ specialty }}
                 </BaseTag>
@@ -104,7 +127,17 @@ const HOW_IT_WORKS = [
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
-        <aside class="glass-card panel book-panel">
+        <aside v-if="isMine" class="glass-card panel book-panel">
+          <h2>This is your workshop</h2>
+          <p class="book-panel__steps">Add your address, phone and opening hours to its page.</p>
+          <div class="button-row">
+            <BaseButton :to="{ name: 'edit-workshop' }"><Pencil :size="15" /> Edit page</BaseButton>
+            <BaseButton :to="{ name: 'workshop-dashboard' }" variant="ghost">
+              <LayoutDashboard :size="15" /> Bookings
+            </BaseButton>
+          </div>
+        </aside>
+        <aside v-else class="glass-card panel book-panel">
           <h2>Book a service</h2>
           <p class="book-panel__free">Free to book. No payment online.</p>
           <ol class="book-panel__steps">

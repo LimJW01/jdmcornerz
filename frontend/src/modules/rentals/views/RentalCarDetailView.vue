@@ -17,6 +17,7 @@ import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SellerContact from '@/shared/components/SellerContact.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
 import RentalBookingForm from '@/modules/rentals/components/RentalBookingForm.vue'
+import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RatingSummary from '@/modules/reviews/components/RatingSummary.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -215,6 +216,7 @@ async function handleBooking(request) {
           heading="Owner"
           safety-tip="At pick-up, photograph the car all round and agree on any existing damage."
         />
+        <ReportForm v-if="!isMine" kind="rental" :item-id="car.id" />
       </div>
     </div>
   </section>

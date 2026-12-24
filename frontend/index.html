@@ -4,10 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Trusted JDM workshops, half-cut parts and JDM cars for sale in Malaysia, all in one place." />
+    <meta
+      name="description"
+      content="Trusted JDM workshops, half-cut parts, JDM cars to buy or rent, car services and meets in Malaysia, all in one place."
+    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#d62839" />
+    <!-- The preview shown when a link is shared (WhatsApp, Facebook...). Some apps only show the
+         picture with a full address: see "Your own domain" in docs/GOING_LIVE.md. -->
+    <meta property="og:site_name" content="JDM Cornerz" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="JDM Cornerz" />
+    <meta
+      property="og:description"
+      content="Trusted workshops, half-cut parts, JDM cars, rentals, car services and meets in Malaysia."
+    />
+    <meta property="og:image" content="/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>JDM Cornerz</title>
     <!-- Applies the saved light/dark choice before the page is drawn, so there is no colour flash.
-         The same logic lives in src/composables/useTheme.js. -->
+         The same logic lives in src/shared/composables/useTheme.js. -->
     <script>
       try {
         if (localStorage.getItem('jdmcornerz.theme') === 'dark') {

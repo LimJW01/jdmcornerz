@@ -1,12 +1,17 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { useNotifications } from '@/modules/notifications/composables/useNotifications'
 import { reportError } from '@backend/shared/errorReportService'
 import { fetchMyBookings, fetchWorkshopBookings } from '@backend/workshops/bookingService'
 import { fetchMyRentalTrips, fetchRentalRequests } from '@backend/rentals/rentalBookingService'
-import { fetchMyServiceAppointments } from '@backend/carServices/serviceAppointmentService'
+import {
+  fetchMyServiceAppointments,
+  fetchVendorAppointments,
+} from '@backend/carServices/serviceAppointmentService'
+import { fetchManagedServiceVendor } from '@backend/carServices/serviceVendorService'
 import { fetchManagedWorkshop } from '@backend/workshops/workshopService'
 import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
+import { watchForever } from '@/shared/utils/watchForever'
 
 // The appointments shortcut in the top bar, shared by the whole site:
 //   myBookings        the bookings this person made for their own car
@@ -14,11 +19,13 @@ import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 //   workshopBookings  the requests sent to that workshop
 //   rentalRequests    rental requests and offers for the cars this person rents out
 //   rentalTrips       the cars this person asked to rent
-//   serviceVisits     car service appointments (road tax, insurance, inspection, JPJ runner)
+//   serviceVisits     car service appointments (towing, road tax, insurance, inspection, JPJ runner)
+//   vendor            the car service they run, or null
+//   vendorVisits      the appointments with that service
 // Loaded when someone logs in, and again whenever a notification arrives (a booking may have
 // changed) or the shortcut is opened.
 //   const { needsAction, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, upcomingServices,
-//     reload } = useAppointments()
+//     vendor, vendorQueue, reload } = useAppointments()
 
 const myBookings = ref([])
 const workshop = ref(null)
@@ -26,38 +33,43 @@ const workshopBookings = ref([])
 const rentalRequests = ref([])
 const rentalTrips = ref([])
 const serviceVisits = ref([])
-const loading = ref(false)
+const vendor = ref(null)
+const vendorVisits = ref([])
 let isWatching = false
 
 // Soonest first: by day, then by time.
 const byDate = (a, b) =>
   `${a.preferredDate} ${a.preferredTime}`.localeCompare(`${b.preferredDate} ${b.preferredTime}`)
 
+// The business this person runs and what was sent to it, e.g. { business: workshop, requests }.
+async function loadManaged(fetchBusiness, fetchRequests) {
+  const business = await fetchBusiness()
+  return { business, requests: business ? await fetchRequests(business.id) : [] }
+}
+
 async function load(userId) {
-  loading.value = true
   // Loaded side by side; if one part fails, the others still show.
   const results = await Promise.allSettled([
     fetchMyBookings(userId),
-    fetchManagedWorkshop(userId),
     fetchRentalRequests(userId),
     fetchMyRentalTrips(userId),
     fetchMyServiceAppointments(userId),
+    loadManaged(() => fetchManagedWorkshop(userId), fetchWorkshopBookings),
+    loadManaged(() => fetchManagedServiceVendor(userId), fetchVendorAppointments),
   ])
+  if (useAuth().user.value?.id !== userId) return // someone else logged in meanwhile
   results
     .filter((result) => result.status === 'rejected')
     .forEach((result) => reportError(result.reason, 'useAppointments: load'))
-  const [mine, managed, requests, trips, visits] = results.map((result) => result.value)
+  const [mine, requests, trips, visits, myWorkshop, myVendor] = results.map((r) => r.value)
   myBookings.value = mine ?? []
   rentalRequests.value = requests ?? []
   rentalTrips.value = trips ?? []
   serviceVisits.value = visits ?? []
-  workshop.value = managed ?? null
-  try {
-    workshopBookings.value = workshop.value ? await fetchWorkshopBookings(workshop.value.id) : []
-  } catch (err) {
-    reportError(err, 'useAppointments: load workshop bookings')
-  }
-  loading.value = false
+  workshop.value = myWorkshop?.business ?? null
+  workshopBookings.value = myWorkshop?.requests ?? []
+  vendor.value = myVendor?.business ?? null
+  vendorVisits.value = myVendor?.requests ?? []
 }
 
 function watchLoginAndNotifications() {
@@ -65,7 +77,7 @@ function watchLoginAndNotifications() {
   isWatching = true
   const { user } = useAuth()
   const { ringCount } = useNotifications()
-  watch(
+  watchForever(
     () => user.value?.id,
     (userId) => {
       myBookings.value = []
@@ -74,11 +86,13 @@ function watchLoginAndNotifications() {
       rentalRequests.value = []
       rentalTrips.value = []
       serviceVisits.value = []
+      vendor.value = null
+      vendorVisits.value = []
       if (userId) load(userId)
     },
     { immediate: true },
   )
-  watch(ringCount, () => {
+  watchForever(ringCount, () => {
     if (user.value) load(user.value.id)
   })
 }
@@ -121,20 +135,25 @@ export function useAppointments() {
     )
   })
 
-  // Car service appointments from today onwards, waiting for the vendor or confirmed (a tow asked
-  // for "as soon as possible" is booked for that very moment, so it stays all day).
+  // Confirmed car service appointments count until the end of their day (a tow asked for "as soon
+  // as possible" is booked for that very moment).
+  const isComing = (a) => toIsoDate(new Date(a.appointmentAt)) >= today
+
   const upcomingServices = computed(() =>
-    serviceVisits.value.filter(
-      (a) =>
-        ['pending', 'confirmed'].includes(a.status) &&
-        toIsoDate(new Date(a.appointmentAt)) >= today,
-    ),
+    serviceVisits.value.filter((a) => ['pending', 'confirmed'].includes(a.status) && isComing(a)),
   )
+
+  // The service vendor's appointments: new ones to answer first, then confirmed ones still to come.
+  const vendorQueue = computed(() => [
+    ...vendorVisits.value.filter((a) => a.status === 'pending'),
+    ...vendorVisits.value.filter((a) => a.status === 'confirmed' && isComing(a)),
+  ])
 
   // The number on the button: requests to answer, plus new times suggested to me.
   const needsAction = computed(
     () =>
       workshopBookings.value.filter((b) => b.status === 'pending').length +
+      vendorVisits.value.filter((a) => a.status === 'pending').length +
       myBookings.value.filter((b) => b.status === 'rescheduled').length +
       rentalQueue.value.filter((b) => b.status === 'pending').length,
   )
@@ -150,8 +169,9 @@ export function useAppointments() {
     rentalQueue,
     upcomingTrips,
     upcomingServices,
+    vendor,
+    vendorQueue,
     needsAction,
-    loading,
     reload,
   }
 }

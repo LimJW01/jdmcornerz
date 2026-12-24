@@ -22,6 +22,17 @@ export function groupLike(values, groupedOptions) {
   return [...grouped, ...uniqueSorted(values.filter((value) => !known.has(value)))]
 }
 
+// Splits items (bookings, appointments) into titled groups by their status, leaving out empty ones.
+//   groups: [{ title, statuses: [...], newestFirst? }], see BOOKING_DASHBOARD_GROUPS
+export function groupByStatus(items, groups) {
+  return groups
+    .map(({ title, statuses, newestFirst }) => {
+      const found = items.filter((item) => statuses.includes(item.status))
+      return { title, items: newestFirst ? found.reverse() : found }
+    })
+    .filter((group) => group.items.length)
+}
+
 // Returns a copy of a list with one item swapped for its updated version (matched by id).
 export function replaceById(items, updated) {
   return items.map((item) => (item.id === updated.id ? updated : item))

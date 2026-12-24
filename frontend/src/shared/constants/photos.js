@@ -1,5 +1,5 @@
-// Shared rules for listing photos (cars and parts).
+// Shared rules for listing photos (cars for sale, parts and rental cars).
 
 export const MAX_PHOTOS = 8
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024 // 5 MB
 export const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+export const MAX_PHOTO_SIDE = 1920 // pixels; bigger photos are made smaller before uploading

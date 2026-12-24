@@ -31,12 +31,11 @@ function handleKeydown(event) {
   if (event.key === 'ArrowLeft') step(-1)
 }
 
-let swipeStartX = null
+let swipeStartX = 0
 
 function handleSwipeEnd(event) {
   const distance = event.changedTouches[0].clientX - swipeStartX
   if (Math.abs(distance) > SWIPE_DISTANCE) step(distance < 0 ? 1 : -1)
-  swipeStartX = null
 }
 </script>
 

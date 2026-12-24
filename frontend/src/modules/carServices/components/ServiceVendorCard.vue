@@ -5,12 +5,12 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import EntityHeading from '@/shared/components/EntityHeading.vue'
+import ServicePrice from '@/modules/carServices/components/ServicePrice.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import { SERVICE_CATEGORIES, serviceCategory } from '@/modules/carServices/constants/carServices'
-import { formatPrice } from '@/shared/utils/format'
 import { listedByServiceVendor } from '@/modules/reviews/utils/listedBy'
 
-// One service vendor (road tax, insurance, inspection or JPJ runner) in the Services list.
+// One service vendor (towing, road tax, insurance, inspection or JPJ runner) in the Services list.
 
 const props = defineProps({
   vendor: { type: Object, required: true },
@@ -38,10 +38,7 @@ const detailRoute = computed(() => ({
       :location="`${vendor.area}, ${vendor.state}`"
     />
 
-    <div class="price">
-      <span class="service-vendor-card__from">From</span> {{ formatPrice(vendor.priceFrom) }}
-      <span v-if="vendor.priceUnit" class="service-vendor-card__from">{{ vendor.priceUnit }}</span>
-    </div>
+    <ServicePrice :vendor="vendor" />
 
     <div class="tag-row">
       <BaseTag v-if="vendor.comesToYou" tone="purple"><Truck :size="13" /> Comes to you</BaseTag>
@@ -57,11 +54,3 @@ const detailRoute = computed(() => ({
     </template>
   </BaseCard>
 </template>
-
-<style scoped>
-.service-vendor-card__from {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-</style>

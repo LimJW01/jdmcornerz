@@ -1,9 +1,15 @@
 <script setup>
+import { RotateCw } from 'lucide-vue-next'
+import BaseButton from '@/shared/components/BaseButton.vue'
+
 // The box shown when a list has nothing to show, or when loading failed.
 //   <EmptyState :icon="CarFront" title="No cars yet">...</EmptyState> icon, title and text
-// Buttons or links for what to do next go in the #actions slot.
+// Buttons or links for what to do next go in the #actions slot. tone="error" adds "Try again",
+// which loads the page again.
 // When it stands in for the whole page (a car that was removed), title-tag="h1" makes its title
 // the page's heading.
+const reloadPage = () => window.location.reload()
+
 defineProps({
   icon: { type: [Object, Function], default: null },
   title: { type: String, default: '' },
@@ -21,7 +27,12 @@ defineProps({
     <span v-if="icon" class="empty-state__icon"><component :is="icon" :size="26" /></span>
     <component :is="titleTag" v-if="title" class="empty-state__title">{{ title }}</component>
     <div class="empty-state__text"><slot /></div>
-    <div v-if="$slots.actions" class="empty-state__actions"><slot name="actions" /></div>
+    <div v-if="$slots.actions || tone === 'error'" class="empty-state__actions">
+      <slot name="actions" />
+      <BaseButton v-if="tone === 'error'" variant="ghost" @click="reloadPage">
+        <RotateCw :size="15" /> Try again
+      </BaseButton>
+    </div>
   </div>
 </template>
 

@@ -1,7 +1,7 @@
 import { supabase } from '@backend/supabaseClient'
 
-// The logged-in person's profile: their account type ('owner', 'workshop', 'dealer' or 'admin'),
-// the name shown on the site, and the phone number used to fill in forms.
+// The logged-in person's profile: their account type ('owner', 'workshop', 'dealer', 'service' or
+// 'admin'), the name shown on the site, and the phone number used to fill in forms.
 // Returns null if no profile is found.
 export async function fetchProfile(userId) {
   const { data, error } = await supabase

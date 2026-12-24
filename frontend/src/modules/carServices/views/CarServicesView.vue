@@ -18,7 +18,8 @@ import { groupLike } from '@/shared/utils/collections'
 
 // Car services: towing, road tax, insurance, inspection and JPJ runners. The "Broken down?"
 // panel comes first for emergencies. Pick a category to see tips, the official channels, and
-// vendors to book. "?category=road_tax" in the address picks one.
+// vendors to book. "?category=road_tax" in the address picks one (the state filter is kept there
+// too, see useListFilters).
 
 const route = useRoute()
 const router = useRouter()
@@ -30,13 +31,16 @@ const category = computed({
   get: () => SERVICE_CATEGORIES.find((c) => c.value === route.query.category) ?? null,
   set: (picked) =>
     router.replace({
-      query: picked && picked !== category.value ? { category: picked.value } : {},
+      query: {
+        ...route.query,
+        category: picked && picked !== category.value ? picked.value : undefined,
+      },
     }),
 })
 
 function clearAll() {
-  clearFilters()
   category.value = null
+  clearFilters()
 }
 
 const towingVendors = computed(() => vendors.value.filter((v) => v.category === 'towing'))
@@ -74,7 +78,7 @@ const shownVendors = computed(() =>
 
     <TowingHelpPanel :vendors="towingVendors" @show-towing="showTowing" />
 
-    <!-- The four kinds of service -->
+    <!-- The kinds of service -->
     <div class="car-services__categories">
       <button
         v-for="option in SERVICE_CATEGORIES"

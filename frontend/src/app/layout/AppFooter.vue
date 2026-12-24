@@ -1,12 +1,16 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useAuth } from '@/modules/account/composables/useAuth'
 import AppLogo from '@/shared/art/AppLogo.vue'
 
 // The footer at the bottom of every page: logo, link columns and copyright.
 
 const year = new Date().getFullYear()
 
-const columns = [
+const { isLoggedIn } = useAuth()
+
+const columns = computed(() => [
   {
     title: 'Explore',
     links: [
@@ -35,11 +39,15 @@ const columns = [
     links: [
       { label: 'About us', to: { name: 'about' } },
       { label: 'Register your business', to: { name: 'business-application' } },
-      { label: 'Log in', to: { name: 'login' } },
-      { label: 'Create account', to: { name: 'signup' } },
+      ...(isLoggedIn.value
+        ? []
+        : [
+            { label: 'Log in', to: { name: 'login' } },
+            { label: 'Create account', to: { name: 'signup' } },
+          ]),
     ],
   },
-]
+])
 </script>
 
 <template>
@@ -50,13 +58,18 @@ const columns = [
           <AppLogo size="lg" tagline />
         </RouterLink>
         <p>
-          Trusted workshops, hard-to-find parts and JDM cars, all in one place for car lovers in
-          Malaysia.
+          Trusted workshops, hard-to-find parts, JDM cars to buy or rent, and car services, all in
+          one place for car lovers in Malaysia.
         </p>
       </div>
 
-      <nav v-for="column in columns" :key="column.title" class="app-footer__column">
-        <h3>{{ column.title }}</h3>
+      <nav
+        v-for="column in columns"
+        :key="column.title"
+        class="app-footer__column"
+        :aria-label="column.title"
+      >
+        <h2>{{ column.title }}</h2>
         <RouterLink v-for="link in column.links" :key="link.label" :to="link.to">
           {{ link.label }}
         </RouterLink>
@@ -132,7 +145,7 @@ const columns = [
   gap: var(--space-2);
 }
 
-.app-footer__column h3 {
+.app-footer__column h2 {
   margin: 0 0 var(--space-1);
   font-size: 13px;
   text-transform: uppercase;

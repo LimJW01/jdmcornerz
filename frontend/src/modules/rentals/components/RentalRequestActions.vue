@@ -2,10 +2,12 @@
 import { ref } from 'vue'
 import { Check, X } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import CancelWithMessage from '@/shared/components/CancelWithMessage.vue'
 import { formatPrice } from '@/shared/utils/format'
 
-// The buttons an owner sees on a waiting rental request. It does not talk to the database itself:
-// it announces "accept" or "reject" with the owner's message, and the page does the saving.
+// The buttons an owner sees on a waiting or accepted rental request. It does not talk to the
+// database itself: it announces "accept" or "reject" (also for backing out after accepting) with
+// the owner's message, and the page does the saving.
 const props = defineProps({
   booking: { type: Object, required: true },
   busy: { type: Boolean, default: false },
@@ -20,7 +22,13 @@ const acceptLabel = `Accept ${props.booking.offerTotal !== null ? 'offer' : 'boo
 </script>
 
 <template>
-  <div class="rental-request-actions">
+  <CancelWithMessage
+    v-if="booking.status === 'accepted'"
+    label="Cancel rental"
+    :busy="busy"
+    @cancel="(message) => emit('reject', message)"
+  />
+  <div v-else class="rental-request-actions">
     <label>
       Message to the renter (optional)
       <input

@@ -9,9 +9,10 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
+import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
 
-// The form for applying to become a workshop or a dealer.
+// The form for applying to become a workshop, a dealer or a car service.
 // It does not save anything itself: it announces "submit" and the page does the saving.
 defineProps({
   busy: { type: Boolean, default: false },
@@ -22,6 +23,7 @@ const emit = defineEmits(['submit'])
 
 const form = reactive({
   businessType: '',
+  serviceCategory: '',
   businessName: '',
   ssmNumber: '',
   contactPhone: '',
@@ -42,6 +44,7 @@ function handleSubmit() {
     contactPhone: form.contactPhone.trim(),
     area: form.area.trim(),
     description: form.description.trim(),
+    serviceCategory: form.businessType === 'service' ? form.serviceCategory : null,
     // brands and specialties only mean something for a workshop
     brands: isWorkshop.value ? form.brands : [],
     specialties: isWorkshop.value ? form.specialties : [],
@@ -61,6 +64,16 @@ function handleSubmit() {
             v-model="form.businessType"
             label="Choose type"
             :options="BUSINESS_TYPES"
+            :allow-empty="false"
+            required
+          />
+        </label>
+        <label v-if="form.businessType === 'service'">
+          Which service?
+          <BaseSelect
+            v-model="form.serviceCategory"
+            label="Choose service"
+            :options="SERVICE_CATEGORIES"
             :allow-empty="false"
             required
           />

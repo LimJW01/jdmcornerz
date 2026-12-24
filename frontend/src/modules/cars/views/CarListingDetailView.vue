@@ -23,7 +23,7 @@ import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/shared/components/SellerContact.vue'
 import SpecTiles from '@/shared/components/SpecTiles.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
-import ReportCarListingForm from '@/modules/cars/components/ReportCarListingForm.vue'
+import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -143,7 +143,7 @@ const facts = computed(() => [
             :item-title="car.title"
           />
           <RateSellerPanel listing-kind="car" :listing="car" @changed="handlePurchaseChanged" />
-          <ReportCarListingForm v-if="!isMine" :car-listing-id="car.id" />
+          <ReportForm v-if="!isMine" kind="car" :item-id="car.id" />
         </aside>
 
         <SpecTiles class="listing-layout__facts" :items="facts" />

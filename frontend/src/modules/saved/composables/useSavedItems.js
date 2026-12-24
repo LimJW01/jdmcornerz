@@ -1,6 +1,7 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
+import { watchForever } from '@/shared/utils/watchForever'
 import { reportError } from '@backend/shared/errorReportService'
 import { fetchSavedKeys, saveItem, unsaveItem } from '@backend/saved/savedItemService'
 
@@ -16,13 +17,14 @@ function watchLogin() {
   if (isWatchingLogin) return
   isWatchingLogin = true
   const { user } = useAuth()
-  watch(
+  watchForever(
     () => user.value?.id,
     async (userId) => {
       savedKeys.value = new Set()
       if (!userId) return
       try {
-        savedKeys.value = new Set(await fetchSavedKeys(userId))
+        const keys = await fetchSavedKeys(userId)
+        if (user.value?.id === userId) savedKeys.value = new Set(keys)
       } catch (err) {
         reportError(err, 'useSavedItems: watchLogin')
       }

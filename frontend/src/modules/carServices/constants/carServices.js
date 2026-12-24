@@ -80,6 +80,17 @@ export const SERVICE_APPOINTMENT_STATUS = {
   completed: { label: 'Done', tone: 'success' },
 }
 
+// The sections of the service dashboard: requests that need an answer come first.
+export const SERVICE_DASHBOARD_GROUPS = [
+  { title: 'Needs your answer', statuses: ['pending'] },
+  { title: 'Confirmed', statuses: ['confirmed'] },
+  {
+    title: 'Done and closed',
+    statuses: ['completed', 'declined', 'cancelled'],
+    newestFirst: true,
+  },
+]
+
 // How an appointment is paid; the values match the "payment_method" column. A tow can also be
 // claimed from the member's insurance. Online payment needs a payment provider (e.g. FPX), which
 // is not set up yet, so it is shown as "coming soon".

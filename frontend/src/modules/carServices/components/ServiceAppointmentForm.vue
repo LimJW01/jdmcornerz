@@ -307,9 +307,10 @@ function handleSubmit() {
         distance is paid to the driver.
       </p>
       <p v-else class="service-form__price">
-        From <strong>{{ formatPrice(vendor.priceFrom) }}</strong>
-        <template v-if="vendor.priceUnit"> {{ vendor.priceUnit }}</template
-        >. The vendor confirms the final price before any work starts.
+        <template v-if="vendor.priceFrom">
+          From <strong>{{ formatPrice(vendor.priceFrom) }}</strong> {{ vendor.priceUnit }}.
+        </template>
+        The vendor confirms the final price before any work starts.
       </p>
 
       <div class="form-row">

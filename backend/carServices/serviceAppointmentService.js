@@ -48,15 +48,27 @@ export async function fetchMyServiceAppointments(userId) {
   return data.map(toServiceAppointment)
 }
 
-// For the Admin page: every appointment, soonest first. Admins answer for vendors that have no
-// manager of their own. (For anyone else the database only returns their own appointments.)
-export async function fetchAllServiceAppointments() {
+// The appointments with one vendor, soonest first (only its manager and admins can read them).
+export async function fetchVendorAppointments(vendorId) {
   const { data, error } = await supabase
     .from('service_appointments')
     .select(APPOINTMENT_COLUMNS)
+    .eq('service_vendor_id', vendorId)
     .order('appointment_at', { ascending: true })
   if (error) throw error
   return data.map(toServiceAppointment)
+}
+
+// For the Admin page: the open appointments with vendors that have no manager of their own, which
+// admins answer for, soonest first.
+export async function fetchUnmanagedAppointments() {
+  const { data, error } = await supabase
+    .from('service_appointments')
+    .select(APPOINTMENT_COLUMNS)
+    .in('status', ['pending', 'confirmed'])
+    .order('appointment_at', { ascending: true })
+  if (error) throw error
+  return data.map(toServiceAppointment).filter((appointment) => !appointment.vendor?.managerId)
 }
 
 // ---------- Creating and changing ----------

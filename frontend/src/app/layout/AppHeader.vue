@@ -34,7 +34,7 @@ import { reportError } from '@backend/shared/errorReportService'
 
 const route = useRoute()
 const router = useRouter()
-const { isLoggedIn, role, isWorkshop, isAdmin, displayName } = useAuth()
+const { isLoggedIn, role, isAdmin, displayName } = useAuth()
 
 // On phones the links are hidden behind a button. This remembers whether they are showing.
 const menuOpen = ref(false)
@@ -81,10 +81,17 @@ const accountLinks = computed(() => {
     { label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound },
     { label: 'Saved', to: { name: 'saved-items' }, icon: Heart },
   ]
-  if (isWorkshop.value) {
+  if (role.value === 'workshop') {
     links.push({
       label: 'Workshop Dashboard',
       to: { name: 'workshop-dashboard' },
+      icon: LayoutDashboard,
+    })
+  }
+  if (role.value === 'service') {
+    links.push({
+      label: 'Service Dashboard',
+      to: { name: 'service-dashboard' },
       icon: LayoutDashboard,
     })
   }
@@ -112,7 +119,11 @@ async function handleLogOut() {
 </script>
 
 <template>
-  <header class="app-header" :class="{ 'app-header--scrolled': scrolled }">
+  <header
+    class="app-header"
+    :class="{ 'app-header--scrolled': scrolled }"
+    @keydown.esc="menuOpen = false"
+  >
     <div class="app-header__bar">
       <RouterLink
         :to="{ name: 'home' }"
