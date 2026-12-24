@@ -5,7 +5,7 @@
 
 export const PRIVACY_POLICY = {
   title: 'Privacy Policy',
-  updated: '2026-10-29',
+  updated: '2026-12-24',
   related: { route: 'terms', title: 'Terms of Use' },
   intro:
     'JDM Cornerz ("we") respects your privacy. This policy explains what personal data we collect, ' +
@@ -17,11 +17,16 @@ export const PRIVACY_POLICY = {
       heading: 'What we collect',
       points: [
         'Account details: your name, email address and password (the password is stored encrypted and we cannot read it).',
-        'Things you post: car and part listings, their photos, prices and descriptions, and the seller name and phone number you enter.',
-        'Bookings: the car, problem description, preferred date, your name and phone number.',
-        'Reviews you write, and reports you send about listings.',
+        'Your phone number, if you save it in your account settings to fill in forms for you.',
+        'Things you post: cars and parts for sale, cars for rent and meets, with their photos, prices, descriptions, and the name and phone number you enter. We remove hidden details from photos, such as where they were taken.',
+        'Workshop bookings: the car, what it needs, the date and time, your name and phone number.',
+        'Car service appointments (towing, road tax, insurance...): the car and its number plate, the date and time, your name and phone number and, when the service needs them, where the car is and the name of your insurer.',
+        'Rentals: the car, dates, price or offer, your name, phone number and message.',
+        'Purchases you tell us about, reviews you write, and reports you send.',
         'Business applications: business name, SSM registration number, phone number and location.',
-        'Your garage: the cars and notes you save.',
+        'Your garage: your cars, service records, costs, and road tax and insurance dates.',
+        'What you save, the meets you say you are going to, your part alerts and your notifications.',
+        'Problem reports: when a page breaks, we record the error, the page, your type of browser and, if you are logged in, your account.',
       ],
     },
     {
@@ -29,9 +34,11 @@ export const PRIVACY_POLICY = {
       heading: 'Why we use it',
       points: [
         'To run your account and keep you logged in.',
-        'To show your listings to buyers, and send your booking requests to workshops.',
+        'To show your listings to buyers and renters, and send your requests to the workshop, vendor or car owner.',
+        'To tell you about your bookings, listings, reminders and part alerts.',
         'To verify workshops and dealers before they get a verified badge.',
         'To keep the site safe, for example by reviewing reports of scams or fake listings.',
+        'To find and fix problems with the site.',
       ],
       paragraphs: ['We do not sell your personal data, and we do not use it for advertising.'],
     },
@@ -39,11 +46,12 @@ export const PRIVACY_POLICY = {
       id: 'who-can-see-it',
       heading: 'Who can see it',
       points: [
-        'Everyone: the seller name and phone number on a listing you post, so buyers can contact you. Do not post a number you want to keep private.',
-        'The workshop you book: your name, phone number, car and problem description for that booking.',
-        'Everyone: reviews you write appear with the name from your booking.',
-        'Only you: your garage, your bookings and your applications.',
-        'Our admins: business applications and listing reports, to approve businesses and remove scams.',
+        'Everyone: the name and phone number on a listing you post, so people can contact you. Do not post a number you want to keep private.',
+        'Everyone: the reviews you write, with the name from that booking or purchase, and on your listings your name, rating and the month you joined.',
+        'The workshop, service vendor or car owner you book: the details you entered for that booking.',
+        'The seller, when you say you bought something: your name. The organiser of a meet: your name, when you say you are going. Others only see how many people are going.',
+        'Only you: your garage, saved items, part alerts and notifications.',
+        'Our admins: business applications, reports, problem reports, and appointments with vendors that we answer for.',
       ],
     },
     {
@@ -59,8 +67,11 @@ export const PRIVACY_POLICY = {
       id: 'browser-storage',
       heading: 'Cookies and browser storage',
       paragraphs: [
-        'We do not use advertising or tracking cookies. Your browser stores two things for us: your ' +
-          'login session (so you stay logged in) and your choice of light or dark mode.',
+        'We do not use advertising or tracking cookies. Your browser only stores what the site needs: ' +
+          'your login session (so you stay logged in), your choice of light or dark mode, and small ' +
+          'notes such as whether you closed the “Get set up” box.',
+        'Links to WhatsApp, Google Maps, Google Calendar and official renewal sites open those ' +
+          'services, which have their own privacy policies.',
       ],
     },
     {
@@ -69,8 +80,10 @@ export const PRIVACY_POLICY = {
       paragraphs: [
         'We keep your data while your account is open. When you delete a listing, its photos are ' +
           'deleted too. Car listings are hidden from others after 60 days unless you renew them. ' +
-          'If you ask us to close your account, we delete your personal data, except where the law ' +
-          'requires us to keep it.',
+          'Problem reports are deleted after 90 days.',
+        'You can delete your account yourself at any time in Account settings. This deletes your ' +
+          'personal data and everything you posted straight away, except where the law requires us ' +
+          'to keep something.',
       ],
     },
     {
@@ -78,11 +91,13 @@ export const PRIVACY_POLICY = {
       heading: 'Your rights',
       points: [
         'See the personal data we hold about you.',
-        'Correct data that is wrong. You can edit most of it yourself, such as your listings.',
-        'Withdraw your consent and ask us to delete your account and data.',
+        'Correct data that is wrong. You can edit most of it yourself, such as your details and listings.',
+        'Withdraw your consent by deleting your account in Account settings.',
         'Ask us questions or make a complaint about how we handle your data.',
       ],
-      paragraphs: ['To use any of these rights, contact us using the details below.'],
+      paragraphs: [
+        'For anything you cannot do yourself on the site, contact us using the details below.',
+      ],
     },
     {
       id: 'changes',

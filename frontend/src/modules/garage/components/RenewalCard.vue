@@ -377,10 +377,4 @@ defineExpose({ close })
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .renewal-card__fill {
-    transition: none;
-  }
-}
 </style>

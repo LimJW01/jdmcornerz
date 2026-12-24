@@ -383,10 +383,4 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
   flex-shrink: 0;
   margin-top: 2px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .towing-help__beacon::before {
-    animation: none;
-  }
-}
 </style>

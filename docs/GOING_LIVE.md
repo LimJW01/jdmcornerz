@@ -17,7 +17,7 @@ Almost everything is done by **one button** in GitHub, called **Go live**. You s
 
 **Good to know before you start**
 
-- **Use the personal GitHub account `jdmcornerz`**, the owner of the `jdmcornerz/jdm-cornerz`
+- **Use the personal GitHub account `LimJW01`**, the owner of the `LimJW01/jdmcornerz`
   repository, for everything here. Never a company account.
 - **It costs nothing extra.** GitHub Actions and Vercel's free plan are enough to start; you only
   pay for the domain.
@@ -44,7 +44,10 @@ Do these on your computer first, while still on `localhost`. They are also in th
 4. **Legal pages.** Have a lawyer read the Privacy Policy and Terms
    (`frontend/src/modules/site/content/`), and add the Bahasa Malaysia privacy notice (Malaysia's
    PDPA asks for both languages).
-5. **Check and upload.** Run `npm run lint` and `npm run build` (both must finish without errors),
+5. **Newest migrations.** If you built your database by hand, run every file in `database/migrations/`
+   that it has not had yet in the SQL Editor, in date order. Part 3 marks all of them as done, so one
+   you forgot would never run.
+6. **Check and upload.** Run `npm run lint` and `npm run build` (both must finish without errors),
    then push to GitHub as usual.
 
 ---
@@ -60,7 +63,7 @@ can read them back, and they never appear in the code or in the run's logs.
 Vercel is the host that serves the site to visitors.
 
 1. Go to [vercel.com](https://vercel.com) and choose **Sign Up** > **Hobby** > **Continue with
-   GitHub**. Sign in as **`jdmcornerz`**. (You do not need to create a project: the button does.)
+   GitHub**. Sign in as **`LimJW01`**. (You do not need to create a project: the button does.)
 2. Open [vercel.com/account/settings/tokens](https://vercel.com/account/settings/tokens).
 3. **Create Token**: name `jdm-cornerz-go-live`, scope **your personal account**, expiration **No
    expiration** (or 1 year, and make a new one when it runs out). Press **Create**.
@@ -82,7 +85,7 @@ Vercel is the host that serves the site to visitors.
 
 ### 2c. Save the 4 secrets in GitHub
 
-1. Open [github.com/jdmcornerz/jdm-cornerz](https://github.com/jdmcornerz/jdm-cornerz) >
+1. Open [github.com/LimJW01/jdmcornerz](https://github.com/LimJW01/jdmcornerz) >
    **Settings** > **Secrets and variables** > **Actions**.
 2. For each row: **New repository secret**, type the **Name** exactly as shown, paste the value,
    press **Add secret**.
@@ -106,7 +109,7 @@ Vercel is the host that serves the site to visitors.
 
 ## Part 3: Press the Go live button
 
-1. Open [github.com/jdmcornerz/jdm-cornerz](https://github.com/jdmcornerz/jdm-cornerz) >
+1. Open [github.com/LimJW01/jdmcornerz](https://github.com/LimJW01/jdmcornerz) >
    **Actions**. (If GitHub asks, press **I understand my workflows, go ahead and enable them**.)
 2. In the list on the left choose **Go live**, then **Run workflow** on the right.
 3. Fill in the two fields:
@@ -120,7 +123,7 @@ Vercel is the host that serves the site to visitors.
 When it finishes, the run's page shows a **summary**:
 
 ```
-✅ Database: recorded 21 migrations as already run (nothing re-run).
+✅ Database: recorded 26 migrations as already run (nothing re-run).
 ✅ Vercel: created the project "jdm-cornerz".
 ⏳ Domain: jdmcornerz.com is connected in Vercel. One thing left for you: ...
    | A     | @   | 76.76.21.21           |
@@ -149,6 +152,9 @@ show the workshops.
 4. Press **Go live** again (same domain, **untick** the box). When the summary shows
    `✅ Domain: ... point at the site` and `✅ Live check: https://jdmcornerz.com works`, you are
    live. Vercel switches on the padlock (HTTPS) by itself; there is nothing to buy or install.
+5. In `frontend/index.html`, put your address in front of `/social-preview.png` (the `og:image`
+   line), e.g. `https://jdmcornerz.com/social-preview.png`, and push. WhatsApp and Facebook then show
+   the picture when someone shares a link.
 
 ---
 
@@ -259,4 +265,5 @@ Everything it does is in the project, so it can be read, changed and checked:
 
 > `vercel.json` and `frontend/public/_redirects` hold the same "open any address" rule for hosts
 > that build the site themselves (Vercel's own GitHub connection, Netlify or Cloudflare Pages),
-> should you ever switch to one of those instead of the button.
+> should you ever switch to one of those instead of the button. `vercel.json` also holds the site's
+> security headers; the button reads them from there.

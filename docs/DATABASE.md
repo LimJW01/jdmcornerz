@@ -22,8 +22,12 @@ erDiagram
   service_appointments ||--o| reviews : "may get one"
   listing_purchases ||--o| reviews : "may get one"
   auth_users ||--o{ car_listings : sells
-  car_listings ||--o{ car_listing_reports : "reported in"
+  car_listings ||--o{ listing_reports : "reported in"
+  part_listings ||--o{ listing_reports : "reported in"
+  rental_cars ||--o{ listing_reports : "reported in"
+  car_meets ||--o{ listing_reports : "reported in"
   auth_users ||--o{ part_listings : sells
+  auth_users ||--o{ part_alerts : "wants parts for"
   part_listings ||--o{ listing_purchases : "bought in"
   car_listings ||--o{ listing_purchases : "bought in"
   auth_users ||--o{ listing_purchases : buys
@@ -43,32 +47,34 @@ erDiagram
   auth_users ||--o{ notifications : "bell"
 ```
 
-When an account is deleted, everything it owns is deleted with it (`on delete cascade`), except
-workshops, which just lose their manager, and problem reports, which stay without a name.
+When an account is deleted, everything it owns is deleted with it (`on delete cascade`), including
+the workshop or car service it runs (customers with a booking are told). Only problem reports stay,
+without a name.
 
 ## Tables
 
 | Table | What it holds | Code that reads and writes it |
 |---|---|---|
-| `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `admin`) | `backend/account/profileService.js` |
-| `workshops` | Workshops; `manager_id` is the account that runs it | `backend/workshops/workshopService.js` |
+| `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `service`, `admin`) | `backend/account/profileService.js` |
+| `workshops` | Workshops, with address, phone and opening hours; `manager_id` is the account that runs it and may edit its page | `backend/workshops/workshopService.js` |
 | `bookings` | Service requests from owners to workshops | `backend/workshops/bookingService.js` |
 | `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
 | `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `backend/reviews/listingPurchaseService.js` |
 | `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `backend/cars/carListingService.js` |
-| `car_listing_reports` | Reports of suspicious car listings | `backend/cars/carListingService.js` |
+| `listing_reports` | Reports of a car, part, rental car or meet (exactly one of the four) | `backend/reports/listingReportService.js` |
 | `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `backend/parts/partListingService.js` |
+| `part_alerts` | Chassis codes a member wants parts for, at most 20 each | `backend/parts/partAlertService.js` |
 | `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageService.js` |
 | `garage_service_records` | Each garage car's service log | `backend/garage/garageService.js` |
 | `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageService.js` |
 | `rental_cars` | Cars offered for rent (photos in `car-photos`) | `backend/rentals/rentalCarService.js` |
 | `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `backend/rentals/rentalBookingService.js` |
-| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses (added by admins) | `backend/carServices/serviceVendorService.js` |
+| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses; without a `manager_id` the admins answer for them | `backend/carServices/serviceVendorService.js` |
 | `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `backend/carServices/serviceAppointmentService.js` |
-| `car_meets` | Car meets, touge runs, track days and shows | `backend/meets/carMeetService.js` |
-| `car_meet_attendees` | Who said "I'm going" to which meet | `backend/meets/carMeetService.js` |
+| `car_meets` | Car meets, touge runs, track days and shows; `going_count` is kept by a trigger | `backend/meets/carMeetService.js` |
+| `car_meet_attendees` | Who said "I'm going" to which meet (each person only sees their own) | `backend/meets/carMeetService.js` |
 | `saved_items` | What each person saved with the heart | `backend/saved/savedItemService.js` |
-| `business_applications` | Requests to become a workshop or dealer | `backend/business/businessApplicationService.js` |
+| `business_applications` | Requests to become a workshop, dealer or car service | `backend/business/businessApplicationService.js` |
 | `error_reports` | The problem log: errors from visitors' devices | `backend/shared/errorReportService.js` |
 | `notifications` | The bell in the top bar; written only by the `notify_*` triggers | `backend/notifications/notificationService.js` |
 
@@ -82,11 +88,14 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 |---|---|---|
 | `handle_new_user` | trigger on `auth.users` | Creates the profile when someone signs up |
 | `set_updated_at` | trigger on most tables | Keeps `updated_at` current on every change |
-| `check_booking_time_free` | trigger on `bookings` | Refuses a request for a time slot already taken at that workshop |
+| `check_booking_time` | triggers on `bookings` | Refuses a new or suggested time that has passed or is already taken at that workshop |
 | `workshop_taken_times(id, day)` | function | The time slots already taken at a workshop on one day, without saying who has them |
 | `enforce_booking_update` | trigger on `bookings` | Only allows the right status changes for the customer or the workshop |
 | `set_part_seller_type` | trigger on `part_listings` | Sets who is selling (private seller, workshop, dealer, sample) from the seller's account type |
-| `sync_part_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their part listings follow |
+| `sync_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their car and part listings follow |
+| `check_photo_paths` | triggers on `car_listings`, `part_listings`, `rental_cars` | A listing can only show photos from its owner's own folder |
+| `count_meet_attendees` | trigger on `car_meet_attendees` | Keeps `car_meets.going_count` right |
+| `limit_part_alerts` / `limit_error_reports` | triggers on `part_alerts`, `error_reports` | At most 20 alerts per person; at most 200 problem reports per hour, kept for 90 days |
 | `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |
 | `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking or appointment, an ended rental or a confirmed purchase, never of yourself; fills in what is rated, who is rated and the reviewer's name |
 | `refresh_review_ratings` | trigger on `reviews` | Recalculates the rating and review count of the workshop, rental car or service vendor |
@@ -94,18 +103,18 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `enforce_listing_purchase_update` / `complete_listing_purchase` | triggers on `listing_purchases` | The seller only confirms or declines; confirming marks the listing sold and declines the other waiting buyers |
 | `member_profiles(ids)` | function | The public card of members who list things (name, account type, member since, seller rating), shown as "Listed by" |
 | `is_admin()` | function | Used by the security rules for admin-only actions |
-| `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications |
+| `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications; approving creates the workshop or car service page |
 | `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
 | `set_rental_booking_details` | trigger on `rental_bookings` | Checks a new rental request (dates, own car, already booked, offer at most 50% off) and works out the days and price |
-| `enforce_rental_booking_update` | trigger on `rental_bookings` | Owner accepts or rejects a waiting request; renter cancels before pick-up. Nothing else |
+| `enforce_rental_booking_update` | trigger on `rental_bookings` | Owner accepts or rejects a waiting request, or backs out before pick-up; renter cancels before pick-up. Nothing else |
 | `reject_overlapping_rental_requests` | trigger on `rental_bookings` | Accepting one request declines the other waiting ones for the same time |
 | `rental_bookings_no_overlap` | rule on `rental_bookings` | Two accepted rentals of the same car can never overlap |
 | `rental_car_booked_times(car_id)` | function | When a car is already booked, without saying who booked it |
 | `set_service_appointment_details` | trigger on `service_appointments` | Checks the time (a tow can be as soon as possible), the location for a tow, the insurer for a claim, and copies the vendor's price |
-| `enforce_service_appointment_update` | trigger on `service_appointments` | Vendor (or admin) confirms, declines or completes; customer cancels while it waits, or before the time once confirmed |
+| `enforce_service_appointment_update` | trigger on `service_appointments` | Vendor (or admin) confirms, declines (also after confirming) or completes; customer cancels while it waits, or before the time once confirmed |
 | `can_manage_service_vendor(id)` | function | True for the vendor's manager and for admins |
-| `delete_my_account()` | function | Deletes the logged-in account and everything it owns |
-| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `car_listing_reports`, `rental_bookings`, `service_appointments`, `listing_purchases` | Write a notification for the person who should hear about it (the `kind` column says which) |
+| `delete_my_account()` | function | Deletes the logged-in account, everything it owns and the business it runs, and tells that business's customers |
+| `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `listing_reports`, `part_listings`, `car_meets`, `rental_cars`, `rental_bookings`, `service_appointments`, `listing_purchases` | Write a notification for the person who should hear about it (the `kind` column says which) |
 | `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
 
 ## Security

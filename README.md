@@ -1,7 +1,8 @@
 # JDM Cornerz
 
 A one-stop website for JDM car owners in Malaysia: find trusted workshops and book a service,
-read verified reviews, find half-cut and used parts, and buy or sell JDM cars.
+read verified reviews, find half-cut and used parts, buy, sell or rent JDM cars, book car services
+(towing, road tax, insurance...) and join meets.
 
 Status: **prototype**. All data is made-up sample data.
 
@@ -50,16 +51,17 @@ the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/r
 | Module | Feature |
 |---|---|
 | `account` | Log in, sign up, password reset, account settings |
-| `admin` | The Admin page (business applications, reported cars, problem log) |
-| `business` | "Register my business" (become a workshop or dealer) |
-| `workshops` | Workshops, booking them, time slots, My bookings, the workshop dashboard |
-| `parts` | Half-cut and used parts for sale |
-| `cars` | Cars for sale, and reporting a suspicious listing |
+| `admin` | The Admin page (business applications, reports, service appointments, problem log) |
+| `business` | "Register my business" (become a workshop, dealer or car service) |
+| `workshops` | Workshops, booking them, time slots, My bookings, the workshop dashboard and page editor |
+| `parts` | Half-cut and used parts for sale, and part alerts for a chassis code |
+| `cars` | Cars for sale |
 | `rentals` | Cars for rent, rental requests and offers, My rentals |
-| `carServices` | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments |
+| `carServices` | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments, the vendor dashboard and page editor |
 | `meets` | Car meets and events |
 | `garage` | My garage: cars, service log, road tax and insurance renewals and reminders |
-| `reviews` | Verified ratings for every feature, "Listed by", and "I bought this" for parts and cars |
+| `reports` | "Report this ..." on every car, part, rental car and meet |
+| `reviews` | Verified ratings for every feature, "Listed by", the seller's contact box, and "I bought this" for parts and cars |
 | `notifications` | The bell and the appointments shortcut (B key) in the top bar |
 | `saved` | The heart button and the Saved page |
 | `site` | Home, About, Privacy Policy, Terms of Use, page not found |
@@ -67,7 +69,8 @@ the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/r
 ```
 frontend/
   index.html         The one HTML page the website starts from
-  public/            Files served as they are (tab icon, redirect rules)
+  public/            Files served as they are (tab and phone icons, the picture shown when a link
+                     is shared, robots.txt, redirect rules)
   src/
     main.js          Where the app starts
     App.vue          The frame around every page (background, header, footer, the "Are you
@@ -95,12 +98,13 @@ frontend/
                      Others: BaseButton, BaseCard, BaseTag, CardMedia, EntityHeading (the
                      coloured heading of workshop and service cards and pages), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
-                     SellerContact, SpecTiles, StatusBadge, AppointmentCard, ...
+                     CancelWithMessage, SpecTiles, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), HeroArt (home banner), LegendCar (the Four Kings)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
       constants/     Site name and contact email, photo size and type rules
-      utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links, ...
+      utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links,
+                     preparePhoto (shrinks photos before upload), watchForever, ...
 backend/
   supabaseClient.js  The one connection to Supabase (address and key from .env.local)
   <module>/          One service file per table, e.g. rentals/rentalCarService.js and
@@ -133,21 +137,22 @@ which module is listed in [docs/DATABASE.md](docs/DATABASE.md).
 
 | Table | What it holds |
 |---|---|
-| `profiles` | One row per account: display name, phone and role (`owner`, `workshop`, `dealer` or `admin`) |
-| `business_applications` | Requests to become a workshop or dealer, approved or rejected by an admin |
+| `profiles` | One row per account: display name, phone and role (`owner`, `workshop`, `dealer`, `service` or `admin`) |
+| `business_applications` | Requests to become a workshop, dealer or car service, approved or rejected by an admin |
 | `workshops` | Workshops; `manager_id` is the account that runs it |
 | `bookings` | Service requests from owners to workshops |
 | `reviews` | Verified ratings of workshops, rental cars, car services and sellers, one per finished booking, rental, appointment or confirmed purchase |
 | `listing_purchases` | "I bought this": a buyer asks, the seller confirms, then the buyer can rate the seller |
 | `car_listings` | Cars for sale, photos in the `car-photos` storage bucket |
-| `car_listing_reports` | Reports of suspicious car listings |
+| `listing_reports` | Reports of suspicious cars, parts, rental cars and meets |
 | `part_listings` | Half-cut and used parts for sale, photos in the `part-photos` storage bucket |
+| `part_alerts` | Chassis codes members want to hear about when a matching part is posted |
 | `garage_cars` | The cars each owner keeps in "My garage", with road tax, insurance and service reminder dates |
 | `garage_service_records` | Each garage car's service and modification log |
 | `garage_renewals` | Each garage car's road tax and insurance renewals; the latest sets the car's expiry date |
 | `rental_cars` | Cars offered for rent by their owners, photos in the `car-photos` storage bucket |
 | `rental_bookings` | Rental requests with the renter's times and optional offer, accepted or rejected by the owner |
-| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses, added by admins |
+| `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses; `manager_id` is the account that runs it (empty: our admins answer) |
 | `service_appointments` | Members' appointments with those vendors; paid at the appointment, or a tow claimed from insurance |
 | `car_meets` | Car meets, touge runs, track days and car shows |
 | `car_meet_attendees` | Who said "I'm going" to each car meet |
@@ -184,4 +189,4 @@ The full checklist for adding a feature, with every naming pattern, is in
 - Components and pages: `PascalCase.vue` (e.g. `WorkshopCard.vue`). Pages end in `View`.
 - Reusable basic pieces start with `Base` (e.g. `BaseButton.vue`).
 - Logic helpers start with `use` (e.g. `useGarage.js`).
-- Everything else (utils, data, folders): lowercase.
+- Everything else (utils, constants, folders): `camelCase` (e.g. `preparePhoto.js`).

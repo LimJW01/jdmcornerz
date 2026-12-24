@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CarFront,
+  ClipboardCheck,
   Cog,
   KeyRound,
   Search,
@@ -68,6 +69,14 @@ const tiles = [
     soft: 'var(--color-success-soft)',
   },
   {
+    to: { name: 'car-services' },
+    icon: ClipboardCheck,
+    title: 'Car services',
+    text: 'Towing, road tax, insurance, inspections and JPJ runners, booked in a minute.',
+    color: 'var(--color-blue)',
+    soft: 'var(--color-blue-soft)',
+  },
+  {
     to: { name: 'car-meets' },
     icon: CalendarDays,
     title: 'Meets & events',
@@ -112,8 +121,8 @@ const steps = [
         <span class="eyebrow"><Sparkles :size="14" /> Malaysia's JDM community hub</span>
         <h1>Everything your JDM needs, in one place.</h1>
         <p>
-          Find trusted workshops, source hard-to-find half-cut and used parts, buy or sell your next
-          JDM car, join meets near you, and keep your own car's service log and reminders.
+          Find trusted workshops, source hard-to-find half-cut and used parts, buy, sell or rent a
+          JDM car, book a tow or road tax, join meets near you, and keep your own car's service log.
         </p>
         <div class="hero__actions">
           <RouterLink :to="{ name: 'workshops' }" class="hero__button hero__button--solid">

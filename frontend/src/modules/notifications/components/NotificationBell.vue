@@ -293,10 +293,4 @@ function openNotification(notification) {
   background: var(--color-amber-soft);
   color: var(--color-amber);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .notification-bell__icon--ringing {
-    animation: none;
-  }
-}
 </style>

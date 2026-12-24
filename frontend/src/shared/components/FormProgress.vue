@@ -110,10 +110,4 @@ const left = computed(() => total.value - filled.value)
 .form-progress--done .form-progress__fill {
   background: var(--color-success);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .form-progress__fill {
-    transition: none;
-  }
-}
 </style>

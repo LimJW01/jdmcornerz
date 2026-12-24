@@ -710,12 +710,12 @@ form label,
   gap: var(--space-3);
 }
 
-/* two or three fields side by side (they wrap onto new lines on phones) */
 /* A long form split into numbered steps (FormSection) gets more room between the steps. */
 .form-stack:has(> .form-section) {
   gap: var(--space-6);
 }
 
+/* two or three fields side by side (they wrap onto new lines on phones) */
 .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1331,12 +1331,5 @@ details[open] > summary::before {
     right: 12px;
     left: 12px;
     width: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .top-bar-badge::after,
-  .top-bar-skeleton {
-    animation: none;
   }
 }

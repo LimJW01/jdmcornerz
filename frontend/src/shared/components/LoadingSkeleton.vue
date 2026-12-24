@@ -101,10 +101,4 @@ defineProps({
     background-position: -100% 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .loading-skeleton__shape {
-    animation: none;
-  }
-}
 </style>

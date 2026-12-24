@@ -3,7 +3,7 @@
 
 export const TERMS_OF_USE = {
   title: 'Terms of Use',
-  updated: '2026-10-29',
+  updated: '2026-12-24',
   related: { route: 'privacy', title: 'Privacy Policy' },
   intro:
     'These terms are the rules for using JDM Cornerz. By creating an account or using the site, ' +
@@ -13,9 +13,10 @@ export const TERMS_OF_USE = {
       id: 'what-we-are',
       heading: 'What JDM Cornerz is',
       paragraphs: [
-        'JDM Cornerz is a meeting place: it helps car owners find workshops, parts and cars, and ' +
-          'contact each other. We are not a party to any sale, repair or booking between users. ' +
-          'Deals are made directly between the buyer and seller, or the owner and workshop.',
+        'JDM Cornerz is a meeting place: it helps car owners find workshops, car services, parts, ' +
+          'cars to buy or rent, and meets, and contact each other. We are not a party to any sale, ' +
+          'repair, rental, service or meet. Deals are made, and paid, directly between the people ' +
+          'involved.',
       ],
     },
     {
@@ -29,17 +30,36 @@ export const TERMS_OF_USE = {
     },
     {
       id: 'listings',
-      heading: 'Posting cars and parts',
+      heading: 'Posting listings and meets',
       points: [
-        'Only list cars and parts you own or are allowed to sell, and describe them honestly, including any damage.',
+        'Only list cars and parts you own or are allowed to sell or rent out, and describe them honestly, including any damage.',
+        'Only post meets that are really happening, and update or remove them when plans change.',
         'Use your own photos, and show the real price.',
         'Do not post stolen goods, illegal items, or anything unrelated to cars.',
         'We may remove a listing that breaks these rules, or that is reported as a scam, without notice.',
       ],
     },
     {
-      id: 'workshops-and-dealers',
-      heading: 'Workshops and dealers',
+      id: 'rentals',
+      heading: 'Renting a car',
+      points: [
+        'Owners: make sure your road tax and insurance allow the car to be rented out, and that it is safe to drive.',
+        'Renters: hold a valid driving licence, follow the owner’s rules, and return the car on time and in the same condition.',
+        'Agree on the deposit, fuel, damage and insurance before pick-up, and photograph the car together.',
+        'Cancel in good time if your plans change, so the other side can make new ones.',
+      ],
+    },
+    {
+      id: 'meets',
+      heading: 'Meets and drives',
+      paragraphs: [
+        'Meets are organised by members, not by us. Everyone who joins is responsible for their own ' +
+          'driving. Follow the law and the organiser’s rules. Street racing is not allowed.',
+      ],
+    },
+    {
+      id: 'businesses',
+      heading: 'Workshops, dealers and car services',
       points: [
         'Business accounts must give a real SSM registration number. We check it before approving.',
         'Answer booking requests in good time, and only confirm a booking you can honour.',
@@ -50,8 +70,9 @@ export const TERMS_OF_USE = {
       id: 'reviews',
       heading: 'Reviews',
       paragraphs: [
-        'Only customers with a completed booking can review a workshop. Reviews must be honest and ' +
-          'about your own experience. Do not post insults, personal details or fake reviews.',
+        'You can review a workshop or car service after a completed booking, a rental car after your ' +
+          'trip, and a seller after they confirm your purchase. Reviews must be honest and about ' +
+          'your own experience. Do not post insults, personal details or fake reviews.',
       ],
     },
     {
@@ -61,7 +82,7 @@ export const TERMS_OF_USE = {
         'Inspect a car or part in person before paying.',
         'Never pay a deposit before seeing the item, and be careful of prices that look too good to be true.',
         'Check the car’s documents (registration card, auction sheet if imported) before buying.',
-        'Report suspicious listings with the “Report this listing” button.',
+        'Report anything suspicious with the “Report this…” button on its page.',
       ],
     },
     {
@@ -79,8 +100,9 @@ export const TERMS_OF_USE = {
       heading: 'Our responsibility',
       paragraphs: [
         'We work hard to keep the site useful and safe, but we provide it "as is". We are not ' +
-          'responsible for the condition of cars or parts, the quality of a workshop’s work, or any ' +
-          'loss from a deal between users, as far as Malaysian law allows.',
+          'responsible for the condition of cars or parts, the quality of a workshop’s or vendor’s ' +
+          'work, what happens during a rental or at a meet, or any loss from a deal between users, ' +
+          'as far as Malaysian law allows.',
       ],
     },
     {

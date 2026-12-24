@@ -553,11 +553,4 @@ function handleSubmit() {
   font-size: 13px;
   color: var(--color-text-muted);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .rental-booking__switch,
-  .rental-booking__switch span {
-    transition: none;
-  }
-}
 </style>

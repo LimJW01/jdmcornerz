@@ -11,11 +11,13 @@
 ## Account types (roles)
 
 - **Owner**: a normal user. Has a garage, books appointments, writes reviews, buys or sells a car.
-- **Workshop**: manages its profile, receives and answers bookings.
+- **Workshop**: edits its own page, receives and answers bookings.
 - **Dealer**: posts many car listings (later: verified badge).
-- **Admin**: approves workshop and dealer applications and handles scam reports (the Admin page).
+- **Car service**: towing, road tax, insurance, inspection or JPJ runner; edits its page and price, and
+  answers appointments.
+- **Admin**: approves business applications and handles reports (the Admin page).
 
-One person can be an owner and also sell a car. A workshop or dealer account is requested on the
+One person can be an owner and also sell a car. A business account is requested on the
 "Register my business" page and approved by an admin.
 
 ## Build order
@@ -35,7 +37,11 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
     service reminders. (done)
 13. **Step 12** Change listing photos after posting; Account settings (name, phone that fills in
     forms, password, delete account); Saved items (a heart on cars, parts and meets). (done)
-14. **Step 13** Deploy online.
+14. **Step 13** Car rentals with offers, car services with appointments, notifications, and reviews for
+    all of them. (done)
+15. **Step 14** Businesses edit their own page, car services register themselves, reports for every kind
+    of listing, part alerts, and photos made smaller before upload. (done)
+16. **Step 15** Deploy online.
 
 ## Before launch checklist
 
@@ -46,10 +52,6 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 - Put the site on the new domain: the one-time setup and the **Go live** button in [GOING_LIVE.md](GOING_LIVE.md).
 - Move car and parts filtering from the browser to the database, and add pagination, once there are
   hundreds of listings.
-- Let sellers change photos after posting (cars and parts); resize photos on upload to save storage.
-- Let visitors report suspicious parts, like they can for cars.
-- Want-list alerts: tell a buyer when a part for their chassis code is posted.
-- Let a workshop edit its own page (description, brands, specialties) from its dashboard.
 - Set the support email in `frontend/src/shared/constants/site.js` (shown on the Privacy and Terms pages).
 - Have a lawyer review the Privacy Policy and Terms (`frontend/src/modules/site/content/`), and add a Bahasa Malaysia
   version of the privacy notice (PDPA asks for both languages).
@@ -57,8 +59,8 @@ One person can be an owner and also sell a car. A workshop or dealer account is 
 ## Later (not now)
 
 - Escrow payments, listing fees, subscriptions, commission
-- Auction-sheet check, chassis/VIN lookup, scam reports
-- Want-list alerts, price guide, community forum
+- Auction-sheet check, chassis/VIN lookup
+- Price guide, community forum
 - Reminder emails or phone notifications for road tax, insurance and services
 - Mobile app (the website is already built to fit phone screens)
 

@@ -1,13 +1,16 @@
 <script setup>
 import {
   BadgeCheck,
+  BellPlus,
   BellRing,
   CalendarCheck,
   CalendarDays,
   CarFront,
+  ClipboardCheck,
   Cog,
   Heart,
   HeartHandshake,
+  KeyRound,
   MapPin,
   ShieldCheck,
   Wrench,
@@ -42,7 +45,7 @@ const FEATURES = [
   {
     icon: BadgeCheck,
     title: 'Verified reviews',
-    text: 'Only customers who completed a booking can review a workshop.',
+    text: 'Only people who really booked, rented or bought something can review it.',
     color: 'var(--color-blue)',
     soft: 'var(--color-blue-soft)',
   },
@@ -61,11 +64,32 @@ const FEATURES = [
     soft: 'var(--color-amber-soft)',
   },
   {
+    icon: BellPlus,
+    title: 'Part alerts',
+    text: 'Tell us your chassis code and get a notification when a matching part is posted.',
+    color: 'var(--color-teal)',
+    soft: 'var(--color-teal-soft)',
+  },
+  {
     icon: CarFront,
     title: 'Cars for sale',
     text: 'Private sellers and dealers post cars with photos and contact details.',
     color: 'var(--color-accent)',
     soft: 'var(--color-accent-soft)',
+  },
+  {
+    icon: KeyRound,
+    title: 'Car rentals',
+    text: 'Rent a JDM car from its owner, or earn from yours. Offers welcome.',
+    color: 'var(--color-success)',
+    soft: 'var(--color-success-soft)',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Car services',
+    text: 'Towing, road tax, insurance, inspections and JPJ runners in one place.',
+    color: 'var(--color-blue)',
+    soft: 'var(--color-blue-soft)',
   },
   {
     icon: CalendarDays,

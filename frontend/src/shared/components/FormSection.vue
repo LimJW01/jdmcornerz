@@ -181,10 +181,4 @@ const isDone = computed(() => !isOptional.value && filled.value === total.value)
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .form-section-pop-enter-active {
-    transition: none;
-  }
-}
 </style>
