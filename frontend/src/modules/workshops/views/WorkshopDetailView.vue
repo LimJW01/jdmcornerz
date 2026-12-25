@@ -15,6 +15,7 @@ import EntityHeading from '@/shared/components/EntityHeading.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import RatingSummary from '@/modules/reviews/components/RatingSummary.vue'
 import ReviewsPanel from '@/modules/reviews/components/ReviewsPanel.vue'
 import WorkshopContact from '@/modules/workshops/components/WorkshopContact.vue'
@@ -23,6 +24,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
 import { workshopLook } from '@/modules/workshops/constants/workshops'
 
@@ -71,19 +73,27 @@ const HOW_IT_WORKS = [
     </EmptyState>
 
     <template v-else>
-      <header class="workshop-hero">
-        <EntityHeading
-          size="page"
-          :icon="workshopLook(workshop).icon"
-          :name="workshop.name"
-          :verified="workshop.verified"
-          verified-label="Verified workshop"
-          :location="`${workshop.area}, ${workshop.state}`"
-        >
-          <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
-        </EntityHeading>
-        <p class="workshop-hero__description seller-text">{{ workshop.description }}</p>
-        <ListedBy v-bind="listedByWorkshop(workshop)" />
+      <header class="workshop-hero" :class="{ 'workshop-hero--photo': workshop.photoPaths.length }">
+        <div class="workshop-hero__text">
+          <EntityHeading
+            size="page"
+            :icon="workshopLook(workshop).icon"
+            :name="workshop.name"
+            :verified="workshop.verified"
+            verified-label="Verified workshop"
+            :location="`${workshop.area}, ${workshop.state}`"
+          >
+            <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
+          </EntityHeading>
+          <p class="workshop-hero__description seller-text">{{ workshop.description }}</p>
+          <ListedBy v-bind="listedByWorkshop(workshop)" />
+        </div>
+        <PhotoGallery
+          v-if="workshop.photoPaths.length"
+          :bucket="PHOTO_BUCKETS.workshops"
+          :photo-paths="workshop.photoPaths"
+          :title="workshop.name"
+        />
       </header>
 
       <div class="workshop-layout open-sections">
@@ -151,9 +161,20 @@ const HOW_IT_WORKS = [
 
 <style scoped>
 .workshop-hero {
-  display: grid;
-  gap: var(--space-4);
   margin-bottom: var(--space-8);
+}
+
+.workshop-hero__text {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+/* what the shop looks like, beside its name; on small screens above it */
+.workshop-hero--photo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) clamp(var(--space-6), 5vw, 80px);
 }
 
 .workshop-hero__description {
@@ -227,6 +248,14 @@ const HOW_IT_WORKS = [
 }
 
 @media (max-width: 860px) {
+  .workshop-hero--photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshop-hero__text {
+    order: 1;
+  }
+
   .workshop-layout {
     grid-template-columns: minmax(0, 1fr);
   }

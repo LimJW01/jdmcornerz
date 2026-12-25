@@ -1,10 +1,11 @@
 import { supabase } from '@backend/supabaseClient'
 import { attachListedBy } from '@backend/reviews/memberProfileService'
+import { saveWithPhotos } from '@backend/shared/photoService'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
-// The columns the site shows. manager_id is only used to show who runs the workshop.
-const WORKSHOP_COLUMNS =
-  'id, manager_id, name, area, state, brands, specialties, rating, review_count, verified, ' +
-  'description, address, contact_phone, opening_hours'
+// All of them, so that workshops still load on a database without photo_paths (added on 25
+// December 2026). manager_id is only used to show who runs the workshop.
+const WORKSHOP_COLUMNS = '*'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toWorkshop(row) {
@@ -23,6 +24,7 @@ function toWorkshop(row) {
     address: row.address,
     contactPhone: row.contact_phone,
     openingHours: row.opening_hours,
+    photoPaths: row.photo_paths ?? [],
   }
 }
 
@@ -56,20 +58,29 @@ export async function fetchManagedWorkshop(userId) {
   return data && toWorkshop(data)
 }
 
-// The details a workshop can change on its own page.
-export async function updateWorkshop(id, fields) {
-  const { error } = await supabase
-    .from('workshops')
-    .update({
-      area: fields.area,
-      state: fields.state,
-      address: fields.address,
-      contact_phone: fields.contactPhone,
-      opening_hours: fields.openingHours,
-      brands: fields.brands,
-      specialties: fields.specialties,
-      description: fields.description,
-    })
-    .eq('id', id)
-  if (error) throw error
+// The details a workshop can change on its own page. `photos`: in order, see saveWithPhotos.
+export function updateWorkshop(workshop, fields, photos) {
+  return saveWithPhotos(
+    PHOTO_BUCKETS.workshops,
+    workshop.managerId,
+    photos,
+    workshop.photoPaths,
+    async (photoPaths) => {
+      const { error } = await supabase
+        .from('workshops')
+        .update({
+          area: fields.area,
+          state: fields.state,
+          address: fields.address,
+          contact_phone: fields.contactPhone,
+          opening_hours: fields.openingHours,
+          brands: fields.brands,
+          specialties: fields.specialties,
+          description: fields.description,
+          photo_paths: photoPaths,
+        })
+        .eq('id', workshop.id)
+      if (error) throw error
+    },
+  )
 }

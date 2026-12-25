@@ -6,10 +6,13 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import CardMedia from '@/shared/components/CardMedia.vue'
 import PartRender from '@/shared/art/PartRender.vue'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { getPhotoUrl } from '@backend/shared/photoService'
 import { workshopLook } from '@/modules/workshops/constants/workshops'
 
-// One workshop in the workshops list: its main specialty with the car part that goes with it, who and
-// where it is, what else it works on, and buttons to book or read its reviews.
+// One workshop in the workshops list: its shopfront, who and where it is, what it works on, and
+// buttons to book or read its reviews. Until a workshop has a photo, its main specialty stands in,
+// with the car part that goes with it.
 
 const props = defineProps({
   workshop: { type: Object, required: true },
@@ -18,13 +21,20 @@ const props = defineProps({
 const detailRoute = computed(() => ({ name: 'workshop-detail', params: { id: props.workshop.id } }))
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: props.workshop.id } }))
 
+const photoUrl = computed(() =>
+  props.workshop.photoPaths.length
+    ? getPhotoUrl(PHOTO_BUCKETS.workshops, props.workshop.photoPaths[0])
+    : null,
+)
 const look = computed(() => workshopLook(props.workshop))
+// the specialty that is already on the stand-in
+const shown = computed(() => (photoUrl.value ? undefined : look.value.main))
 const facts = computed(() =>
   [
     { label: 'Cars', values: props.workshop.brands },
     {
-      label: look.value.main ? 'Also does' : 'Does',
-      values: props.workshop.specialties.filter((name) => name !== look.value.main),
+      label: shown.value ? 'Also does' : 'Does',
+      values: props.workshop.specialties.filter((name) => name !== shown.value),
     },
   ].filter(({ values }) => values.length),
 )
@@ -39,7 +49,8 @@ const facts = computed(() =>
         tabindex="-1"
         aria-hidden="true"
       >
-        <CardMedia :monogram="look.main" dark>
+        <img v-if="photoUrl" :src="photoUrl" alt="" loading="lazy" />
+        <CardMedia v-else :monogram="look.main" dark>
           <PartRender :name="look.part" class="workshop-cover__part" />
         </CardMedia>
       </RouterLink>
@@ -84,9 +95,10 @@ const facts = computed(() =>
 </template>
 
 <style scoped>
-/* a wide, low studio: the specialty in the left corner, its part on the right */
+/* wide, like a shopfront; the stand-in has the specialty in the left corner and its part on the
+   right */
 .workshop-cover {
-  aspect-ratio: 2;
+  aspect-ratio: 16 / 9;
 }
 
 .workshop-cover.card-photo > .card-media.card-media--dark {

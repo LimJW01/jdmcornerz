@@ -56,7 +56,7 @@ without a name.
 | Table | What it holds | Code that reads and writes it |
 |---|---|---|
 | `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `service`, `admin`) | `backend/account/profileService.js` |
-| `workshops` | Workshops, with address, phone and opening hours; `manager_id` is the account that runs it and may edit its page | `backend/workshops/workshopService.js` |
+| `workshops` | Workshops, with address, phone and opening hours; `manager_id` is the account that runs it and may edit its page. Photos in `workshop-photos`, the shopfront first | `backend/workshops/workshopService.js` |
 | `bookings` | Service requests from owners to workshops | `backend/workshops/bookingService.js` |
 | `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
 | `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `backend/reviews/listingPurchaseService.js` |
@@ -93,7 +93,8 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `enforce_booking_update` | trigger on `bookings` | Only allows the right status changes for the customer or the workshop |
 | `set_part_seller_type` | trigger on `part_listings` | Sets who is selling (private seller, workshop, dealer, sample) from the seller's account type |
 | `sync_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their car and part listings follow |
-| `check_photo_paths` | triggers on `car_listings`, `part_listings`, `rental_cars` | A listing can only show photos from its owner's own folder |
+| `check_photo_paths` | triggers on `car_listings`, `part_listings`, `rental_cars`, `business_applications` | A listing can only show photos from its owner's own folder |
+| `require_application_photo`, `check_workshop_photos` | triggers on `business_applications`, `workshops` | A workshop always has a photo of its shopfront, from its manager's own folder |
 | `count_meet_attendees` | trigger on `car_meet_attendees` | Keeps `car_meets.going_count` right |
 | `limit_part_alerts` / `limit_error_reports` | triggers on `part_alerts`, `error_reports` | At most 20 alerts per person; at most 200 problem reports per hour, kept for 90 days |
 | `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |

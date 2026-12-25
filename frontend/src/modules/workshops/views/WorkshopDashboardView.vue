@@ -73,6 +73,11 @@ const { busyId, run } = useRowAction((updated) => {
         </div>
       </div>
 
+      <p v-if="!dashboard.workshop.photoPaths.length" class="notice">
+        Your page has no photo of your shopfront yet. Customers look for it first, so add one under
+        “Edit your page”.
+      </p>
+
       <section v-for="group in groups" :key="group.title">
         <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
         <div class="card-grid">

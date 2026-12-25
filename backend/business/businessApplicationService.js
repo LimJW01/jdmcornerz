@@ -1,12 +1,14 @@
 import { supabase } from '@backend/supabaseClient'
+import { saveWithPhotos } from '@backend/shared/photoService'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
 // Applications from car owners who want to become a workshop, a dealer or a car service, and the
 // admin's decisions on them. Approving and rejecting run as database functions, which check that the
 // person clicking is an admin.
 
-const APPLICATION_COLUMNS =
-  'id, user_id, business_type, service_category, business_name, ssm_number, contact_phone, area, state, brands, ' +
-  'specialties, description, status, admin_note, created_at'
+// All of them, so that applications still load on a database without photo_paths (added on 25
+// December 2026).
+const APPLICATION_COLUMNS = '*'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toBusinessApplication(row) {
@@ -23,6 +25,7 @@ function toBusinessApplication(row) {
     brands: row.brands,
     specialties: row.specialties,
     description: row.description,
+    photoPaths: row.photo_paths ?? [],
     status: row.status,
     adminNote: row.admin_note,
     createdAt: row.created_at,
@@ -42,20 +45,24 @@ export async function fetchMyBusinessApplications(userId) {
   return data.map(toBusinessApplication)
 }
 
-export async function createBusinessApplication(fields) {
-  const { error } = await supabase.from('business_applications').insert({
-    business_type: fields.businessType,
-    service_category: fields.serviceCategory,
-    business_name: fields.businessName,
-    ssm_number: fields.ssmNumber,
-    contact_phone: fields.contactPhone,
-    area: fields.area,
-    state: fields.state,
-    brands: fields.brands,
-    specialties: fields.specialties,
-    description: fields.description,
+// `photos`: of the shopfront, for workshops (see saveWithPhotos); [] for other businesses.
+export function createBusinessApplication(userId, fields, photos) {
+  return saveWithPhotos(PHOTO_BUCKETS.workshops, userId, photos, [], async (photoPaths) => {
+    const { error } = await supabase.from('business_applications').insert({
+      business_type: fields.businessType,
+      service_category: fields.serviceCategory,
+      business_name: fields.businessName,
+      ssm_number: fields.ssmNumber,
+      contact_phone: fields.contactPhone,
+      area: fields.area,
+      state: fields.state,
+      brands: fields.brands,
+      specialties: fields.specialties,
+      description: fields.description,
+      photo_paths: photoPaths,
+    })
+    if (error) throw error
   })
-  if (error) throw error
 }
 
 // ---------- For admins ----------

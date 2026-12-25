@@ -1,11 +1,12 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCheckboxGroup from '@/shared/components/BaseCheckboxGroup.vue'
 import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import FormSection from '@/shared/components/FormSection.vue'
+import ShopfrontPhotos from '@/modules/workshops/components/ShopfrontPhotos.vue'
 import { WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
 
@@ -30,20 +31,33 @@ const form = reactive({
   description: props.workshop.description,
 })
 
+const photos = ref([...props.workshop.photoPaths])
+
 function handleSubmit() {
   emit('submit', {
-    ...form,
-    address: form.address.trim(),
-    area: form.area.trim(),
-    openingHours: form.openingHours.trim(),
-    description: form.description.trim(),
+    fields: {
+      ...form,
+      address: form.address.trim(),
+      area: form.area.trim(),
+      openingHours: form.openingHours.trim(),
+      description: form.description.trim(),
+    },
+    photos: photos.value,
   })
 }
 </script>
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormSection :step="1" title="Where you are" hint="So customers can find and call you">
+    <FormSection
+      :step="1"
+      title="Your shopfront"
+      hint="So customers recognise your shop when they arrive"
+    >
+      <ShopfrontPhotos v-model="photos" />
+    </FormSection>
+
+    <FormSection :step="2" title="Where you are" hint="So customers can find and call you">
       <label>
         Address (optional)
         <input
@@ -86,7 +100,7 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="2" title="What you do" hint="Customers filter workshops by these">
+    <FormSection :step="3" title="What you do" hint="Customers filter workshops by these">
       <div class="form-stack">
         <span class="form-label">Car brands you work on</span>
         <BaseCheckboxGroup v-model="form.brands" :options="CAR_BRAND_OPTIONS" label="Car brands" />

@@ -43,11 +43,11 @@ const canApply = computed(
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit(fields) {
+async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await createBusinessApplication(fields)
+    await createBusinessApplication(user.value.id, fields, photos)
     applications.value = await fetchMyBusinessApplications(user.value.id)
     showToast('Application sent. We will review it soon.')
   } catch (err) {
@@ -91,7 +91,7 @@ async function handleSubmit(fields) {
           {{ businessType(latest.businessType).label }} · sent {{ formatDate(latest.createdAt) }}
         </p>
         <p v-if="latest.status === 'pending'">
-          Thank you! We are checking your SSM number and will decide within 1–2 working days.
+          Thank you! We are checking your details and will decide within 1–2 working days.
         </p>
         <p v-else-if="latest.status === 'rejected'">
           <template v-if="latest.adminNote">Reason: {{ latest.adminNote }}<br /></template>

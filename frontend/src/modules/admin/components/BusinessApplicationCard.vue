@@ -8,6 +8,8 @@ import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { APPLICATION_STATUS, businessType } from '@/modules/business/constants/business'
 import { serviceCategory } from '@/modules/carServices/constants/carServices'
 import { formatDate } from '@/shared/utils/format'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { getPhotoUrl } from '@backend/shared/photoService'
 import { toTelLink } from '@/shared/utils/phone'
 
 // One business application on the admin page. For a waiting application it shows Approve and
@@ -20,6 +22,9 @@ const props = defineProps({
 const emit = defineEmits(['approve', 'reject'])
 
 const type = computed(() => businessType(props.application.businessType))
+const photoUrls = computed(() =>
+  props.application.photoPaths.map((path) => getPhotoUrl(PHOTO_BUCKETS.workshops, path)),
+)
 const rejectReason = ref('')
 </script>
 
@@ -44,6 +49,13 @@ const rejectReason = ref('')
       </span>
       <span><MapPin :size="14" /> {{ application.area }}, {{ application.state }}</span>
       <span><Calendar :size="14" /> Sent {{ formatDate(application.createdAt) }}</span>
+    </div>
+
+    <!-- compare the signboard with the business name before approving; a photo opens full size -->
+    <div v-if="photoUrls.length" class="application-photos">
+      <a v-for="url in photoUrls" :key="url" :href="url" target="_blank" rel="noopener">
+        <img :src="url" :alt="`Photo from ${application.businessName}`" loading="lazy" />
+      </a>
     </div>
 
     <div v-if="application.brands.length || application.specialties.length" class="tag-row">
@@ -71,3 +83,19 @@ const rejectReason = ref('')
     </template>
   </BaseCard>
 </template>
+
+<style scoped>
+.application-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.application-photos img {
+  display: block;
+  height: 120px;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+</style>

@@ -26,11 +26,11 @@ const {
 const busy = ref(false)
 const errorMessage = ref('')
 
-async function handleSubmit(fields) {
+async function handleSubmit({ fields, photos }) {
   errorMessage.value = ''
   busy.value = true
   try {
-    await updateWorkshop(workshop.value.id, fields)
+    await updateWorkshop(workshop.value, fields, photos)
     showToast('Your page is updated')
     router.push({ name: 'workshop-detail', params: { id: workshop.value.id } })
   } catch (err) {

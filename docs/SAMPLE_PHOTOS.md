@@ -65,3 +65,13 @@ delete this file.
 | Toyota GR86, sharp and road legal | [Toyota GR86 SZ rear.jpg](https://commons.wikimedia.org/wiki/File:Toyota_GR86_SZ_rear.jpg) | TTTNIS | CC0 | No |
 | Toyota Alphard for weddings and family trips | [TOYOTA ALPHARD HYBRID (AH30) China.jpg](https://commons.wikimedia.org/wiki/File:TOYOTA_ALPHARD_HYBRID_%28AH30%29_China.jpg) | Dinkun Chen | CC BY-SA 4.0 | Plate blurred |
 | Perodua Myvi GT, cheap and cheerful daily | [Perodua Myvi GT Concept.jpg](https://commons.wikimedia.org/wiki/File:Perodua_Myvi_GT_Concept.jpg) | Hdbdp4 | CC BY 4.0 | No |
+
+## Workshops
+
+The real shops' names were replaced on the signboards, so that no real business is shown under a
+made-up name.
+
+| Workshop | Photo | By | Licence | Changed |
+|---|---|---|---|---|
+| Old School Honda JB | [Mincent Car Auto Service Enterprise.jpg](https://commons.wikimedia.org/wiki/File:Mincent_Car_Auto_Service_Enterprise.jpg) | Chongkian | CC BY-SA 4.0 | Signboard replaced, cropped |
+| Turbo Works Subang | [HL Carcare Centre.jpg](https://commons.wikimedia.org/wiki/File:HL_Carcare_Centre.jpg) | Chongkian | CC BY-SA 4.0 | Signboard replaced, cropped |

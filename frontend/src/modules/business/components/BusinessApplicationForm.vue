@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import BaseCheckboxGroup from '@/shared/components/BaseCheckboxGroup.vue'
@@ -7,6 +7,7 @@ import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
+import ShopfrontPhotos from '@/modules/workshops/components/ShopfrontPhotos.vue'
 import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
 import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
 import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
@@ -33,20 +34,25 @@ const form = reactive({
   description: '',
 })
 
+const photos = ref([]) // of the shopfront, for a workshop
+
 const isWorkshop = computed(() => form.businessType === 'workshop')
 
 function handleSubmit() {
   emit('submit', {
-    ...form,
-    businessName: form.businessName.trim(),
-    ssmNumber: form.ssmNumber.trim().toUpperCase(),
-    contactPhone: form.contactPhone.trim(),
-    area: form.area.trim(),
-    description: form.description.trim(),
-    serviceCategory: form.businessType === 'service' ? form.serviceCategory : null,
-    // brands and specialties only mean something for a workshop
-    brands: isWorkshop.value ? form.brands : [],
-    specialties: isWorkshop.value ? form.specialties : [],
+    fields: {
+      ...form,
+      businessName: form.businessName.trim(),
+      ssmNumber: form.ssmNumber.trim().toUpperCase(),
+      contactPhone: form.contactPhone.trim(),
+      area: form.area.trim(),
+      description: form.description.trim(),
+      serviceCategory: form.businessType === 'service' ? form.serviceCategory : null,
+      // brands, specialties and photos only mean something for a workshop
+      brands: isWorkshop.value ? form.brands : [],
+      specialties: isWorkshop.value ? form.specialties : [],
+    },
+    photos: isWorkshop.value ? photos.value : [],
   })
 }
 </script>
@@ -166,8 +172,18 @@ function handleSubmit() {
       </label>
     </FormSection>
 
+    <FormSection
+      v-if="isWorkshop"
+      :step="4"
+      title="Your shopfront"
+      hint="So customers recognise your shop when they arrive"
+    >
+      <ShopfrontPhotos v-model="photos" />
+    </FormSection>
+
     <p class="form-hint">
-      We check your SSM number before approving. This usually takes 1–2 working days.
+      We check your SSM number{{ isWorkshop ? ' and signboard' : '' }} before approving. This
+      usually takes 1–2 working days.
     </p>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
