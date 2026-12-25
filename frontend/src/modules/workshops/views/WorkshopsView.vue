@@ -4,6 +4,7 @@ import { TriangleAlert } from 'lucide-vue-next'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import WorkshopCard from '@/modules/workshops/components/WorkshopCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -52,8 +53,10 @@ const filteredWorkshops = computed(() =>
 
 <template>
   <section>
-    <h1>Find a trusted workshop</h1>
-    <p class="page-subtitle">Filter by your car brand and the kind of work you need.</p>
+    <PageHero
+      title="Find a trusted workshop"
+      subtitle="Filter by your car brand and the kind of work you need."
+    />
 
     <div class="filter-row">
       <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />

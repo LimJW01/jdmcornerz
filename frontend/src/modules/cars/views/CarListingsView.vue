@@ -7,6 +7,7 @@ import BaseSearchInput from '@/shared/components/BaseSearchInput.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -59,13 +60,12 @@ const filteredCars = computed(() => {
 
 <template>
   <section>
-    <div class="page-header">
-      <div>
-        <h1>Cars for sale</h1>
-        <p class="page-subtitle">JDM cars from private sellers and dealers across Malaysia.</p>
-      </div>
+    <PageHero
+      title="Cars for sale"
+      subtitle="JDM cars from private sellers and dealers across Malaysia."
+    >
       <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
-    </div>
+    </PageHero>
 
     <div class="filter-row">
       <BaseSearchInput v-model="filters.search" placeholder="Search Supra, FD3S..." />

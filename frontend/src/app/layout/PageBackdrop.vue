@@ -2,20 +2,13 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { carBodyPath, LEGEND_CARS } from '@/shared/art/legendCarShapes'
+import { sectionCar } from '@/shared/art/sectionCars'
 
 // Behind every page: a very faint technical drawing of a JDM legend, standing at the foot of the
 // window. It drives along as the page is scrolled (where the browser can do that in CSS; elsewhere,
-// and for people who ask for less motion, it stands still). Each section has its own car.
-const SECTION_CARS = {
-  parts: 'rx7',
-  cars: 'supra',
-  garage: 'supra',
-  rentals: 'nsx',
-  meets: 'rx7',
-}
-
+// and for people who ask for less motion, it stands still).
 const route = useRoute()
-const model = computed(() => SECTION_CARS[route.path.split('/')[1]] ?? 'gtr')
+const model = computed(() => sectionCar(route.path))
 const car = computed(() => LEGEND_CARS[model.value])
 const spokes = [0, 60, 120, 180, 240, 300]
 </script>
@@ -24,7 +17,6 @@ const spokes = [0, 60, 120, 180, 240, 300]
   <div class="backdrop" aria-hidden="true">
     <Transition name="backdrop">
       <div :key="model" class="backdrop__scene">
-        <span class="backdrop__code">{{ car.chassis[0] }}</span>
         <!-- the shapes are drawn with y pointing up, so the drawing is flipped -->
         <svg class="backdrop__car" :viewBox="`-4 -150 ${car.lengthPx + 8} 152`">
           <g transform="scale(1 -1)">
@@ -80,18 +72,6 @@ const spokes = [0, 60, 120, 180, 240, 300]
   opacity: 0.12;
 }
 
-/* the chassis code, over where the car drives to */
-.backdrop__code {
-  position: absolute;
-  top: 24vh;
-  right: 4vw;
-  color: transparent;
-  font-family: var(--font-display);
-  font-size: clamp(64px, 13vw, 240px);
-  line-height: 1;
-  -webkit-text-stroke: 1px var(--color-text);
-}
-
 .backdrop__car {
   position: absolute;
   bottom: 5vh;
@@ -114,13 +94,6 @@ const spokes = [0, 60, 120, 180, 240, 300]
 .backdrop__wheel {
   transform-box: fill-box;
   transform-origin: center;
-}
-
-/* on a phone the words fill the whole width: just the car */
-@media (max-width: 700px) {
-  .backdrop__code {
-    display: none;
-  }
 }
 
 .backdrop-enter-active,

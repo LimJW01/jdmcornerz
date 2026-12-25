@@ -4,6 +4,7 @@ import { BellRing, Plus, TriangleAlert, Warehouse } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PageHero from '@/shared/components/PageHero.vue'
 import GarageCarCard from '@/modules/garage/components/GarageCarCard.vue'
 import { useGarage } from '@/modules/garage/composables/useGarage'
 import { showToast } from '@/shared/composables/useToast'
@@ -47,10 +48,10 @@ async function handleAddCar() {
 
 <template>
   <section>
-    <h1>My garage</h1>
-    <p class="page-subtitle">
-      Your cars, their service history, and reminders for road tax, insurance and servicing.
-    </p>
+    <PageHero
+      title="My garage"
+      subtitle="Your cars, their service history, and reminders for road tax, insurance and servicing."
+    />
 
     <p v-if="remindersDue" class="notice garage__alert">
       <BellRing :size="16" />

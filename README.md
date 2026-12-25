@@ -99,13 +99,14 @@ frontend/
                      Feedback: ConfirmDialog, ToastList, LoadingSkeleton, EmptyState.
                      Others: BaseButton, BaseCard, BaseTag, CardMedia, BusinessCard (a
                      workshop or service in a list), EntityHeading (the heading of its
-                     own page), TruncatedText
+                     own page), PageHero (the stage with a car at the top of a main
+                     section), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
                      turns into the moving 3D model on hover) and CarTeaser (the Four Kings in a dark
-                     studio). renders/ holds pictures of the 3D models as they stand still: take them
-                     again when a model changes
+                     studio); sectionCars says which car each section has. renders/ holds pictures of the
+                     3D models as they stand still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels (car parts),
                      topicModels (what a page is about: a garage, a tow truck...), liveParts (the one

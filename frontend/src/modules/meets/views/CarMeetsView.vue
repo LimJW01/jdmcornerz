@@ -5,6 +5,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import CarMeetCard from '@/modules/meets/components/CarMeetCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -39,15 +40,12 @@ const filteredMeets = computed(() =>
 
 <template>
   <section>
-    <div class="page-header">
-      <div>
-        <h1>Car meets &amp; events</h1>
-        <p class="page-subtitle">
-          JDM meets, touge runs, track days and car shows across Malaysia.
-        </p>
-      </div>
+    <PageHero
+      title="Car meets &amp; events"
+      subtitle="JDM meets, touge runs, track days and car shows across Malaysia."
+    >
       <BaseButton :to="{ name: 'new-car-meet' }">Post a meet</BaseButton>
-    </div>
+    </PageHero>
 
     <div class="filter-row">
       <BaseSelect v-model="filters.meetType" label="All events" :options="MEET_TYPES" />

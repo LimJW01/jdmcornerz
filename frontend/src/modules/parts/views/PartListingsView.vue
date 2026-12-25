@@ -6,6 +6,7 @@ import BaseSearchInput from '@/shared/components/BaseSearchInput.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import PartAlertPanel from '@/modules/parts/components/PartAlertPanel.vue'
 import PartListingCard from '@/modules/parts/components/PartListingCard.vue'
@@ -57,15 +58,12 @@ const filteredParts = computed(() => {
 
 <template>
   <section>
-    <div class="page-header">
-      <div>
-        <h1>Half-cut &amp; used parts</h1>
-        <p class="page-subtitle">
-          Search by chassis code (e.g. FD3S, JZA80) or engine (e.g. 13B, 2JZ).
-        </p>
-      </div>
+    <PageHero
+      title="Half-cut &amp; used parts"
+      subtitle="Search by chassis code (e.g. FD3S, JZA80) or engine (e.g. 13B, 2JZ)."
+    >
       <BaseButton :to="{ name: 'new-part-listing' }">Sell a part</BaseButton>
-    </div>
+    </PageHero>
 
     <div class="filter-row">
       <BaseSearchInput v-model="filters.search" placeholder="Search FD3S, 2JZ..." />
