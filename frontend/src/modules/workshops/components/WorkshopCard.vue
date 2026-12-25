@@ -78,7 +78,8 @@ const facts = computed(() =>
       <span><MapPin :size="13" /> {{ workshop.area }}, {{ workshop.state }}</span>
     </div>
 
-    <p class="two-lines">{{ workshop.description }}</p>
+    <!-- its first paragraph; the rest is on the workshop's page -->
+    <p class="two-lines">{{ workshop.description.split('\n')[0] }}</p>
 
     <dl v-if="facts.length" class="facts">
       <div v-for="{ label, values } in facts" :key="label">
