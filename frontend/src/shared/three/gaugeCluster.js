@@ -223,10 +223,10 @@ export function createCluster() {
 
   return {
     object,
-    // `rpm`; `temperature` and `fuel` from 0 to 1; `power`: the lighting; `warning`: the lamps
-    update({ rpm, temperature, fuel, power, warning }) {
+    // `rpm`; `speed` in km/h; `temperature` and `fuel` from 0 to 1; `power`: the lighting; `warning`: the lamps
+    update({ rpm, speed, temperature, fuel, power, warning }) {
       point('revs', rpm / 10000)
-      point('speed', 0)
+      point('speed', speed / 200)
       point('temperature', temperature)
       point('fuel', fuel)
       board.material.emissiveIntensity = 0.12 + 0.7 * power

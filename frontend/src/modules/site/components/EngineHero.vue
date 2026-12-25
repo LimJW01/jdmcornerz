@@ -1,30 +1,42 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import enginePicture from '@/shared/art/renders/engine.webp'
+import {
+  IDLE_RPM,
+  createCar,
+  drive,
+  effort,
+  isCranking,
+  isTopGear,
+  shiftUp,
+  towards,
+} from '@/modules/site/utils/drive'
 import { reportError } from '@backend/shared/errorReportService'
 
-// The opening of the home page: its words (the slot) beside a running 3D B18C from the DC2 Integra
-// Type R, over the dashboard of the same car, which runs across the whole page as seen from the
-// driver's seat (models: shared/three/engineModel.js and dashModel.js). The ignition key starts and
-// stops the engine, and the accelerator revs it for as long as it is held. Both are drawn on a
-// canvas; the buttons lie over them, so they work with the keyboard and screen readers like any
-// other button.
+// The opening of the home page: its words (the slot), and under them, side by side on a dark stage,
+// a running 3D B18C and the driver's side of the DC2 Integra Type R it belongs to (models:
+// shared/three/engineModel.js and dashModel.js). The car can be driven: the key starts the engine,
+// the clutch changes up, the throttle pulls away and the brake slows it down again (drive.js). All
+// of it is drawn on a canvas; the buttons lie over it, so they work with the keyboard and screen
+// readers like any other button.
 //
 // The engine starts by itself, except for people who ask for less motion: for them it stands still
 // until they turn the key. It rests while it is off the screen. A picture stands in until the model
 // has loaded, and stays when a device cannot show 3D.
 
-const IDLE_RPM = 850
-const LIMIT_RPM = 8700 // the red zone starts at 8,400; here the rev limiter cuts in and the revs bounce
-const WILD_RPM = 5800 // from here the engine uses its wild cam lobes (VTEC)
 // How fast the model turns (turns per second): much slower than a real engine, or it would only be
 // a blur.
 const IDLE_TURNS = 0.35
 const LIMIT_TURNS = 2.4
-const CRANK_SECONDS = 0.9 // the starter motor turns the engine before it catches
+const WILD_RPM = 5800 // from here the engine uses its wild cam lobes (VTEC)
 const FUEL = 0.78 // of a full tank
 const VIEW = { yaw: -26, pitch: 13 } // degrees
-const ENGINE_ROOM = 0.96 // how close the camera is
+const ENGINE_ROOM = 0.98 // how close the camera is
+const PEDALS = [
+  { name: 'clutch', label: 'Clutch' },
+  { name: 'brake', label: 'Brake' },
+  { name: 'throttle', label: 'Throttle' },
+]
 
 const root = ref(null)
 const engineStage = ref(null)
@@ -32,90 +44,94 @@ const dashStage = ref(null)
 const isReady = ref(false)
 const canShow = ref(true)
 const isOn = ref(false)
-const revving = ref(false)
-const overKey = ref(false)
-const overPedal = ref(false)
+const held = reactive({ clutch: false, brake: false, throttle: false })
+const over = ref('') // the control under the mouse
+const hint = ref('')
 
-// Where the buttons lie over the key and the pedal, once the dashboard is there.
+// Where the buttons lie over the key and the pedals, once the dashboard is there.
 const places = ref({})
-const placeOf = ({ x, y, width, height }, unit, middle) => ({
-  left: `${middle + x * unit}px`,
-  top: `${dashStage.value.clientHeight / 2 - y * unit}px`,
-  width: `${width * unit}px`,
-  height: `${height * unit}px`,
-})
 
 const radians = (degrees) => (degrees * Math.PI) / 180
 
-// ---------- What moves ----------
-const now = {
-  angle: 40, // of the crankshaft
-  rpm: 0,
-  running: 0, // seconds since the key was turned
-  cutUntil: 0, // the rev limiter
-  power: 0, // of the lighting in the dials
-  warning: 0, // of the warning lamps
-  temperature: 0, // of the water, and the fuel gauge: 0 to 1
-  fuel: 0,
-  cover: 0, // of the engine: 0 is closed, 1 is lifted off
-  wild: 0, // how much of the wild cam lobes is in use
-  press: 0, // of the pedal
-  turn: 0, // of the key
-  glow: 0, // of the ring round the lock
-  swing: 0, // of the tag on the key
-  swingSpeed: 0,
+function press(name) {
+  if (held[name]) return // a key that is held down repeats itself
+  held[name] = true
+  if (name === 'clutch') shiftUp(car)
 }
+
+// ---------- What moves ----------
+const car = createCar()
+let angle = 40 // of the crankshaft
+// Everything that moves smoothly to where it should be, and how quickly.
+const RATES = {
+  clutch: 18,
+  brake: 18,
+  throttle: 18,
+  turn: 16, // of the key
+  glow: 10, // of the ring round the lock
+  power: 8, // of the lights
+  warning: 14, // of the warning lamps
+  fuel: 2, // the needle
+  temperature: 0.6, // the needle
+  cover: 2.4, // of the engine: 0 is closed, 1 is lifted off
+  wild: 12, // how much of the wild cam lobes is in use
+}
+const now = Object.fromEntries(Object.keys(RATES).map((name) => [name, 0]))
+const tag = { swing: 0, speed: 0 } // on the key
 const mouse = { x: 0, y: 0 }
 const look = { x: 0, y: 0 }
 
-const towards = (from, to, rate, seconds) => from + (to - from) * (1 - Math.exp(-seconds * rate))
-
 function targets() {
-  const cranking = isOn.value && now.running < CRANK_SECONDS
+  const power = isOn.value ? 1 : 0
+  const isStarting = isCranking(car, isOn.value)
+  const pedal = (name) => (held[name] ? 1 : over.value === name ? 0.12 : 0)
   return {
-    press: revving.value ? 1 : overPedal.value ? 0.12 : 0,
-    turn: keyPositions[!isOn.value ? '0' : cranking ? 'III' : 'II'],
-    // pressing the pedal of an engine that is off points to the key
-    glow: overKey.value || (revving.value && !isOn.value) ? 1 : isOn.value ? 0.12 : 0.4,
-    power: isOn.value ? 1 : 0,
-    warning: isOn.value && now.running < CRANK_SECONDS + 0.5 ? 1 : 0,
-    cranking,
+    clutch: pedal('clutch'),
+    brake: pedal('brake'),
+    throttle: pedal('throttle'),
+    turn: keyPositions[!isOn.value ? '0' : isStarting ? 'III' : 'II'],
+    // pressing a pedal of a car that is off points to the key
+    glow: over.value === 'key' || (!isOn.value && isHeld()) ? 1 : isOn.value ? 0.12 : 0.4,
+    power,
+    warning: isStarting ? 1 : 0,
+    fuel: power * FUEL,
+    temperature: power * 0.45,
+    cover: power,
+    wild: car.rpm > WILD_RPM ? 1 : 0,
   }
 }
 
+const isHeld = () => held.clutch || held.brake || held.throttle
+
+const GEARS = ['neutral', '1st gear', '2nd gear', '3rd gear', '4th gear', '5th gear']
+
+function nextStep() {
+  if (!isOn.value) return 'Turn the key to start the engine.'
+  if (!car.gear) return 'In neutral. Press the clutch for 1st gear.'
+  const gear = GEARS[car.gear]
+  if (car.speed < 1) return `In ${gear}. Hold the throttle to pull away.`
+  if (car.speed > 179) return '180 km/h, as fast as it goes. Time to brake.'
+  if (car.rpm > 7000 && !isTopGear(car)) return 'Press the clutch to change up.'
+  return `In ${gear}. Throttle to speed up, brake to slow down.`
+}
+
 function advance(seconds) {
-  now.running = isOn.value ? now.running + seconds : 0
+  drive(car, { isOn: isOn.value, ...held }, seconds)
+  const share = effort(car)
+  const turns = Math.min(1, car.rpm / IDLE_RPM) * IDLE_TURNS + share * (LIMIT_TURNS - IDLE_TURNS)
+  angle = (angle + turns * 360 * seconds) % 720
+
   const target = targets()
-
-  if (!isOn.value) now.rpm = towards(now.rpm, 0, 2.2, seconds)
-  else if (target.cranking) now.rpm = 240 + 60 * Math.sin(now.running * 38)
-  else {
-    if (now.rpm > LIMIT_RPM) now.cutUntil = now.running + 0.1
-    const isCut = now.running < now.cutUntil
-    const wanted = isCut ? LIMIT_RPM - 800 : revving.value ? LIMIT_RPM + 450 : IDLE_RPM
-    now.rpm = towards(now.rpm, wanted, isCut ? 5 : revving.value ? 3.2 : 2.6, seconds)
-  }
-  if (now.rpm < 20 && !isOn.value) now.rpm = 0
-
-  const share = Math.max(0, (now.rpm - IDLE_RPM) / (LIMIT_RPM - IDLE_RPM))
-  const turns = Math.min(1, now.rpm / IDLE_RPM) * IDLE_TURNS + share * (LIMIT_TURNS - IDLE_TURNS)
-  now.angle = (now.angle + turns * 360 * seconds) % 720
-
-  now.press = towards(now.press, target.press, 18, seconds)
-  now.glow = towards(now.glow, target.glow, 10, seconds)
-  now.power = towards(now.power, target.power, 8, seconds)
-  now.warning = towards(now.warning, target.warning, 14, seconds)
-  now.temperature = towards(now.temperature, target.power * 0.45, isOn.value ? 0.25 : 2, seconds)
-  now.fuel = towards(now.fuel, target.power * FUEL, 2, seconds)
-  now.cover = towards(now.cover, target.power, 2.4, seconds)
-  now.wild = towards(now.wild, now.rpm > WILD_RPM ? 1 : 0, 12, seconds)
   const turnedBefore = now.turn
-  now.turn = towards(now.turn, target.turn, 16, seconds)
+  Object.keys(RATES).forEach((name) => {
+    now[name] = towards(now[name], target[name], RATES[name], seconds)
+  })
 
   // The tag swings when the key turns, and trembles with the engine.
   const push = (now.turn - turnedBefore) * 0.05 + (Math.random() - 0.5) * share * 25 * seconds
-  now.swingSpeed += push - (now.swing * 55 + now.swingSpeed * 1.8) * seconds
-  now.swing += now.swingSpeed * seconds
+  tag.speed += push - (tag.swing * 55 + tag.speed * 1.8) * seconds
+  tag.swing += tag.speed * seconds
+  hint.value = nextStep()
   return share
 }
 
@@ -123,14 +139,10 @@ function isMoving() {
   const target = targets()
   return (
     isOn.value ||
-    now.rpm > 0 ||
-    Math.abs(now.press - target.press) > 0.003 ||
-    Math.abs(now.turn - target.turn) > 0.1 ||
-    Math.abs(now.glow - target.glow) > 0.01 ||
-    now.power > 0.01 ||
-    now.cover > 0.002 ||
-    now.fuel > 0.005 ||
-    Math.abs(now.swing) + Math.abs(now.swingSpeed) > 0.01
+    car.rpm > 0 ||
+    car.speed > 0 ||
+    Object.keys(RATES).some((name) => Math.abs(now[name] - target[name]) > 0.005) ||
+    Math.abs(tag.swing) + Math.abs(tag.speed) > 0.01
   )
 }
 
@@ -157,11 +169,12 @@ function draw(share = 0) {
     radians(VIEW.yaw + look.x * 12),
     (Math.random() - 0.5) * share * 0.012, // it shakes a little at high revs
   )
-  model.update(now.angle, now.wild, now.cover, now.rpm > 0)
+  model.update(angle, now.wild, now.cover, car.rpm > 0)
   studio.renderer.render(studio.scene, studio.camera)
 
-  dashView.model.update(now)
+  dashView.model.update({ ...car, ...now, swing: tag.swing })
   dashView.studio.renderer.render(dashView.studio.scene, dashView.studio.camera)
+  root.value.style.setProperty('--braking', now.brake)
 }
 
 function step(time) {
@@ -181,11 +194,12 @@ function step(time) {
 }
 
 async function load() {
-  const [{ createStudio }, { createEngine }, { createDash, DASH_VIEW, KEY_POSITIONS }] =
+  const [{ createStudio }, { createEngine }, { createDash, DASH_VIEW }, { KEY_POSITIONS }] =
     await Promise.all([
       import('@/shared/three/studio'),
       import('@/shared/three/engineModel'),
       import('@/shared/three/dashModel'),
+      import('@/shared/three/dashControls'),
       document.fonts.load('40px Michroma'), // for the dials
     ])
   if (isGone) return
@@ -206,20 +220,26 @@ async function load() {
     const { clientWidth, clientHeight } = engineStage.value
     engineView.studio.resize(clientWidth, clientHeight)
     engineView.model.object.rotation.set(radians(VIEW.pitch), radians(VIEW.yaw), 0)
-    engineView.model.update(now.angle, 0, 1) // leaves room for the cover to lift off
+    engineView.model.update(angle, 0, 1) // leaves room for the cover to lift off
     engineView.studio.fit(engineView.model.object, ENGINE_ROOM)
 
-    // The driver sits under the engine.
-    const stage = dashStage.value.getBoundingClientRect()
-    const engineBox = engineStage.value.getBoundingClientRect()
-    const middle = engineBox.left + engineBox.width / 2 - stage.left
-    const unit = stage.height / DASH_VIEW.height // pixels
-    dashView.studio.resize(stage.width, stage.height)
+    const { clientWidth: width, clientHeight: height } = dashStage.value
+    const unit = height / DASH_VIEW.height // pixels
+    // a narrow screen loses some of the console, never the wheel and the pedals
+    const middle = Math.min(DASH_VIEW.left * unit, width - DASH_VIEW.right * unit)
+    dashView.studio.resize(width, height)
     dashView.studio.frame(DASH_VIEW.height, middle)
-    places.value = {
-      key: placeOf(DASH_VIEW.key, unit, middle),
-      pedal: placeOf(DASH_VIEW.pedal, unit, middle),
-    }
+    places.value = Object.fromEntries(
+      Object.entries(DASH_VIEW.controls).map(([name, area]) => [
+        name,
+        {
+          left: `${middle + area.x * unit}px`,
+          top: `${height / 2 - area.y * unit}px`,
+          width: `${area.width * unit}px`,
+          height: `${area.height * unit}px`,
+        },
+      ]),
+    )
     draw()
     isReady.value = true // the picture goes only once the model is there
   })
@@ -243,7 +263,7 @@ async function run() {
   frame = requestAnimationFrame(step)
 }
 
-watch([isOn, revving, overKey, overPedal], run)
+watch([isOn, held, over], run)
 
 function follow(event) {
   if (event.pointerType !== 'mouse') return
@@ -279,67 +299,114 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="root" class="hero">
+  <section ref="root">
     <div class="hero__words"><slot /></div>
-    <div
-      ref="engineStage"
-      class="hero__engine"
-      role="img"
-      aria-label="Cutaway of the engine of a DC2 Integra Type R"
-      @pointermove="follow"
-      @pointerleave="lookAhead"
-    >
-      <img v-show="!isReady" :src="enginePicture" alt="" />
-    </div>
+    <div class="hero__stage" data-theme="dark">
+      <div class="hero__inner">
+        <div class="hero__engine-side">
+          <div
+            ref="engineStage"
+            class="hero__engine"
+            role="img"
+            aria-label="Cutaway of the engine of a DC2 Integra Type R"
+            @pointermove="follow"
+            @pointerleave="lookAhead"
+          >
+            <img v-show="!isReady" :src="enginePicture" alt="" />
+          </div>
+          <p v-if="canShow" class="hero__hint" role="status">{{ hint }}</p>
+        </div>
 
-    <div v-if="canShow" class="hero__dash">
-      <div ref="dashStage" class="hero__dash-stage" aria-hidden="true" />
-      <button
-        type="button"
-        class="hero__control hero__control--key"
-        :style="places.key"
-        @click="isOn = !isOn"
-        @pointerenter="overKey = true"
-        @pointerleave="overKey = false"
-      >
-        <span>{{ isOn ? 'Stop engine' : 'Start engine' }}</span>
-      </button>
-      <button
-        type="button"
-        class="hero__control hero__control--pedal"
-        :style="places.pedal"
-        @pointerenter="overPedal = true"
-        @pointerdown="revving = true"
-        @pointerup="revving = false"
-        @pointerleave="overPedal = revving = false"
-        @pointercancel="overPedal = revving = false"
-        @keydown.space.prevent="revving = true"
-        @keydown.enter="revving = true"
-        @keyup="revving = false"
-        @blur="revving = false"
-        @contextmenu.prevent
-      >
-        <span>Hold to rev</span>
-      </button>
+        <div v-if="canShow" class="hero__dash">
+          <div ref="dashStage" class="hero__dash-stage" aria-hidden="true" />
+          <template v-if="isReady">
+            <button
+              type="button"
+              class="hero__control hero__control--key"
+              :style="places.key"
+              @click="isOn = !isOn"
+              @pointerenter="over = 'key'"
+              @pointerleave="over = ''"
+            >
+              <span>{{ isOn ? 'Stop' : 'Start' }} engine</span>
+            </button>
+            <button
+              v-for="{ name, label } in PEDALS"
+              :key="name"
+              type="button"
+              class="hero__control hero__control--pedal"
+              :style="places[name]"
+              @pointerenter="over = name"
+              @pointerdown="press(name)"
+              @pointerup="held[name] = false"
+              @pointerleave="((over = ''), (held[name] = false))"
+              @pointercancel="((over = ''), (held[name] = false))"
+              @keydown.space.prevent="press(name)"
+              @keydown.enter="press(name)"
+              @keyup="held[name] = false"
+              @blur="held[name] = false"
+              @contextmenu.prevent
+            >
+              <span>{{ label }}</span>
+            </button>
+          </template>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.hero {
+/* the heading on the left, the rest beside it */
+.hero__words {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   column-gap: clamp(var(--space-8), 5vw, 80px);
+  padding: var(--space-6) 0 var(--space-8);
 }
 
-/* level with the engine */
-.hero__words {
-  padding-top: clamp(16px, 6vw, 88px);
+.hero__words > :deep(h1) {
+  grid-row: 1 / 3;
+}
+
+/* A dark stage from one edge of the window to the other. Along its foot runs a brake light. */
+.hero__stage {
+  position: relative;
+  margin: 0 calc(50% - 50vw);
+  overflow: hidden;
+  background: #0b0c0e;
+  color: var(--color-text);
+}
+
+.hero__stage::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background: var(--led-strip);
+  box-shadow: 0 0 50px 14px var(--color-led);
+  opacity: calc(0.12 + 0.88 * var(--braking, 0));
+}
+
+.hero__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+.hero__engine-side {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--page-gutter);
 }
 
 .hero__engine {
   position: relative;
-  aspect-ratio: 14 / 9.4;
+  aspect-ratio: 1.12;
 }
 
 .hero__engine > img,
@@ -352,20 +419,31 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
-/* The dashboard runs from one edge of the window to the other, with the engine just over its
-   hood. Its height decides its size: on a phone, just the driver's side fits. */
+.hero__engine > img {
+  object-fit: contain;
+}
+
+.hero__hint {
+  min-height: 3em;
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* The car comes out of the dark on both sides. */
 .hero__dash {
   position: relative;
-  grid-column: 1 / -1;
-  margin: -14px calc(50% - 50vw) 0;
+  flex: none;
+  width: min(60vw, 900px);
 }
 
 .hero__dash-stage {
   position: relative;
-  height: calc(4.55 * min(82px, 19vw)); /* see DASH_VIEW in dashModel.js */
+  aspect-ratio: 1.3; /* see DASH_VIEW in dashModel.js */
+  mask-image: linear-gradient(90deg, transparent, #000 13% 88%, transparent);
 }
 
-/* The buttons cover the key and the pedal; their words stand beside and under them. */
+/* The buttons cover the key and the pedals, with their words in the lower corner or under them. */
 .hero__control {
   position: absolute;
   display: flex;
@@ -378,7 +456,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.2;
   cursor: pointer;
 }
 
@@ -387,8 +465,12 @@ onBeforeUnmount(() => {
 }
 
 .hero__control--key {
-  align-items: center;
   justify-content: flex-end;
+}
+
+.hero__control--key span {
+  width: min-content;
+  margin-right: 8px;
 }
 
 /* holding it on a phone does not scroll the page or select the text */
@@ -419,13 +501,37 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 820px) {
-  .hero {
+  .hero__words {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-6);
+    padding-top: 0;
+  }
+
+  .hero__inner {
+    flex-direction: column;
+  }
+
+  .hero__engine-side {
+    width: min(100%, 420px);
+    padding: 0 var(--page-gutter);
   }
 
   .hero__dash {
-    margin-top: calc(-14px - var(--space-6));
+    width: 100%;
+  }
+
+  .hero__dash-stage {
+    aspect-ratio: 1;
+    max-height: 620px;
+    margin: 0 auto;
+    mask-image: none;
+  }
+
+  .hero__control {
+    font-size: 12px;
+  }
+
+  .hero__control--pedal span {
+    padding-bottom: 1px;
   }
 }
 </style>

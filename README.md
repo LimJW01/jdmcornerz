@@ -108,7 +108,8 @@ frontend/
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels, liveParts (the part
                      under the mouse), and the home page's DC2 Integra Type R: engineModel (its
-                     B18C), dashModel (dashboard, ignition, pedals) and gaugeCluster
+                     B18C), dashModel (the driver's side), dashControls (wheel, gear lever,
+                     ignition, pedals), gaugeCluster and roadView (through the windscreen)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
       constants/     Site name and contact email, photo size and type rules
