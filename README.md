@@ -78,7 +78,7 @@ frontend/
                      sure?" box and the slide-in messages)
     app/             The site frame, shared by every module
       router/        Which web address shows which page, and which pages need a login
-      layout/        AppHeader, AppFooter,
+      layout/        AppHeader, AppFooter, PageBackdrop (the faint car behind every page),
                      UserMenu, ThemeToggle, PrototypeBanner
       plugins/       formErrors: our own message under a form field instead of the browser bubble
       styles/        tokens.css: colours, fonts and sizes for the light and dark themes

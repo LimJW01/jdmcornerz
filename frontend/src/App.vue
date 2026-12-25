@@ -4,15 +4,17 @@ import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import ToastList from '@/shared/components/ToastList.vue'
 import AppFooter from '@/app/layout/AppFooter.vue'
 import AppHeader from '@/app/layout/AppHeader.vue'
+import PageBackdrop from '@/app/layout/PageBackdrop.vue'
 import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
 
-// The frame around every page: header, prototype notice, the page itself, footer,
+// The frame around every page: the drawing behind it, header, prototype notice, the page itself, footer,
 // plus the "Are you sure?" box and the slide-in messages that any page can open.
 </script>
 
 <template>
   <!-- for people using the keyboard: jumps over the menu -->
   <a href="#main-content" class="skip-link">Skip to content</a>
+  <PageBackdrop />
   <div class="app-shell">
     <AppHeader />
     <main id="main-content" class="app-main" tabindex="-1">
