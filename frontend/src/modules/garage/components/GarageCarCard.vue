@@ -13,7 +13,7 @@ import { GARAGE_REMINDERS } from '@/modules/garage/constants/garage'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
 
 // One car in My garage, with its three reminders (road tax, insurance, next service). It
-// is in a dark studio: a photo of the model when its name has the chassis code of one of our
+// is in a dark studio: the model drawn in light when its name has the chassis code of one of our
 // signature cars, or a wheel.
 const props = defineProps({
   car: { type: Object, required: true },

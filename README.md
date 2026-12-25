@@ -104,8 +104,9 @@ frontend/
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
-                     turns into the moving 3D model on hover) and LegendCar (photos of the four signature
-                     cars; legendCars has their credits and which section shows which). renders/ holds
+                     turns into the moving 3D model on hover) and LegendCar (the four signature cars
+                     drawn in light: legendCarLines has their lines, legendCars their credits and which
+                     section shows which). renders/ holds
                      pictures of the 3D models as they stand still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels (car parts),

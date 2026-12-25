@@ -3,8 +3,8 @@ import { useRoute } from 'vue-router'
 import LegendCar from '@/shared/art/LegendCar.vue'
 import { sectionCar } from '@/shared/art/legendCars'
 
-// The opening of a main section: its title on a dark stage from edge to edge, with a photo of the
-// section's car, which rolls in as the page opens. The default slot is for a button.
+// The opening of a main section: its title on a dark stage from edge to edge, with the
+// section's car drawn in light (LegendCar.vue). The default slot is for a button.
 //   <PageHero title="Cars for sale" subtitle="From private sellers and dealers.">...</PageHero>
 defineProps({
   title: { type: String, required: true },
@@ -65,7 +65,7 @@ const model = sectionCar(useRoute().path)
   margin-top: var(--space-6);
 }
 
-/* the same height for every car, whatever the shape of its photo */
+/* the same height for every car, whatever its shape */
 .page-hero__stage {
   height: clamp(190px, 25vw, 350px);
 }
@@ -73,19 +73,6 @@ const model = sectionCar(useRoute().path)
 .page-hero__car {
   width: 100%;
   height: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .page-hero__car {
-    animation: hero-roll-in 1.1s cubic-bezier(0.16, 0.8, 0.24, 1) backwards;
-  }
-}
-
-@keyframes hero-roll-in {
-  from {
-    opacity: 0;
-    transform: translateX(16%) scale(0.96);
-  }
 }
 
 @media (max-width: 820px) {

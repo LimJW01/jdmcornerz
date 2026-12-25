@@ -1,15 +1,9 @@
-import gtr from '@/shared/art/legends/gtr.webp'
-import nsx from '@/shared/art/legends/nsx.webp'
-import rx7 from '@/shared/art/legends/rx7.webp'
-import supra from '@/shared/art/legends/supra.webp'
-
-// The site's four signature cars: real photos of cars in their original condition, cut out of their
-// background (LegendCar.vue). The licences ask for the credit, which the About page shows.
+// The site's four signature cars, drawn in light by LegendCar.vue. Their lines (legendCarLines.js)
+// were traced over photos; the About page credits the photographers, as the licences ask.
 export const LEGEND_CARS = {
   gtr: {
     name: 'Nissan Skyline GT-R V-Spec II',
     chassis: ['BNR34'],
-    photo: gtr,
     credit: {
       by: 'MrWalkr',
       licence: 'CC BY-SA 4.0',
@@ -19,7 +13,6 @@ export const LEGEND_CARS = {
   supra: {
     name: 'Toyota Supra RZ',
     chassis: ['JZA80'],
-    photo: supra,
     credit: {
       by: 'TTTNIS',
       licence: 'CC0',
@@ -29,7 +22,6 @@ export const LEGEND_CARS = {
   rx7: {
     name: 'Mazda RX-7 Spirit R',
     chassis: ['FD3S'],
-    photo: rx7,
     credit: {
       by: 'Aos.1905',
       licence: 'CC BY 4.0',
@@ -39,7 +31,6 @@ export const LEGEND_CARS = {
   nsx: {
     name: 'Honda NSX',
     chassis: ['NA1', 'NA2'],
-    photo: nsx,
     credit: {
       by: 'stillwellmike',
       licence: 'CC BY-SA 2.0',

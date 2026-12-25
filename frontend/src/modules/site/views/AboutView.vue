@@ -89,15 +89,15 @@ const FEATURES = [
       </p>
     </header>
 
-    <!-- our four signature cars, with the credits their photos ask for -->
+    <!-- our four signature cars, with the credits for the photos they were traced from -->
     <ul class="about__studio car-studio" data-theme="dark">
       <li v-for="(car, model) in LEGEND_CARS" :key="model">
         <LegendCar :model="model" />
         <strong>{{ car.name }}</strong>
         <small>
-          {{ car.chassis[0] }} · Photo:
+          {{ car.chassis[0] }} · Drawn from a photo by
           <a :href="car.credit.href" target="_blank" rel="noopener">{{ car.credit.by }}</a
-          >, {{ car.credit.licence }}, edited
+          >, {{ car.credit.licence }}
         </small>
       </li>
     </ul>
