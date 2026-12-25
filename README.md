@@ -131,7 +131,8 @@ deploy/              The scripts behind the Go live button: database migrations,
                      domain, Supabase login addresses, live-site check (run by GitHub Actions)
 .github/workflows/   go-live (the button), update-live-site (every push), publish-site (the steps)
 docs/                ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTING (finding a
-                     problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain)
+                     problem), ADDING_A_FEATURE (checklist and naming), GOING_LIVE (own domain),
+                     SAMPLE_PHOTOS (credits for the photos on the sample listings)
 ```
 
 In code, `@/` means `frontend/src/` and `@backend/` means `backend/`, e.g.

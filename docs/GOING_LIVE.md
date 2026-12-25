@@ -37,7 +37,8 @@ Do these on your computer first, while still on `localhost`. They are also in th
    address people should write to, in quotes, e.g. `export const CONTACT_EMAIL = 'hello@jdmcornerz.com'`.
    It appears on the Privacy and Terms pages.
 2. **Sample data.** In Supabase > **SQL Editor**, run `database/demo_data_remove.sql` to remove the
-   made-up bookings, listings and meets. Replace the sample workshops and parts from `seed.sql` with
+   made-up bookings, listings and meets. Their photos are other people's: remove them as
+   [SAMPLE_PHOTOS.md](SAMPLE_PHOTOS.md) says. Replace the sample workshops and parts from `seed.sql` with
    real ones when you have them.
 3. **"Prototype only" banner.** Once the sample data is gone, remove `<PrototypeBanner />` and its
    import from `frontend/src/App.vue`, and delete `frontend/src/app/layout/PrototypeBanner.vue`.
