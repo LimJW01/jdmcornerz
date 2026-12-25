@@ -78,7 +78,7 @@ frontend/
                      sure?" box and the slide-in messages)
     app/             The site frame, shared by every module
       router/        Which web address shows which page, and which pages need a login
-      layout/        AppHeader, AppFooter, PageBackdrop (the faint car behind every page),
+      layout/        AppHeader, AppFooter,
                      UserMenu, ThemeToggle, PrototypeBanner
       plugins/       formErrors: our own message under a form field instead of the browser bubble
       styles/        tokens.css: colours, fonts and sizes for the light and dark themes
@@ -104,9 +104,9 @@ frontend/
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
-                     turns into the moving 3D model on hover) and CarTeaser (the Four Kings in a dark
-                     studio); sectionCars says which car each section has. renders/ holds pictures of the
-                     3D models as they stand still: take them again when a model changes
+                     turns into the moving 3D model on hover) and LegendCar (photos of the four signature
+                     cars; legendCars has their credits and which section shows which). renders/ holds
+                     pictures of the 3D models as they stand still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels (car parts),
                      topicModels (what a page is about: a garage, a tow truck...), liveParts (the one

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { ArrowRight, BadgeCheck, Phone, TriangleAlert } from 'lucide-vue-next'
-import CarTeaser from '@/shared/art/CarTeaser.vue'
+import LegendCar from '@/shared/art/LegendCar.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import { INSURED_TOW_STEPS } from '@/modules/carServices/constants/carServices'
 import { formatPrice } from '@/shared/utils/format'
@@ -30,7 +30,7 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
 
 <template>
   <section class="towing-help car-studio" data-theme="dark" aria-labelledby="towing-help-title">
-    <CarTeaser model="gtr" class="towing-help__car" />
+    <LegendCar model="gtr" class="towing-help__car" />
 
     <div class="towing-help__main">
       <div>
@@ -135,20 +135,6 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
 .towing-help__car {
   order: 1;
   width: 100%;
-}
-
-/* the hazard lights flash a few times when the page opens */
-.towing-help__car :deep(.teaser__lights) {
-  animation: towing-hazard 1s steps(1) 5;
-}
-
-@keyframes towing-hazard {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.15;
-  }
 }
 
 .towing-help h2 {

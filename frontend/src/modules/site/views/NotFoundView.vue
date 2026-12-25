@@ -1,5 +1,5 @@
 <script setup>
-import CarTeaser from '@/shared/art/CarTeaser.vue'
+import LegendCar from '@/shared/art/LegendCar.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 
 // Shown for any address that does not exist on the site.
@@ -9,7 +9,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
   <section>
     <div class="not-found__studio car-studio" data-theme="dark" aria-hidden="true">
       <span>404</span>
-      <CarTeaser model="rx7" />
+      <LegendCar model="rx7" />
     </div>
     <h1>Wrong turn on the touge</h1>
     <p class="page-subtitle">
@@ -45,7 +45,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
   line-height: 1;
 }
 
-.not-found__studio .teaser {
+.not-found__studio .legend-car {
   width: min(560px, 86%);
   margin-top: clamp(40px, 11vw, 150px);
 }

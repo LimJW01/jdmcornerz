@@ -1,5 +1,6 @@
 <script setup>
-import CarTeaser from '@/shared/art/CarTeaser.vue'
+import LegendCar from '@/shared/art/LegendCar.vue'
+import { LEGEND_CARS } from '@/shared/art/legendCars'
 import PartRender from '@/shared/art/PartRender.vue'
 import CallToAction from '@/shared/components/CallToAction.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
@@ -88,11 +89,18 @@ const FEATURES = [
       </p>
     </header>
 
-    <div class="about__studio car-studio" data-theme="dark" aria-hidden="true">
-      <CarTeaser model="supra" />
-      <CarTeaser model="gtr" />
-      <CarTeaser model="nsx" />
-    </div>
+    <!-- our four signature cars, with the credits their photos ask for -->
+    <ul class="about__studio car-studio" data-theme="dark">
+      <li v-for="(car, model) in LEGEND_CARS" :key="model">
+        <LegendCar :model="model" />
+        <strong>{{ car.name }}</strong>
+        <small>
+          {{ car.chassis[0] }} · Photo:
+          <a :href="car.credit.href" target="_blank" rel="noopener">{{ car.credit.by }}</a
+          >, {{ car.credit.licence }}, edited
+        </small>
+      </li>
+    </ul>
 
     <section>
       <h2>Why we built it</h2>
@@ -158,13 +166,28 @@ const FEATURES = [
   font-size: 18px;
 }
 
-/* three cars parked nose to tail; their lights come on together */
 .about__studio {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(var(--space-4), 4vw, 64px);
-  margin-top: calc(var(--space-section) / -2);
-  padding: clamp(32px, 7vw, 104px) clamp(16px, 4vw, 64px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 4vw, 56px);
+  margin: calc(var(--space-section) / -2) 0 0;
+  padding: clamp(24px, 4vw, 64px);
+  list-style: none;
+}
+
+.about__studio .legend-car {
+  aspect-ratio: 1.82;
+  margin-bottom: var(--space-3);
+}
+
+.about__studio strong {
+  display: block;
+  font-weight: 500;
+}
+
+.about__studio small {
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .about__problems {
@@ -210,13 +233,8 @@ const FEATURES = [
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* on phones, one big car fills the studio */
   .about__studio {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about__studio > :not(:nth-child(2)) {
-    display: none;
   }
 
   .about__problems article {

@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { CalendarCheck } from 'lucide-vue-next'
-import CarTeaser from '@/shared/art/CarTeaser.vue'
+import LegendCar from '@/shared/art/LegendCar.vue'
 import PartRender from '@/shared/art/PartRender.vue'
-import { legendCarFor } from '@/shared/art/legendCarShapes'
+import { legendCarFor } from '@/shared/art/legendCars'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import CardMedia from '@/shared/components/CardMedia.vue'
@@ -12,8 +12,9 @@ import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { GARAGE_REMINDERS } from '@/modules/garage/constants/garage'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
 
-// One car in My garage, with its three reminders (road tax, insurance, next service). The car
-// itself is in a dark studio when its name has a chassis code whose shape we have, or a wheel.
+// One car in My garage, with its three reminders (road tax, insurance, next service). It
+// is in a dark studio: a photo of the model when its name has the chassis code of one of our
+// signature cars, or a wheel.
 const props = defineProps({
   car: { type: Object, required: true },
 })
@@ -28,7 +29,7 @@ const detailRoute = computed(() => ({ name: 'garage-car-detail', params: { id: p
     <template #media>
       <RouterLink :to="detailRoute" class="card-photo garage-car-card__photo">
         <CardMedia dark>
-          <CarTeaser v-if="model" :model="model" />
+          <LegendCar v-if="model" :model="model" />
           <PartRender v-else name="wheel" />
         </CardMedia>
       </RouterLink>

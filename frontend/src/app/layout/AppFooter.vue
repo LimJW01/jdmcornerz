@@ -91,7 +91,6 @@ const columns = computed(() => [
   position: relative;
   margin-top: var(--space-section);
   border-top: 1px solid var(--color-border);
-  background: var(--color-bg); /* over the drawing behind the page */
   overflow: clip;
 }
 

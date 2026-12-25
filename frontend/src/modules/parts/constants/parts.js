@@ -3,7 +3,7 @@
 // What kind of part it is. The values match the "category" column in the database; `model` (from
 // PartRender.vue) stands in for a missing photo.
 export const PART_CATEGORIES = [
-  { value: 'half_cut', label: 'Half-cut', model: 'disc' },
+  { value: 'half_cut', label: 'Half-cut', model: 'half-cut' },
   { value: 'engine', label: 'Engine', model: 'piston' },
   { value: 'gearbox', label: 'Gearbox', model: 'gears' },
   { value: 'suspension', label: 'Suspension', model: 'coilover' },

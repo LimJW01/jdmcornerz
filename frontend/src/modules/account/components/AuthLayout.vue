@@ -1,6 +1,6 @@
 <script setup>
 import AppLogo from '@/shared/art/AppLogo.vue'
-import CarTeaser from '@/shared/art/CarTeaser.vue'
+import LegendCar from '@/shared/art/LegendCar.vue'
 
 // The shared frame for the Log in and Sign up pages: a car in a dark studio on the left (hidden on
 // phones) and the form on the right.
@@ -20,7 +20,7 @@ const PERKS = [
   <section class="auth">
     <aside class="auth__brand car-studio" data-theme="dark" aria-hidden="true">
       <AppLogo />
-      <CarTeaser model="gtr" class="auth__car" />
+      <LegendCar model="gtr" class="auth__car" />
       <div>
         <p class="auth__tagline">Malaysia's home for JDM owners.</p>
         <ul class="auth__perks">

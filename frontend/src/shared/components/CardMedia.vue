@@ -93,7 +93,7 @@ defineProps({
   margin: auto;
 }
 
-.card-media > :slotted(.teaser) {
+.card-media > :slotted(.legend-car) {
   position: absolute;
   inset: 0;
   width: 84%;
