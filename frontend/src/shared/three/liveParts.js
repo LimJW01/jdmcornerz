@@ -1,17 +1,20 @@
 import { createStudio } from '@/shared/three/studio'
 import { PART_MODELS } from '@/shared/three/partModels'
+import { TOPIC_MODELS } from '@/shared/three/topicModels'
 
 // Brings one part to life: the part under the mouse. All of them share one studio (a browser only
 // allows a few 3D canvases), whose canvas is moved to where it is needed.
 
 const radians = (degrees) => (degrees * Math.PI) / 180
 
+const MODELS = { ...PART_MODELS, ...TOPIC_MODELS }
+
 let studio
 let frame
 const models = new Map()
 
 function modelOf(name) {
-  if (!models.has(name)) models.set(name, PART_MODELS[name]())
+  if (!models.has(name)) models.set(name, MODELS[name]())
   return models.get(name)
 }
 

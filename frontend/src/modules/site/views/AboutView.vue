@@ -10,17 +10,17 @@ const { isLoggedIn } = useAuth()
 
 const PROBLEMS = [
   {
-    part: 'piston',
+    part: 'half-cut',
     title: 'Parts are scarce',
     text: 'Many JDM parts stopped being made years ago. Finding the right half-cut or used part means asking around in many groups.',
   },
   {
-    part: 'gears',
+    part: 'lift',
     title: 'Good mechanics are hard to find',
     text: 'Not every workshop knows rotaries, RB26s or old Honda B-series. Owners rely on word of mouth.',
   },
   {
-    part: 'headlight',
+    part: 'inspection',
     title: 'Buying is risky',
     text: 'Car listings are spread across many sites with little information about the seller or the car.',
   },

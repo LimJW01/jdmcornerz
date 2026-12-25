@@ -3,7 +3,7 @@ import { ClipboardCheck, Landmark, Route, ShieldCheck, Truck } from 'lucide-vue-
 // Shared settings for car services (the "Services" tab in the top bar).
 //
 // `value` matches the "category" column of service_vendors.
-// `part` is the car part on its tile (PartRender.vue).
+// `part` is the picture on its tile (PartRender.vue).
 // `officialLinks` are other companies' own websites, opened in a new tab: JDM Cornerz takes no
 // bookings or payments in their name, it only points the way.
 export const SERVICE_CATEGORIES = [
@@ -11,7 +11,7 @@ export const SERVICE_CATEGORIES = [
     value: 'towing',
     label: 'Towing',
     icon: Truck,
-    part: 'wheel',
+    part: 'tow-truck',
     summary: 'Broken down or in an accident? A tow truck to your workshop, 24 hours.',
     tip: 'Most comprehensive policies include free towing up to a set distance. Check yours first.',
     officialLinks: [],
@@ -21,7 +21,7 @@ export const SERVICE_CATEGORIES = [
     value: 'road_tax',
     label: 'Road tax',
     icon: Landmark,
-    part: 'gauge',
+    part: 'road-tax',
     summary: 'Renew your road tax (LKM) and get it delivered or printed.',
     tip: 'Road tax needs valid insurance first, so renew insurance before road tax.',
     officialLinks: [
@@ -34,7 +34,7 @@ export const SERVICE_CATEGORIES = [
     value: 'insurance',
     label: 'Insurance',
     icon: ShieldCheck,
-    part: 'headlight',
+    part: 'insurance',
     summary: 'Compare and renew car insurance, including modified and imported cars.',
     tip: 'Declare your modifications to the insurer, or a claim can be rejected.',
     officialLinks: [],
@@ -44,7 +44,7 @@ export const SERVICE_CATEGORIES = [
     value: 'inspection',
     label: 'Inspection',
     icon: ClipboardCheck,
-    part: 'disc',
+    part: 'inspection',
     summary: 'Puspakom checks for ownership transfer and imports, or a full pre-purchase check.',
     tip: 'Buying used? A pre-purchase inspection costs little and can save you thousands.',
     officialLinks: [{ label: 'Puspakom', href: 'https://www.puspakom.com.my' }],
@@ -60,7 +60,7 @@ export const SERVICE_CATEGORIES = [
     value: 'jpj_runner',
     label: 'JPJ runner',
     icon: Route,
-    part: 'steering-wheel',
+    part: 'papers',
     summary: 'A runner queues at JPJ for you: ownership transfer, number plates, licence renewal.',
     tip: 'Have your IC copy and the car grant ready; the runner will tell you what else is needed.',
     officialLinks: [{ label: 'JPJ', href: 'https://www.jpj.gov.my' }],

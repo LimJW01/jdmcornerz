@@ -106,7 +106,8 @@ frontend/
                      studio). renders/ holds pictures of the 3D models as they stand still: take them
                      again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
-                     camera), materials, shapes (modelling helpers), partModels, liveParts (the part
+                     camera), materials, shapes (modelling helpers), partModels (car parts),
+                     topicModels (what a page is about: a garage, a tow truck...), liveParts (the one
                      under the mouse), and the home page's DC2 Integra Type R: engineModel (its
                      B18C), dashModel (the driver's side), dashControls (wheel, gear lever,
                      ignition, pedals), gaugeCluster, hondaMarks (its lettering)

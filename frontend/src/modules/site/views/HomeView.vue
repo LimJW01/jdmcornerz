@@ -18,54 +18,54 @@ const { isLoggedIn } = useAuth()
 const { data: latestCars } = useAsyncData(() => fetchCarListings(3))
 const { data: stats } = useAsyncData(fetchSiteStats, {})
 
-// Everything on the site. `part` is the car part in front (PartRender.vue), `stat` the live number
+// Everything on the site. `part` is the picture in front (PartRender.vue), `stat` the live number
 // at the end of the row (statsService.js).
 const sections = [
   {
     to: { name: 'workshops' },
     title: 'Workshops',
     text: 'Rotary, turbo, gearbox and restoration specialists, rated by real customers.',
-    part: 'gears',
+    part: 'lift',
     stat: 'workshops',
   },
   {
     to: { name: 'part-listings' },
     title: 'Half-cut and parts',
     text: 'Search used Japan parts by chassis code or engine.',
-    part: 'piston',
+    part: 'half-cut',
     stat: 'parts',
   },
   {
     to: { name: 'car-listings' },
     title: 'Cars for sale',
     text: 'From private sellers and dealers across Malaysia.',
-    part: 'wheel',
+    part: 'for-sale',
     stat: 'cars',
   },
   {
     to: { name: 'rental-cars' },
     title: 'Car rentals',
     text: 'Rent a JDM car from its owner, or make an offer on the price.',
-    part: 'steering-wheel',
+    part: 'rental',
   },
   {
     to: { name: 'car-services' },
     title: 'Car services',
     text: 'Towing, road tax, insurance, inspections and JPJ runners.',
-    part: 'spark-plug',
+    part: 'tow-truck',
   },
   {
     to: { name: 'car-meets' },
     title: 'Meets and events',
     text: 'JDM meets, touge runs, track days and car shows.',
-    part: 'headlight',
+    part: 'meet',
     stat: 'meets',
   },
   {
     to: { name: 'garage' },
     title: 'My garage',
     text: 'Service history for each car, with road tax and insurance reminders.',
-    part: 'gauge',
+    part: 'garage',
   },
 ]
 
