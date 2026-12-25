@@ -97,8 +97,9 @@ frontend/
                      BaseSearchInput, BaseEmailInput (spots typos), BasePasswordInput,
                      BaseTextarea, PhotoPicker, BaseCheckboxGroup, BaseSwitch, ResultsBar.
                      Feedback: ConfirmDialog, ToastList, LoadingSkeleton, EmptyState.
-                     Others: BaseButton, BaseCard, BaseTag, CardMedia, EntityHeading (the
-                     heading of workshop and service cards and pages), TruncatedText
+                     Others: BaseButton, BaseCard, BaseTag, CardMedia, BusinessCard (a
+                     workshop or service in a list), EntityHeading (the heading of its
+                     own page), TruncatedText
                      (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that

@@ -103,7 +103,6 @@ async function handleSubmit(fields) {
       <div class="detail-stack">
         <section class="service-vendor">
           <EntityHeading
-            size="page"
             :icon="category.icon"
             :kicker="category.label"
             :name="vendor.name"

@@ -76,7 +76,6 @@ const HOW_IT_WORKS = [
       <header class="workshop-hero" :class="{ 'workshop-hero--photo': workshop.photoPaths.length }">
         <div class="workshop-hero__text">
           <EntityHeading
-            size="page"
             :icon="workshopLook(workshop).icon"
             :name="workshop.name"
             :verified="workshop.verified"
