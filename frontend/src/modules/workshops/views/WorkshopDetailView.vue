@@ -24,7 +24,7 @@ import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
-import { workshopIcon } from '@/modules/workshops/constants/workshops'
+import { workshopLook } from '@/modules/workshops/constants/workshops'
 
 // One workshop: what they do, where they are and their reviews on the left; booking (or, for the
 // person who runs it, their dashboard and "Edit your page") on the right.
@@ -74,7 +74,7 @@ const HOW_IT_WORKS = [
       <header class="workshop-hero">
         <EntityHeading
           size="page"
-          :icon="workshopIcon(workshop)"
+          :icon="workshopLook(workshop).icon"
           :name="workshop.name"
           :verified="workshop.verified"
           verified-label="Verified workshop"

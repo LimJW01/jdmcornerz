@@ -4,6 +4,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   RingGeometry,
+  Shape,
   SphereGeometry,
   TorusGeometry,
 } from 'three'
@@ -199,6 +200,56 @@ function gears() {
       const turn = t * 0.7
       big.rotation.z = direction + turn
       small.rotation.z = direction + Math.PI + TAU / 28 - (turn * 24) / 14
+    },
+  }
+}
+
+// The rotor of a rotary engine (13B): three curved flanks with a pocket for the burning fuel, a seal
+// at each tip, and the toothed ring it rolls round on.
+function rotor() {
+  const object = new Group()
+  const tips = around(3, (a) => a + Math.PI / 2)
+  const outline = (size) => {
+    const at = (angle, radius) => [size * radius * Math.cos(angle), size * radius * Math.sin(angle)]
+    const shape = new Shape()
+    shape.moveTo(...at(tips[0], 1))
+    tips.forEach((a) => shape.quadraticCurveTo(...at(a + TAU / 6, 0.96), ...at(a + TAU / 3, 1)))
+    return shape
+  }
+  const body = outline(1)
+  body.holes.push(hole(0, 0, 0.47))
+  const face = outline(0.86)
+  face.holes.push(hole(0, 0, 0.56))
+  const ring = disc(0.53)
+  ring.holes.push(gear(34, 0.42, 0.47))
+  const bearing = disc(0.4)
+  bearing.holes.push(hole(0, 0, 0.34))
+  object.add(
+    mesh(plate(body, 0.6, 0.03), M.castIron),
+    mesh(plate(face, 0.66, 0.02), M.turnedSteel),
+    mesh(plate(ring, 0.7, 0.01), M.steel),
+    mesh(plate(bearing, 0.5, 0.012), M.brass),
+  )
+  tips.forEach((a) => {
+    const flank = a + TAU / 6
+    const pocket = mesh(new RoundedBoxGeometry(0.72, 0.1, 0.3, 4, 0.05), M.coating)
+    pocket.position.set(0.7 * Math.cos(flank), 0.7 * Math.sin(flank), 0)
+    pocket.rotation.z = flank - Math.PI / 2
+    const seal = mesh(new RoundedBoxGeometry(0.035, 0.09, 0.62, 2, 0.01), M.steel)
+    seal.position.set(0.985 * Math.cos(a), 0.985 * Math.sin(a), 0)
+    seal.rotation.z = a - Math.PI / 2
+    object.add(pocket, seal)
+  })
+  const whole = new Group()
+  whole.add(object)
+  return {
+    object: whole,
+    turn: [22, -34],
+    // it circles a little while it turns, three times as fast as it turns
+    move(t) {
+      const angle = t * 0.7
+      object.rotation.z = angle
+      object.position.set(0.09 * Math.cos(angle * 3), 0.09 * Math.sin(angle * 3), 0)
     },
   }
 }
@@ -833,6 +884,7 @@ function gauge() {
 
 export const PART_MODELS = {
   piston,
+  rotor,
   gears,
   wheel,
   disc: brake,

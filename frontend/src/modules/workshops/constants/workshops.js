@@ -14,27 +14,27 @@ import {
   Zap,
 } from 'lucide-vue-next'
 
-// The icon for each specialty (the list is WORKSHOP_SPECIALTIES in modules/business/constants).
-// A workshop card shows the icon of its first specialty.
-const SPECIALTY_ICONS = {
-  Servicing: Wrench,
-  'Engine rebuild': Hammer,
-  'Rotary rebuild': Triangle, // the rotor's shape
-  'Turbo & tuning': Gauge,
-  'Engine swap': Repeat,
-  'VTEC / B-series': Zap,
-  Gearbox: Cog,
-  'Clutch & LSD': Disc,
-  Suspension: MoveVertical,
-  'ECU / wiring': Cpu,
-  Restoration: History,
-  'Bodywork & paint': SprayCan,
+// How each specialty is shown (the list is WORKSHOP_SPECIALTIES in modules/business/constants): an
+// icon, and the car part on the workshop's card (PartRender.vue).
+const SPECIALTY_LOOKS = {
+  Servicing: { icon: Wrench, part: 'spark-plug' },
+  'Engine rebuild': { icon: Hammer, part: 'piston' },
+  'Rotary rebuild': { icon: Triangle, part: 'rotor' }, // the rotor's shape
+  'Turbo & tuning': { icon: Gauge, part: 'gauge' },
+  'Engine swap': { icon: Repeat, part: 'piston' },
+  'VTEC / B-series': { icon: Zap, part: 'piston' },
+  Gearbox: { icon: Cog, part: 'gears' },
+  'Clutch & LSD': { icon: Disc, part: 'gears' },
+  Suspension: { icon: MoveVertical, part: 'coilover' },
+  'ECU / wiring': { icon: Cpu, part: 'spark-plug' },
+  Restoration: { icon: History, part: 'steering-wheel' },
+  'Bodywork & paint': { icon: SprayCan, part: 'headlight' },
 }
 
-// A workshop's icon: its first specialty's, or a wrench if it has none we know.
-export function workshopIcon(workshop) {
-  const known = (workshop.specialties ?? []).find((s) => SPECIALTY_ICONS[s])
-  return SPECIALTY_ICONS[known] ?? Wrench
+// A workshop is shown by its first specialty that we know, or as a general one if there is none.
+export function workshopLook({ specialties }) {
+  const main = specialties.find((name) => SPECIALTY_LOOKS[name])
+  return { main, ...(SPECIALTY_LOOKS[main] ?? { icon: Wrench, part: 'wheel' }) }
 }
 
 // The orders the workshop list can be sorted in (the first is the default).
