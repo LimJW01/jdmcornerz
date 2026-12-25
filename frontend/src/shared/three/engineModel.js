@@ -21,6 +21,7 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { MARKS, drawMark } from '@/shared/three/hondaMarks'
 import { MATERIALS as M } from '@/shared/three/materials'
 import { pistonGeometries, rodGeometries } from '@/shared/three/partModels'
 import {
@@ -35,6 +36,7 @@ import {
   plate,
   polygon,
   print,
+  roundedRect,
   turned,
 } from '@/shared/three/shapes'
 
@@ -302,32 +304,30 @@ function wrinkleRed() {
   grain.wrapS = grain.wrapT = RepeatWrapping
   grain.repeat.set(2, 2)
   return new MeshPhysicalMaterial({
-    color: '#8c0c15',
-    roughness: 0.62,
+    color: '#b00a15',
+    roughness: 0.72,
+    envMapIntensity: 0.55,
     bumpMap: grain,
     bumpScale: 5,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.6,
     side: DoubleSide,
   })
 }
 
-// Raised silver words; `lines` are [text, size, height of its middle from the top (0 to 1)].
-function lettering(width, height, lines) {
+// The marks of the maker (hondaMarks.js) in silver, lying on the cover.
+function silverMark(names, width) {
+  const { width: across, height } = MARKS[names[0]]
   const label = mesh(
-    new PlaneGeometry(width, height).rotateX(-Math.PI / 2),
+    new PlaneGeometry(width, (width * height) / across).rotateX(-Math.PI / 2),
     new MeshStandardMaterial({
       transparent: true,
-      roughness: 0.35,
-      metalness: 0.6,
-      map: print(1024, Math.round((1024 * height) / width), (ctx) => {
-        ctx.fillStyle = '#f1f3f4'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        for (const [text, size, at] of lines) {
-          ctx.font = `bold ${size}px Michroma`
-          ctx.fillText(text, 512, ctx.canvas.height * at)
-        }
+      roughness: 0.4,
+      metalness: 0.35,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      map: print(1024, Math.round((1024 * height) / across), (ctx) => {
+        ctx.fillStyle = '#f4f5f5'
+        ctx.translate(512, ctx.canvas.height / 2)
+        drawMark(ctx, names, 1016)
       }),
     }),
   )
@@ -335,54 +335,97 @@ function lettering(width, height, lines) {
   return label
 }
 
+// Two raised banks over the camshafts, with a silver plate over the spark plug leads in the channel
+// between them, and a separate part over the cam gears.
 function valveCover() {
   const red = wrinkleRed()
   const group = new Group()
-  const [length, depth] = [LENGTH + 0.16, 1.98]
-  const slab = (width, thickness, deep, x, y, bevel) =>
-    mesh(new RoundedBoxGeometry(width, thickness, deep, 4, bevel), red, { x, y })
+  const length = LENGTH + 0.16
+  const TOP = 0.66
+  // the outside of a bank, drawn as [z, y] for the front; the slope carries the name
+  const outside = [
+    [0.98, 0.02],
+    [0.98, 0.16],
+    [0.93, 0.32],
+    [0.76, TOP],
+  ]
+  const bank = [[0.24, 0.02], ...outside, [0.24, TOP]]
+  const mirrored = (points) => points.map(([z, y]) => [-z, y])
+  // alongX turns the drawing's x into -z
+  const along = (points, from, to, bevel) =>
+    mesh(alongX(plate(polygon(mirrored(points)), to - from, bevel, 5)), red, { x: (from + to) / 2 })
+  const [left, right] = [-length / 2, length / 2]
+  const whole = [...mirrored(outside), ...outside.toReversed()]
   group.add(
-    slab(length, 0.16, depth, 0, 0.08, 0.05), // the flange it is bolted down by
-    slab(length - 0.1, 0.56, depth - 0.2, 0, 0.33, 0.13),
-    slab(0.62, 0.68, depth + 0.06, length / 2 + 0.24, 0.34, 0.14), // over the cam gears
+    along(bank, left, right, 0.05),
+    along(mirrored(bank), left, right, 0.05),
+    along(whole, right - 0.42, right, 0.05), // closes the channel
+    along(whole, right + 0.04, right + 0.56, 0.07), // over the cam gears
+    mesh(new RoundedBoxGeometry(length, 0.4, 0.7, 3, 0.03), red, { y: 0.22 }),
   )
-  // the silver plate over the spark plug leads, held by four nuts
-  const plateShape = new Shape()
-  const [w, d, r] = [(length - 0.5) / 2, 0.25, 0.1]
-  plateShape.moveTo(-w + r, -d)
-  plateShape.lineTo(w - r, -d).absarc(w - r, -d + r, r, -Math.PI / 2, 0, false)
-  plateShape.lineTo(w, d - r).absarc(w - r, d - r, r, 0, Math.PI / 2, false)
-  plateShape.lineTo(-w + r, d).absarc(-w + r, d - r, r, Math.PI / 2, Math.PI, false)
-  plateShape.lineTo(-w, -d + r).absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5, false)
-  const top = 0.61
+  // the ribs along the foot
+  for (let i = 0; i < 6; i++) {
+    for (const z of [-0.95, 0.95]) {
+      group.add(
+        mesh(new RoundedBoxGeometry(0.42, 0.2, 0.14, 4, 0.05), red, {
+          x: left + 0.72 + i * 0.68,
+          y: 0.15,
+          z,
+        }),
+      )
+    }
+  }
+
+  const silver = new MeshStandardMaterial({ color: '#9fa3a5', roughness: 0.45, metalness: 0.85 })
+  const plateLength = length - 0.62
+  const plateMiddle = left + 0.12 + plateLength / 2
   group.add(
-    mesh(plate(plateShape, 0.04, 0.012).rotateX(-Math.PI / 2), M.brushed, {
-      x: -0.1,
-      y: top + 0.02,
+    mesh(plate(roundedRect(plateLength, 0.42, 0.04), 0.06, 0.02).rotateX(-Math.PI / 2), silver, {
+      x: plateMiddle,
+      y: TOP - 0.05,
     }),
   )
-  const nut = cylinder(0.055, 0.06, 24)
-  for (const x of [-1.3, 1.05]) {
-    for (const z of [-0.33, 0.33]) group.add(mesh(nut, M.steel, { x, y: top + 0.03, z }))
-  }
-  for (const x of [-length / 2 + 0.14, length / 2 - 0.2]) {
-    for (const z of [-0.86, 0.86]) group.add(mesh(nut, M.steel, { x, y: 0.19, z }))
-  }
-  // the oil cap, at the back on the left
-  const cap = new Group()
-  cap.position.set(-1.72, top, -0.62)
-  cap.add(
-    mesh(cylinder(0.27, 0.12), M.chrome, { y: 0.05 }),
-    mesh(plate(gear(8, 0.2, 0.25), 0.12, 0.03).rotateX(Math.PI / 2), M.chrome, { y: 0.15 }),
+  // domed nuts on washers: four hold the plate, the others the cover
+  const washer = cylinder(0.1, 0.03, 32)
+  const nut = turned(
+    [
+      [0.068, 0],
+      [0.068, 0.05],
+      [0.055, 0.09],
+      [0.03, 0.115],
+      [0, 0.12],
+    ],
+    28,
   )
-  const back = lettering(1.4, 0.44, [
-    ['DOHC', 100, 0.2],
-    ['VTEC', 190, 0.68],
-  ])
-  back.position.set(0.25, top + 0.004, -0.51)
-  const front = lettering(1.25, 0.3, [['HONDA', 170, 0.5]])
-  front.position.set(-0.1, top + 0.004, 0.57)
-  group.add(cap, back, front)
+  const boss = cylinder(0.13, 0.36, 32)
+  const bolt = (x, y, z) =>
+    group.add(mesh(washer, M.steel, { x, y, z }), mesh(nut, M.chrome, { x, y, z }))
+  for (const x of [left + 0.95, right - 1.3]) {
+    for (const z of [-0.23, 0.23]) bolt(x, TOP + 0.02, z)
+  }
+  for (const x of [left + 0.16, right - 0.2, right + 0.32]) {
+    group.add(mesh(boss, red, { x, y: 0.2, z: 0.93 }), mesh(boss, red, { x, y: 0.2, z: -0.93 }))
+    bolt(x, 0.39, 0.96)
+    bolt(x, 0.39, -0.96)
+  }
+
+  // the oil cap, at the back on the left, on its round seat
+  const cap = new Group()
+  cap.position.set(left + 0.5, TOP, -0.56)
+  cap.add(
+    mesh(cylinder(0.33, 0.1), red, { y: -0.02 }),
+    mesh(cylinder(0.27, 0.12), M.chrome, { y: 0.07 }),
+    mesh(plate(gear(8, 0.21, 0.265), 0.13, 0.03, 4).rotateX(Math.PI / 2), M.chrome, { y: 0.17 }),
+    mesh(cylinder(0.12, 0.03), M.steel, { y: 0.245 }),
+  )
+  const vtec = silverMark(['vtec'], 1.4)
+  vtec.position.set(0.05, TOP + 0.002, -0.475)
+  const badge = silverMark(['badge', 'h'], 0.52)
+  badge.position.set(0.1, TOP + 0.002, 0.52)
+  const name = silverMark(['honda'], 1)
+  name.position.set(0.1, (TOP + 0.32) / 2 + 0.004, 0.848)
+  name.rotation.x = Math.atan2(TOP - 0.32, 0.93 - 0.76)
+  group.add(cap, vtec, badge, name)
   return group
 }
 
@@ -582,7 +625,7 @@ export function createEngine() {
     crank.rotation.x = radians(degrees)
     cams.forEach((cam) => (cam.rotation.x = radians(degrees / 2)))
     cover.position.set(0, CAM.y - 0.1 + 1.0 * open, 0)
-    cover.rotation.x = 0.44 * open
+    cover.rotation.x = 0.66 * open
     wildRockers.material.emissiveIntensity = 0.55 * wild
 
     let brightest = 0

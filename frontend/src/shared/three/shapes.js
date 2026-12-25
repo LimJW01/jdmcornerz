@@ -34,14 +34,14 @@ export const cylinder = (radius, height, segments = 48) =>
   new CylinderGeometry(radius, radius, height, segments)
 
 // A flat shape given some thickness (centred) and softened edges.
-export function plate(shape, thickness, bevel = 0.012) {
+export function plate(shape, thickness, bevel = 0.012, bevelSegments = 2) {
   const geometry = new ExtrudeGeometry(shape, {
     depth: thickness - bevel * 2,
     bevelEnabled: bevel > 0,
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelOffset: -bevel,
-    bevelSegments: 2,
+    bevelSegments,
     curveSegments: 28,
   })
   return geometry.translate(0, 0, bevel - thickness / 2)
@@ -62,6 +62,20 @@ export function arc(inner, outer, from, to) {
   const shape = new Shape()
   shape.absarc(0, 0, outer, from, to, false)
   shape.absarc(0, 0, inner, to, from, true)
+  return shape
+}
+
+// A rectangle with round corners; `taper` is how much narrower its foot is than its top.
+export function roundedRect(width, height, radius, taper = 0) {
+  const shape = new Shape()
+  const [w, h, r, foot] = [width / 2, height / 2, radius, (width - taper) / 2]
+  shape
+    .moveTo(-w + r, h)
+    .lineTo(w - r, h)
+    .quadraticCurveTo(w, h, w, h - r)
+  shape.lineTo(foot, -h + r).quadraticCurveTo(foot, -h, foot - r, -h)
+  shape.lineTo(-foot + r, -h).quadraticCurveTo(-foot, -h, -foot, -h + r)
+  shape.lineTo(-w, h - r).quadraticCurveTo(-w, h, -w + r, h)
   return shape
 }
 

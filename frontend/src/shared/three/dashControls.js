@@ -12,6 +12,7 @@ import {
   TorusGeometry,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { drawMark } from '@/shared/three/hondaMarks'
 import { MATERIALS as M } from '@/shared/three/materials'
 import {
   around,
@@ -77,21 +78,20 @@ function stitching() {
 
 export function steeringWheel(leather) {
   const object = new Group()
-  const emblem = polygon(
-    [
-      [-0.5, 0.42],
-      [-0.3, 0.42],
-      [-0.25, 0.08],
-      [0.25, 0.08],
-      [0.3, 0.42],
-      [0.5, 0.42],
-      [0.4, -0.42],
-      [0.2, -0.42],
-      [0.17, -0.1],
-      [-0.17, -0.1],
-      [-0.2, -0.42],
-      [-0.4, -0.42],
-    ].map(([x, y]) => [x * 0.44, y * 0.44]),
+  const badge = mesh(
+    new CircleGeometry(0.35, 64),
+    new MeshStandardMaterial({
+      roughness: 0.35,
+      metalness: 0.4,
+      map: print(256, 256, (ctx) => {
+        ctx.fillStyle = '#d9dcde'
+        ctx.fillRect(0, 0, 256, 256)
+        ctx.fillStyle = '#c4101d'
+        ctx.translate(128, 128)
+        drawMark(ctx, ['h'], 300)
+      }),
+    }),
+    { z: 0.375 },
   )
   const boss = facing(new Group())
   boss.position.z = 0.2
@@ -128,15 +128,15 @@ export function steeringWheel(leather) {
         ctx.fillText('MOMO', 128, 32)
       }),
     }),
-    { y: -1.72, z: 0.105 },
+    { y: -1.72, z: 0.175 },
   )
   momo.castShadow = false
   object.add(
     mesh(new TorusGeometry(RIM.radius, RIM.thickness, 28, 160), leather),
-    mesh(plate(spokes(), 0.2, 0.08), leather),
+    mesh(plate(spokes(), 0.34, 0.15, 8), leather),
     stitching(),
     boss,
-    mesh(plate(emblem, 0.04, 0.01), M.redPaint, { z: 0.38 }),
+    badge,
     momo,
   )
   const bolt = plate(hexagon(0.055), 0.05, 0.01)
@@ -151,7 +151,7 @@ export function steeringWheel(leather) {
     [0, -2.02, 0.98, 0.018],
   ]) {
     object.add(
-      mesh(new RoundedBoxGeometry(width, height, 0.02, 1, 0.004), M.black, { x, y, z: 0.1 }),
+      mesh(new RoundedBoxGeometry(width, height, 0.02, 1, 0.004), M.black, { x, y, z: 0.165 }),
     )
   }
   return object
@@ -412,8 +412,8 @@ export function pedal(width, height, columns, rows) {
   studs.forEach(([x, y]) => foot.add(mesh(stud, M.rubber, { x, y, z: 0.02 })))
   hinge.add(
     foot,
-    mesh(new RoundedBoxGeometry(0.15, LENGTH, 0.09, 3, 0.03), M.darkSteel, {
-      y: -LENGTH / 2,
+    mesh(new RoundedBoxGeometry(0.15, LENGTH + 1, 0.09, 3, 0.03), M.black, {
+      y: 0.5 - LENGTH / 2,
       z: -0.09,
     }),
   )
