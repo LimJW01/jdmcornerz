@@ -8,7 +8,7 @@ import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/modules/reviews/components/SellerContact.vue'
-import SpecSheet from '@/shared/components/SpecSheet.vue'
+import CarSheet from '@/modules/cars/components/CarSheet.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
 import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
@@ -17,7 +17,6 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { useSellerReviews } from '@/modules/reviews/composables/useSellerReviews'
-import { transmissionLabel } from '@/modules/cars/constants/cars'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { fetchCarListingById } from '@backend/cars/carListingService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
@@ -25,8 +24,8 @@ import { formatMileage, formatPrice, formatTimeAgo, keepHyphens } from '@/shared
 import { isExpired } from '@/modules/cars/utils/expiry'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
-// One car for sale: photos, the details, the description and what buyers say about the
-// seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
+// One car for sale: photos, its sheet (details and notes) and what buyers say about
+// the seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
 // or a report form for everyone else, on the right.
 
 const route = useRoute()
@@ -46,15 +45,6 @@ async function handlePurchaseChanged() {
   car.value = await fetchCarListingById(route.params.id)
   reloadSellerReviews()
 }
-
-const facts = computed(() => [
-  { label: 'Brand / model', value: `${car.value.brand} ${car.value.model}` },
-  { label: 'Chassis', value: car.value.chassis },
-  { label: 'Year', value: String(car.value.year) },
-  { label: 'Mileage', value: formatMileage(car.value.mileageKm) },
-  { label: 'Transmission', value: transmissionLabel(car.value.transmission) },
-  { label: 'Location', value: car.value.state },
-])
 </script>
 
 <template>
@@ -124,12 +114,7 @@ const facts = computed(() => [
           <ReportForm v-if="!isMine" kind="car" :item-id="car.id" />
         </aside>
 
-        <SpecSheet class="listing-layout__facts" :items="facts" />
-
-        <section v-if="car.description" class="surface-card panel listing-layout__description">
-          <h2>Description</h2>
-          <p class="seller-text">{{ car.description }}</p>
-        </section>
+        <CarSheet class="listing-layout__facts" :car="car" />
 
         <ReviewsPanel
           class="listing-layout__reviews"

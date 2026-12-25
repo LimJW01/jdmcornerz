@@ -30,6 +30,14 @@ const statusText = computed(() => {
   return isLive.value ? `Active until ${formatDate(props.car.expiresAt)}` : 'Expired'
 })
 
+// ruled in two columns, like the top of the car's sheet (CarSheet.vue)
+const facts = computed(() => [
+  { label: 'Chassis', value: props.car.chassis || 'Not given' },
+  { label: 'Year', value: props.car.year },
+  { label: 'Mileage', value: formatMileage(props.car.mileageKm) },
+  { label: 'Gearbox', value: transmissionLabel(props.car.transmission) },
+])
+
 const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: props.car.id } }))
 </script>
 
@@ -51,17 +59,16 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
       </h3>
       <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" />
     </div>
-    <div class="card-meta">
-      <span>
-        {{
-          [car.chassis, car.year, formatMileage(car.mileageKm), transmissionLabel(car.transmission)]
-            .filter(Boolean)
-            .join(' · ')
-        }}
-      </span>
-      <span>{{ car.state }}</span>
+    <dl class="facts">
+      <div v-for="{ label, value } in facts" :key="label">
+        <dt>{{ label }}</dt>
+        <dd>{{ value }}</dd>
+      </div>
+    </dl>
+    <div class="price-row">
+      <span class="price">{{ formatPrice(car.price) }}</span>
+      <span class="price-row__state">{{ car.state }}</span>
     </div>
-    <div class="price">{{ formatPrice(car.price) }}</div>
 
     <ListedBy compact v-bind="listedBySeller(car)" />
 
@@ -70,3 +77,45 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
     </template>
   </BaseCard>
 </template>
+
+<style scoped>
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border: solid var(--color-border);
+  border-width: 1px 0;
+}
+
+.facts div {
+  padding: 6px 0;
+}
+
+.facts div:nth-child(even) {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+}
+
+.facts div:nth-child(n + 3) {
+  border-top: 1px solid var(--color-border);
+}
+
+.facts dt,
+.price-row__state {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+</style>
