@@ -46,8 +46,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  host.removeEventListener('pointerenter', start)
-  host.removeEventListener('pointerleave', end)
+  // no host yet: removed in the same moment it was added, before it was mounted
+  host?.removeEventListener('pointerenter', start)
+  host?.removeEventListener('pointerleave', end)
   end()
 })
 </script>
