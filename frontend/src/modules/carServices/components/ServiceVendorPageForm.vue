@@ -6,7 +6,7 @@ import BasePhoneInput from '@/shared/components/BasePhoneInput.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import FormSection from '@/shared/components/FormSection.vue'
-import { MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 
 // What a service vendor can change on their own page. It does not save anything itself: it
 // announces "submit" with the new details, and the page does the saving.

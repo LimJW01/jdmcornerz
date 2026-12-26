@@ -31,7 +31,7 @@ watch([showProposal, proposedDate], async ([shown, day]) => {
   try {
     takenTimes.value = await fetchWorkshopTakenTimes(props.booking.workshopId, day)
   } catch (err) {
-    reportError(err, 'WorkshopBookingActions: load taken times')
+    reportError(err, 'WorkshopBookingActions: fetchWorkshopTakenTimes')
   }
 })
 

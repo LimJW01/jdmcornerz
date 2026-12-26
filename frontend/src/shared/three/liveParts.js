@@ -19,7 +19,7 @@ function modelOf(name) {
 }
 
 // Turns a part towards the camera, plus a little extra towards the mouse (-1 to 1 each way).
-export function pose({ object, turn, tilt = 0 }, x = 0, y = 0) {
+function pose({ object, turn, tilt = 0 }, x = 0, y = 0) {
   object.rotation.set(radians(turn[0] + y * 10), radians(turn[1] + x * 22), radians(tilt))
 }
 

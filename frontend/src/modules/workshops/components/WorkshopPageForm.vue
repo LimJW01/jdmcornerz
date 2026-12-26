@@ -7,8 +7,9 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import ShopfrontPhotos from '@/modules/workshops/components/ShopfrontPhotos.vue'
-import { WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
-import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+import { WORKSHOP_SPECIALTIES } from '@/modules/workshops/constants/workshops'
+import { CAR_BRAND_OPTIONS } from '@/shared/constants/carOptions'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 
 // What a workshop can change on its own page. It does not save anything itself: it announces
 // "submit" with the new details, and the page does the saving.

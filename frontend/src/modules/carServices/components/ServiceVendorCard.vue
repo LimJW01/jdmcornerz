@@ -14,7 +14,7 @@ const props = defineProps({
 
 const category = computed(() => serviceCategory(props.vendor.category))
 const detailRoute = computed(() => ({
-  name: 'car-service-vendor',
+  name: 'service-vendor-detail',
   params: { id: props.vendor.id },
 }))
 const facts = computed(() => [

@@ -8,7 +8,7 @@ import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import BaseTimePicker from '@/shared/components/BaseTimePicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
-import { MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { MEET_TYPES } from '@/modules/meets/constants/meets'
 import { combineDateAndTime, todayIsoDate, toIsoDate, toTimeOfDay } from '@/shared/utils/dates'
 

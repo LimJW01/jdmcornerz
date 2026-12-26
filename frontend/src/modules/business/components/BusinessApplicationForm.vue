@@ -8,9 +8,11 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import ShopfrontPhotos from '@/modules/workshops/components/ShopfrontPhotos.vue'
-import { BUSINESS_TYPES, WORKSHOP_SPECIALTIES } from '@/modules/business/constants/business'
+import { BUSINESS_TYPES } from '@/modules/business/constants/business'
+import { WORKSHOP_SPECIALTIES } from '@/modules/workshops/constants/workshops'
 import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
-import { CAR_BRAND_OPTIONS, MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+import { CAR_BRAND_OPTIONS } from '@/shared/constants/carOptions'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 
 // The form for applying to become a workshop, a dealer or a car service.
 // It does not save anything itself: it announces "submit" and the page does the saving.

@@ -24,6 +24,17 @@ export async function signOut() {
   if (error) throw error
 }
 
+// The login account (id, email) of the person using this browser, or null.
+export async function fetchLoggedInUser() {
+  const { data } = await supabase.auth.getSession()
+  return data.session?.user ?? null
+}
+
+// Calls onChange(user or null) after every login and logout.
+export function watchLoggedInUser(onChange) {
+  supabase.auth.onAuthStateChange((_event, session) => onChange(session?.user ?? null))
+}
+
 // Emails a link to choose a new password. The link opens the Reset password page, logged in.
 // (Supabase only allows links back to addresses listed under Auth > URL Configuration.)
 export async function requestPasswordReset(email) {

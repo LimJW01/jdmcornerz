@@ -64,15 +64,15 @@ without a name.
 | `listing_reports` | Reports of a car, part, rental car or meet (exactly one of the four) | `backend/reports/listingReportService.js` |
 | `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `backend/parts/partListingService.js` |
 | `part_alerts` | Chassis codes a member wants parts for, at most 20 each | `backend/parts/partAlertService.js` |
-| `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageService.js` |
-| `garage_service_records` | Each garage car's service log | `backend/garage/garageService.js` |
-| `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageService.js` |
+| `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageCarService.js` |
+| `garage_service_records` | Each garage car's service log | `backend/garage/garageServiceRecordService.js` |
+| `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageRenewalService.js` |
 | `rental_cars` | Cars offered for rent (photos in `car-photos`) | `backend/rentals/rentalCarService.js` |
 | `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `backend/rentals/rentalBookingService.js` |
 | `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses; without a `manager_id` the admins answer for them | `backend/carServices/serviceVendorService.js` |
 | `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `backend/carServices/serviceAppointmentService.js` |
 | `car_meets` | Car meets, touge runs, track days and shows; `going_count` is kept by a trigger | `backend/meets/carMeetService.js` |
-| `car_meet_attendees` | Who said "I'm going" to which meet (each person only sees their own) | `backend/meets/carMeetService.js` |
+| `car_meet_attendees` | Who said "I'm going" to which meet (each person only sees their own) | `backend/meets/carMeetAttendeeService.js` |
 | `saved_items` | What each person saved with the heart | `backend/saved/savedItemService.js` |
 | `business_applications` | Requests to become a workshop, dealer or car service | `backend/business/businessApplicationService.js` |
 | `error_reports` | The problem log: errors from visitors' devices | `backend/shared/errorReportService.js` |
@@ -106,6 +106,7 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications; approving creates the workshop or car service page |
 | `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
+| `remember_previous_expiry` | trigger on `garage_renewals` | Notes the expiry date the car had before each renewal, to go back to |
 | `set_rental_booking_details` | trigger on `rental_bookings` | Checks a new rental request (dates, own car, already booked, offer at most 50% off) and works out the days and price |
 | `enforce_rental_booking_update` | trigger on `rental_bookings` | Owner accepts or rejects a waiting request, or backs out before pick-up; renter cancels before pick-up. Nothing else |
 | `reject_overlapping_rental_requests` | trigger on `rental_bookings` | Accepting one request declines the other waiting ones for the same time |
@@ -116,7 +117,8 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `can_manage_service_vendor(id)` | function | True for the vendor's manager and for admins |
 | `delete_my_account()` | function | Deletes the logged-in account, everything it owns and the business it runs, and tells that business's customers |
 | `notify_*` | triggers on `profiles`, `bookings`, `reviews`, `car_meet_attendees`, `saved_items`, `business_applications`, `listing_reports`, `part_listings`, `car_meets`, `rental_cars`, `rental_bookings`, `service_appointments`, `listing_purchases` | Write a notification for the person who should hear about it (the `kind` column says which) |
-| `notify(...)` / `notify_admins(...)` | functions | Used by those triggers to write one notification, or one per admin |
+| `notify(...)` / `notify_admins(...)` / `notify_service_vendor(...)` | functions | Used by those triggers to write one notification, one per admin, or one to whoever answers for a car service |
+| `seller_type_of`, `booking_time_label`, `rental_time_label`, `listing_purchase_link` | functions | Small helpers the triggers above share: an account's seller type, a time in words, a link |
 
 ## Security
 

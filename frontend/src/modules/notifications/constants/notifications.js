@@ -18,7 +18,7 @@ import {
 
 // How each kind of notification looks in the bell: its icon.
 // The kinds match the "kind" column of the notifications table.
-export const NOTIFICATION_KINDS = {
+const NOTIFICATION_KINDS = {
   welcome: Sparkles,
   booking_new: CalendarPlus,
   booking_update: CalendarCheck,

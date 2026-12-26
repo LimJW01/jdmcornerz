@@ -55,7 +55,7 @@ function handleUpdated(appointment) {
         <div class="button-row">
           <BaseButton :to="{ name: 'edit-service-vendor' }">Edit your page</BaseButton>
           <BaseButton
-            :to="{ name: 'car-service-vendor', params: { id: dashboard.vendor.id } }"
+            :to="{ name: 'service-vendor-detail', params: { id: dashboard.vendor.id } }"
             variant="ghost"
           >
             View it

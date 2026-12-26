@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { supabase } from '@backend/supabaseClient'
+import { fetchLoggedInUser, watchLoggedInUser } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
 import { fetchProfile } from '@backend/account/profileService'
 
@@ -29,13 +29,13 @@ export const refreshProfile = loadProfile
 // The router waits for this before every page, so pages can rely on the profile being there.
 export function initAuth() {
   if (!ready) {
-    ready = supabase.auth.getSession().then(async ({ data }) => {
-      user.value = data.session?.user ?? null
+    ready = fetchLoggedInUser().then(async (current) => {
+      user.value = current
       await loadProfile()
     })
-    supabase.auth.onAuthStateChange((_event, session) => {
-      const isSamePerson = session?.user.id === user.value?.id
-      user.value = session?.user ?? null
+    watchLoggedInUser((current) => {
+      const isSamePerson = current?.id === user.value?.id
+      user.value = current
       // Deferred on purpose: calling the database from inside this callback can freeze it.
       const loaded = new Promise((resolve) => setTimeout(() => loadProfile().then(resolve), 0))
       if (!isSamePerson) {

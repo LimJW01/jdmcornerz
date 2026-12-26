@@ -14,8 +14,8 @@ import {
   Zap,
 } from 'lucide-vue-next'
 
-// How each specialty is shown (the list is WORKSHOP_SPECIALTIES in modules/business/constants): an
-// icon, and the car part on the workshop's card (PartRender.vue).
+// What a workshop can specialise in, and how each specialty is shown: an icon, and the car part on
+// the workshop's card (PartRender.vue).
 const SPECIALTY_LOOKS = {
   Servicing: { icon: Wrench, part: 'spark-plug' },
   'Engine rebuild': { icon: Hammer, part: 'piston' },
@@ -30,6 +30,9 @@ const SPECIALTY_LOOKS = {
   Restoration: { icon: History, part: 'steering-wheel' },
   'Bodywork & paint': { icon: SprayCan, part: 'headlight' },
 }
+
+// The names, as choices in a form.
+export const WORKSHOP_SPECIALTIES = Object.keys(SPECIALTY_LOOKS)
 
 // A workshop is shown by its first specialty that we know, or as a general one if there is none.
 export function workshopLook({ specialties }) {

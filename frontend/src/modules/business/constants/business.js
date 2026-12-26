@@ -10,22 +10,6 @@ export const BUSINESS_TYPES = [
   { value: 'service', label: 'Car service', icon: ClipboardCheck, dashboard: 'service-dashboard' },
 ]
 
-// What a workshop can say it specialises in.
-export const WORKSHOP_SPECIALTIES = [
-  'Servicing',
-  'Engine rebuild',
-  'Rotary rebuild',
-  'Turbo & tuning',
-  'Engine swap',
-  'VTEC / B-series',
-  'Gearbox',
-  'Clutch & LSD',
-  'Suspension',
-  'ECU / wiring',
-  'Restoration',
-  'Bodywork & paint',
-]
-
 // "tone" decides the badge colour, the same way as BOOKING_STATUS in modules/workshops/constants/bookings.js.
 export const APPLICATION_STATUS = {
   pending: { label: 'Waiting for review', tone: 'warning' },

@@ -15,13 +15,8 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { meetTypeLabel } from '@/modules/meets/constants/meets'
 import { reportError } from '@backend/shared/errorReportService'
-import {
-  deleteCarMeet,
-  fetchCarMeetById,
-  fetchMyCarMeetIds,
-  joinCarMeet,
-  leaveCarMeet,
-} from '@backend/meets/carMeetService'
+import { fetchMyCarMeetIds, joinCarMeet, leaveCarMeet } from '@backend/meets/carMeetAttendeeService'
+import { deleteCarMeet, fetchCarMeetById } from '@backend/meets/carMeetService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
 

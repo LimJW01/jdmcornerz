@@ -12,11 +12,8 @@ import ResultsBar from '@/shared/components/ResultsBar.vue'
 import RentalCarCard from '@/modules/rentals/components/RentalCarCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
-import {
-  CAR_BRAND_OPTIONS,
-  MALAYSIAN_STATE_OPTIONS,
-  TRANSMISSIONS,
-} from '@/modules/cars/constants/cars'
+import { CAR_BRAND_OPTIONS, TRANSMISSIONS } from '@/shared/constants/carOptions'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { RENTAL_CAR_SORTS } from '@/modules/rentals/constants/rentals'
 import { fetchRentalCars } from '@backend/rentals/rentalCarService'
 import { groupLike } from '@/shared/utils/collections'

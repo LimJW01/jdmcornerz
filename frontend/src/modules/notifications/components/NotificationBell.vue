@@ -169,7 +169,7 @@ function openNotification(notification) {
 </template>
 
 <style scoped>
-/* The shared look of the button and its menu is in base.css ("Top bar menus"). */
+/* The shared look of the button and its menu is in app/styles/topBarMenus.css. */
 .notification-bell__icon {
   transform-origin: 50% 2px;
 }

@@ -6,9 +6,9 @@ import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 // admin's decisions on them. Approving and rejecting run as database functions, which check that the
 // person clicking is an admin.
 
-// All of them, so that applications still load on a database without photo_paths (added on 25
-// December 2026).
-const APPLICATION_COLUMNS = '*'
+const APPLICATION_COLUMNS =
+  'id, user_id, business_type, service_category, business_name, ssm_number, contact_phone, area, ' +
+  'state, brands, specialties, description, photo_paths, status, admin_note, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toBusinessApplication(row) {
@@ -25,7 +25,7 @@ function toBusinessApplication(row) {
     brands: row.brands,
     specialties: row.specialties,
     description: row.description,
-    photoPaths: row.photo_paths ?? [],
+    photoPaths: row.photo_paths,
     status: row.status,
     adminNote: row.admin_note,
     createdAt: row.created_at,

@@ -1,5 +1,5 @@
 import { supabase } from '@backend/supabaseClient'
-import { attachListedBy } from '@backend/reviews/memberProfileService'
+import { attachListedBy } from '@backend/shared/memberProfileService'
 
 // Businesses offering car services: towing, road tax, insurance, inspection and JPJ runners
 // (the service_vendors table). Appointments with them are in serviceAppointmentService.js.

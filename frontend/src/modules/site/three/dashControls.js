@@ -12,7 +12,7 @@ import {
   TorusGeometry,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { drawMark } from '@/shared/three/hondaMarks'
+import { drawMark } from '@/modules/site/three/hondaMarks'
 import { MATERIALS as M } from '@/shared/three/materials'
 import {
   around,

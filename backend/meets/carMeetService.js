@@ -1,6 +1,6 @@
 import { supabase } from '@backend/supabaseClient'
 
-// Car meets & events, and who is going to them.
+// Car meets & events (the car_meets table). Who is going is in carMeetAttendeeService.js.
 
 // going_count is kept by the database: who is going is private, only the number is public.
 export const CAR_MEET_COLUMNS =
@@ -68,16 +68,6 @@ export async function fetchCarMeetById(id) {
   return data ? toCarMeet(data) : null
 }
 
-// The ids of the meets this user said "I'm going" to.
-export async function fetchMyCarMeetIds(userId) {
-  const { data, error } = await supabase
-    .from('car_meet_attendees')
-    .select('car_meet_id')
-    .eq('user_id', userId)
-  if (error) throw error
-  return data.map((row) => row.car_meet_id)
-}
-
 // ---------- Creating, changing, removing ----------
 
 export async function createCarMeet(fields) {
@@ -97,21 +87,5 @@ export async function updateCarMeet(id, fields) {
 
 export async function deleteCarMeet(id) {
   const { error } = await supabase.from('car_meets').delete().eq('id', id)
-  if (error) throw error
-}
-
-// ---------- Going / not going ----------
-
-export async function joinCarMeet(carMeetId) {
-  const { error } = await supabase.from('car_meet_attendees').insert({ car_meet_id: carMeetId })
-  if (error) throw error
-}
-
-export async function leaveCarMeet(carMeetId, userId) {
-  const { error } = await supabase
-    .from('car_meet_attendees')
-    .delete()
-    .eq('car_meet_id', carMeetId)
-    .eq('user_id', userId)
   if (error) throw error
 }

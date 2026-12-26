@@ -7,7 +7,7 @@ This site is going to be released to the public. Follow these rules on every req
 - Write the smallest change that fully does the job. No speculative options, unused props,
   "just in case" branches, or leftover debug code.
 - Before writing something new, look for an existing component, composable, util or CSS class
-  that already does it (`frontend/src/shared/`, `app/styles/base.css`, the module's own folders)
+  that already does it (`frontend/src/shared/`, `frontend/src/app/styles/`, the module's own folders)
   and reuse it.
 - When the same markup, logic or styles would appear in two places, make one shared piece instead
   of copying it.

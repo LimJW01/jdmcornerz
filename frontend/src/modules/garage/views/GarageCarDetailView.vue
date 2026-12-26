@@ -19,16 +19,20 @@ import { showToast } from '@/shared/composables/useToast'
 import { RENEWAL_KINDS } from '@/modules/garage/constants/garage'
 import { reportError } from '@backend/shared/errorReportService'
 import {
-  createGarageRenewal,
-  createGarageServiceRecord,
   deleteGarageCar,
-  deleteGarageRenewal,
-  deleteGarageServiceRecord,
   fetchGarageCarById,
-  fetchGarageRenewals,
-  fetchGarageServiceRecords,
   updateGarageCar,
-} from '@backend/garage/garageService'
+} from '@backend/garage/garageCarService'
+import {
+  createGarageRenewal,
+  deleteGarageRenewal,
+  fetchGarageRenewals,
+} from '@backend/garage/garageRenewalService'
+import {
+  createGarageServiceRecord,
+  deleteGarageServiceRecord,
+  fetchGarageServiceRecords,
+} from '@backend/garage/garageServiceRecordService'
 import { formatDate } from '@/shared/utils/format'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
 

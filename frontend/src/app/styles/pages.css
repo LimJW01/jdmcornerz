@@ -1,0 +1,188 @@
+/* How pages are laid out: columns, sections, the page of a listing, the page title. */
+
+/* ---------- Shared layout helpers used by several pages ---------- */
+.page-subtitle {
+  color: var(--color-text-muted);
+  margin-top: 0;
+}
+
+/* A name someone typed (a car, a meet, a workshop) as the title of its page: the reading font,
+   so a long name stays easy to read. */
+.name-title {
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+/* A page whose sections sit straight on it, each under a thin line, instead of in boxes. */
+.open-sections .surface-card {
+  padding: var(--space-6) 0 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+.open-sections .surface-card > p:last-child {
+  margin-bottom: 0;
+}
+
+.open-sections h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+}
+
+/* Two equal columns: details on the left, a form or a log on the right (stacked on phones) */
+.detail-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-8) clamp(var(--space-6), 4vw, 64px);
+  align-items: start;
+}
+
+/* something that spans both columns */
+.detail-layout__full {
+  grid-column: 1 / -1;
+}
+
+/* ---------- A car or part for sale, or a car for rent ----------
+   Photos, the facts, the description and the reviews on the left; the price, the seller and the
+   booking on the right, staying in view while the left side scrolls. On a phone the price and
+   seller come straight after the photos. */
+.listing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  grid-template-areas:
+    'gallery aside'
+    'facts aside'
+    'description aside'
+    'reviews aside';
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--space-8) clamp(var(--space-6), 4vw, 64px);
+  align-items: start;
+}
+
+.listing-layout__gallery {
+  grid-area: gallery;
+}
+
+.listing-layout__facts {
+  grid-area: facts;
+}
+
+.listing-layout__description {
+  grid-area: description;
+}
+
+.listing-layout__reviews {
+  grid-area: reviews;
+}
+
+.listing-layout__aside {
+  grid-area: aside;
+  position: sticky;
+  top: 96px; /* just under the top bar */
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* the title and price come first, level with the top of the photo */
+.listing-layout .price-card {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .listing-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'gallery' 'aside' 'facts' 'description' 'reviews';
+    grid-template-rows: none;
+  }
+
+  .listing-layout__aside {
+    position: static;
+  }
+}
+
+/* The price card at the top of a listing's side column */
+.price-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.price-card h1 {
+  margin: 0;
+}
+
+.price-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.price-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.price-card__owner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
+
+.price-card__owner .base-button {
+  flex: 1 1 auto;
+}
+
+/* the side column next to the photos: the details card, the seller card and buttons, stacked */
+.detail-stack {
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* label / value pairs, e.g. "Year  1999" */
+.spec-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: 14px;
+}
+
+.spec-list dt {
+  color: var(--color-text-muted);
+}
+
+.spec-list dd {
+  margin: 0;
+}
+
+.spec-list:last-child {
+  margin-bottom: 0;
+}
+
+/* long text typed by a seller keeps its line breaks */
+.seller-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* A page title with a button on the right (e.g. "Cars for sale" + "Sell your car") */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* On phones the buttons drop below the title: keep them off what follows */
+.page-header > :last-child {
+  margin-bottom: var(--space-4);
+}

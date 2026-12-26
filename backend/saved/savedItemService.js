@@ -2,7 +2,7 @@ import { supabase } from '@backend/supabaseClient'
 import { CAR_LISTING_COLUMNS, toCarListing } from '@backend/cars/carListingService'
 import { CAR_MEET_COLUMNS, toCarMeet } from '@backend/meets/carMeetService'
 import { PART_LISTING_COLUMNS, toPartListing } from '@backend/parts/partListingService'
-import { attachListedBy } from '@backend/reviews/memberProfileService'
+import { attachListedBy } from '@backend/shared/memberProfileService'
 
 // Saved items: the cars, parts and meets a person put a heart on.
 // `kind` says what was saved; each kind is one column of the saved_items table.

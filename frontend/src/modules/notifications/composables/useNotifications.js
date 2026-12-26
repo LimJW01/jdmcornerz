@@ -4,7 +4,7 @@ import { showToast } from '@/shared/composables/useToast'
 import { watchForever } from '@/shared/utils/watchForever'
 import { GARAGE_REMINDERS } from '@/modules/garage/constants/garage'
 import { reportError } from '@backend/shared/errorReportService'
-import { fetchGarageCars } from '@backend/garage/garageService'
+import { fetchGarageCars } from '@backend/garage/garageCarService'
 import {
   NOTIFICATIONS_SHOWN,
   fetchNotifications,

@@ -12,11 +12,9 @@ import ResultsBar from '@/shared/components/ResultsBar.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
-import {
-  CAR_BRAND_OPTIONS,
-  CAR_LISTING_SORTS,
-  MALAYSIAN_STATE_OPTIONS,
-} from '@/modules/cars/constants/cars'
+import { CAR_LISTING_SORTS } from '@/modules/cars/constants/cars'
+import { CAR_BRAND_OPTIONS } from '@/shared/constants/carOptions'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { sellerTypeOptions } from '@/modules/reviews/constants/sellers'
 import { fetchCarListings } from '@backend/cars/carListingService'
 import { groupLike } from '@/shared/utils/collections'

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { transmissionLabel } from '@/modules/cars/constants/cars'
+import { transmissionLabel } from '@/shared/constants/carOptions'
 import { japaneseYear } from '@/modules/cars/utils/japaneseYear'
 import { formatMileage } from '@/shared/utils/format'
 

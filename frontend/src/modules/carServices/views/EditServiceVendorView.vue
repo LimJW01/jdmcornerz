@@ -35,7 +35,7 @@ async function handleSubmit(fields) {
   try {
     await updateServiceVendor(vendor.value.id, fields)
     showToast('Your page is updated')
-    router.push({ name: 'car-service-vendor', params: { id: vendor.value.id } })
+    router.push({ name: 'service-vendor-detail', params: { id: vendor.value.id } })
   } catch (err) {
     reportError(err, 'EditServiceVendorView: handleSubmit')
     errorMessage.value = 'Could not save your changes. Please check the details and try again.'

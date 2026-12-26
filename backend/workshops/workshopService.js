@@ -1,11 +1,12 @@
 import { supabase } from '@backend/supabaseClient'
-import { attachListedBy } from '@backend/reviews/memberProfileService'
+import { attachListedBy } from '@backend/shared/memberProfileService'
 import { saveWithPhotos } from '@backend/shared/photoService'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
-// All of them, so that workshops still load on a database without photo_paths (added on 25
-// December 2026). manager_id is only used to show who runs the workshop.
-const WORKSHOP_COLUMNS = '*'
+// manager_id is only used to show who runs the workshop.
+const WORKSHOP_COLUMNS =
+  'id, manager_id, name, area, state, brands, specialties, rating, review_count, verified, ' +
+  'description, address, contact_phone, opening_hours, photo_paths'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
 function toWorkshop(row) {
@@ -24,7 +25,7 @@ function toWorkshop(row) {
     address: row.address,
     contactPhone: row.contact_phone,
     openingHours: row.opening_hours,
-    photoPaths: row.photo_paths ?? [],
+    photoPaths: row.photo_paths,
   }
 }
 

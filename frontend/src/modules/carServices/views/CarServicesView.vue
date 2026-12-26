@@ -12,7 +12,7 @@ import ServiceVendorCard from '@/modules/carServices/components/ServiceVendorCar
 import TowingHelpPanel from '@/modules/carServices/components/TowingHelpPanel.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
-import { MALAYSIAN_STATE_OPTIONS } from '@/modules/cars/constants/cars'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
 import { fetchServiceVendors } from '@backend/carServices/serviceVendorService'
 import { groupLike } from '@/shared/utils/collections'

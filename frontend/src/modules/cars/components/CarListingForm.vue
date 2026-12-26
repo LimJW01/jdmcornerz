@@ -9,12 +9,8 @@ import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import PhotoPicker from '@/shared/components/PhotoPicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
-import {
-  CAR_BRAND_OPTIONS,
-  CAR_YEARS,
-  MALAYSIAN_STATE_OPTIONS,
-  TRANSMISSIONS,
-} from '@/modules/cars/constants/cars'
+import { CAR_BRAND_OPTIONS, CAR_YEARS, TRANSMISSIONS } from '@/shared/constants/carOptions'
+import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
 // The form for posting a car (and for editing one: pass the existing `car`).

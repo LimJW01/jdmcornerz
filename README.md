@@ -82,8 +82,10 @@ frontend/
                      UserMenu, ThemeToggle, PrototypeBanner
       plugins/       formErrors: our own message under a form field instead of the browser bubble
       styles/        tokens.css: colours, fonts and sizes for the light and dark themes
-                     base.css:   site-wide styles and shared classes (surface-card, open-sections,
-                                 choice-card, tabs, car-studio, form-message, ...)
+                     base.css: text, icons and scrollbars. controls.css: fields, chips, choice
+                     cards, tabs, pickers. pages.css: page and listing layouts. cards.css: cards
+                     in a list. blocks.css: form layout, prices, notices, messages, surface-card,
+                     filters. motion.css: animations. topBarMenus.css: the bell and shortcut menus
     modules/<module>/  One folder per feature (see the table above), with the parts it needs:
       views/         Full pages, one file per page, names end in "View"
       components/    That feature's cards, forms and panels
@@ -91,6 +93,12 @@ frontend/
       composables/   That feature's reusable logic, names start with "use" (e.g. useAuth)
       utils/         That feature's small helpers (e.g. garage reminders, "Listed by")
       content/       (site only) the Privacy Policy and Terms of Use texts
+      three/         (site only) the home page's DC2 Integra Type R: engineModel (its B18C),
+                     dashModel (the driver's side), dashControls (wheel, gear lever, ignition,
+                     pedals), gaugeCluster, hondaMarks (its lettering) and roadView (through
+                     the windscreen)
+                     A piece that belongs to one feature stays in that module even when other pages
+                     show it, e.g. ReportForm (reports), SaveButton (saved), ListedBy (reviews)
     shared/          Used by many modules:
       components/    Fields: BaseDatePicker (calendar), BaseTimePicker, BaseSelect,
                      BaseNumberInput (RM / km, with commas), BasePhoneInput (+60),
@@ -101,7 +109,7 @@ frontend/
                      workshop or service in a list), EntityHeading (the heading of its
                      own page), PageHero (the stage with a car at the top of a main
                      section), TruncatedText
-                     (cuts off with "…" and shows a tooltip), CallToAction, PhotoGallery,
+                     (cuts off with "…" and shows a tooltip), PhotoGallery,
                      CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
                      turns into the moving 3D model on hover) and LegendCar (the four signature cars
@@ -110,14 +118,12 @@ frontend/
                      pictures of the 3D models as they stand still: take them again when a model changes
       three/         The 3D models (three.js), only downloaded when one is shown: studio (light and
                      camera), materials, shapes (modelling helpers), partModels (car parts),
-                     topicModels (what a page is about: a garage, a tow truck...), liveParts (the one
-                     under the mouse), and the home page's DC2 Integra Type R: engineModel (its
-                     B18C), dashModel (the driver's side), dashControls (wheel, gear lever,
-                     ignition, pedals), gaugeCluster, hondaMarks (its lettering)
-                     and roadView (through the windscreen)
+                     topicModels (what a page is about: a garage, a tow truck...) and liveParts (the
+                     one under the mouse)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
                      useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
-      constants/     Site name and contact email, photo size and type rules
+      constants/     carOptions (brands, years, transmissions), stateOptions (Malaysia's states),
+                     photos (size and type rules), site (contact email)
       utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links,
                      preparePhoto (shrinks photos before upload), watchForever, ...
 backend/
@@ -125,7 +131,8 @@ backend/
   <module>/          One service file per table, e.g. rentals/rentalCarService.js and
                      rentals/rentalBookingService.js: the only code that reads and writes it
   shared/            photoService (uploading photos), errorReportService (the problem log),
-                     storageBuckets (where photos are kept)
+                     storageBuckets (where photos are kept), memberProfileService (the "Listed by"
+                     card of members), refusals (the database's own "no" in plain words)
 database/
   migrations/        SQL that creates and changes the database, run in date order
   seed.sql           Made-up sample workshops and parts (run once, after the migrations)
@@ -151,36 +158,11 @@ which module is listed in [docs/DATABASE.md](docs/DATABASE.md).
 
 ## Database tables
 
-| Table                    | What it holds                                                                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`               | One row per account: display name, phone and role (`owner`, `workshop`, `dealer`, `service` or `admin`)                                   |
-| `business_applications`  | Requests to become a workshop, dealer or car service, approved or rejected by an admin                                                    |
-| `workshops`              | Workshops; `manager_id` is the account that runs it                                                                                       |
-| `bookings`               | Service requests from owners to workshops                                                                                                 |
-| `reviews`                | Verified ratings of workshops, rental cars, car services and sellers, one per finished booking, rental, appointment or confirmed purchase |
-| `listing_purchases`      | "I bought this": a buyer asks, the seller confirms, then the buyer can rate the seller                                                    |
-| `car_listings`           | Cars for sale, photos in the `car-photos` storage bucket                                                                                  |
-| `listing_reports`        | Reports of suspicious cars, parts, rental cars and meets                                                                                  |
-| `part_listings`          | Half-cut and used parts for sale, photos in the `part-photos` storage bucket                                                              |
-| `part_alerts`            | Chassis codes members want to hear about when a matching part is posted                                                                   |
-| `garage_cars`            | The cars each owner keeps in "My garage", with road tax, insurance and service reminder dates                                             |
-| `garage_service_records` | Each garage car's service and modification log                                                                                            |
-| `garage_renewals`        | Each garage car's road tax and insurance renewals; the latest sets the car's expiry date                                                  |
-| `rental_cars`            | Cars offered for rent by their owners, photos in the `car-photos` storage bucket                                                          |
-| `rental_bookings`        | Rental requests with the renter's times and optional offer, accepted or rejected by the owner                                             |
-| `service_vendors`        | Towing, road tax, insurance, inspection and JPJ runner businesses; `manager_id` is the account that runs it (empty: our admins answer)    |
-| `service_appointments`   | Members' appointments with those vendors; paid at the appointment, or a tow claimed from insurance                                        |
-| `car_meets`              | Car meets, touge runs, track days and car shows                                                                                           |
-| `car_meet_attendees`     | Who said "I'm going" to each car meet                                                                                                     |
-| `saved_items`            | What each person saved with the heart: a car listing, a part listing or a car meet                                                        |
-| `error_reports`          | The problem log: unexpected errors from visitors' devices, read on the Admin page                                                         |
-| `notifications`          | The bell in the top bar: booking replies, reviews, meet sign-ups, saves and admin alerts, written by the database itself and pushed live  |
+[docs/DATABASE.md](docs/DATABASE.md) lists every table: what it holds, which service file reads and
+writes it, how the tables link, the rules the database enforces itself, and database naming.
 
 Columns use `snake_case` in the database and `camelCase` in the website code; each service file
 converts between the two in one place.
-
-More in [docs/DATABASE.md](docs/DATABASE.md): how the tables link, the rules the database enforces
-itself, and database naming.
 
 ## Putting the site online
 

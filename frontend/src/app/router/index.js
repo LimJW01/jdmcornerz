@@ -15,12 +15,41 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
+    // (\\d+) means the id must be a number, so "/parts/new" or "/cars/mine" never match ":id".
     {
       path: '/workshops',
       name: 'workshops',
       component: () => import('@/modules/workshops/views/WorkshopsView.vue'),
     },
-    // (\\d+) means the id must be a number, so "/parts/new" or "/cars/mine" never match ":id".
+    {
+      path: '/workshops/:id(\\d+)',
+      name: 'workshop-detail',
+      component: () => import('@/modules/workshops/views/WorkshopDetailView.vue'),
+    },
+    {
+      path: '/workshops/:id(\\d+)/book',
+      name: 'book-workshop',
+      component: () => import('@/modules/workshops/views/BookWorkshopView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/bookings',
+      name: 'my-bookings',
+      component: () => import('@/modules/workshops/views/MyBookingsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/dashboard',
+      name: 'workshop-dashboard',
+      component: () => import('@/modules/workshops/views/WorkshopDashboardView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/dashboard/page',
+      name: 'edit-workshop',
+      component: () => import('@/modules/workshops/views/EditWorkshopView.vue'),
+      meta: { requiresAuth: true },
+    },
     {
       path: '/parts',
       name: 'part-listings',
@@ -96,7 +125,7 @@ const router = createRouter({
     },
     {
       path: '/services/:id(\\d+)',
-      name: 'car-service-vendor',
+      name: 'service-vendor-detail',
       component: () => import('@/modules/carServices/views/ServiceVendorDetailView.vue'),
     },
     {
@@ -162,23 +191,6 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/workshops/:id(\\d+)',
-      name: 'workshop-detail',
-      component: () => import('@/modules/workshops/views/WorkshopDetailView.vue'),
-    },
-    {
-      path: '/workshops/:id(\\d+)/book',
-      name: 'book-workshop',
-      component: () => import('@/modules/workshops/views/BookWorkshopView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
-      path: '/bookings',
-      name: 'my-bookings',
-      component: () => import('@/modules/workshops/views/MyBookingsView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/saved',
       name: 'saved-items',
       component: () => import('@/modules/saved/views/SavedItemsView.vue'),
@@ -188,18 +200,6 @@ const router = createRouter({
       path: '/account',
       name: 'account-settings',
       component: () => import('@/modules/account/views/AccountView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
-      path: '/dashboard',
-      name: 'workshop-dashboard',
-      component: () => import('@/modules/workshops/views/WorkshopDashboardView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
-      path: '/dashboard/page',
-      name: 'edit-workshop',
-      component: () => import('@/modules/workshops/views/EditWorkshopView.vue'),
       meta: { requiresAuth: true },
     },
     {
@@ -309,7 +309,7 @@ const PAGE_TITLES = {
   'car-meet-detail': 'Car meet',
   'edit-car-meet': 'Edit meet',
   'car-services': 'Car services',
-  'car-service-vendor': 'Car service',
+  'service-vendor-detail': 'Car service',
   'rental-cars': 'Car rentals',
   'new-rental-car': 'List your car for rent',
   'rental-car-detail': 'Car for rent',

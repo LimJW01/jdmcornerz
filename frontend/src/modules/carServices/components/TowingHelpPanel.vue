@@ -90,7 +90,7 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
               <Phone :size="15" /> Call now
             </BaseButton>
             <BaseButton
-              :to="{ name: 'car-service-vendor', params: { id: vendor.id } }"
+              :to="{ name: 'service-vendor-detail', params: { id: vendor.id } }"
               variant="ghost"
             >
               Book

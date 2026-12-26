@@ -1,5 +1,5 @@
 import { supabase } from '@backend/supabaseClient'
-import { attachListedBy } from '@backend/reviews/memberProfileService'
+import { attachListedBy } from '@backend/shared/memberProfileService'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { removePhotos, saveWithPhotos } from '@backend/shared/photoService'
 

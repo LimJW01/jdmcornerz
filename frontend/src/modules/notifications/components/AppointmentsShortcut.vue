@@ -258,7 +258,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
 </template>
 
 <style scoped>
-/* The shared look of the button and its menu is in base.css ("Top bar menus"). */
+/* The shared look of the button and its menu is in app/styles/topBarMenus.css. */
 
 /* This button sits further left than the bell, so its menu reaches further right. */
 @media (min-width: 901px) {

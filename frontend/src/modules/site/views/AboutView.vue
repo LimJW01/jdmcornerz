@@ -2,7 +2,7 @@
 import LegendCar from '@/shared/art/LegendCar.vue'
 import { LEGEND_CARS } from '@/shared/art/legendCars'
 import PartRender from '@/shared/art/PartRender.vue'
-import CallToAction from '@/shared/components/CallToAction.vue'
+import CallToAction from '@/modules/site/components/CallToAction.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
 
 // The About page: why JDM Cornerz exists and what you can do on it.

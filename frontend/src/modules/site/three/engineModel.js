@@ -21,7 +21,7 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { MARKS, drawMark } from '@/shared/three/hondaMarks'
+import { MARKS, drawMark } from '@/modules/site/three/hondaMarks'
 import { MATERIALS as M } from '@/shared/three/materials'
 import { pistonGeometries, rodGeometries } from '@/shared/three/partModels'
 import {

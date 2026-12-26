@@ -15,7 +15,7 @@ import { reportError } from '@backend/shared/errorReportService'
 
 // The opening of the home page: its words (the slot), and under them, side by side on a dark stage,
 // a running 3D B18C and the driver's side of the DC2 Integra Type R it belongs to (models:
-// shared/three/engineModel.js and dashModel.js). The car can be driven: the key starts the engine,
+// modules/site/three/engineModel.js and dashModel.js). The car can be driven: the key starts the engine,
 // the clutch changes up, the throttle pulls away and the brake slows it down again (drive.js). All
 // of it is drawn on a canvas; the buttons lie over it, so they work with the keyboard and screen
 // readers like any other button.
@@ -197,9 +197,9 @@ async function load() {
   const [{ createStudio }, { createEngine }, { createDash, DASH_VIEW }, { KEY_POSITIONS }] =
     await Promise.all([
       import('@/shared/three/studio'),
-      import('@/shared/three/engineModel'),
-      import('@/shared/three/dashModel'),
-      import('@/shared/three/dashControls'),
+      import('@/modules/site/three/engineModel'),
+      import('@/modules/site/three/dashModel'),
+      import('@/modules/site/three/dashControls'),
       document.fonts.load('40px Michroma'), // for the dials
     ])
   if (isGone) return
@@ -253,7 +253,7 @@ async function run() {
   try {
     await (loading ??= load())
   } catch (err) {
-    reportError(err, 'EngineRender: load')
+    reportError(err, 'EngineHero: load')
     canShow.value = false
     return
   }

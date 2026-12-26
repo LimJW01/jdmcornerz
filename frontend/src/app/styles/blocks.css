@@ -1,0 +1,223 @@
+/* Blocks used on many pages: form layout, prices, notices, messages, boxes, filters, details. */
+
+/* ---------- Pieces shared by the forms ---------- */
+
+/* the fields of a form, one under another */
+.form-stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* A long form split into numbered steps (FormSection) gets more room between the steps. */
+.form-stack:has(> .form-section) {
+  gap: var(--space-8);
+}
+
+/* two or three fields side by side (they wrap onto new lines on phones) */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+
+/* a small grey note in a form */
+.form-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Section headings */
+.section-title {
+  margin: 0 0 var(--space-6);
+  font-size: 26px;
+}
+
+/* Prices in RM */
+.price {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the bigger price at the top of a car or part page */
+.price--large {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 400;
+}
+
+/* A row of buttons or tags with even spacing between them */
+.button-row,
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tag-row {
+  gap: 6px;
+}
+
+/* A dark studio for our signature cars (LegendCar.vue). Add data-theme="dark" too, so the text and buttons in it suit the dark. */
+.car-studio {
+  overflow: hidden;
+  background: radial-gradient(90% 90% at 72% 46%, #40484f, #101214 78%);
+  color: var(--color-text);
+}
+
+/* A yellow notice, e.g. the prototype warning or "this car is marked as sold" */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 14px;
+}
+
+/* "<- All workshops" style link at the top of a detail page */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-text);
+}
+
+/* Feedback under a form or list: "form-message form-message--error" or "--success" */
+.form-message {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+/* on a page (not inside a form) it needs some space above and below */
+section > .form-message {
+  margin: var(--space-3) 0;
+}
+
+.form-message svg {
+  margin-top: 4px;
+}
+
+.form-message--error {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+/* The site's standard box: a thin outline, no shadow. Add class="surface-card" to any box. */
+.surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Inner spacing for a card that holds content (details, a log, a booking box...).
+   Its section headings are a little smaller than on the page itself. */
+.panel {
+  padding: 20px 24px;
+}
+
+.panel .section-title {
+  font-size: 20px;
+}
+
+/* The card around a form */
+.form-panel {
+  max-width: 760px;
+  margin-top: var(--space-4);
+  padding: clamp(18px, 4vw, 40px) clamp(16px, 4vw, 40px);
+}
+
+/* A page that is mainly one form (Sell your car, Book a workshop...): the title and the form share
+   one centred column, wide enough for three fields side by side and narrow enough to read easily. */
+.form-page {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.form-page > h1,
+.form-page > .page-subtitle {
+  margin-inline: auto; /* titles are only as wide as their text */
+  text-align: center;
+}
+
+.form-page .form-panel {
+  max-width: none;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+/* On phones the filters sit two by two; with an odd number, the first one takes the full width. */
+@media (max-width: 640px) {
+  .filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-row > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
+/* ---------- A section that opens and closes (<details>) ----------
+   A chevron that turns when open, instead of the browser's small triangle. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}

@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { ArrowRight } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import CallToAction from '@/shared/components/CallToAction.vue'
+import CallToAction from '@/modules/site/components/CallToAction.vue'
 import PartRender from '@/shared/art/PartRender.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import EngineHero from '@/modules/site/components/EngineHero.vue'

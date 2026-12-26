@@ -12,10 +12,10 @@ import {
   Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { gearLever, ignition, pedal, steeringWheel } from '@/shared/three/dashControls'
-import { CLUSTER, createCluster } from '@/shared/three/gaugeCluster'
+import { gearLever, ignition, pedal, steeringWheel } from '@/modules/site/three/dashControls'
+import { CLUSTER, createCluster } from '@/modules/site/three/gaugeCluster'
 import { MATERIALS as M } from '@/shared/three/materials'
-import { createRoad } from '@/shared/three/roadView'
+import { createRoad } from '@/modules/site/three/roadView'
 import { cylinder, facing, mesh, plate, polygon, print, roundedRect } from '@/shared/three/shapes'
 
 // The driver's side of a right-hand-drive DC2 Integra Type R, built after photos of the real one:
