@@ -50,7 +50,7 @@ const isCustomer = computed(() => props.audience === 'customer')
         {{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}
       </p>
       <p v-if="booking.workshopNote" class="appointment-note">
-        <strong>{{ isCustomer ? 'From the workshop' : 'Your note' }}</strong>
+        <strong>{{ isCustomer ? 'From the workshop' : 'Note to the customer' }}</strong>
         {{ booking.workshopNote }}
       </p>
     </template>

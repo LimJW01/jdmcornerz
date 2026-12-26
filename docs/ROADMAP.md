@@ -13,6 +13,8 @@
 - **Owner**: a normal user. Has a garage, books appointments, writes reviews, buys or sells a car.
 - **Workshop**: edits its own page, receives and answers bookings. Its menus start with the dashboard
   and leave out the car-owner pages (My garage, My bookings, My rentals); logging in opens the dashboard.
+- **Worker**: an owner who joined a workshop with an invite link from its manager (Workers page). Sees that
+  workshop's bookings on a Dashboard tab, but cannot answer them. Not a role: a row in `workshop_workers`.
 - **Dealer**: posts many car listings (later: verified badge).
 - **Car service**: towing, road tax, insurance, inspection or JPJ runner; edits its page and price, and
   answers appointments.

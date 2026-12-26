@@ -23,7 +23,7 @@ export const CANCELLABLE_STATUSES = ['pending', 'confirmed', 'rescheduled']
 
 // The sections of the workshop dashboard: requests that need an answer come first.
 export const BOOKING_DASHBOARD_GROUPS = [
-  { title: 'Needs your answer', statuses: ['pending'] },
+  { title: 'New requests', statuses: ['pending'] },
   { title: 'Waiting for the customer', statuses: ['rescheduled'] },
   { title: 'Confirmed', statuses: ['confirmed'] },
   {

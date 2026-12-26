@@ -36,6 +36,7 @@ const columns = computed(() => [
         links: [
           { label: 'Dashboard', to: { name: 'workshop-dashboard' } },
           { label: 'Edit your page', to: { name: 'edit-workshop' } },
+          { label: 'Workers', to: { name: 'workshop-workers' } },
           ...MY_LISTINGS,
           SAVED,
           SETTINGS,

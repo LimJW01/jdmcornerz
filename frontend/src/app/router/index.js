@@ -51,6 +51,18 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/dashboard/workers',
+      name: 'workshop-workers',
+      component: () => import('@/modules/workshops/views/WorkshopWorkersView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/join/:code([0-9a-f-]{36})',
+      name: 'join-workshop',
+      component: () => import('@/modules/workshops/views/JoinWorkshopView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/parts',
       name: 'part-listings',
       component: () => import('@/modules/parts/views/PartListingsView.vue'),
@@ -320,6 +332,8 @@ const PAGE_TITLES = {
   'account-settings': 'Account settings',
   'workshop-dashboard': 'Booking requests',
   'edit-workshop': 'Edit your page',
+  'workshop-workers': 'Workers',
+  'join-workshop': 'Join a workshop',
   'service-dashboard': 'Appointments',
   'edit-service-vendor': 'Edit your page',
   'business-application': 'Register your business',

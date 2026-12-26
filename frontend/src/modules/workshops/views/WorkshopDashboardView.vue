@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import NoBusinessYet from '@/modules/business/components/NoBusinessYet.vue'
 import BookingCard from '@/modules/workshops/components/BookingCard.vue'
@@ -9,7 +10,9 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
+import { useAppointments } from '@/modules/notifications/composables/useAppointments'
 import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
+import { askConfirm } from '@/shared/composables/useConfirm'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { BOOKING_DASHBOARD_GROUPS } from '@/modules/workshops/constants/bookings'
 import {
@@ -19,16 +22,18 @@ import {
   fetchWorkshopBookings,
   proposeNewTime,
 } from '@backend/workshops/bookingService'
-import { fetchManagedWorkshop } from '@backend/workshops/workshopService'
+import { fetchWorkshopOf, leaveWorkshop } from '@backend/workshops/workshopWorkerService'
 import { groupByStatus, replaceById } from '@/shared/utils/collections'
 
-// Where a workshop answers its bookings.
+// Where a workshop's manager answers its bookings, and its workers see them.
 
+const router = useRouter()
 const { user } = useAuth()
+const { reload: reloadAppointments } = useAppointments()
 
-// Finds the workshop this account manages, then loads the bookings sent to it.
+// Finds the workshop this account manages or works at, then loads the bookings sent to it.
 async function loadDashboard() {
-  const workshop = await fetchManagedWorkshop(user.value.id)
+  const workshop = await fetchWorkshopOf(user.value.id)
   return { workshop, bookings: workshop ? await fetchWorkshopBookings(workshop.id) : [] }
 }
 
@@ -40,12 +45,32 @@ const {
 } = useAsyncData(loadDashboard, { workshop: null, bookings: [] })
 useReloadOnNotification(reload)
 
+const isManager = computed(() => dashboard.value.workshop?.managerId === user.value?.id)
+
 const groups = computed(() => groupByStatus(dashboard.value.bookings, BOOKING_DASHBOARD_GROUPS))
 
 // Each action returns the updated booking, which then replaces the old one in the list.
 const { busyId, run } = useRowAction((updated) => {
   dashboard.value.bookings = replaceById(dashboard.value.bookings, updated)
 })
+
+// For a worker.
+const { busyId: leavingId, run: runLeave } = useRowAction(() => {
+  reloadAppointments() // takes the Dashboard tab out of the top bar
+  router.push({ name: 'home' })
+})
+
+async function handleLeave() {
+  const { workshop } = dashboard.value
+  const confirmed = await askConfirm({
+    title: `Leave ${workshop.name}?`,
+    message: 'You can no longer see its bookings. To come back you need a new invite.',
+    confirmLabel: 'Leave',
+  })
+  if (confirmed) {
+    runLeave(workshop, () => leaveWorkshop(user.value.id), `You left ${workshop.name}`)
+  }
+}
 </script>
 
 <template>
@@ -59,21 +84,29 @@ const { busyId, run } = useRowAction((updated) => {
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>Booking requests</h1>
+          <h1>{{ isManager ? 'Booking requests' : 'Bookings' }}</h1>
           <p class="page-subtitle">{{ dashboard.workshop.name }}</p>
         </div>
         <div class="button-row">
-          <BaseButton :to="{ name: 'edit-workshop' }">Edit your page</BaseButton>
+          <BaseButton v-if="isManager" :to="{ name: 'edit-workshop' }">Edit your page</BaseButton>
           <BaseButton
             :to="{ name: 'workshop-detail', params: { id: dashboard.workshop.id } }"
             variant="ghost"
           >
-            View it
+            View page
+          </BaseButton>
+          <BaseButton
+            v-if="!isManager"
+            variant="ghost"
+            :loading="leavingId !== null"
+            @click="handleLeave"
+          >
+            Leave workshop
           </BaseButton>
         </div>
       </div>
 
-      <p v-if="!dashboard.workshop.photoPaths.length" class="notice">
+      <p v-if="isManager && !dashboard.workshop.photoPaths.length" class="notice">
         Your page has no photo of your shopfront yet. Customers look for it first, so add one under
         “Edit your page”.
       </p>
@@ -87,7 +120,10 @@ const { busyId, run } = useRowAction((updated) => {
             :booking="booking"
             audience="workshop"
           >
-            <template v-if="['pending', 'confirmed'].includes(booking.status)" #actions>
+            <template
+              v-if="isManager && ['pending', 'confirmed'].includes(booking.status)"
+              #actions
+            >
               <WorkshopBookingActions
                 :booking="booking"
                 :busy="busyId === booking.id"
@@ -118,7 +154,7 @@ const { busyId, run } = useRowAction((updated) => {
         </div>
       </section>
       <EmptyState v-if="!groups.length" :icon="Inbox" title="No booking requests yet">
-        New requests from customers will appear here, and you get a notification.
+        New requests from customers will appear here.
       </EmptyState>
     </template>
   </section>

@@ -12,7 +12,7 @@ import { RENTAL_BOOKING_STATUS } from '@/modules/rentals/constants/rentals'
 import { formatTimeOfDay } from '@/shared/utils/format'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
-// through the menu. Workshops and service vendors see the requests sent to them, owners the rental
+// through the menu. Workshops (and their workers) and service vendors see the requests sent to them, owners the rental
 // requests for their cars, and everyone their own bookings, rental trips and car service
 // appointments. The count is what needs an answer. Pressing B opens it too.
 
@@ -24,6 +24,7 @@ const { open } = useDropdown(root)
 const { isWorkshop } = useAuth()
 const {
   workshop,
+  isWorker,
   myUpcoming,
   workshopQueue,
   rentalQueue,
@@ -112,10 +113,10 @@ const sections = computed(() =>
       title: workshop.value.name,
       link: DASHBOARD,
       linkLabel: 'Dashboard',
-      empty: NO_REQUESTS,
+      empty: isWorker.value ? 'No bookings coming up.' : NO_REQUESTS,
       rows: workshopQueue.value.map((b) => ({
         ...serviceRow(b, b.customerName, DASHBOARD),
-        highlighted: b.status === 'pending',
+        highlighted: b.status === 'pending' && !isWorker.value,
       })),
     },
     vendor.value && {

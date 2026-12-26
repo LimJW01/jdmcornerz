@@ -9,13 +9,14 @@ import {
   fetchVendorAppointments,
 } from '@backend/carServices/serviceAppointmentService'
 import { fetchManagedServiceVendor } from '@backend/carServices/serviceVendorService'
-import { fetchManagedWorkshop } from '@backend/workshops/workshopService'
+import { fetchWorkshopOf } from '@backend/workshops/workshopWorkerService'
 import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
 import { watchForever } from '@/shared/utils/watchForever'
 
 // The appointments shortcut in the top bar, shared by the whole site:
 //   myBookings        the bookings this person made for their own car
-//   workshop          the workshop they manage (mechanics), or null
+//   workshop          the workshop they manage or work at, or null
+//   isWorker          they only work there: they see its bookings, the manager answers them
 //   workshopBookings  the requests sent to that workshop
 //   rentalRequests    rental requests and offers for the cars this person rents out
 //   rentalTrips       the cars this person asked to rent
@@ -25,7 +26,7 @@ import { watchForever } from '@/shared/utils/watchForever'
 // Loaded when someone logs in, and again whenever a notification arrives (a booking may have
 // changed) or the shortcut is opened.
 //   const { needsAction, myUpcoming, workshopQueue, rentalQueue, upcomingTrips, upcomingServices,
-//     vendor, vendorQueue, reload } = useAppointments()
+//     vendor, vendorQueue, isWorker, workshopToAnswer, reload } = useAppointments()
 
 const myBookings = ref([])
 const workshop = ref(null)
@@ -54,7 +55,7 @@ async function load(userId) {
     fetchRentalRequests(userId),
     fetchMyRentalTrips(userId),
     fetchMyServiceAppointments(userId),
-    loadManaged(() => fetchManagedWorkshop(userId), fetchWorkshopBookings),
+    loadManaged(() => fetchWorkshopOf(userId), fetchWorkshopBookings),
     loadManaged(() => fetchManagedServiceVendor(userId), fetchVendorAppointments),
   ])
   if (useAuth().user.value?.id !== userId) return // someone else logged in meanwhile
@@ -118,6 +119,13 @@ export function useAppointments() {
       .sort(byDate),
   ])
 
+  const isWorker = computed(() => !!workshop.value && workshop.value.managerId !== user.value?.id)
+
+  // How many requests the workshop's manager still has to answer.
+  const workshopToAnswer = computed(() =>
+    isWorker.value ? 0 : workshopBookings.value.filter((b) => b.status === 'pending').length,
+  )
+
   // Rental requests for my cars: ones to answer first, then accepted rentals still to come.
   const rentalQueue = computed(() => {
     const now = new Date().toISOString()
@@ -152,7 +160,7 @@ export function useAppointments() {
   // The number on the button: requests to answer, plus new times suggested to me.
   const needsAction = computed(
     () =>
-      workshopBookings.value.filter((b) => b.status === 'pending').length +
+      workshopToAnswer.value +
       vendorVisits.value.filter((a) => a.status === 'pending').length +
       myBookings.value.filter((b) => b.status === 'rescheduled').length +
       rentalQueue.value.filter((b) => b.status === 'pending').length,
@@ -164,6 +172,8 @@ export function useAppointments() {
 
   return {
     workshop,
+    isWorker,
+    workshopToAnswer,
     myUpcoming,
     workshopQueue,
     rentalQueue,

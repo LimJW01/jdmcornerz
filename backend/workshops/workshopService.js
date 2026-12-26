@@ -4,12 +4,12 @@ import { saveWithPhotos } from '@backend/shared/photoService'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
 // manager_id is only used to show who runs the workshop.
-const WORKSHOP_COLUMNS =
+export const WORKSHOP_COLUMNS =
   'id, manager_id, name, area, state, brands, specialties, rating, review_count, verified, ' +
   'description, address, contact_phone, opening_hours, photo_paths'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-function toWorkshop(row) {
+export function toWorkshop(row) {
   return {
     id: row.id,
     managerId: row.manager_id,

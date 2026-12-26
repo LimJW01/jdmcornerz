@@ -5,7 +5,7 @@
 
 export const PRIVACY_POLICY = {
   title: 'Privacy Policy',
-  updated: '2026-12-24',
+  updated: '2026-12-26',
   related: { route: 'terms', title: 'Terms of Use' },
   intro:
     'JDM Cornerz ("we") respects your privacy. This policy explains what personal data we collect, ' +
@@ -48,8 +48,9 @@ export const PRIVACY_POLICY = {
       points: [
         'Everyone: the name and phone number on a listing you post, so people can contact you. Do not post a number you want to keep private.',
         'Everyone: the reviews you write, with the name from that booking or purchase, and on your listings your name, rating and the month you joined.',
-        'The workshop, service vendor or car owner you book: the details you entered for that booking.',
+        'The workshop, service vendor or car owner you book: the details you entered for that booking. At a workshop, its workers can see them too.',
         'The seller, when you say you bought something: your name. The organiser of a meet: your name, when you say you are going. Others only see how many people are going.',
+        'The workshop you work at: your name, once you join with its invite.',
         'Only you: your garage, saved items, part alerts and notifications.',
         'Our admins: business applications, reports, problem reports, and appointments with vendors that we answer for.',
       ],

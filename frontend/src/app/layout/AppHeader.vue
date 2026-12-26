@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Store,
   UserPlus,
+  Users,
   Warehouse,
   Wrench,
   X,
@@ -55,24 +56,29 @@ const PARTS = { label: 'Parts', to: { name: 'part-listings' }, icon: Cog }
 const CARS = { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront }
 const MEETS = { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays }
 
+const { isWorker, workshopToAnswer } = useAppointments()
+const dashboardLink = computed(() => ({
+  label: 'Dashboard',
+  to: { name: 'workshop-dashboard' },
+  icon: LayoutDashboard,
+  count: workshopToAnswer.value,
+}))
+
 // Links in the middle of the bar. A workshop gets its own work first (`count`: requests to answer),
-// without the pages for finding a workshop, a rental car or a car service.
-const { workshopQueue } = useAppointments()
+// without the pages for finding a workshop, a rental car or a car service. Someone who works at a
+// workshop gets its dashboard next to the usual pages.
 const mainLinks = computed(() =>
   isWorkshop.value
     ? [
-        {
-          label: 'Dashboard',
-          to: { name: 'workshop-dashboard' },
-          icon: LayoutDashboard,
-          count: workshopQueue.value.filter((booking) => booking.status === 'pending').length,
-        },
+        dashboardLink.value,
         { label: 'Edit your page', to: { name: 'edit-workshop' }, icon: Pencil },
+        { label: 'Workers', to: { name: 'workshop-workers' }, icon: Users },
         PARTS,
         CARS,
         MEETS,
       ]
     : [
+        ...(isWorker.value ? [dashboardLink.value] : []),
         { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
         PARTS,
         CARS,
@@ -241,6 +247,8 @@ async function handleLogOut() {
 
 /* ---------- Links in the middle ---------- */
 .app-header__nav {
+  --link-space: 14px; /* on either side of a link */
+
   display: flex;
   align-self: stretch;
   margin: 0 auto;
@@ -251,7 +259,7 @@ async function handleLogOut() {
   align-items: center;
   gap: 6px;
   position: relative;
-  padding: 0 14px;
+  padding: 0 var(--link-space);
   color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap; /* a menu label always stays on one line */
@@ -267,9 +275,9 @@ async function handleLogOut() {
 .app-header__nav a::after {
   content: '';
   position: absolute;
-  right: 14px;
+  right: var(--link-space);
   bottom: -1px;
-  left: 14px;
+  left: var(--link-space);
   height: 3px;
   background: var(--color-led);
   clip-path: inset(0 50%);
@@ -364,6 +372,13 @@ async function handleLogOut() {
 
 .app-header__row--cta svg {
   color: inherit;
+}
+
+/* A worker has a seventh link, which needs a little more room. */
+@media (max-width: 1080px) {
+  .app-header__nav {
+    --link-space: 9px;
+  }
 }
 
 /* ---------- Small screens: the links move behind the menu button (six links need about 980px) ---------- */

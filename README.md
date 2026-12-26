@@ -54,7 +54,7 @@ the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/r
 | `account`       | Log in, sign up, password reset, account settings                                                                     |
 | `admin`         | The Admin page (business applications, reports, service appointments, problem log)                                    |
 | `business`      | "Register my business" (become a workshop, dealer or car service)                                                     |
-| `workshops`     | Workshops, booking them, time slots, My bookings, the workshop dashboard and page editor                              |
+| `workshops`     | Workshops, booking them, time slots, My bookings, the workshop dashboard, page editor and workers |
 | `parts`         | Half-cut and used parts for sale, and part alerts for a chassis code                                                  |
 | `cars`          | Cars for sale                                                                                                         |
 | `rentals`       | Cars for rent, rental requests and offers, My rentals                                                                 |

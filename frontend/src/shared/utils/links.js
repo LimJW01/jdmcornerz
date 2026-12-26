@@ -1,8 +1,13 @@
-// Links that open another app with the details filled in (maps, calendar).
+// Links that open another app with the details filled in (maps, WhatsApp, calendar).
 
 // Google Maps searching for a place, e.g. "Petronas Bukit Jalil, Bukit Jalil, Kuala Lumpur".
 export function toMapsLink(place) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
+}
+
+// WhatsApp with a message ready to send; the person picks who gets it.
+export function toWhatsAppShareLink(message) {
+  return `https://wa.me/?text=${encodeURIComponent(message)}`
 }
 
 // A timestamp as Google Calendar wants it: "20261104T133000Z" (UTC).

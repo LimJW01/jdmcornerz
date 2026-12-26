@@ -17,6 +17,9 @@ erDiagram
   garage_cars ||--o{ garage_renewals : "road tax & insurance"
   auth_users ||--o{ bookings : makes
   workshops ||--o{ bookings : receives
+  workshops ||--o{ workshop_workers : "worked at by"
+  auth_users ||--o| workshop_workers : "works as"
+  workshops ||--o{ workshop_invites : "invites with"
   bookings ||--o| reviews : "may get one"
   rental_bookings ||--o| reviews : "may get one"
   service_appointments ||--o| reviews : "may get one"
@@ -57,6 +60,8 @@ without a name.
 |---|---|---|
 | `profiles` | Name, phone and account type (`owner`, `workshop`, `dealer`, `service`, `admin`) | `backend/account/profileService.js` |
 | `workshops` | Workshops, with address, phone and opening hours; `manager_id` is the account that runs it and may edit its page. Photos in `workshop-photos`, the shopfront first | `backend/workshops/workshopService.js` |
+| `workshop_workers` | Who works at which workshop (one workshop per person). Workers can only read its bookings | `backend/workshops/workshopWorkerService.js` |
+| `workshop_invites` | Open invite links for new workers: each works once, for 7 days | `backend/workshops/workshopInviteService.js` |
 | `bookings` | Service requests from owners to workshops | `backend/workshops/bookingService.js` |
 | `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
 | `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `backend/reviews/listingPurchaseService.js` |
@@ -91,6 +96,7 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `check_booking_time` | triggers on `bookings` | Refuses a new or suggested time that has passed or is already taken at that workshop |
 | `workshop_taken_times(id, day)` | function | The time slots already taken at a workshop on one day, without saying who has them |
 | `enforce_booking_update` | trigger on `bookings` | Only allows the right status changes for the customer or the workshop |
+| `invited_workshop_name(code)` / `join_workshop(code)` | functions | The workshop an invite is for; joining it as a worker, which uses up the invite. Refuses accounts that run a business or already work somewhere |
 | `set_part_seller_type` | trigger on `part_listings` | Sets who is selling (private seller, workshop, dealer, sample) from the seller's account type |
 | `sync_seller_type` | trigger on `profiles` | When an account type changes (e.g. a business is approved), their car and part listings follow |
 | `check_photo_paths` | triggers on `car_listings`, `part_listings`, `rental_cars`, `business_applications` | A listing can only show photos from its owner's own folder |
