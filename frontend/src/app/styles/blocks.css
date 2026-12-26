@@ -38,6 +38,11 @@
   margin-top: var(--space-8);
 }
 
+/* a note right under the title */
+.list-group > .form-hint {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+}
+
 /* Prices in RM */
 .price {
   font-size: 17px;

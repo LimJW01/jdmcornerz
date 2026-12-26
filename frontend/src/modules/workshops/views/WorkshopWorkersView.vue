@@ -171,7 +171,7 @@ async function handleRemove(worker) {
 
 <style scoped>
 .workers {
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   border-top: 1px solid var(--color-border);
   list-style: none;

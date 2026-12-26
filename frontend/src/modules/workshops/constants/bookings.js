@@ -1,3 +1,5 @@
+import { daysUntil } from '@/shared/utils/dates'
+
 // Shared labels for bookings, so every page describes them the same way.
 
 // The times a workshop booking can start, grouped for the time slot picker. 1 pm is lunch.
@@ -21,11 +23,28 @@ export const BOOKING_STATUS = {
 // A customer can cancel a booking until the workshop has declined it or the service is done.
 export const CANCELLABLE_STATUSES = ['pending', 'confirmed', 'rescheduled']
 
-// The sections of the workshop dashboard: requests that need an answer come first.
+// The sections of the workshop dashboard: today's jobs come first, then what is late or needs an
+// answer.
 export const BOOKING_DASHBOARD_GROUPS = [
+  {
+    title: 'Today',
+    statuses: ['confirmed'],
+    only: (booking) => daysUntil(booking.preferredDate) === 0,
+    emptyText: 'Nothing booked for today.',
+  },
+  {
+    title: 'Overdue',
+    statuses: ['confirmed'],
+    only: (booking) => daysUntil(booking.preferredDate) < 0,
+    hint: 'The day has passed, but these are not marked as completed yet.',
+  },
   { title: 'New requests', statuses: ['pending'] },
   { title: 'Waiting for the customer', statuses: ['rescheduled'] },
-  { title: 'Confirmed', statuses: ['confirmed'] },
+  {
+    title: 'Coming up',
+    statuses: ['confirmed'],
+    only: (booking) => daysUntil(booking.preferredDate) > 0,
+  },
   {
     title: 'Done and closed',
     statuses: ['completed', 'declined', 'cancelled'],

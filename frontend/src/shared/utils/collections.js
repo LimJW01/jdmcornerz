@@ -23,14 +23,16 @@ export function groupLike(values, groupedOptions) {
 }
 
 // Splits items (bookings, appointments) into titled groups by their status, leaving out empty ones.
-//   groups: [{ title, statuses: [...], newestFirst? }], see BOOKING_DASHBOARD_GROUPS
+//   groups: [{ title, statuses: [...], only?, newestFirst?, hint?, emptyText? }], see
+//   BOOKING_DASHBOARD_GROUPS. `only(item)` narrows a group further, e.g. to one day; a group with an
+//   `emptyText` also shows when nothing is in it.
 export function groupByStatus(items, groups) {
   return groups
-    .map(({ title, statuses, newestFirst }) => {
-      const found = items.filter((item) => statuses.includes(item.status))
-      return { title, items: newestFirst ? found.reverse() : found }
+    .map(({ statuses, only = () => true, newestFirst, ...group }) => {
+      const found = items.filter((item) => statuses.includes(item.status) && only(item))
+      return { ...group, items: newestFirst ? found.reverse() : found }
     })
-    .filter((group) => group.items.length)
+    .filter((group) => group.items.length || group.emptyText)
 }
 
 // Returns a copy of a list with one item swapped for its updated version (matched by id).

@@ -111,8 +111,13 @@ async function handleLeave() {
         “Edit your page”.
       </p>
 
-      <section v-for="group in groups" :key="group.title" class="list-group">
+      <EmptyState v-if="!dashboard.bookings.length" :icon="Inbox" title="No booking requests yet">
+        New requests from customers will appear here.
+      </EmptyState>
+      <section v-for="group in groups" v-else :key="group.title" class="list-group">
         <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
+        <p v-if="!group.items.length" class="form-hint">{{ group.emptyText }}</p>
+        <p v-else-if="group.hint" class="form-hint">{{ group.hint }}</p>
         <div class="card-grid">
           <BookingCard
             v-for="booking in group.items"
@@ -153,9 +158,6 @@ async function handleLeave() {
           </BookingCard>
         </div>
       </section>
-      <EmptyState v-if="!groups.length" :icon="Inbox" title="No booking requests yet">
-        New requests from customers will appear here.
-      </EmptyState>
     </template>
   </section>
 </template>
