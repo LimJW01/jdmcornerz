@@ -9,7 +9,14 @@ import wheelPicture from '@/shared/art/renders/wheel-front.webp'
 
 const year = new Date().getFullYear()
 
-const { isLoggedIn } = useAuth()
+const { isLoggedIn, isWorkshop } = useAuth()
+
+const MY_LISTINGS = [
+  { label: 'My car listings', to: { name: 'my-car-listings' } },
+  { label: 'My part listings', to: { name: 'my-part-listings' } },
+]
+const SAVED = { label: 'Saved', to: { name: 'saved-items' } }
+const SETTINGS = { label: 'Account settings', to: { name: 'account-settings' } }
 
 const columns = computed(() => [
   {
@@ -23,23 +30,35 @@ const columns = computed(() => [
       { label: 'Car meets & events', to: { name: 'car-meets' } },
     ],
   },
-  {
-    title: 'Your account',
-    links: [
-      { label: 'My garage', to: { name: 'garage' } },
-      { label: 'My bookings', to: { name: 'my-bookings' } },
-      { label: 'My car listings', to: { name: 'my-car-listings' } },
-      { label: 'My part listings', to: { name: 'my-part-listings' } },
-      { label: 'My rentals', to: { name: 'my-rentals' } },
-      { label: 'Saved', to: { name: 'saved-items' } },
-      { label: 'Account settings', to: { name: 'account-settings' } },
-    ],
-  },
+  isWorkshop.value
+    ? {
+        title: 'Your workshop',
+        links: [
+          { label: 'Dashboard', to: { name: 'workshop-dashboard' } },
+          { label: 'Edit your page', to: { name: 'edit-workshop' } },
+          ...MY_LISTINGS,
+          SAVED,
+          SETTINGS,
+        ],
+      }
+    : {
+        title: 'Your account',
+        links: [
+          { label: 'My garage', to: { name: 'garage' } },
+          { label: 'My bookings', to: { name: 'my-bookings' } },
+          ...MY_LISTINGS,
+          { label: 'My rentals', to: { name: 'my-rentals' } },
+          SAVED,
+          SETTINGS,
+        ],
+      },
   {
     title: 'JDM Cornerz',
     links: [
       { label: 'About us', to: { name: 'about' } },
-      { label: 'Register your business', to: { name: 'business-application' } },
+      ...(isWorkshop.value
+        ? []
+        : [{ label: 'Register your business', to: { name: 'business-application' } }]),
       ...(isLoggedIn.value
         ? []
         : [

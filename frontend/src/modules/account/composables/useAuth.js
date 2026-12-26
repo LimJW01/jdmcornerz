@@ -51,8 +51,9 @@ export function useAuth() {
   const isLoggedIn = computed(() => user.value !== null)
   const role = computed(() => profile.value?.role ?? null) // 'owner', 'workshop', 'dealer', 'service' or 'admin'
   const isAdmin = computed(() => role.value === 'admin')
+  const isWorkshop = computed(() => role.value === 'workshop')
   const displayName = computed(() => profile.value?.displayName ?? '')
   const phone = computed(() => profile.value?.phone ?? '') // fills in contact fields of forms
 
-  return { user, isLoggedIn, role, isAdmin, displayName, phone }
+  return { user, isLoggedIn, role, isAdmin, isWorkshop, displayName, phone }
 }

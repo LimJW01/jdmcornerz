@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ArrowRight, CalendarCheck, CalendarX } from 'lucide-vue-next'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
+import { useAuth } from '@/modules/account/composables/useAuth'
 import { useAppointments } from '@/modules/notifications/composables/useAppointments'
 import { useDropdown } from '@/shared/composables/useDropdown'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
@@ -20,6 +21,7 @@ const SHORTCUT_KEY = 'b'
 
 const root = ref(null)
 const { open } = useDropdown(root)
+const { isWorkshop } = useAuth()
 const {
   workshop,
   myUpcoming,
@@ -101,7 +103,7 @@ const RENTAL_TRIPS = { name: 'my-rentals', query: { tab: 'trips' } }
 
 // The sections of the menu. The workshop and service sections show for whoever runs one, the rental
 // ones when they have something; "My bookings" always shows, with a way to find a workshop when it
-// is empty.
+// is empty (a workshop only sees it when it booked something itself).
 const NO_REQUESTS = 'No requests waiting. New ones appear here straight away.'
 const sections = computed(() =>
   [
@@ -155,7 +157,7 @@ const sections = computed(() =>
         serviceVisitRow(a, a.vendor?.name ?? 'Car service', MY_BOOKINGS),
       ),
     },
-    {
+    (!isWorkshop.value || myUpcoming.value.length) && {
       key: 'mine',
       title: 'My bookings',
       link: MY_BOOKINGS,

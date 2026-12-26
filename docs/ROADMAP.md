@@ -11,7 +11,8 @@
 ## Account types (roles)
 
 - **Owner**: a normal user. Has a garage, books appointments, writes reviews, buys or sells a car.
-- **Workshop**: edits its own page, receives and answers bookings.
+- **Workshop**: edits its own page, receives and answers bookings. Its menus start with the dashboard
+  and leave out the car-owner pages (My garage, My bookings, My rentals); logging in opens the dashboard.
 - **Dealer**: posts many car listings (later: verified badge).
 - **Car service**: towing, road tax, insurance, inspection or JPJ runner; edits its page and price, and
   answers appointments.

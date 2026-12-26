@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ArrowRight } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
@@ -12,15 +13,15 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { fetchCarListings } from '@backend/cars/carListingService'
 import { fetchSiteStats } from '@backend/site/statsService'
 
-const { isLoggedIn } = useAuth()
+const { isLoggedIn, isWorkshop } = useAuth()
 
 // Live from the database. If one fails to load, the page simply goes without it.
 const { data: latestCars } = useAsyncData(() => fetchCarListings(3))
 const { data: stats } = useAsyncData(fetchSiteStats, {})
 
 // Everything on the site. `part` is the picture in front (PartRender.vue), `stat` the live number
-// at the end of the row (statsService.js).
-const sections = [
+// at the end of the row (statsService.js), `personal` leaves it out for a workshop.
+const SECTIONS = [
   {
     to: { name: 'workshops' },
     title: 'Workshops',
@@ -66,8 +67,10 @@ const sections = [
     title: 'My garage',
     text: 'Service history for each car, with road tax and insurance reminders.',
     part: 'garage',
+    personal: true,
   },
 ]
+const sections = computed(() => SECTIONS.filter((item) => !(isWorkshop.value && item.personal)))
 
 const steps = [
   {
@@ -94,8 +97,14 @@ const steps = [
         Malaysia.
       </p>
       <div class="button-row">
-        <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
-        <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
+        <template v-if="isWorkshop">
+          <BaseButton :to="{ name: 'workshop-dashboard' }">Open your dashboard</BaseButton>
+          <BaseButton :to="{ name: 'part-listings' }" variant="ghost">Find parts</BaseButton>
+        </template>
+        <template v-else>
+          <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
+          <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
+        </template>
       </div>
     </EngineHero>
 
@@ -109,8 +118,8 @@ const steps = [
       </div>
     </section>
 
-    <!-- First steps for members (hides itself once done) -->
-    <GettingStarted v-if="isLoggedIn" />
+    <!-- First steps for car owners (hides itself once done) -->
+    <GettingStarted v-if="isLoggedIn && !isWorkshop" />
 
     <nav aria-labelledby="home-sections">
       <h2 id="home-sections">Explore JDM Cornerz</h2>

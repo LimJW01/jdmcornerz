@@ -14,6 +14,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Pencil,
   Settings,
   ShieldCheck,
   Store,
@@ -29,13 +30,14 @@ import NotificationBell from '@/modules/notifications/components/NotificationBel
 import ThemeToggle from '@/app/layout/ThemeToggle.vue'
 import UserMenu from '@/app/layout/UserMenu.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
+import { useAppointments } from '@/modules/notifications/composables/useAppointments'
 import { showToast } from '@/shared/composables/useToast'
 import { signOut } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
 
 const route = useRoute()
 const router = useRouter()
-const { user, isLoggedIn, role, isAdmin, displayName } = useAuth()
+const { user, isLoggedIn, role, isAdmin, isWorkshop, displayName } = useAuth()
 const accountName = computed(() => displayName.value || user.value?.email || '')
 
 // On phones the links are hidden behind a button. This remembers whether they are showing.
@@ -49,33 +51,52 @@ watch(
   },
 )
 
-// Links everyone sees in the middle of the bar.
-const mainLinks = [
-  { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
-  { label: 'Parts', to: { name: 'part-listings' }, icon: Cog },
-  { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront },
-  { label: 'Rentals', to: { name: 'rental-cars' }, icon: KeyRound },
-  { label: 'Services', to: { name: 'car-services' }, icon: ClipboardCheck },
-  { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays },
-]
+const PARTS = { label: 'Parts', to: { name: 'part-listings' }, icon: Cog }
+const CARS = { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront }
+const MEETS = { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays }
 
-// Links inside the avatar menu (only for logged-in people).
+// Links in the middle of the bar. A workshop gets its own work first (`count`: requests to answer),
+// without the pages for finding a workshop, a rental car or a car service.
+const { workshopQueue } = useAppointments()
+const mainLinks = computed(() =>
+  isWorkshop.value
+    ? [
+        {
+          label: 'Dashboard',
+          to: { name: 'workshop-dashboard' },
+          icon: LayoutDashboard,
+          count: workshopQueue.value.filter((booking) => booking.status === 'pending').length,
+        },
+        { label: 'Edit your page', to: { name: 'edit-workshop' }, icon: Pencil },
+        PARTS,
+        CARS,
+        MEETS,
+      ]
+    : [
+        { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
+        PARTS,
+        CARS,
+        { label: 'Rentals', to: { name: 'rental-cars' }, icon: KeyRound },
+        { label: 'Services', to: { name: 'car-services' }, icon: ClipboardCheck },
+        MEETS,
+      ],
+)
+
+// Links inside the avatar menu (only for logged-in people). A workshop does not get the pages for
+// someone's own car.
 const accountLinks = computed(() => {
   const links = [
-    { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
-    { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
     { label: 'My Car Listings', to: { name: 'my-car-listings' }, icon: ClipboardList },
     { label: 'My Part Listings', to: { name: 'my-part-listings' }, icon: Cog },
-    { label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound },
-    { label: 'Saved', to: { name: 'saved-items' }, icon: Heart },
   ]
-  if (role.value === 'workshop') {
-    links.push({
-      label: 'Workshop Dashboard',
-      to: { name: 'workshop-dashboard' },
-      icon: LayoutDashboard,
-    })
+  if (!isWorkshop.value) {
+    links.unshift(
+      { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
+      { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
+    )
+    links.push({ label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound })
   }
+  links.push({ label: 'Saved', to: { name: 'saved-items' }, icon: Heart })
   if (role.value === 'service') {
     links.push({
       label: 'Service Dashboard',
@@ -121,6 +142,9 @@ async function handleLogOut() {
       <nav class="app-header__nav" aria-label="Main">
         <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">
           {{ link.label }}
+          <span v-if="link.count" class="tab__count" :aria-label="`${link.count} to answer`">
+            {{ link.count }}
+          </span>
         </RouterLink>
       </nav>
 
@@ -161,6 +185,7 @@ async function handleLogOut() {
     <div v-if="menuOpen" id="app-header-panel" class="app-header__panel">
       <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to" class="app-header__row">
         <component :is="link.icon" :size="19" /> {{ link.label }}
+        <span v-if="link.count" class="tab__count">{{ link.count }} to answer</span>
       </RouterLink>
 
       <template v-if="isLoggedIn">
@@ -224,6 +249,7 @@ async function handleLogOut() {
 .app-header__nav a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   position: relative;
   padding: 0 14px;
   color: var(--color-text-muted);

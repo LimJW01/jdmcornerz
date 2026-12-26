@@ -5,6 +5,7 @@ import { MailCheck, UserRound } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseEmailInput from '@/shared/components/BaseEmailInput.vue'
 import BasePasswordInput from '@/shared/components/BasePasswordInput.vue'
+import { initAuth, useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { sendLoginLink, signIn, signUp } from '@backend/account/authService'
 
@@ -15,6 +16,7 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
+const { isWorkshop } = useAuth()
 
 const isSignUp = computed(() => props.mode === 'signup')
 
@@ -73,7 +75,9 @@ async function handleSubmit() {
       await signIn({ email: email.value.trim(), password: password.value })
     }
     showToast(isSignUp.value ? 'Welcome to JDM Cornerz!' : 'Welcome back!')
-    router.push(getRedirectPath())
+    await initAuth() // now the account type is known: a workshop starts on its dashboard
+    const path = getRedirectPath()
+    router.push(path === '/' && isWorkshop.value ? { name: 'workshop-dashboard' } : path)
   } catch (err) {
     errorMessage.value = friendlyError(err.message)
   } finally {
