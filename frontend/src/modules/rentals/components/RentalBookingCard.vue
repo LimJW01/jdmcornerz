@@ -1,14 +1,14 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { MapPin, Phone } from 'lucide-vue-next'
+import { MapPin } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import { RENTAL_BOOKING_STATUS } from '@/modules/rentals/constants/rentals'
 import { formatDayAndTime, formatPrice } from '@/shared/utils/format'
 
 // One rental request. The page decides which buttons to show by filling the "actions" slot.
 //   audience="owner":  the title is the renter's name, with their phone number
-//   audience="renter": the title is the car
+//   audience="renter": the title is the car, with the owner's phone number
 const props = defineProps({
   booking: { type: Object, required: true },
   audience: {
@@ -39,6 +39,13 @@ const pickupTime = computed(() =>
   }),
 )
 
+// The start of a WhatsApp chat about this rental.
+const message = computed(() => {
+  const { car, pickupAt, renterName } = props.booking
+  const about = `the ${car?.title} rental, pick-up ${formatDayAndTime(pickupAt)}`
+  return isOwner.value ? `Hi ${renterName}, this is about ${about}.` : `Hi, this is about ${about}.`
+})
+
 const hasOffer = computed(() => props.booking.offerTotal !== null)
 const discount = computed(() =>
   Math.round(
@@ -53,13 +60,13 @@ const discount = computed(() =>
     :time="`${pickupTime} · ${booking.days} ${booking.days === 1 ? 'day' : 'days'}`"
     :title="isOwner ? booking.renterName : (booking.car?.title ?? 'A car that is no longer listed')"
     :subtitle="
-      isOwner
-        ? booking.contactPhone
-        : booking.car
-          ? `${booking.car.ownerName} · ${booking.car.pickupArea}, ${booking.car.state}`
-          : ''
+      !isOwner && booking.car
+        ? `${booking.car.ownerName} · ${booking.car.pickupArea}, ${booking.car.state}`
+        : ''
     "
-    :icon="isOwner ? Phone : MapPin"
+    :icon="MapPin"
+    :phone="isOwner ? booking.contactPhone : (booking.car?.contactPhone ?? '')"
+    :message="message"
     :status="RENTAL_BOOKING_STATUS[booking.status]"
     :steps="['Requested', 'Accepted', 'Returned']"
     :step="step"

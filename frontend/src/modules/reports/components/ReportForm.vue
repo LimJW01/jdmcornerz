@@ -106,7 +106,8 @@ async function handleSubmit() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  margin: -8px 0;
+  padding: 8px 0; /* easier to tap */
   border: 0;
   background: none;
   font: inherit;

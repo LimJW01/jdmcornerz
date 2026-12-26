@@ -1,12 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { MapPin, Phone } from 'lucide-vue-next'
+import { MapPin } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
 import { formatDate, formatTimeOfDay } from '@/shared/utils/format'
 
 // Shows one workshop booking. The page decides which buttons to show by filling the "actions" slot.
-//   audience="customer": the title is the workshop's name
+//   audience="customer": the title is the workshop's name, with its phone number if it has one
 //   audience="workshop": the title is the customer's name, with their phone number
 const props = defineProps({
   booking: { type: Object, required: true },
@@ -22,17 +22,27 @@ const STEP_OF = { pending: 0, rescheduled: 0, confirmed: 1, completed: 2 }
 const STOPPED = { declined: 'The workshop could not take this booking', cancelled: 'Cancelled' }
 
 const isCustomer = computed(() => props.audience === 'customer')
+const time = computed(() => formatTimeOfDay(props.booking.preferredTime))
+
+// The start of a WhatsApp chat about this booking.
+const message = computed(() => {
+  const { carName, customerName, preferredDate } = props.booking
+  const when = `${formatDate(preferredDate)}, ${time.value}`
+  return isCustomer.value
+    ? `Hi, this is about my ${carName} booking on ${when}.`
+    : `Hi ${customerName}, this is about your ${carName} booking on ${when}.`
+})
 </script>
 
 <template>
   <AppointmentCard
     :date="booking.preferredDate"
-    :time="formatTimeOfDay(booking.preferredTime)"
+    :time="time"
     :title="isCustomer ? booking.workshop.name : booking.customerName"
-    :subtitle="
-      isCustomer ? `${booking.workshop.area}, ${booking.workshop.state}` : booking.contactPhone
-    "
-    :icon="isCustomer ? MapPin : Phone"
+    :subtitle="isCustomer ? `${booking.workshop.area}, ${booking.workshop.state}` : ''"
+    :icon="MapPin"
+    :phone="isCustomer ? booking.workshop.contactPhone : booking.contactPhone"
+    :message="message"
     :status="BOOKING_STATUS[booking.status]"
     :step="STEP_OF[booking.status] ?? 0"
     :stopped="STOPPED[booking.status] ?? ''"

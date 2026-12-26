@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue'
+import { MessageCircle, Phone } from 'lucide-vue-next'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
+import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
 
 // The card for anything booked for a date and time: workshop bookings, car service appointments
 // and rentals. The date in big numbers, how far along it is (e.g. Requested > Confirmed > Done) as
@@ -11,6 +13,7 @@ import StatusBadge from '@/shared/components/StatusBadge.vue'
 //   time      shown next to the status, e.g. "10:00 am" or "3 days"
 //   status    { label, tone } for StatusBadge, e.g. BOOKING_STATUS[booking.status]
 //   steps     the stages, e.g. ['Requested', 'Confirmed', 'Done'], and `step` the one reached (0, 1, 2)
+//   phone     the other side's number, to call or WhatsApp with one tap; `message` starts the chat
 //   stopped   e.g. 'Cancelled' or 'Declined' instead of the lights, when it will not go ahead
 //
 //   default slot  the detail rows: <div class="appointment-row"><span>Car</span> <strong>..</strong></div>
@@ -22,6 +25,8 @@ const props = defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
   icon: { type: [Object, Function], default: null }, // shown before the subtitle
+  phone: { type: String, default: '' },
+  message: { type: String, default: '' },
   status: { type: Object, required: true },
   steps: { type: Array, default: () => ['Requested', 'Confirmed', 'Done'] },
   step: { type: Number, default: 0 },
@@ -67,6 +72,19 @@ const day = computed(() => {
     <p v-if="subtitle" class="appointment-card__subtitle">
       <component :is="icon" v-if="icon" :size="13" /> {{ subtitle }}
     </p>
+    <div v-if="phone" class="appointment-card__contact">
+      <a :href="toTelLink(phone)" :aria-label="`Call ${title}, ${phone}`">
+        <Phone :size="15" /> {{ phone }}
+      </a>
+      <a
+        :href="toWhatsAppLink(phone, message)"
+        target="_blank"
+        rel="noopener noreferrer"
+        :aria-label="`WhatsApp ${title}`"
+      >
+        <MessageCircle :size="15" /> WhatsApp
+      </a>
+    </div>
 
     <div class="appointment-card__rows"><slot /></div>
     <slot name="notes" />
@@ -163,6 +181,22 @@ const day = computed(() => {
   margin: calc(-1 * var(--space-1)) 0 0;
   color: var(--color-text-muted);
   font-size: 13px;
+}
+
+.appointment-card__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  font-size: 14px;
+}
+
+/* tall enough to tap with a thumb */
+.appointment-card__contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  color: var(--color-text);
 }
 
 .appointment-card__rows {

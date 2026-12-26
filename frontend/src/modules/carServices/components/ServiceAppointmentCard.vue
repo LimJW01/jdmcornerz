@@ -6,12 +6,12 @@ import {
   paymentLabel,
   serviceCategory,
 } from '@/modules/carServices/constants/carServices'
-import { formatPrice } from '@/shared/utils/format'
+import { formatDayAndTime, formatPrice } from '@/shared/utils/format'
 import { toMapsLink } from '@/shared/utils/links'
 
 // One car service appointment (towing, road tax, insurance, inspection, JPJ runner). The page
 // decides which buttons to show by filling the "actions" slot.
-//   audience="customer": the title is the vendor
+//   audience="customer": the title is the vendor, with their phone number if they have one
 //   audience="vendor":   the title is the customer, with their phone number
 const props = defineProps({
   appointment: { type: Object, required: true },
@@ -38,8 +38,18 @@ const time = computed(() =>
 
 const subtitle = computed(() => {
   const vendor = props.appointment.vendor
-  if (!isCustomer.value) return `${category.value.label} · ${props.appointment.contactPhone}`
-  return vendor ? `${category.value.label} · ${vendor.area}, ${vendor.state}` : category.value.label
+  return isCustomer.value && vendor
+    ? `${category.value.label} · ${vendor.area}, ${vendor.state}`
+    : category.value.label
+})
+
+// The start of a WhatsApp chat about this appointment.
+const message = computed(() => {
+  const { appointmentAt, customerName, plateNumber } = props.appointment
+  const about = `${category.value.label} for ${plateNumber}, ${formatDayAndTime(appointmentAt)}`
+  return isCustomer.value
+    ? `Hi, this is about ${about}.`
+    : `Hi ${customerName}, this is about ${about}.`
 })
 </script>
 
@@ -50,6 +60,8 @@ const subtitle = computed(() => {
     :title="isCustomer ? (appointment.vendor?.name ?? 'Car service') : appointment.customerName"
     :subtitle="subtitle"
     :icon="category.icon"
+    :phone="isCustomer ? (appointment.vendor?.contactPhone ?? '') : appointment.contactPhone"
+    :message="message"
     :status="SERVICE_APPOINTMENT_STATUS[appointment.status]"
     :step="STEP_OF[appointment.status] ?? 0"
     :stopped="STOPPED[appointment.status] ?? ''"

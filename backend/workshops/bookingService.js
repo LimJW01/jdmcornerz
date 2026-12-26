@@ -1,9 +1,10 @@
 import { supabase } from '@backend/supabaseClient'
 
-// "workshops(...)" also fetches the name of the workshop each booking belongs to.
+// "workshops(...)" also fetches the workshop each booking belongs to.
 const BOOKING_COLUMNS =
   'id, workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_time, ' +
-  'status, proposed_date, proposed_time, workshop_note, created_at, workshops(name, area, state)'
+  'status, proposed_date, proposed_time, workshop_note, created_at, ' +
+  'workshops(name, area, state, contact_phone)'
 
 // The database gives times as "10:00:00"; the site uses "10:00".
 const toShortTime = (time) => (time ? time.slice(0, 5) : null)
@@ -13,7 +14,12 @@ function toBooking(row) {
   return {
     id: row.id,
     workshopId: row.workshop_id,
-    workshop: row.workshops,
+    workshop: {
+      name: row.workshops.name,
+      area: row.workshops.area,
+      state: row.workshops.state,
+      contactPhone: row.workshops.contact_phone,
+    },
     customerName: row.customer_name,
     contactPhone: row.contact_phone,
     carName: row.car_name,
