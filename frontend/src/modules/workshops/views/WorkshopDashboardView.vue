@@ -78,7 +78,7 @@ const { busyId, run } = useRowAction((updated) => {
         “Edit your page”.
       </p>
 
-      <section v-for="group in groups" :key="group.title">
+      <section v-for="group in groups" :key="group.title" class="list-group">
         <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
         <div class="card-grid">
           <BookingCard

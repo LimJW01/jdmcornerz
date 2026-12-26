@@ -33,6 +33,11 @@
   font-size: 26px;
 }
 
+/* One group of a list split by status, under its section-title ("Confirmed (2)") */
+.list-group {
+  margin-top: var(--space-8);
+}
+
 /* Prices in RM */
 .price {
   font-size: 17px;

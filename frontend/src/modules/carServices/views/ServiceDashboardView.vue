@@ -67,7 +67,7 @@ function handleUpdated(appointment) {
         Your page says "Ask for the price". Set your starting price so more customers book.
       </p>
 
-      <section v-for="group in groups" :key="group.title">
+      <section v-for="group in groups" :key="group.title" class="list-group">
         <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
         <ServiceAppointmentList :appointments="group.items" @updated="handleUpdated" />
       </section>

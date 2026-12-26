@@ -136,7 +136,7 @@ async function handleCancelAppointment(appointment) {
       Could not load your bookings. Please try again later.
     </EmptyState>
     <template v-else-if="bookings.length || appointments.length">
-      <section v-if="appointments.length" class="my-bookings__section">
+      <section v-if="appointments.length" class="list-group">
         <h2 class="section-title">Car services ({{ appointments.length }})</h2>
         <div class="card-grid">
           <ServiceAppointmentCard
@@ -168,7 +168,7 @@ async function handleCancelAppointment(appointment) {
           </ServiceAppointmentCard>
         </div>
       </section>
-      <section v-for="section in sections" :key="section.title" class="my-bookings__section">
+      <section v-for="section in sections" :key="section.title" class="list-group">
         <h2 class="section-title">{{ section.title }} ({{ section.bookings.length }})</h2>
         <div class="card-grid">
           <BookingCard
@@ -213,9 +213,3 @@ async function handleCancelAppointment(appointment) {
     </EmptyState>
   </section>
 </template>
-
-<style scoped>
-.my-bookings__section {
-  margin-top: var(--space-8);
-}
-</style>
