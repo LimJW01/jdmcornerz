@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { WORKSHOP_TIME_SLOTS } from '@/modules/workshops/constants/bookings'
 import { bookedSlotsOn, isAgreed } from '@/modules/workshops/utils/bookedSlots'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // The next seven days of a workshop side by side. Each day has a light for every time slot: dark
 // when a job is agreed, amber while someone waits for an answer. v-model holds the chosen day.
@@ -15,6 +16,7 @@ const chosenDay = defineModel({ type: String, required: true })
 
 const times = WORKSHOP_TIME_SLOTS.flatMap((group) => group.times)
 
+const { locale } = useLanguage()
 const week = computed(() =>
   props.days.map((day, index) => {
     const date = new Date(`${day}T00:00:00`)
@@ -23,7 +25,7 @@ const week = computed(() =>
     const waiting = slots.length - agreed
     return {
       day,
-      name: index === 0 ? 'Today' : date.toLocaleDateString('en-MY', { weekday: 'short' }),
+      name: index === 0 ? t('Today') : date.toLocaleDateString(locale.value, { weekday: 'short' }),
       number: date.getDate(),
       lights: times.map((time) => {
         const found = slots.filter((slot) => slot.time === time)
@@ -31,16 +33,19 @@ const week = computed(() =>
         return found.length ? 'waiting' : 'free'
       }),
       summary:
-        [agreed && `${agreed} booked`, waiting && `${waiting} waiting`]
+        [
+          agreed && t('{count} booked', { count: agreed }),
+          waiting && t('{count} waiting', { count: waiting }),
+        ]
           .filter(Boolean)
-          .join(', ') || 'Free',
+          .join(', ') || t('Free'),
     }
   }),
 )
 </script>
 
 <template>
-  <div class="workshop-week" role="group" aria-label="Choose a day">
+  <div class="workshop-week" role="group" :aria-label="t('Choose a day')">
     <button
       v-for="item in week"
       :key="item.day"

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Trash2, Wrench } from 'lucide-vue-next'
 import { formatDate, formatMileage, formatPrice } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // A car's service and modification history, newest first, with the total spent.
 // Clicking the bin announces "remove"; the page does the removing.
@@ -40,7 +41,7 @@ const totalCost = computed(() => props.records.reduce((sum, record) => sum + (re
           type="button"
           class="service-record-list__remove"
           :disabled="busyId === record.id"
-          :aria-label="`Remove ${record.description}`"
+          :aria-label="t('Remove {description}', { description: record.description })"
           @click="emit('remove', record)"
         >
           <Trash2 :size="16" />
@@ -48,7 +49,7 @@ const totalCost = computed(() => props.records.reduce((sum, record) => sum + (re
       </li>
     </ol>
     <p class="service-record-list__total">
-      Total spent: <strong>{{ formatPrice(totalCost) }}</strong>
+      {{ t('Total spent:') }} <strong>{{ formatPrice(totalCost) }}</strong>
     </p>
   </div>
 </template>

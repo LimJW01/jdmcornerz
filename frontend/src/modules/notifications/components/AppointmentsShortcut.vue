@@ -8,7 +8,8 @@ import { useAppointments } from '@/modules/notifications/composables/useAppointm
 import { useDropdown } from '@/shared/composables/useDropdown'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
 import { SERVICE_APPOINTMENT_STATUS } from '@/modules/carServices/constants/carServices'
-import { formatTimeOfDay } from '@/shared/utils/format'
+import { formatTime, formatTimeOfDay } from '@/shared/utils/format'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
 // through the menu. Workshops (and their workers) and service vendors see the requests
@@ -34,7 +35,9 @@ const {
 
 const badgeText = computed(() => (needsAction.value > 9 ? '9+' : String(needsAction.value)))
 const buttonLabel = computed(() =>
-  needsAction.value ? `Appointments, ${needsAction.value} to answer` : 'Appointments',
+  needsAction.value
+    ? t('Appointments, {count} to answer', { count: needsAction.value })
+    : t('Appointments'),
 )
 
 // Always show the latest when opened.
@@ -42,14 +45,16 @@ watch(open, (isOpen) => {
   if (isOpen) reload()
 })
 
+const { locale } = useLanguage()
+
 // A calendar date ("2026-11-06") or a timestamp, split for the small tear-off date.
 function dayParts(value) {
   const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
   return {
     day: date.getDate(),
-    month: date.toLocaleDateString('en-MY', { month: 'short' }),
-    weekday: date.toLocaleDateString('en-MY', { weekday: 'short' }),
-    time: date.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }),
+    month: date.toLocaleDateString(locale.value, { month: 'short' }),
+    weekday: date.toLocaleDateString(locale.value, { weekday: 'short' }),
+    time: formatTime(date),
   }
 }
 
@@ -87,15 +92,16 @@ const MY_BOOKINGS = { name: 'my-bookings' }
 // The sections of the menu. The workshop and service sections show for whoever runs one, the
 // car services one when there is an appointment; "My bookings" always shows, with a way to find a workshop when it
 // is empty (a workshop only sees it when it booked something itself).
-const NO_REQUESTS = 'No requests waiting. New ones appear here straight away.'
 const sections = computed(() =>
   [
     workshop.value && {
       key: 'workshop',
       title: workshop.value.name,
       link: DASHBOARD,
-      linkLabel: 'Dashboard',
-      empty: isWorker.value ? 'No bookings coming up.' : NO_REQUESTS,
+      linkLabel: t('Dashboard'),
+      empty: isWorker.value
+        ? t('No bookings coming up.')
+        : t('No requests waiting. New ones appear here straight away.'),
       rows: workshopQueue.value.map((b) => ({
         ...serviceRow(b, b.customerName, DASHBOARD),
         highlighted: b.status === 'pending' && !isWorker.value,
@@ -105,8 +111,8 @@ const sections = computed(() =>
       key: 'service',
       title: vendor.value.name,
       link: SERVICE_DASHBOARD,
-      linkLabel: 'Dashboard',
-      empty: NO_REQUESTS,
+      linkLabel: t('Dashboard'),
+      empty: t('No requests waiting. New ones appear here straight away.'),
       rows: vendorQueue.value.map((a) => ({
         ...serviceVisitRow(a, a.customerName, SERVICE_DASHBOARD),
         highlighted: a.status === 'pending',
@@ -114,18 +120,18 @@ const sections = computed(() =>
     },
     upcomingServices.value.length && {
       key: 'car-services',
-      title: 'Car services',
+      title: t('Car services'),
       link: MY_BOOKINGS,
-      linkLabel: 'View all',
+      linkLabel: t('View all'),
       rows: upcomingServices.value.map((a) =>
-        serviceVisitRow(a, a.vendor?.name ?? 'Car service', MY_BOOKINGS),
+        serviceVisitRow(a, a.vendor?.name ?? t('Car service'), MY_BOOKINGS),
       ),
     },
     (!isWorkshop.value || myUpcoming.value.length) && {
       key: 'mine',
-      title: 'My bookings',
+      title: t('My bookings'),
       link: MY_BOOKINGS,
-      linkLabel: 'View all',
+      linkLabel: t('View all'),
       findWorkshop: true,
       rows: myUpcoming.value.map((b) => ({
         ...serviceRow(b, b.workshop?.name, MY_BOOKINGS),
@@ -161,20 +167,22 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
       :aria-expanded="open"
       aria-haspopup="dialog"
       aria-keyshortcuts="B"
-      title="Appointments (press B)"
+      :title="t('Appointments (press B)')"
       @click="open = !open"
     >
       <CalendarCheck :size="19" />
       <span v-if="needsAction" class="top-bar-badge">{{ badgeText }}</span>
     </button>
 
-    <div v-if="open" class="top-bar-panel" role="dialog" aria-label="Appointments">
+    <div v-if="open" class="top-bar-panel" role="dialog" :aria-label="t('Appointments')">
       <div class="top-bar-panel__head">
         <h2>
-          Appointments
-          <span v-if="needsAction" class="top-bar-panel__count">{{ needsAction }} to answer</span>
+          {{ t('Appointments') }}
+          <span v-if="needsAction" class="top-bar-panel__count">{{
+            t('{count} to answer', { count: needsAction })
+          }}</span>
         </h2>
-        <span class="appointments-shortcut__key" title="Press B on any page to open this">
+        <span class="appointments-shortcut__key" :title="t('Press B on any page to open this')">
           <kbd>B</kbd>
         </span>
       </div>
@@ -210,9 +218,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleShortcut))
           <div v-if="!section.rows.length" class="appointments-shortcut__none">
             <template v-if="section.findWorkshop">
               <CalendarX :size="16" />
-              No upcoming bookings.
+              {{ t('No upcoming bookings.') }}
               <RouterLink :to="{ name: 'workshops' }" @click="open = false">
-                Find a workshop
+                {{ t('Find a workshop') }}
               </RouterLink>
             </template>
             <template v-else>{{ section.empty }}</template>

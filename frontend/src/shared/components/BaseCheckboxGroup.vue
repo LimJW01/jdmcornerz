@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // A set of tick-boxes shown as round "chips", for choosing several things at once
 // (e.g. the car brands a workshop works on). The chosen values are shared via v-model.
 //   <BaseCheckboxGroup v-model="brands" :options="CAR_BRAND_OPTIONS" label="Car brands" />
-// Options are strings; they can be grouped under a small heading with
+// Options are fixed texts (shown translated); they can be grouped under a small heading with
 // { group: 'Japan', options: [...] }, the same way as in BaseSelect.
 const props = defineProps({
   options: { type: Array, required: true },
@@ -30,7 +31,7 @@ const sections = computed(() =>
         :class="{ 'choice-chip--on': selected.includes(option) }"
       >
         <input v-model="selected" type="checkbox" :value="option" />
-        {{ option }}
+        {{ t(option) }}
       </label>
     </template>
   </div>

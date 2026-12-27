@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // Where a workshop fills in its price for a job (or changes it: pass its `quote`). It does not
 // save anything itself: it announces "submit" with the price and message.
@@ -20,25 +21,29 @@ const message = ref(props.quote?.message ?? '')
 <template>
   <form class="quote-form" @submit.prevent="emit('submit', { price, message: message.trim() })">
     <label>
-      Your price
+      {{ t('Your price') }}
       <BaseNumberInput v-model="price" required :min="1" :max="1000000" prefix="RM" />
     </label>
     <label>
-      What it includes
+      {{ t('What it includes') }}
       <BaseTextarea
         v-model="message"
         required
         :minlength="5"
         :maxlength="500"
         :rows="2"
-        placeholder="e.g. New Exedy clutch kit and labour, ready in 1 day. Flywheel skimming is extra."
+        :placeholder="
+          t('e.g. New Exedy clutch kit and labour, ready in 1 day. Flywheel skimming is extra.')
+        "
       />
     </label>
     <div class="button-row">
       <BaseButton type="submit" :loading="busy">
-        {{ quote ? 'Save quote' : 'Send quote' }}
+        {{ quote ? t('Save quote') : t('Send quote') }}
       </BaseButton>
-      <BaseButton variant="ghost" :disabled="busy" @click="emit('cancel')">Cancel</BaseButton>
+      <BaseButton variant="ghost" :disabled="busy" @click="emit('cancel')">{{
+        t('Cancel')
+      }}</BaseButton>
     </div>
   </form>
 </template>

@@ -87,10 +87,10 @@ async function saveDetails() {
     })
     car.value = await fetchGarageCarById(carId)
     refreshGarageReminders()
-    showToast('Details saved')
+    showToast(t('Details saved'))
   } catch (err) {
     reportError(err, 'GarageCarDetailView: saveDetails')
-    detailsError.value = 'Could not save. Please try again.'
+    detailsError.value = t('Could not save. Please try again.')
   } finally {
     savingDetails.value = false
   }
@@ -121,10 +121,15 @@ async function saveRenewal(fields) {
     await createGarageRenewal(carId, fields)
     await reloadCarAndRenewals()
     renewalCards[fields.kind].close()
-    showToast(`${RENEWAL_KINDS[fields.kind].label} valid until ${formatDate(fields.validUntil)}`)
+    showToast(
+      t('{label} valid until {date}', {
+        label: RENEWAL_KINDS[fields.kind].label,
+        date: formatDate(fields.validUntil),
+      }),
+    )
   } catch (err) {
     reportError(err, 'GarageCarDetailView: saveRenewal')
-    showToast('Could not save the renewal. Please check the dates and try again.', 'error')
+    showToast(t('Could not save the renewal. Please check the dates and try again.'), 'error')
   } finally {
     renewingKind.value = ''
   }
@@ -134,31 +139,34 @@ const { busyId: busyRenewalId, run: runRenewalAction } = useRowAction(reloadCarA
 
 async function removeRenewal(renewal) {
   const confirmed = await askConfirm({
-    title: 'Remove this renewal?',
-    message: `The renewal valid until ${formatDate(renewal.validUntil)} is removed, and the expiry date goes back to what it was before it.`,
-    confirmLabel: 'Remove',
+    title: t('Remove this renewal?'),
+    message: t(
+      'The renewal valid until {date} is removed, and the expiry date goes back to what it was before it.',
+      { date: formatDate(renewal.validUntil) },
+    ),
+    confirmLabel: t('Remove'),
   })
   if (!confirmed) return
-  runRenewalAction(renewal, () => deleteGarageRenewal(renewal.id), 'Renewal removed')
+  runRenewalAction(renewal, () => deleteGarageRenewal(renewal.id), t('Renewal removed'))
 }
 
 async function handleRemoveCar() {
   const confirmed = await askConfirm({
-    title: `Remove ${car.value.name}?`,
+    title: t('Remove {name}?', { name: car.value.name }),
     message: t(
       'Its service log, reminders and Car Passport are removed too, with the work your workshops confirmed. This cannot be undone.',
     ),
-    confirmLabel: 'Remove car',
+    confirmLabel: t('Remove car'),
   })
   if (!confirmed) return
   try {
     await deleteGarageCar(carId)
     refreshGarageReminders()
-    showToast('Car removed from your garage')
+    showToast(t('Car removed from your garage'))
     router.push({ name: 'garage' })
   } catch (err) {
     reportError(err, 'GarageCarDetailView: handleRemoveCar')
-    showToast('Could not remove the car. Please try again.', 'error')
+    showToast(t('Could not remove the car. Please try again.'), 'error')
   }
 }
 
@@ -174,10 +182,10 @@ async function addRecord(fields) {
     await createGarageServiceRecord(carId, fields)
     records.value = await fetchGarageServiceRecords(carId)
     recordForm.value.reset()
-    showToast('Added to the service log')
+    showToast(t('Added to the service log'))
   } catch (err) {
     reportError(err, 'GarageCarDetailView: addRecord')
-    recordError.value = 'Could not add this record. Please check the details and try again.'
+    recordError.value = t('Could not add this record. Please check the details and try again.')
   } finally {
     addingRecord.value = false
   }
@@ -190,34 +198,36 @@ const { busyId: busyRecordId, run: runRecordAction } = useRowAction(async () => 
 
 async function removeRecord(record) {
   const confirmed = await askConfirm({
-    title: 'Remove this record?',
-    message: `"${record.description}" will be removed from the service log.`,
-    confirmLabel: 'Remove',
+    title: t('Remove this record?'),
+    message: t('"{description}" will be removed from the service log.', {
+      description: record.description,
+    }),
+    confirmLabel: t('Remove'),
   })
   if (!confirmed) return
-  runRecordAction(record, () => deleteGarageServiceRecord(record.id), 'Record removed')
+  runRecordAction(record, () => deleteGarageServiceRecord(record.id), t('Record removed'))
 }
 </script>
 
 <template>
   <section class="garage-car">
     <RouterLink :to="{ name: 'garage' }" class="back-link">
-      <ArrowLeft :size="16" /> My garage
+      <ArrowLeft :size="16" /> {{ t('My garage') }}
     </RouterLink>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this car. Please try again later.
+      {{ t('Could not load this car. Please try again later.') }}
     </EmptyState>
     <EmptyState
       v-else-if="!car"
       :icon="SearchX"
       title-tag="h1"
-      title="This car is not in your garage"
+      :title="t('This car is not in your garage')"
     >
-      It may have been removed.
+      {{ t('It may have been removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'garage' }">Back to My garage</BaseButton>
+        <BaseButton :to="{ name: 'garage' }">{{ t('Back to My garage') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -225,24 +235,29 @@ async function removeRecord(record) {
       <div class="page-header">
         <div>
           <h1 class="name-title">{{ car.name }}</h1>
-          <p class="page-subtitle">{{ car.note || 'Service log and reminders for this car.' }}</p>
+          <p class="page-subtitle">
+            {{ car.note || t('Service log and reminders for this car.') }}
+          </p>
         </div>
         <div class="button-row">
           <BaseButton :to="{ name: 'garage-car-passport', params: { id: carId } }">
             <BookCheck :size="16" /> {{ t('Car Passport') }}
           </BaseButton>
           <BaseButton variant="ghost" @click="handleRemoveCar">
-            <Trash2 :size="15" /> Remove car
+            <Trash2 :size="15" /> {{ t('Remove car') }}
           </BaseButton>
         </div>
       </div>
 
       <!-- Road tax & insurance -->
       <section class="garage-car__renewals">
-        <h2 class="section-title">Road tax &amp; insurance</h2>
+        <h2 class="section-title">{{ t('Road tax & insurance') }}</h2>
         <p class="form-hint">
-          Renew on the official sites, then record the new expiry date here. We will remind you 30
-          days before it runs out.
+          {{
+            t(
+              'Renew on the official sites, then record the new expiry date here. We will remind you 30 days before it runs out.',
+            )
+          }}
         </p>
         <div class="garage-car__renewal-grid open-sections">
           <RenewalCard
@@ -263,34 +278,36 @@ async function removeRecord(record) {
       <div class="detail-layout open-sections">
         <!-- Details & next service -->
         <section class="surface-card panel">
-          <h2 class="section-title">Details &amp; next service</h2>
+          <h2 class="section-title">{{ t('Details & next service') }}</h2>
           <form class="form-stack" @submit.prevent="saveDetails">
             <div class="form-row">
               <label>
-                Car
+                {{ t('Car') }}
                 <input v-model="details.name" type="text" required maxlength="80" />
               </label>
               <label>
-                Note
+                {{ t('Note') }}
                 <input v-model="details.note" type="text" maxlength="120" />
               </label>
             </div>
             <label>
               <span class="title-row">
-                Next service
+                {{ t('Next service') }}
                 <StatusBadge v-bind="getReminderStatus(car.nextServiceDate)" />
               </span>
-              <BaseDatePicker v-model="details.nextServiceDate" label="Not set" />
+              <BaseDatePicker v-model="details.nextServiceDate" :label="t('Not set')" />
             </label>
-            <p class="form-hint">Clear the date to turn the service reminder off.</p>
+            <p class="form-hint">{{ t('Clear the date to turn the service reminder off.') }}</p>
             <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>
-            <BaseButton type="submit" :loading="savingDetails"> Save details </BaseButton>
+            <BaseButton type="submit" :loading="savingDetails">
+              {{ t('Save details') }}
+            </BaseButton>
           </form>
         </section>
 
         <!-- Service log -->
         <section class="surface-card panel">
-          <h2 class="section-title">Service log</h2>
+          <h2 class="section-title">{{ t('Service log') }}</h2>
           <p class="form-hint garage-car__log-hint">
             {{
               t(
@@ -312,9 +329,9 @@ async function removeRecord(record) {
             v-else
             class="garage-car__records"
             :icon="ClipboardList"
-            title="No records yet"
+            :title="t('No records yet')"
           >
-            Add services, repairs and mods to keep a full history of this car.
+            {{ t('Add services, repairs and mods to keep a full history of this car.') }}
           </EmptyState>
         </section>
       </div>

@@ -28,7 +28,7 @@ const { displayName, phone } = useAuth()
 const isEdit = computed(() => props.car !== null)
 
 const submitLabel = computed(() => {
-  return isEdit.value ? 'Save changes' : 'Post car'
+  return isEdit.value ? t('Save changes') : t('Post car')
 })
 
 const form = reactive({
@@ -70,43 +70,49 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress :noun="t('listing')" />
 
-    <FormSection :step="1" title="The car" hint="What buyers search for first">
+    <FormSection :step="1" :title="t('The car')" :hint="t('What buyers search for first')">
       <label>
-        Title
+        {{ t('Title') }}
         <input
           v-model="form.title"
           type="text"
           required
           minlength="3"
           maxlength="100"
-          placeholder="e.g. 1999 Mazda RX-7 FD3S Type RS, rebuilt 13B"
+          :placeholder="t('e.g. 1999 Mazda RX-7 FD3S Type RS, rebuilt 13B')"
         />
       </label>
 
       <div class="form-row">
         <label>
-          Brand
+          {{ t('Brand') }}
           <BaseSelect
             v-model="form.brand"
-            label="Choose brand"
+            :label="t('Choose brand')"
             :options="CAR_BRAND_OPTIONS"
             :allow-empty="false"
             required
           />
         </label>
         <label>
-          Model
-          <input v-model="form.model" type="text" required maxlength="60" placeholder="e.g. RX-7" />
+          {{ t('Model') }}
+          <input
+            v-model="form.model"
+            type="text"
+            required
+            maxlength="60"
+            :placeholder="t('e.g. RX-7')"
+          />
         </label>
         <label>
-          Chassis code (optional)
-          <input v-model="form.chassis" type="text" maxlength="20" placeholder="e.g. FD3S" />
+          {{ t('Chassis code (optional)') }}
+          <input v-model="form.chassis" type="text" maxlength="20" :placeholder="t('e.g. FD3S')" />
         </label>
       </div>
 
       <div class="form-row">
         <label>
-          Year
+          {{ t('Year') }}
           <BaseNumberInput
             v-model="form.year"
             required
@@ -116,14 +122,14 @@ function handleSubmit() {
           />
         </label>
         <label>
-          Mileage
+          {{ t('Mileage') }}
           <BaseNumberInput v-model="form.mileageKm" required :max="2000000" suffix="km" />
         </label>
         <label>
-          Transmission
+          {{ t('Transmission') }}
           <BaseSelect
             v-model="form.transmission"
-            label="Choose transmission"
+            :label="t('Choose transmission')"
             :options="TRANSMISSIONS"
             :allow-empty="false"
             required
@@ -132,17 +138,21 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="2" title="Price and location" hint="Where the car can be viewed">
+    <FormSection
+      :step="2"
+      :title="t('Price and location')"
+      :hint="t('Where the car can be viewed')"
+    >
       <div class="form-row">
         <label>
-          Price
+          {{ t('Price') }}
           <BaseNumberInput v-model="form.price" required :min="1" :max="100000000" prefix="RM" />
         </label>
         <label>
-          Location
+          {{ t('Location') }}
           <BaseSelect
             v-model="form.state"
-            label="Choose state"
+            :label="t('Choose state')"
             :options="MALAYSIAN_STATE_OPTIONS"
             :allow-empty="false"
             required
@@ -153,29 +163,29 @@ function handleSubmit() {
 
     <FormSection
       :step="3"
-      title="Photos and story"
-      hint="Listings with clear photos get far more calls"
+      :title="t('Photos and story')"
+      :hint="t('Listings with clear photos get far more calls')"
     >
       <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" required />
       <label>
-        Description
+        {{ t('Description') }}
         <BaseTextarea
           v-model="form.description"
           :rows="6"
           :maxlength="3000"
-          placeholder="Condition, modifications, service history, reason for selling..."
+          :placeholder="t('Condition, modifications, service history, reason for selling...')"
         />
       </label>
     </FormSection>
 
-    <FormSection :step="4" title="How buyers reach you" hint="Shown on your listing">
+    <FormSection :step="4" :title="t('How buyers reach you')" :hint="t('Shown on your listing')">
       <div class="form-row">
         <label>
-          Seller name
+          {{ t('Seller name') }}
           <input v-model="form.sellerName" type="text" required maxlength="60" />
         </label>
         <label>
-          Phone number (shown to everyone)
+          {{ t('Phone number (shown to everyone)') }}
           <BasePhoneInput v-model="form.contactPhone" required />
         </label>
       </div>

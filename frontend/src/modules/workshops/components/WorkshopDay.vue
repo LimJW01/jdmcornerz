@@ -5,6 +5,7 @@ import { BOOKING_STATUS, WORKSHOP_TIME_SLOTS } from '@/modules/workshops/constan
 import { bookedSlotsOn, isAgreed } from '@/modules/workshops/utils/bookedSlots'
 import { todayIsoDate, toTimeOfDay } from '@/shared/utils/dates'
 import { formatTimeOfDay } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // One day at a workshop, slot by slot: the jobs, the times someone is waiting for, and what is
 // still free. Free times that have already passed today are left out.
@@ -30,7 +31,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <p v-if="!booked.length" class="form-hint">Nothing booked for this day.</p>
+  <p v-if="!booked.length" class="form-hint">{{ t('Nothing booked for this day.') }}</p>
   <ol v-else class="workshop-day">
     <li
       v-for="{ time, booking } in rows"
@@ -39,7 +40,7 @@ const rows = computed(() => {
       :class="{ 'workshop-day__slot--job': booking && isAgreed(booking) }"
     >
       <span class="workshop-day__time">{{ formatTimeOfDay(time) }}</span>
-      <span v-if="!booking">Free</span>
+      <span v-if="!booking">{{ t('Free') }}</span>
       <WorkshopJob
         v-else-if="isAgreed(booking)"
         :booking="booking"

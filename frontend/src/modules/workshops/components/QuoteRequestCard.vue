@@ -6,6 +6,7 @@ import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { hasExpired } from '@/modules/workshops/constants/quotes'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { formatDate, formatTimeAgo } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // A job someone wants a price for: the car, what it needs and its photos. The slot is what can be
 // done with it: the quotes to choose from (owner) or the workshop's own quote.
@@ -17,8 +18,8 @@ const props = defineProps({
 const deadline = computed(() => {
   if (props.request.status !== 'open') return ''
   return hasExpired(props.request)
-    ? 'No longer taking quotes'
-    : `Takes quotes until ${formatDate(props.request.expiresAt)}`
+    ? t('No longer taking quotes')
+    : t('Takes quotes until {date}', { date: formatDate(props.request.expiresAt) })
 })
 </script>
 
@@ -30,7 +31,7 @@ const deadline = computed(() => {
         <h3>{{ request.carName }}</h3>
         <p class="quote-request__meta">
           <span>{{ request.brand }}</span>
-          <span><MapPin :size="13" /> {{ request.state }}</span>
+          <span><MapPin :size="13" /> {{ t(request.state) }}</span>
           <span><Clock :size="13" /> {{ formatTimeAgo(request.createdAt) }}</span>
           <span v-if="deadline">{{ deadline }}</span>
         </p>

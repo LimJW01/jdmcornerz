@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/shared/composables/useLanguage'
 // The JDM Cornerz logo: a turbocharger seen from the front (the snail-shaped housing with its
 // outlet flange, and the compressor wheel inside) next to the name. It is drawn in one colour,
 // the colour of the text around it, so it works on white, on black and in dark mode.
@@ -39,7 +40,7 @@ const housing =
         <circle :cx="CX" :cy="CY" r="3" fill="currentColor" />
       </g>
     </svg>
-    <span class="logo__name">JDM Cornerz</span>
+    <span class="logo__name">{{ t('JDM Cornerz') }}</span>
   </span>
 </template>
 

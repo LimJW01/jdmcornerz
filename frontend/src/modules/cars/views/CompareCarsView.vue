@@ -16,6 +16,7 @@ import { formatMileage, formatPrice, formatReviewCount, keepHyphens } from '@/sh
 import { fetchCarListingsByIds } from '@backend/cars/carListingService'
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { t } from '@/shared/composables/useLanguage'
 
 // Cars for sale side by side. The cars are in the address (/cars/compare?ids=12,15), so the page
 // can be sent to a friend.
@@ -46,44 +47,85 @@ function sellerRating(car) {
   const { rating, reviewCount } = listedBySeller(car)
   return reviewCount
     ? `${rating.toFixed(1)} ★ (${formatReviewCount(reviewCount)})`
-    : 'No reviews yet'
+    : t('No reviews yet')
 }
 
 // `number` and `best`: the car with the lowest (or highest) number gets the `bestLabel`.
 const ROWS = [
   {
-    label: 'Price',
+    get label() {
+      return t('Price')
+    },
     text: (car) => formatPrice(car.price),
     number: (car) => car.price,
     best: Math.min,
-    bestLabel: 'Lowest',
-  },
-  {
-    label: 'Loan a month',
-    text: (car) => {
-      const estimate = estimateLoan(car.price)
-      return estimate ? `About ${formatPrice(estimate.monthly)}` : 'Fill in the loan below'
+    get bestLabel() {
+      return t('Lowest')
     },
   },
   {
-    label: 'Year',
+    get label() {
+      return t('Loan a month')
+    },
+    text: (car) => {
+      const estimate = estimateLoan(car.price)
+      return estimate
+        ? t('About {price}', { price: formatPrice(estimate.monthly) })
+        : t('Fill in the loan below')
+    },
+  },
+  {
+    get label() {
+      return t('Year')
+    },
     text: (car) => car.year,
     number: (car) => car.year,
     best: Math.max,
-    bestLabel: 'Newest',
+    get bestLabel() {
+      return t('Newest')
+    },
   },
   {
-    label: 'Mileage',
+    get label() {
+      return t('Mileage')
+    },
     text: (car) => formatMileage(car.mileageKm),
     number: (car) => car.mileageKm,
     best: Math.min,
-    bestLabel: 'Lowest',
+    get bestLabel() {
+      return t('Lowest')
+    },
   },
-  { label: 'Gearbox', text: (car) => transmissionLabel(car.transmission) },
-  { label: 'Chassis', text: (car) => car.chassis || 'Not given' },
-  { label: 'Location', text: (car) => car.state },
-  { label: 'Seller', text: (car) => `${listedBySeller(car).name}, ${listedBySeller(car).label}` },
-  { label: 'Seller rating', text: sellerRating },
+  {
+    get label() {
+      return t('Gearbox')
+    },
+    text: (car) => transmissionLabel(car.transmission),
+  },
+  {
+    get label() {
+      return t('Chassis')
+    },
+    text: (car) => car.chassis || t('Not given'),
+  },
+  {
+    get label() {
+      return t('Location')
+    },
+    text: (car) => t(car.state),
+  },
+  {
+    get label() {
+      return t('Seller')
+    },
+    text: (car) => `${listedBySeller(car).name}, ${listedBySeller(car).label}`,
+  },
+  {
+    get label() {
+      return t('Seller rating')
+    },
+    text: sellerRating,
+  },
 ]
 
 // Nothing is marked when every car has the same number.
@@ -111,37 +153,48 @@ function handleAdd() {
 <template>
   <section>
     <RouterLink :to="{ name: 'car-listings' }" class="back-link"
-      ><ArrowLeft :size="16" /> All cars</RouterLink
+      ><ArrowLeft :size="16" /> {{ t('All cars') }}</RouterLink
     >
     <div class="page-header">
-      <h1>Compare cars</h1>
+      <h1>{{ t('Compare cars') }}</h1>
       <BaseButton
         v-if="cars.length && cars.length < MAX_COMPARED_CARS"
         variant="ghost"
         @click="handleAdd"
       >
-        Add another car
+        {{ t('Add another car') }}
       </BaseButton>
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load these cars. Please try again later.
+      {{ t('Could not load these cars. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <p v-if="goneCount" class="notice compare__gone">
-        {{ goneCount === 1 ? '1 car is' : `${goneCount} cars are` }} no longer for sale and left
-        out.
+        {{
+          t(
+            goneCount === 1
+              ? '{count} car is no longer for sale and left out.'
+              : '{count} cars are no longer for sale and left out.',
+            { count: goneCount },
+          )
+        }}
       </p>
-      <EmptyState v-if="!cars.length" :icon="Scale" title="No cars to compare yet">
-        Tick “Compare” on two or more cars to see them side by side.
+      <EmptyState v-if="!cars.length" :icon="Scale" :title="t('No cars to compare yet')">
+        {{ t('Tick “Compare” on two or more cars to see them side by side.') }}
         <template #actions>
-          <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
+          <BaseButton :to="{ name: 'car-listings' }">{{ t('Browse cars') }}</BaseButton>
         </template>
       </EmptyState>
 
       <template v-else>
-        <div class="compare__scroll" tabindex="0" role="region" aria-label="Cars side by side">
+        <div
+          class="compare__scroll"
+          tabindex="0"
+          role="region"
+          :aria-label="t('Cars side by side')"
+        >
           <table class="compare">
             <thead>
               <tr>
@@ -159,10 +212,10 @@ function handleAdd() {
                   <button
                     type="button"
                     class="compare__remove"
-                    :aria-label="`Remove ${car.title}`"
+                    :aria-label="t('Remove {title}', { title: car.title })"
                     @click="handleRemove(car)"
                   >
-                    <X :size="14" /> Remove
+                    <X :size="14" /> {{ t('Remove') }}
                   </button>
                 </th>
               </tr>
@@ -180,11 +233,13 @@ function handleAdd() {
         </div>
 
         <section class="compare__loan">
-          <h2>Change the loan</h2>
+          <h2>{{ t('Change the loan') }}</h2>
           <form @submit.prevent><LoanTermsFields /></form>
           <p class="form-hint">
-            An estimate, not an offer.
-            <RouterLink :to="{ name: 'car-buying-guide' }">See the car buying guide</RouterLink>
+            {{ t('An estimate, not an offer.') }}
+            <RouterLink :to="{ name: 'car-buying-guide' }">{{
+              t('See the car buying guide')
+            }}</RouterLink>
           </p>
         </section>
       </template>

@@ -13,6 +13,7 @@ import { askConfirm } from '@/shared/composables/useConfirm'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { hasExpired, ownerQuoteStatus } from '@/modules/workshops/constants/quotes'
 import { closeQuoteRequest, fetchMyQuoteRequests } from '@backend/workshops/quoteRequestService'
+import { t } from '@/shared/composables/useLanguage'
 
 // My quotes: the jobs someone asked a price for, with the quotes that came in.
 
@@ -27,8 +28,8 @@ useReloadOnNotification(reload)
 
 const sections = computed(() =>
   [
-    { title: 'Open', requests: requests.value.filter((r) => r.status === 'open') },
-    { title: 'Booked and closed', requests: requests.value.filter((r) => r.status !== 'open') },
+    { title: t('Open'), requests: requests.value.filter((r) => r.status === 'open') },
+    { title: t('Booked and closed'), requests: requests.value.filter((r) => r.status !== 'open') },
   ].filter((section) => section.requests.length),
 )
 
@@ -36,11 +37,13 @@ const { busyId, run } = useRowAction(reload)
 
 async function handleClose(request) {
   const confirmed = await askConfirm({
-    title: 'Close this request?',
-    message: 'Workshops can no longer send a price, and you can no longer book the quotes in it.',
-    confirmLabel: 'Close request',
+    title: t('Close this request?'),
+    message: t(
+      'Workshops can no longer send a price, and you can no longer book the quotes in it.',
+    ),
+    confirmLabel: t('Close request'),
   })
-  if (confirmed) run(request, () => closeQuoteRequest(request.id), 'Request closed')
+  if (confirmed) run(request, () => closeQuoteRequest(request.id), t('Request closed'))
 }
 </script>
 
@@ -48,22 +51,24 @@ async function handleClose(request) {
   <section>
     <div class="page-header">
       <div>
-        <h1>My quotes</h1>
-        <p class="page-subtitle">Compare what workshops ask for your job, then book one.</p>
+        <h1>{{ t('My quotes') }}</h1>
+        <p class="page-subtitle">
+          {{ t('Compare what workshops ask for your job, then book one.') }}
+        </p>
       </div>
       <BaseButton v-if="requests.length" :to="{ name: 'new-quote-request' }">
-        Ask for another quote
+        {{ t('Ask for another quote') }}
       </BaseButton>
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your quotes. Please try again later.
+      {{ t('Could not load your quotes. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!requests.length" :icon="MessagesSquare" title="No quotes yet">
-      Describe what your car needs once, and workshops send you their price.
+    <EmptyState v-else-if="!requests.length" :icon="MessagesSquare" :title="t('No quotes yet')">
+      {{ t('Describe what your car needs once, and workshops send you their price.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'new-quote-request' }">Get quotes</BaseButton>
+        <BaseButton :to="{ name: 'new-quote-request' }">{{ t('Get quotes') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -78,11 +83,14 @@ async function handleClose(request) {
         >
           <QuoteList v-if="request.quotes.length" :request="request" />
           <p v-else-if="hasExpired(request)" class="form-hint">
-            No workshop sent a price. Try again with more detail or photos, or book a workshop
-            directly.
+            {{
+              t(
+                'No workshop sent a price. Try again with more detail or photos, or book a workshop directly.',
+              )
+            }}
           </p>
           <p v-else-if="request.status === 'open'" class="form-hint">
-            No prices yet. We tell you as soon as one comes in.
+            {{ t('No prices yet. We tell you as soon as one comes in.') }}
           </p>
 
           <div v-if="request.status !== 'closed'" class="button-row">
@@ -92,10 +100,10 @@ async function handleClose(request) {
               :disabled="busyId === request.id"
               @click="handleClose(request)"
             >
-              Close request
+              {{ t('Close request') }}
             </BaseButton>
             <BaseButton v-else :to="{ name: 'my-bookings' }" variant="ghost">
-              See the booking
+              {{ t('See the booking') }}
             </BaseButton>
           </div>
         </QuoteRequestCard>

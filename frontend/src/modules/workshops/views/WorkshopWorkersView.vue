@@ -24,6 +24,7 @@ import {
   fetchWorkshopWorkers,
   removeWorkshopWorker,
 } from '@backend/workshops/workshopWorkerService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Where a workshop's manager invites workers, who then see its bookings with their own login.
 
@@ -57,7 +58,7 @@ async function handleInvite() {
     page.value.invites.unshift(await createWorkshopInvite(page.value.workshop.id))
   } catch (err) {
     reportError(err, 'WorkshopWorkersView: handleInvite')
-    showToast('Could not make an invite link. Please try again.', 'error')
+    showToast(t('Could not make an invite link. Please try again.'), 'error')
   } finally {
     creating.value = false
   }
@@ -66,7 +67,10 @@ async function handleInvite() {
 const invites = computed(() =>
   page.value.invites.map((invite) => {
     const link = `${window.location.origin}/join/${invite.code}`
-    const message = `Join ${page.value.workshop.name} on JDM Cornerz to see our bookings: ${link}`
+    const message = t('Join {name} on JDM Cornerz to see our bookings: {link}', {
+      name: page.value.workshop.name,
+      link,
+    })
     return { ...invite, link, whatsApp: toWhatsAppShareLink(message) }
   }),
 )
@@ -74,12 +78,16 @@ const invites = computed(() =>
 // ---------- Workers ----------
 async function handleRemove(worker) {
   const confirmed = await askConfirm({
-    title: `Remove ${worker.name}?`,
-    message: 'They can no longer see your bookings. You can invite them again later.',
-    confirmLabel: 'Remove',
+    title: t('Remove {name}?', { name: worker.name }),
+    message: t('They can no longer see your bookings. You can invite them again later.'),
+    confirmLabel: t('Remove'),
   })
   if (confirmed) {
-    runForWorker(worker, () => removeWorkshopWorker(worker.id), `${worker.name} is removed`)
+    runForWorker(
+      worker,
+      () => removeWorkshopWorker(worker.id),
+      t('{name} is removed', { name: worker.name }),
+    )
   }
 }
 </script>
@@ -88,48 +96,56 @@ async function handleRemove(worker) {
   <section>
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your workers. Please try again later.
+      {{ t('Could not load your workers. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!page.workshop" />
 
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>Workers</h1>
+          <h1>{{ t('Workers') }}</h1>
           <p class="page-subtitle">
-            Workers see the bookings of {{ page.workshop.name }} with their own login, including the
-            customer's name and phone number. They cannot answer bookings or edit your page.
+            {{
+              t(
+                'Workers see the bookings of {name} with their own login, including the customer’s name and phone number. They cannot answer bookings or edit your page.',
+                { name: page.workshop.name },
+              )
+            }}
           </p>
         </div>
         <BaseButton :loading="creating" @click="handleInvite">
-          <Link2 :size="16" /> Create invite link
+          <Link2 :size="16" /> {{ t('Create invite link') }}
         </BaseButton>
       </div>
 
       <section v-if="invites.length" class="list-group">
-        <h2 class="section-title">Open invites ({{ invites.length }})</h2>
-        <p class="form-hint">Each link is for one worker. Only send it to someone you trust.</p>
+        <h2 class="section-title">{{ t('Open invites ({count})', { count: invites.length }) }}</h2>
+        <p class="form-hint">
+          {{ t('Each link is for one worker. Only send it to someone you trust.') }}
+        </p>
         <ul class="workers">
           <li v-for="invite in invites" :key="invite.id" class="workers__row">
             <div class="workers__text">
               <span class="workers__link">{{ invite.link }}</span>
-              <small>Works until {{ formatDateTime(invite.expiresAt) }}</small>
+              <small>{{
+                t('Works until {time}', { time: formatDateTime(invite.expiresAt) })
+              }}</small>
             </div>
             <div class="button-row">
               <BaseButton :href="invite.whatsApp" target="_blank" rel="noopener">
                 <MessageCircle :size="16" /> WhatsApp
               </BaseButton>
               <BaseButton variant="ghost" @click="copyLink(invite.link)">
-                <Copy :size="16" /> Copy
+                <Copy :size="16" /> {{ t('Copy') }}
               </BaseButton>
               <BaseButton
                 variant="ghost"
                 :loading="busyInviteId === invite.id"
                 @click="
-                  runForInvite(invite, () => cancelWorkshopInvite(invite.id), 'Invite cancelled')
+                  runForInvite(invite, () => cancelWorkshopInvite(invite.id), t('Invite cancelled'))
                 "
               >
-                Cancel
+                {{ t('Cancel') }}
               </BaseButton>
             </div>
           </li>
@@ -137,24 +153,32 @@ async function handleRemove(worker) {
       </section>
 
       <section class="list-group">
-        <h2 class="section-title">Your workers ({{ page.workers.length }})</h2>
+        <h2 class="section-title">
+          {{ t('Your workers ({count})', { count: page.workers.length }) }}
+        </h2>
         <ul v-if="page.workers.length" class="workers">
           <li v-for="worker in page.workers" :key="worker.id" class="workers__row">
             <div class="workers__text">
               <strong>{{ worker.name }}</strong>
-              <small>Joined {{ formatDate(worker.joinedAt.slice(0, 10)) }}</small>
+              <small>{{
+                t('Joined {date}', { date: formatDate(worker.joinedAt.slice(0, 10)) })
+              }}</small>
             </div>
             <BaseButton
               variant="ghost"
               :loading="busyWorkerId === worker.id"
               @click="handleRemove(worker)"
             >
-              Remove
+              {{ t('Remove') }}
             </BaseButton>
           </li>
         </ul>
-        <EmptyState v-else :icon="Users" title="No workers yet">
-          Create an invite link and send it to a worker. They appear here once they have joined.
+        <EmptyState v-else :icon="Users" :title="t('No workers yet')">
+          {{
+            t(
+              'Create an invite link and send it to a worker. They appear here once they have joined.',
+            )
+          }}
         </EmptyState>
       </section>
     </template>

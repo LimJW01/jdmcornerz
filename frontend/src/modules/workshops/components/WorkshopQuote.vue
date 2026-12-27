@@ -11,6 +11,7 @@ import {
   updateWorkshopQuote,
   withdrawWorkshopQuote,
 } from '@backend/workshops/workshopQuoteService'
+import { t } from '@/shared/composables/useLanguage'
 
 // A workshop's side of one quote request: send a quote, or see, change and withdraw the one it
 // sent. Announces "changed" after each of those.
@@ -30,24 +31,24 @@ const { busyId, run } = useRowAction(() => {
 
 function handleSubmit(fields) {
   if (props.quote) {
-    run(props.request, () => updateWorkshopQuote(props.quote.id, fields), 'Quote changed')
+    run(props.request, () => updateWorkshopQuote(props.quote.id, fields), t('Quote changed'))
   } else {
     run(
       props.request,
       () => createWorkshopQuote(props.request.id, props.workshopId, fields),
-      'Quote sent. We tell you when the customer books.',
+      t('Quote sent. We tell you when the customer books.'),
     )
   }
 }
 
 async function handleWithdraw() {
   const confirmed = await askConfirm({
-    title: 'Withdraw this quote?',
-    message: 'The customer can no longer see or book it.',
-    confirmLabel: 'Withdraw',
+    title: t('Withdraw this quote?'),
+    message: t('The customer can no longer see or book it.'),
+    confirmLabel: t('Withdraw'),
   })
   if (confirmed) {
-    run(props.request, () => withdrawWorkshopQuote(props.quote.id), 'Quote withdrawn')
+    run(props.request, () => withdrawWorkshopQuote(props.quote.id), t('Quote withdrawn'))
   }
 }
 </script>
@@ -62,15 +63,15 @@ async function handleWithdraw() {
   />
   <template v-else>
     <div v-if="quote" class="workshop-quote">
-      <span class="form-hint">Your quote</span>
+      <span class="form-hint">{{ t('Your quote') }}</span>
       <strong class="price">{{ formatPrice(quote.price) }}</strong>
       <p>{{ quote.message }}</p>
     </div>
     <div v-if="request.status === 'open' || quote?.chosen" class="button-row">
       <BaseButton v-if="quote?.chosen" :to="{ name: 'workshop-dashboard' }" variant="ghost">
-        See the booking
+        {{ t('See the booking') }}
       </BaseButton>
-      <BaseButton v-else-if="!quote" @click="editing = true">Send a quote</BaseButton>
+      <BaseButton v-else-if="!quote" @click="editing = true">{{ t('Send a quote') }}</BaseButton>
       <template v-else>
         <BaseButton
           v-if="!hasExpired(request)"
@@ -78,10 +79,10 @@ async function handleWithdraw() {
           :disabled="busyId !== null"
           @click="editing = true"
         >
-          Change quote
+          {{ t('Change quote') }}
         </BaseButton>
         <BaseButton variant="plain" :disabled="busyId !== null" @click="handleWithdraw">
-          Withdraw
+          {{ t('Withdraw') }}
         </BaseButton>
       </template>
     </div>

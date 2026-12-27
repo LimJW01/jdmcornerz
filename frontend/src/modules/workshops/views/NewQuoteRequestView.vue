@@ -37,12 +37,12 @@ async function handleSubmit() {
       { ...form, carName: form.carName.trim(), problem: form.problem.trim() },
       photos.value,
     )
-    showToast('Request sent. We tell you as soon as a workshop sends a price.')
+    showToast(t('Request sent. We tell you as soon as a workshop sends a price.'))
     router.push({ name: 'my-quote-requests' })
   } catch (err) {
     const refusal = refusalText(err)
     if (!refusal) reportError(err, 'NewQuoteRequestView: handleSubmit')
-    errorMessage.value = refusal || 'Could not send your request. Please try again.'
+    errorMessage.value = refusal || t('Could not send your request. Please try again.')
   } finally {
     busy.value = false
   }
@@ -51,32 +51,35 @@ async function handleSubmit() {
 
 <template>
   <section class="form-page">
-    <h1>Get quotes</h1>
+    <h1>{{ t('Get quotes') }}</h1>
     <p class="page-subtitle">
-      Describe the job once and compare prices from workshops. It is free, and they do not see your
-      name or phone number until you book one.
+      {{
+        t(
+          'Describe the job once and compare prices from workshops. It is free, and they do not see your name or phone number until you book one.',
+        )
+      }}
     </p>
     <div class="form-panel surface-card">
       <form class="form-stack" @submit.prevent="handleSubmit">
         <FormProgress :noun="t('quote request')" />
 
-        <FormSection :step="1" title="Your car" hint="So the right workshops answer">
+        <FormSection :step="1" :title="t('Your car')" :hint="t('So the right workshops answer')">
           <div class="form-row">
             <label>
-              Your car
+              {{ t('Your car') }}
               <input
                 v-model="form.carName"
                 type="text"
                 required
                 maxlength="100"
-                placeholder="e.g. Honda Civic EK9"
+                :placeholder="t('e.g. Honda Civic EK9')"
               />
             </label>
             <label>
-              Brand
+              {{ t('Brand') }}
               <BaseSelect
                 v-model="form.brand"
-                label="Choose brand"
+                :label="t('Choose brand')"
                 :options="CAR_BRAND_OPTIONS"
                 :allow-empty="false"
                 required
@@ -86,28 +89,42 @@ async function handleSubmit() {
           <GarageCarChips v-model="form.carName" />
         </FormSection>
 
-        <FormSection :step="2" title="The job" hint="More detail gets you a more exact price">
+        <FormSection
+          :step="2"
+          :title="t('The job')"
+          :hint="t('More detail gets you a more exact price')"
+        >
           <label>
-            What does the car need?
+            {{ t('What does the car need?') }}
             <BaseTextarea
               v-model="form.problem"
               required
               :minlength="10"
               :maxlength="1000"
               :rows="5"
-              placeholder="e.g. Clutch slips above 6,000 rpm. Please quote for a new clutch kit with labour. 148,000 km, B16B, stock flywheel."
+              :placeholder="
+                t(
+                  'e.g. Clutch slips above 6,000 rpm. Please quote for a new clutch kit with labour. 148,000 km, B16B, stock flywheel.',
+                )
+              "
             />
           </label>
           <PhotoPicker v-model="photos" :bucket="PHOTO_BUCKETS.cars" />
-          <p class="form-hint">Photos are optional. Cover your number plate if you like.</p>
+          <p class="form-hint">
+            {{ t('Photos are optional. Cover your number plate if you like.') }}
+          </p>
         </FormSection>
 
-        <FormSection :step="3" title="Where" hint="Workshops in this state are told first">
+        <FormSection
+          :step="3"
+          :title="t('Where')"
+          :hint="t('Workshops in this state are told first')"
+        >
           <label>
-            State
+            {{ t('State') }}
             <BaseSelect
               v-model="form.state"
-              label="Choose state"
+              :label="t('Choose state')"
               :options="MALAYSIAN_STATE_OPTIONS"
               :allow-empty="false"
               required
@@ -117,7 +134,7 @@ async function handleSubmit() {
 
         <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-        <BaseButton type="submit" :loading="busy">Ask for quotes</BaseButton>
+        <BaseButton type="submit" :loading="busy">{{ t('Ask for quotes') }}</BaseButton>
       </form>
     </div>
   </section>

@@ -8,6 +8,7 @@ import { RENEWAL_KINDS, RENEWAL_LENGTHS } from '@/modules/garage/constants/garag
 import { addDays, addMonths, daysUntil, todayIsoDate } from '@/shared/utils/dates'
 import { formatDate, formatPrice } from '@/shared/utils/format'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
+import { t } from '@/shared/composables/useLanguage'
 
 // Road tax or insurance for one car in My garage: when it expires, how long is left, where to renew,
 // an "I've renewed it" form for the new expiry date, and the renewal history.
@@ -35,11 +36,13 @@ const yearLeftPercent = computed(() =>
 const isExpired = computed(() => daysLeft.value < 0)
 
 const daysLeftText = computed(() => {
-  if (daysLeft.value === null) return 'No expiry date yet'
-  if (daysLeft.value < 0)
-    return `Expired ${-daysLeft.value} ${-daysLeft.value === 1 ? 'day' : 'days'} ago`
-  if (daysLeft.value === 0) return 'Expires today'
-  return `${daysLeft.value} ${daysLeft.value === 1 ? 'day' : 'days'} left`
+  if (daysLeft.value === null) return t('No expiry date yet')
+  if (daysLeft.value < 0) {
+    const days = -daysLeft.value
+    return t(days === 1 ? 'Expired {days} day ago' : 'Expired {days} days ago', { days })
+  }
+  if (daysLeft.value === 0) return t('Expires today')
+  return t(daysLeft.value === 1 ? '{days} day left' : '{days} days left', { days: daysLeft.value })
 })
 
 // ---------- The "I've renewed it" form ----------
@@ -96,23 +99,25 @@ defineExpose({ close })
           :style="{ width: isExpired ? '100%' : `${yearLeftPercent}%` }"
         />
       </div>
-      <span v-if="expiry">{{ isExpired ? 'Expired' : 'Expires' }} on {{ formatDate(expiry) }}</span>
+      <span v-if="expiry">{{
+        t(isExpired ? 'Expired on {date}' : 'Expires on {date}', { date: formatDate(expiry) })
+      }}</span>
     </div>
 
     <!-- Renew: where to go, then record the new date here -->
     <form v-if="formOpen" class="renewal-card__form form-stack" @submit.prevent="handleSubmit">
       <div class="form-row">
         <label>
-          Renewed on
+          {{ t('Renewed on') }}
           <BaseDatePicker v-model="form.renewedOn" required :max="today" />
         </label>
         <label>
-          New expiry date
+          {{ t('New expiry date') }}
           <BaseDatePicker v-model="form.validUntil" required :min="addDays(form.renewedOn, 1)" />
         </label>
       </div>
       <div class="renewal-card__lengths">
-        <span class="form-hint">Valid for:</span>
+        <span class="form-hint">{{ t('Valid for:') }}</span>
         <button
           v-for="length in RENEWAL_LENGTHS"
           :key="length.months"
@@ -128,11 +133,11 @@ defineExpose({ close })
       </div>
       <div class="form-row">
         <label>
-          Cost (optional)
+          {{ t('Cost (optional)') }}
           <BaseNumberInput v-model="form.cost" :max="100000" prefix="RM" />
         </label>
         <label>
-          {{ settings.providerLabel }} (optional)
+          {{ t('{providerLabel} (optional)', { providerLabel: settings.providerLabel }) }}
           <input
             v-model="form.provider"
             type="text"
@@ -143,9 +148,9 @@ defineExpose({ close })
       </div>
       <div class="button-row">
         <BaseButton type="submit" :loading="busy"
-          ><CalendarCheck :size="16" /> Save renewal</BaseButton
+          ><CalendarCheck :size="16" /> {{ t('Save renewal') }}</BaseButton
         >
-        <BaseButton variant="ghost" @click="close">Cancel</BaseButton>
+        <BaseButton variant="ghost" @click="close">{{ t('Cancel') }}</BaseButton>
       </div>
     </form>
 
@@ -153,7 +158,7 @@ defineExpose({ close })
       <p class="form-hint">{{ settings.hint }}</p>
       <div class="button-row">
         <BaseButton @click="openForm">
-          <RefreshCw :size="16" /> {{ expiry ? "I've renewed it" : 'Add expiry date' }}
+          <RefreshCw :size="16" /> {{ expiry ? t("I've renewed it") : t('Add expiry date') }}
         </BaseButton>
         <BaseButton
           v-for="link in settings.links"
@@ -163,20 +168,20 @@ defineExpose({ close })
           target="_blank"
           rel="noopener"
         >
-          Renew on {{ link.label }} <ExternalLink :size="13" />
+          {{ t('Renew on {label}', { label: link.label }) }} <ExternalLink :size="13" />
         </BaseButton>
       </div>
     </template>
 
     <!-- History -->
     <details v-if="renewals.length" class="renewal-card__history">
-      <summary>Renewal history ({{ renewals.length }})</summary>
+      <summary>{{ t('Renewal history ({count})', { count: renewals.length }) }}</summary>
       <ol>
         <li v-for="renewal in renewals" :key="renewal.id">
           <div>
-            <strong>Valid until {{ formatDate(renewal.validUntil) }}</strong>
+            <strong>{{ t('Valid until {date}', { date: formatDate(renewal.validUntil) }) }}</strong>
             <span class="card-meta">
-              Renewed {{ formatDate(renewal.renewedOn) }}
+              {{ t('Renewed {date}', { date: formatDate(renewal.renewedOn) }) }}
               <template v-if="renewal.provider"> · {{ renewal.provider }}</template>
             </span>
           </div>
@@ -187,7 +192,9 @@ defineExpose({ close })
             type="button"
             class="renewal-card__remove"
             :disabled="busyRenewalId === renewal.id"
-            :aria-label="`Remove the renewal valid until ${formatDate(renewal.validUntil)}`"
+            :aria-label="
+              t('Remove the renewal valid until {date}', { date: formatDate(renewal.validUntil) })
+            "
             @click="emit('remove', renewal)"
           >
             <Trash2 :size="15" />

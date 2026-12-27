@@ -11,6 +11,7 @@ import CardMedia from '@/shared/components/CardMedia.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { GARAGE_REMINDERS } from '@/modules/garage/constants/garage'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
+import { t } from '@/shared/composables/useLanguage'
 
 // One car in My garage, with its three reminders (road tax, insurance, next service). It
 // is in a dark studio: the model drawn in light when its name has the chassis code of one of our
@@ -38,7 +39,7 @@ const detailRoute = computed(() => ({ name: 'garage-car-detail', params: { id: p
     <h3 class="card-title">
       <RouterLink :to="detailRoute">{{ car.name }}</RouterLink>
     </h3>
-    <div class="card-meta">{{ car.note || 'No notes yet' }}</div>
+    <div class="card-meta">{{ car.note || t('No notes yet') }}</div>
 
     <dl class="spec-list garage-car-card__reminders">
       <template v-for="reminder in GARAGE_REMINDERS" :key="reminder.field">
@@ -48,9 +49,9 @@ const detailRoute = computed(() => ({ name: 'garage-car-detail', params: { id: p
     </dl>
 
     <template #footer>
-      <BaseButton :to="detailRoute" variant="ghost">Service log &amp; reminders</BaseButton>
+      <BaseButton :to="detailRoute" variant="ghost">{{ t('Service log & reminders') }}</BaseButton>
       <BaseButton :to="{ name: 'workshops' }">
-        <CalendarCheck :size="15" /> Book a service
+        <CalendarCheck :size="15" /> {{ t('Book a service') }}
       </BaseButton>
     </template>
   </BaseCard>

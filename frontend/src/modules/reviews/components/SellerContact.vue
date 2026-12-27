@@ -4,6 +4,7 @@ import { MessageCircle, Phone } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
 
 // The "Seller" box on a car or part page ("Vendor" for a service): who
 // listed it and how they are rated, and buttons to WhatsApp or call them.
@@ -13,15 +14,18 @@ const props = defineProps({
   lister: { type: Object, required: true },
   phone: { type: String, required: true },
   itemTitle: { type: String, required: true },
-  heading: { type: String, default: 'Seller' },
+  heading: { type: String, default: () => t('Seller') },
   safetyTip: {
     type: String,
-    default: 'Stay safe: inspect it in person, and never pay a deposit before seeing it.',
+    default: () => t('Stay safe: inspect it in person, and never pay a deposit before seeing it.'),
   },
 })
 
 const whatsAppLink = computed(() =>
-  toWhatsAppLink(props.phone, `Hi, I'm interested in your ${props.itemTitle} on JDM Cornerz.`),
+  toWhatsAppLink(
+    props.phone,
+    t("Hi, I'm interested in your {title} on JDM Cornerz.", { title: props.itemTitle }),
+  ),
 )
 </script>
 

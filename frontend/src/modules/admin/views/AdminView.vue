@@ -23,6 +23,7 @@ import {
   removeReportedItem,
 } from '@backend/reports/listingReportService'
 import { replaceById } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // The admin page: approve or reject businesses, handle reports, answer car service
 // appointments for vendors without a manager of their own, manage the partner links, and read the problem log (errors from
@@ -76,64 +77,67 @@ const { busyId: busyReportId, run: runReportAction } = useRowAction(async () => 
 
 async function handleApprove(application) {
   const confirmed = await askConfirm({
-    title: `Approve ${application.businessName}?`,
-    message: 'Their business goes live on JDM Cornerz straight away.',
-    confirmLabel: 'Approve',
+    title: t('Approve {businessName}?', { businessName: application.businessName }),
+    message: t('Their business goes live on JDM Cornerz straight away.'),
+    confirmLabel: t('Approve'),
   })
   if (!confirmed) return
   runApplicationAction(
     application,
     () => approveBusinessApplication(application.id),
-    `${application.businessName} approved`,
+    t('{businessName} approved', { businessName: application.businessName }),
   )
 }
 
 async function handleReject(application, reason) {
   const confirmed = await askConfirm({
-    title: `Reject ${application.businessName}?`,
-    message: 'They will see your note and can apply again.',
-    confirmLabel: 'Reject',
+    title: t('Reject {businessName}?', { businessName: application.businessName }),
+    message: t('They will see your note and can apply again.'),
+    confirmLabel: t('Reject'),
   })
   if (!confirmed) return
   runApplicationAction(
     application,
     () => rejectBusinessApplication(application.id, reason),
-    `${application.businessName} rejected`,
+    t('{businessName} rejected', { businessName: application.businessName }),
   )
 }
 
 async function handleRemoveReported(report) {
   const confirmed = await askConfirm({
-    title: `Remove ${report.item.title}?`,
-    message: 'It disappears for everyone. This cannot be undone.',
-    confirmLabel: 'Remove',
+    title: t('Remove {title}?', { title: report.item.title }),
+    message: t('It disappears for everyone. This cannot be undone.'),
+    confirmLabel: t('Remove'),
   })
   if (!confirmed) return
-  runReportAction(report, () => removeReportedItem(report), 'Removed')
+  runReportAction(report, () => removeReportedItem(report), t('Removed'))
 }
 </script>
 
 <template>
   <section class="admin">
     <div>
-      <h1>Admin</h1>
+      <h1>{{ t('Admin') }}</h1>
       <p class="page-subtitle">
-        Approve businesses, handle reported listings, answer service appointments, manage partners,
-        and check the problem log.
+        {{
+          t(
+            'Approve businesses, handle reported listings, answer service appointments, manage partners, and check the problem log.',
+          )
+        }}
       </p>
     </div>
 
     <!-- Business applications -->
     <section>
       <h2 class="section-title">
-        Business applications
+        {{ t('Business applications') }}
         <span v-if="pendingApplications.length" class="admin__count">
-          {{ pendingApplications.length }} waiting
+          {{ t('{count} waiting', { count: pendingApplications.length }) }}
         </span>
       </h2>
       <LoadingSkeleton v-if="applicationsLoading" />
       <EmptyState v-else-if="applicationsError" tone="error" :icon="TriangleAlert">
-        Could not load applications. Is this account an admin?
+        {{ t('Could not load applications. Is this account an admin?') }}
       </EmptyState>
       <template v-else>
         <div v-if="pendingApplications.length" class="card-grid">
@@ -146,12 +150,14 @@ async function handleRemoveReported(report) {
             @reject="(reason) => handleReject(application, reason)"
           />
         </div>
-        <EmptyState v-else :icon="Store" title="Nothing waiting">
-          New workshop, dealer and car service applications will appear here.
+        <EmptyState v-else :icon="Store" :title="t('Nothing waiting')">
+          {{ t('New workshop, dealer and car service applications will appear here.') }}
         </EmptyState>
 
         <details v-if="decidedApplications.length" class="admin__history">
-          <summary>Decided applications ({{ decidedApplications.length }})</summary>
+          <summary>
+            {{ t('Decided applications ({count})', { count: decidedApplications.length }) }}
+          </summary>
           <div class="card-grid">
             <BusinessApplicationCard
               v-for="application in decidedApplications"
@@ -166,12 +172,14 @@ async function handleRemoveReported(report) {
     <!-- Scam / problem reports -->
     <section>
       <h2 class="section-title">
-        Reports
-        <span v-if="reports.length" class="admin__count">{{ reports.length }} open</span>
+        {{ t('Reports') }}
+        <span v-if="reports.length" class="admin__count">{{
+          t('{count} open', { count: reports.length })
+        }}</span>
       </h2>
       <LoadingSkeleton v-if="reportsLoading" />
       <EmptyState v-else-if="reportsError" tone="error" :icon="TriangleAlert">
-        Could not load reports. Is this account an admin?
+        {{ t('Could not load reports. Is this account an admin?') }}
       </EmptyState>
       <div v-else-if="reports.length" class="card-grid">
         <ListingReportCard
@@ -181,46 +189,50 @@ async function handleRemoveReported(report) {
           :busy="busyReportId === report.id"
           @remove="handleRemoveReported(report)"
           @dismiss="
-            runReportAction(report, () => dismissListingReport(report.id), 'Report dismissed')
+            runReportAction(report, () => dismissListingReport(report.id), t('Report dismissed'))
           "
         />
       </div>
-      <EmptyState v-else :icon="Flag" title="No open reports">
-        When a member reports a car, part or meet, it will appear here.
+      <EmptyState v-else :icon="Flag" :title="t('No open reports')">
+        {{ t('When a member reports a car, part or meet, it will appear here.') }}
       </EmptyState>
     </section>
 
     <!-- Car service appointments for vendors without a manager of their own -->
     <section>
       <h2 class="section-title">
-        Car service appointments
-        <span v-if="waitingAppointments" class="admin__count"
-          >{{ waitingAppointments }} waiting</span
-        >
+        {{ t('Car service appointments') }}
+        <span v-if="waitingAppointments" class="admin__count">{{
+          t('{count} waiting', { count: waitingAppointments })
+        }}</span>
       </h2>
       <LoadingSkeleton v-if="appointmentsLoading" />
       <EmptyState v-else-if="appointmentsError" tone="error" :icon="TriangleAlert">
-        Could not load service appointments. Please try again later.
+        {{ t('Could not load service appointments. Please try again later.') }}
       </EmptyState>
       <ServiceAppointmentList
         v-else-if="appointments.length"
         :appointments="appointments"
         @updated="handleAppointmentUpdated"
       />
-      <EmptyState v-else :icon="CalendarClock" title="No open appointments">
-        Bookings with vendors that have no account of their own appear here for you to answer.
+      <EmptyState v-else :icon="CalendarClock" :title="t('No open appointments')">
+        {{
+          t(
+            'Bookings with vendors that have no account of their own appear here for you to answer.',
+          )
+        }}
       </EmptyState>
     </section>
 
     <!-- Companies the Rentals and Cars pages link to -->
     <section>
-      <h2 class="section-title">Partners</h2>
+      <h2 class="section-title">{{ t('Partners') }}</h2>
       <PartnerManager />
     </section>
 
     <!-- Problem log: unexpected errors from visitors' devices -->
     <section>
-      <h2 class="section-title">Problem log</h2>
+      <h2 class="section-title">{{ t('Problem log') }}</h2>
       <ErrorReportList />
     </section>
   </section>

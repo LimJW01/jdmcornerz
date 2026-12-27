@@ -8,6 +8,7 @@ import TimeSlotPicker from '@/modules/workshops/components/TimeSlotPicker.vue'
 import { fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
+import { t } from '@/shared/composables/useLanguage'
 
 // The buttons a workshop sees on a waiting or confirmed booking. It does not talk to the database
 // itself: it announces what the workshop chose ("decline" also for backing out after confirming),
@@ -46,12 +47,12 @@ function submitProposal() {
 <template>
   <div class="actions">
     <label v-if="booking.status === 'pending' || showProposal">
-      Message to the customer (optional)
+      {{ t('Message to the customer (optional)') }}
       <input
         v-model="note"
         type="text"
         maxlength="500"
-        placeholder="e.g. Please bring the car early"
+        :placeholder="t('e.g. Please bring the car early')"
       />
     </label>
 
@@ -60,14 +61,14 @@ function submitProposal() {
       :disabled="busy"
       @click="emit('confirm', note.trim())"
     >
-      Confirm
+      {{ t('Confirm') }}
     </BaseButton>
     <BaseButton
       v-else-if="booking.preferredDate <= today && !showReport"
       :disabled="busy"
       @click="((showReport = true), (showProposal = false))"
     >
-      Mark as completed
+      {{ t('Mark as completed') }}
     </BaseButton>
     <BaseButton
       variant="plain"
@@ -75,7 +76,7 @@ function submitProposal() {
       :aria-expanded="showProposal"
       @click="((showProposal = !showProposal), (showReport = false))"
     >
-      Propose another time
+      {{ t('Propose another time') }}
     </BaseButton>
     <BaseButton
       v-if="booking.status === 'pending'"
@@ -83,11 +84,11 @@ function submitProposal() {
       :disabled="busy"
       @click="emit('decline', note.trim())"
     >
-      Decline
+      {{ t('Decline') }}
     </BaseButton>
     <CancelWithMessage
       v-else
-      label="Cancel booking"
+      :label="t('Cancel booking')"
       variant="plain"
       :busy="busy"
       @cancel="(message) => emit('decline', message)"
@@ -102,9 +103,9 @@ function submitProposal() {
     />
 
     <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
-      <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
+      <BaseDatePicker v-model="proposedDate" :label="t('Proposed date')" required :min="today" />
       <TimeSlotPicker v-model="proposedTime" :date="proposedDate" :taken="takenTimes" required />
-      <BaseButton type="submit" :loading="busy">Send new time</BaseButton>
+      <BaseButton type="submit" :loading="busy">{{ t('Send new time') }}</BaseButton>
     </form>
   </div>
 </template>

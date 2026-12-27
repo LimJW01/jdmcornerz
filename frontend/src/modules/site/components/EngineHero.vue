@@ -12,6 +12,7 @@ import {
   towards,
 } from '@/modules/site/utils/drive'
 import { reportError } from '@backend/shared/errorReportService'
+import { t, translatable, useLanguage } from '@/shared/composables/useLanguage'
 
 // The opening of the home page: its words (the slot), and under them, side by side on a dark stage,
 // a running 3D B18C and the driver's side of the DC2 Integra Type R it belongs to (models:
@@ -33,9 +34,24 @@ const FUEL = 0.78 // of a full tank
 const VIEW = { yaw: -26, pitch: 13 } // degrees
 const ENGINE_ROOM = 0.98 // how close the camera is
 const PEDALS = [
-  { name: 'clutch', label: 'Clutch' },
-  { name: 'brake', label: 'Brake' },
-  { name: 'throttle', label: 'Throttle' },
+  {
+    name: 'clutch',
+    get label() {
+      return t('Clutch')
+    },
+  },
+  {
+    name: 'brake',
+    get label() {
+      return t('Brake')
+    },
+  },
+  {
+    name: 'throttle',
+    get label() {
+      return t('Throttle')
+    },
+  },
 ]
 
 const root = ref(null)
@@ -103,17 +119,27 @@ function targets() {
 
 const isHeld = () => held.clutch || held.brake || held.throttle
 
-const GEARS = ['neutral', '1st gear', '2nd gear', '3rd gear', '4th gear', '5th gear']
+const GEARS = [
+  '', // neutral
+  translatable('1st gear'),
+  translatable('2nd gear'),
+  translatable('3rd gear'),
+  translatable('4th gear'),
+  translatable('5th gear'),
+]
 
 function nextStep() {
-  if (!isOn.value) return 'Turn the key to start the engine.'
-  if (!car.gear) return 'In neutral. Press the clutch for 1st gear.'
-  const gear = GEARS[car.gear]
-  if (car.speed < 1) return `In ${gear}. Hold the throttle to pull away.`
-  if (car.speed > 179) return '180 km/h, as fast as it goes. Time to brake.'
-  if (car.rpm > 7000 && !isTopGear(car)) return 'Press the clutch to change up.'
-  return `In ${gear}. Throttle to speed up, brake to slow down.`
+  if (!isOn.value) return t('Turn the key to start the engine.')
+  if (!car.gear) return t('In neutral. Press the clutch for 1st gear.')
+  const gear = t(GEARS[car.gear])
+  if (car.speed < 1) return t('In {gear}. Hold the throttle to pull away.', { gear })
+  if (car.speed > 179) return t('180 km/h, as fast as it goes. Time to brake.')
+  if (car.rpm > 7000 && !isTopGear(car)) return t('Press the clutch to change up.')
+  return t('In {gear}. Throttle to speed up, brake to slow down.', { gear })
 }
+
+const { language } = useLanguage()
+watch(language, () => (hint.value = nextStep()))
 
 function advance(seconds) {
   drive(car, { isOn: isOn.value, ...held }, seconds)
@@ -308,7 +334,7 @@ onBeforeUnmount(() => {
             ref="engineStage"
             class="hero__engine"
             role="img"
-            aria-label="Cutaway of the engine of a DC2 Integra Type R"
+            :aria-label="t('Cutaway of the engine of a DC2 Integra Type R')"
             @pointermove="follow"
             @pointerleave="lookAhead"
           >
@@ -328,7 +354,7 @@ onBeforeUnmount(() => {
               @pointerenter="over = 'key'"
               @pointerleave="over = ''"
             >
-              <span>{{ isOn ? 'Stop' : 'Start' }} engine</span>
+              <span>{{ isOn ? t('Stop engine') : t('Start engine') }}</span>
             </button>
             <button
               v-for="{ name, label } in PEDALS"

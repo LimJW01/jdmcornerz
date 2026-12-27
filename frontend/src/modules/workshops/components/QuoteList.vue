@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import RatingSummary from '@/modules/reviews/components/RatingSummary.vue'
 import { formatPrice } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // The quotes an owner got for one job, side by side to compare, each with a button to book it.
 defineProps({
@@ -19,7 +20,7 @@ defineProps({
           {{ quote.workshop.name }}
         </RouterLink>
         <p class="form-hint">
-          {{ quote.workshop.area }}, {{ quote.workshop.state }} ·
+          {{ quote.workshop.area }}, {{ t(quote.workshop.state) }} ·
           <RatingSummary :rating="quote.workshop.rating ?? 0" :count="quote.workshop.reviewCount" />
         </p>
         <p>{{ quote.message }}</p>
@@ -32,7 +33,7 @@ defineProps({
           query: { quote: request.id },
         }"
       >
-        Book this quote
+        {{ t('Book this quote') }}
       </BaseButton>
     </li>
   </ul>

@@ -11,6 +11,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { fetchManagedWorkshop, updateWorkshop } from '@backend/workshops/workshopService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Lets a workshop change what customers see on its page.
 
@@ -31,11 +32,11 @@ async function handleSubmit({ fields, photos }) {
   busy.value = true
   try {
     await updateWorkshop(workshop.value, fields, photos)
-    showToast('Your page is updated')
+    showToast(t('Your page is updated'))
     router.push({ name: 'workshop-detail', params: { id: workshop.value.id } })
   } catch (err) {
     reportError(err, 'EditWorkshopView: handleSubmit')
-    errorMessage.value = 'Could not save your changes. Please check the details and try again.'
+    errorMessage.value = t('Could not save your changes. Please check the details and try again.')
   } finally {
     busy.value = false
   }
@@ -46,13 +47,15 @@ async function handleSubmit({ fields, photos }) {
   <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your page. Please try again later.
+      {{ t('Could not load your page. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!workshop" />
 
     <template v-else>
-      <h1>Edit your page</h1>
-      <p class="page-subtitle">What customers see about {{ workshop.name }}.</p>
+      <h1>{{ t('Edit your page') }}</h1>
+      <p class="page-subtitle">
+        {{ t('What customers see about {name}.', { name: workshop.name }) }}
+      </p>
       <div class="form-panel surface-card">
         <WorkshopPageForm
           :workshop="workshop"

@@ -5,6 +5,7 @@ import BaseTag from '@/shared/components/BaseTag.vue'
 import TruncatedText from '@/shared/components/TruncatedText.vue'
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { formatMonthYear, formatReviewCount, toInitials } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // Who listed something, and how they are rated: an initials avatar, the name, what kind of
 // seller or owner they are, and their stars.
@@ -12,7 +13,7 @@ import { formatMonthYear, formatReviewCount, toInitials } from '@/shared/utils/f
 //   full     the larger version for a listing's own page, with "Member since Oct 2026"
 const props = defineProps({
   name: { type: String, required: true },
-  heading: { type: String, default: 'Listed by' },
+  heading: { type: String, default: () => t('Listed by') },
   label: { type: String, default: '' }, // e.g. "Private seller", "Workshop"
   icon: { type: [Object, Function], default: null },
   rating: { type: Number, default: null },
@@ -30,7 +31,7 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
   <div class="listed-by" :class="{ 'listed-by--compact': compact }">
     <span v-if="!compact" class="listed-by__avatar" aria-hidden="true">
       {{ initials }}
-      <span v-if="verified" class="listed-by__verified" title="Verified"
+      <span v-if="verified" class="listed-by__verified" :title="t('Verified')"
         ><BadgeCheck :size="14"
       /></span>
     </span>
@@ -51,7 +52,7 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
           <template v-if="hasReviews">
             <Star :size="12" /> {{ rating.toFixed(1) }} <small>({{ reviewCount }})</small>
           </template>
-          <template v-else>New</template>
+          <template v-else>{{ t('New') }}</template>
         </span>
       </span>
       <span v-if="!compact" class="listed-by__facts">
@@ -60,9 +61,10 @@ const hasReviews = computed(() => props.reviewCount > 0 && props.rating !== null
           <strong>{{ rating.toFixed(1) }}</strong>
           <span>· {{ formatReviewCount(reviewCount) }}</span>
         </span>
-        <span v-else>No reviews yet</span>
+        <span v-else>{{ t('No reviews yet') }}</span>
         <span v-if="memberSince"
-          ><CalendarHeart :size="13" /> Member since {{ formatMonthYear(memberSince) }}</span
+          ><CalendarHeart :size="13" />
+          {{ t('Member since {monthYear}', { monthYear: formatMonthYear(memberSince) }) }}</span
         >
       </span>
     </span>

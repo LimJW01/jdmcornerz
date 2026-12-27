@@ -8,6 +8,7 @@ import BaseTag from '@/shared/components/BaseTag.vue'
 import { REPORT_KINDS, reportReasonLabel } from '@/modules/reports/constants/reports'
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { formatDate } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // One report on the admin page, with the reported car, part or meet.
 // The admin can remove it, or dismiss the report if nothing is wrong.
@@ -31,7 +32,7 @@ const cover = computed(() => props.report.item.photoPaths?.[0])
     </template>
 
     <div class="tag-row">
-      <BaseTag><Flag :size="12" /> {{ kind.label }} reported</BaseTag>
+      <BaseTag><Flag :size="12" /> {{ t('{label} reported', { label: kind.label }) }}</BaseTag>
       <BaseTag> <TriangleAlert :size="12" /> {{ reportReasonLabel(report.reason) }} </BaseTag>
     </div>
 
@@ -43,15 +44,18 @@ const cover = computed(() => props.report.item.photoPaths?.[0])
 
     <div class="card-meta">
       <span>{{ kind.describe(report.item).filter(Boolean).join(' · ') }}</span>
-      <span><Calendar :size="14" /> Reported {{ formatDate(report.createdAt) }}</span>
+      <span
+        ><Calendar :size="14" />
+        {{ t('Reported {date}', { date: formatDate(report.createdAt) }) }}</span
+      >
     </div>
 
     <p v-if="report.details" class="seller-text">"{{ report.details }}"</p>
 
     <template #footer>
-      <BaseButton :disabled="busy" @click="emit('remove')">Remove this {{ kind.noun }}</BaseButton>
+      <BaseButton :disabled="busy" @click="emit('remove')">{{ t('Remove it') }}</BaseButton>
       <BaseButton variant="ghost" :disabled="busy" @click="emit('dismiss')">
-        Dismiss report
+        {{ t('Dismiss report') }}
       </BaseButton>
     </template>
   </BaseCard>

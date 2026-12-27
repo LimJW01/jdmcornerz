@@ -5,6 +5,7 @@ import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import { RATING_WORDS, REVIEW_KINDS } from '@/modules/reviews/constants/reviews'
 import { reportError } from '@backend/shared/errorReportService'
 import { createReview } from '@backend/reviews/reviewService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Choosing stars and writing a comment for something the member used.
 //   <ReviewForm kind="workshop" :source-id="booking.id" @saved="..." @cancel="..." />
@@ -28,7 +29,7 @@ const shown = computed(() => hovered.value || rating.value)
 
 async function handleSubmit() {
   if (rating.value === 0) {
-    errorMessage.value = 'Please choose a star rating.'
+    errorMessage.value = t('Please choose a star rating.')
     return
   }
   errorMessage.value = ''
@@ -43,7 +44,7 @@ async function handleSubmit() {
     emit('saved', review)
   } catch (err) {
     reportError(err, 'ReviewForm: handleSubmit')
-    errorMessage.value = 'Could not save your review. Please try again.'
+    errorMessage.value = t('Could not save your review. Please try again.')
   } finally {
     submitting.value = false
   }
@@ -52,13 +53,13 @@ async function handleSubmit() {
 
 <template>
   <form class="review-form" @submit.prevent="handleSubmit">
-    <p class="review-form__ask">How would you rate {{ REVIEW_KINDS[kind].rates }}?</p>
+    <p class="review-form__ask">{{ REVIEW_KINDS[kind].question }}</p>
 
     <div class="review-form__picker">
       <div
         class="review-form__stars"
         role="radiogroup"
-        aria-label="Your rating"
+        :aria-label="t('Your rating')"
         @mouseleave="hovered = 0"
       >
         <button
@@ -67,7 +68,7 @@ async function handleSubmit() {
           type="button"
           role="radio"
           :aria-checked="rating === n"
-          :aria-label="`${n} star${n > 1 ? 's' : ''}: ${RATING_WORDS[n - 1]}`"
+          :aria-label="`${t(n === 1 ? '{count} star' : '{count} stars', { count: n })}: ${t(RATING_WORDS[n - 1])}`"
           :class="{ 'review-form__star--on': n <= shown }"
           @mouseenter="hovered = n"
           @click="rating = n"
@@ -77,7 +78,7 @@ async function handleSubmit() {
       </div>
       <Transition name="review-form__word" mode="out-in">
         <span v-if="shown" :key="shown" class="review-form__word">
-          {{ RATING_WORDS[shown - 1] }}
+          {{ t(RATING_WORDS[shown - 1]) }}
         </span>
       </Transition>
     </div>
@@ -86,14 +87,14 @@ async function handleSubmit() {
       v-model="comment"
       :rows="3"
       :maxlength="1000"
-      placeholder="What went well, and what could be better? (optional)"
+      :placeholder="t('What went well, and what could be better? (optional)')"
     />
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
     <div class="button-row">
-      <BaseButton type="submit" :loading="submitting">Post review</BaseButton>
-      <BaseButton variant="ghost" @click="emit('cancel')">Cancel</BaseButton>
+      <BaseButton type="submit" :loading="submitting">{{ t('Post review') }}</BaseButton>
+      <BaseButton variant="ghost" @click="emit('cancel')">{{ t('Cancel') }}</BaseButton>
     </div>
   </form>
 </template>

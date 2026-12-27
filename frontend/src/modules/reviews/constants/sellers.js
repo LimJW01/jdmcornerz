@@ -1,13 +1,34 @@
 import { Sparkles, Store, UserRound, Wrench } from 'lucide-vue-next'
+import { t } from '@/shared/composables/useLanguage'
 
 // Who is selling a part or a car. The values match the "seller_type" columns, which the database
 // sets from the seller's account type (so a seller cannot pick it themselves).
 // Cars are sold by private sellers and dealers; parts also by workshops, and sample parts have none.
 export const SELLER_TYPES = {
-  individual: { label: 'Private seller', icon: UserRound },
-  workshop: { label: 'Workshop', icon: Wrench },
-  dealer: { label: 'Dealer', icon: Store },
-  sample: { label: 'Sample listing', icon: Sparkles },
+  individual: {
+    get label() {
+      return t('Private seller')
+    },
+    icon: UserRound,
+  },
+  workshop: {
+    get label() {
+      return t('Workshop')
+    },
+    icon: Wrench,
+  },
+  dealer: {
+    get label() {
+      return t('Dealer')
+    },
+    icon: Store,
+  },
+  sample: {
+    get label() {
+      return t('Sample listing')
+    },
+    icon: Sparkles,
+  },
 }
 
 // The seller type of a listing; listings saved before seller types existed count as private.

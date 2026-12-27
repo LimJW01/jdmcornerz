@@ -12,6 +12,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { fetchCarListings } from '@backend/cars/carListingService'
 import { fetchSiteStats } from '@backend/site/statsService'
+import { t } from '@/shared/composables/useLanguage'
 
 const { isLoggedIn, isWorkshop } = useAuth()
 
@@ -24,48 +25,76 @@ const { data: stats } = useAsyncData(fetchSiteStats, {})
 const SECTIONS = [
   {
     to: { name: 'workshops' },
-    title: 'Workshops',
-    text: 'Rotary, turbo, gearbox and restoration specialists, rated by real customers.',
+    get title() {
+      return t('Workshops')
+    },
+    get text() {
+      return t('Rotary, turbo, gearbox and restoration specialists, rated by real customers.')
+    },
     part: 'lift',
     stat: 'workshops',
   },
   {
     to: { name: 'part-listings' },
-    title: 'Half-cut and parts',
-    text: 'Search used Japan parts by chassis code or engine.',
+    get title() {
+      return t('Half-cut and parts')
+    },
+    get text() {
+      return t('Search used Japan parts by chassis code or engine.')
+    },
     part: 'half-cut',
     stat: 'parts',
   },
   {
     to: { name: 'car-listings' },
-    title: 'Cars for sale',
-    text: 'From private sellers and dealers across Malaysia.',
+    get title() {
+      return t('Cars for sale')
+    },
+    get text() {
+      return t('From private sellers and dealers across Malaysia.')
+    },
     part: 'for-sale',
     stat: 'cars',
   },
   {
     to: { name: 'car-rentals' },
-    title: 'Car rentals',
-    text: 'Licensed rental companies, booked on their own website.',
+    get title() {
+      return t('Car rentals')
+    },
+    get text() {
+      return t('Licensed rental companies, booked on their own website.')
+    },
     part: 'rental',
   },
   {
     to: { name: 'car-services' },
-    title: 'Car services',
-    text: 'Towing, road tax, insurance, inspections and JPJ runners.',
+    get title() {
+      return t('Car services')
+    },
+    get text() {
+      return t('Towing, road tax, insurance, inspections and JPJ runners.')
+    },
     part: 'tow-truck',
   },
   {
     to: { name: 'car-meets' },
-    title: 'Meets and events',
-    text: 'JDM meets, touge runs, track days and car shows.',
+    get title() {
+      return t('Meets and events')
+    },
+    get text() {
+      return t('JDM meets, touge runs, track days and car shows.')
+    },
     part: 'meet',
     stat: 'meets',
   },
   {
     to: { name: 'garage' },
-    title: 'My garage',
-    text: 'Service history for each car, with road tax and insurance reminders.',
+    get title() {
+      return t('My garage')
+    },
+    get text() {
+      return t('Service history for each car, with road tax and insurance reminders.')
+    },
     part: 'garage',
     personal: true,
   },
@@ -74,16 +103,28 @@ const sections = computed(() => SECTIONS.filter((item) => !(isWorkshop.value && 
 
 const steps = [
   {
-    title: 'Find what you need',
-    text: 'Filter workshops by brand and specialty, or search parts and cars by chassis code.',
+    get title() {
+      return t('Find what you need')
+    },
+    get text() {
+      return t('Filter workshops by brand and specialty, or search parts and cars by chassis code.')
+    },
   },
   {
-    title: 'Book or get in touch',
-    text: 'Request a service slot online, or message a seller straight away on WhatsApp.',
+    get title() {
+      return t('Book or get in touch')
+    },
+    get text() {
+      return t('Request a service slot online, or message a seller straight away on WhatsApp.')
+    },
   },
   {
-    title: 'Share your experience',
-    text: 'After your service, leave a verified review and help the community choose well.',
+    get title() {
+      return t('Share your experience')
+    },
+    get text() {
+      return t('After your service, leave a verified review and help the community choose well.')
+    },
   },
 ]
 </script>
@@ -91,27 +132,36 @@ const steps = [
 <template>
   <div class="home">
     <EngineHero class="home__intro">
-      <h1>Everything your JDM needs, in one place.</h1>
+      <h1>{{ t('Everything your JDM needs, in one place.') }}</h1>
       <p>
-        Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent, across
-        Malaysia.
+        {{
+          t(
+            'Trusted workshops, hard-to-find half-cut and used parts, and JDM cars to buy or rent, across Malaysia.',
+          )
+        }}
       </p>
       <div class="button-row">
         <template v-if="isWorkshop">
-          <BaseButton :to="{ name: 'workshop-dashboard' }">Open your dashboard</BaseButton>
-          <BaseButton :to="{ name: 'part-listings' }" variant="ghost">Find parts</BaseButton>
+          <BaseButton :to="{ name: 'workshop-dashboard' }">{{
+            t('Open your dashboard')
+          }}</BaseButton>
+          <BaseButton :to="{ name: 'part-listings' }" variant="ghost">{{
+            t('Find parts')
+          }}</BaseButton>
         </template>
         <template v-else>
-          <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
-          <BaseButton :to="{ name: 'workshops' }" variant="ghost">Find a workshop</BaseButton>
+          <BaseButton :to="{ name: 'car-listings' }">{{ t('Browse cars') }}</BaseButton>
+          <BaseButton :to="{ name: 'workshops' }" variant="ghost">{{
+            t('Find a workshop')
+          }}</BaseButton>
         </template>
       </div>
     </EngineHero>
 
     <section v-if="latestCars.length" class="rise-in">
       <div class="home__heading">
-        <h2>Latest cars</h2>
-        <RouterLink :to="{ name: 'car-listings' }">See all cars</RouterLink>
+        <h2>{{ t('Latest cars') }}</h2>
+        <RouterLink :to="{ name: 'car-listings' }">{{ t('See all cars') }}</RouterLink>
       </div>
       <div class="home__cars">
         <CarListingCard v-for="car in latestCars" :key="car.id" :car="car" />
@@ -122,20 +172,22 @@ const steps = [
     <GettingStarted v-if="isLoggedIn && !isWorkshop" />
 
     <nav aria-labelledby="home-sections">
-      <h2 id="home-sections">Explore JDM Cornerz</h2>
+      <h2 id="home-sections">{{ t('Explore JDM Cornerz') }}</h2>
       <RouterLink v-for="item in sections" :key="item.title" :to="item.to" class="home__row">
         <PartRender :name="item.part" class="home__row-part" />
         <strong>{{ item.title }}</strong>
         <span class="home__row-text">{{ item.text }}</span>
         <span class="home__row-count">
-          <template v-if="stats[item.stat]">{{ stats[item.stat] }} listed</template>
+          <template v-if="stats[item.stat]">{{
+            t('{count} listed', { count: stats[item.stat] })
+          }}</template>
         </span>
         <ArrowRight :size="20" />
       </RouterLink>
     </nav>
 
     <section class="rise-in">
-      <h2>How it works</h2>
+      <h2>{{ t('How it works') }}</h2>
       <ol class="home__steps">
         <li v-for="step in steps" :key="step.title">
           <h3>{{ step.title }}</h3>
@@ -146,10 +198,14 @@ const steps = [
 
     <CallToAction
       v-if="!isLoggedIn"
-      title="Join Malaysia's JDM community"
-      text="A free account lets you save cars and parts, book workshops, join meets and keep your garage on track. Run a workshop or sell cars? You can register your business after signing up."
+      :title="t('Join Malaysia\'s JDM community')"
+      :text="
+        t(
+          'A free account lets you save cars and parts, book workshops, join meets and keep your garage on track. Run a workshop or sell cars? You can register your business after signing up.',
+        )
+      "
       :to="{ name: 'signup' }"
-      label="Create your free account"
+      :label="t('Create your free account')"
     />
   </div>
 </template>

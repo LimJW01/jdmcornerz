@@ -6,6 +6,7 @@ const progress = storedRef('ownership-transfer', { withLoan: false, done: [] })
 </script>
 
 <script setup>
+import { t } from '@/shared/composables/useLanguage'
 import { computed } from 'vue'
 import { ExternalLink } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
@@ -34,16 +35,16 @@ const formatFee = (amount) => `RM ${amount.toFixed(2)}`
 
 <template>
   <section id="transfer" class="transfer">
-    <h2>Transfer the car to your name</h2>
+    <h2>{{ t('Transfer the car to your name') }}</h2>
     <p class="page-subtitle">
-      For a private car sold from one person to another. Dealers usually do this for you.
+      {{ t('For a private car sold from one person to another. Dealers usually do this for you.') }}
     </p>
 
-    <div class="button-row" role="group" aria-label="How the buyer pays">
+    <div class="button-row" role="group" :aria-label="t('How the buyer pays')">
       <button
         v-for="{ label, withLoan } in [
-          { label: 'Paying cash', withLoan: false },
-          { label: 'With a bank loan', withLoan: true },
+          { label: t('Paying cash'), withLoan: false },
+          { label: t('With a bank loan'), withLoan: true },
         ]"
         :key="label"
         type="button"
@@ -57,9 +58,11 @@ const formatFee = (amount) => `RM ${amount.toFixed(2)}`
     </div>
 
     <div class="transfer__progress">
-      <span role="status">{{ doneCount }} of {{ steps.length }} steps done</span>
+      <span role="status">{{
+        t('{done} of {count} steps done', { done: doneCount, count: steps.length })
+      }}</span>
       <BaseButton v-if="doneCount" variant="plain" @click="progress.done = []">
-        Start again
+        {{ t('Start again') }}
       </BaseButton>
     </div>
 
@@ -82,7 +85,7 @@ const formatFee = (amount) => `RM ${amount.toFixed(2)}`
       </li>
     </ol>
 
-    <h3>What it costs</h3>
+    <h3>{{ t('What it costs') }}</h3>
     <dl class="transfer__fees">
       <div v-for="fee in fees" :key="fee.label">
         <dt>
@@ -92,17 +95,23 @@ const formatFee = (amount) => `RM ${amount.toFixed(2)}`
         <dd>{{ formatFee(fee.amount) }}</dd>
       </div>
       <div class="transfer__total">
-        <dt>Total</dt>
+        <dt>{{ t('Total') }}</dt>
         <dd>{{ formatFee(total) }}</dd>
       </div>
     </dl>
     <p class="form-hint">
-      Insurance, road tax and any runner or bank charges are extra. Agree with the seller who pays
-      what.
+      {{
+        t(
+          'Insurance, road tax and any runner or bank charges are extra. Agree with the seller who pays what.',
+        )
+      }}
     </p>
     <p class="form-hint">
-      Checked on {{ formatDate(TRANSFER_CHECKED_ON) }}. Fees and rules can change, so confirm them
-      first:
+      {{
+        t('Checked on {date}. Fees and rules can change, so confirm them first:', {
+          date: formatDate(TRANSFER_CHECKED_ON),
+        })
+      }}
       <a
         v-for="source in TRANSFER_SOURCES"
         :key="source.href"

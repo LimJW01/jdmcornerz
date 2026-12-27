@@ -14,6 +14,7 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { workshopQuoteStatus } from '@/modules/workshops/constants/quotes'
 import { fetchQuoteRequestsForWorkshop } from '@backend/workshops/quoteRequestService'
 import { fetchManagedWorkshop } from '@backend/workshops/workshopService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Where a workshop's manager finds jobs that need a price, and follows the quotes it sent.
 
@@ -54,45 +55,56 @@ const quotedRequests = computed(() => page.value.requests.filter(quoteOf))
   <section>
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the quote requests. Please try again later.
+      {{ t('Could not load the quote requests. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!page.workshop" />
 
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>Quotes</h1>
+          <h1>{{ t('Quotes') }}</h1>
           <p class="page-subtitle">
-            Car owners describe a job, you send your price. When one books you, it arrives on your
-            dashboard with their name and phone number.
+            {{
+              t(
+                'Car owners describe a job, you send your price. When one books you, it arrives on your dashboard with their name and phone number.',
+              )
+            }}
           </p>
         </div>
       </div>
 
       <section class="list-group">
         <div class="quotes__head">
-          <h2 class="section-title">Jobs to quote ({{ openRequests.length }})</h2>
+          <h2 class="section-title">
+            {{ t('Jobs to quote ({count})', { count: openRequests.length }) }}
+          </h2>
           <BaseSelect
             v-model="state"
             class="quotes__state"
-            label="All states"
+            :label="t('All states')"
             :options="MALAYSIAN_STATE_OPTIONS"
           />
         </div>
         <QuoteRequestCard v-for="request in openRequests" :key="request.id" :request="request">
           <WorkshopQuote :request="request" :workshop-id="page.workshop.id" @changed="reload" />
         </QuoteRequestCard>
-        <EmptyState v-if="!openRequests.length" :icon="Inbox" title="No jobs to quote right now">
+        <EmptyState
+          v-if="!openRequests.length"
+          :icon="Inbox"
+          :title="t('No jobs to quote right now')"
+        >
           {{
             state
-              ? `Nothing open in ${state}. Choose “All states” to look further away.`
-              : 'New requests from car owners will appear here.'
+              ? t('Nothing open in {state}. Choose “All states” to look further away.', { state })
+              : t('New requests from car owners will appear here.')
           }}
         </EmptyState>
       </section>
 
       <section v-if="quotedRequests.length" class="list-group">
-        <h2 class="section-title">Quotes you sent ({{ quotedRequests.length }})</h2>
+        <h2 class="section-title">
+          {{ t('Quotes you sent ({count})', { count: quotedRequests.length }) }}
+        </h2>
         <QuoteRequestCard
           v-for="request in quotedRequests"
           :key="request.id"

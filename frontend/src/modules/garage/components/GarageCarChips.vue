@@ -1,5 +1,6 @@
 <script setup>
 import { useGarage } from '@/modules/garage/composables/useGarage'
+import { t } from '@/shared/composables/useLanguage'
 
 // Under a "Your car" field: one tap fills in the name of a car from My garage. Shows nothing for
 // someone without saved cars.
@@ -11,7 +12,7 @@ const { cars } = useGarage()
 
 <template>
   <div v-if="cars.length" class="garage-car-chips">
-    <span class="form-hint">From your garage:</span>
+    <span class="form-hint">{{ t('From your garage:') }}</span>
     <button
       v-for="car in cars"
       :key="car.id"

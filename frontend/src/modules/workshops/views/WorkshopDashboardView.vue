@@ -20,6 +20,7 @@ import { fetchWorkshopOf, leaveWorkshop } from '@backend/workshops/workshopWorke
 import { replaceById } from '@/shared/utils/collections'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
 import { formatDate } from '@/shared/utils/format'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // Where a workshop's manager answers its bookings, and its workers see them: the week at a glance,
 // one day slot by slot, and next to it whatever needs an answer.
@@ -59,30 +60,36 @@ const closed = computed(() => withStatus('completed', 'declined', 'cancelled').r
 const otherLists = computed(() =>
   [
     {
-      title: 'Overdue',
-      hint: 'The day has passed, but these are not marked as completed yet.',
+      title: t('Overdue'),
+      hint: t('The day has passed, but these are not marked as completed yet.'),
       items: withStatus('confirmed').filter((b) => b.preferredDate < today),
     },
-    { title: 'Waiting for the customer', items: withStatus('rescheduled') },
+    { title: t('Waiting for the customer'), items: withStatus('rescheduled') },
     {
-      title: 'After this week',
+      title: t('After this week'),
       items: withStatus('confirmed').filter((b) => b.preferredDate > week.at(-1)),
     },
   ].filter((list) => list.items.length),
 )
 
-const todayTitle = new Date(`${today}T00:00:00`).toLocaleDateString('en-MY', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-})
-
-const countOf = (count, noun) => `${count || 'no'} ${noun}${count === 1 ? '' : 's'}`
-const summary = computed(
-  () =>
-    `${dashboard.value.workshop.name} has ${countOf(jobsToday.value.length, 'job')} to do today ` +
-    `and ${countOf(requests.value.length, 'new request')}.`,
+const { locale } = useLanguage()
+const todayTitle = computed(() =>
+  new Date(`${today}T00:00:00`).toLocaleDateString(locale.value, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }),
 )
+
+const summary = computed(() => {
+  const jobs = jobsToday.value.length
+  const waiting = requests.value.length
+  return [
+    dashboard.value.workshop.name,
+    t(jobs === 1 ? '{count} job to do today' : '{count} jobs to do today', { count: jobs }),
+    t(waiting === 1 ? '{count} new request' : '{count} new requests', { count: waiting }),
+  ].join(' · ')
+})
 
 function handleUpdated(booking) {
   dashboard.value.bookings = replaceById(dashboard.value.bookings, booking)
@@ -98,12 +105,16 @@ const { busyId: leavingId, run: runLeave } = useRowAction(() => {
 async function handleLeave() {
   const { workshop } = dashboard.value
   const confirmed = await askConfirm({
-    title: `Leave ${workshop.name}?`,
-    message: 'You can no longer see its bookings. To come back you need a new invite.',
-    confirmLabel: 'Leave',
+    title: t('Leave {name}?', { name: workshop.name }),
+    message: t('You can no longer see its bookings. To come back you need a new invite.'),
+    confirmLabel: t('Leave'),
   })
   if (confirmed) {
-    runLeave(workshop, () => leaveWorkshop(user.value.id), `You left ${workshop.name}`)
+    runLeave(
+      workshop,
+      () => leaveWorkshop(user.value.id),
+      t('You left {name}', { name: workshop.name }),
+    )
   }
 }
 </script>
@@ -112,7 +123,7 @@ async function handleLeave() {
   <section>
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the dashboard. Please try again later.
+      {{ t('Could not load the dashboard. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!dashboard.workshop" />
 
@@ -124,13 +135,13 @@ async function handleLeave() {
         </div>
         <div class="button-row">
           <BaseButton v-if="isManager" :to="{ name: 'edit-workshop' }" variant="ghost">
-            Edit your page
+            {{ t('Edit your page') }}
           </BaseButton>
           <BaseButton
             :to="{ name: 'workshop-detail', params: { id: dashboard.workshop.id } }"
             variant="ghost"
           >
-            View page
+            {{ t('View page') }}
           </BaseButton>
           <BaseButton
             v-if="!isManager"
@@ -138,27 +149,34 @@ async function handleLeave() {
             :loading="leavingId !== null"
             @click="handleLeave"
           >
-            Leave workshop
+            {{ t('Leave workshop') }}
           </BaseButton>
         </div>
       </div>
 
       <p v-if="isManager && !dashboard.workshop.photoPaths.length" class="notice">
-        Your page has no photo of your shopfront yet. Customers look for it first, so add one under
-        “Edit your page”.
+        {{
+          t(
+            'Your page has no photo of your shopfront yet. Customers look for it first, so add one under “Edit your page”.',
+          )
+        }}
       </p>
 
-      <EmptyState v-if="!dashboard.bookings.length" :icon="Inbox" title="No booking requests yet">
-        New requests from customers will appear here.
+      <EmptyState
+        v-if="!dashboard.bookings.length"
+        :icon="Inbox"
+        :title="t('No booking requests yet')"
+      >
+        {{ t('New requests from customers will appear here.') }}
       </EmptyState>
       <template v-else>
         <div class="dashboard">
           <section class="dashboard__requests">
             <h2 class="section-title">
-              {{ isManager ? 'Needs your answer' : 'New requests' }}
+              {{ isManager ? t('Needs your answer') : t('New requests') }}
               <span v-if="requests.length">{{ requests.length }}</span>
             </h2>
-            <p v-if="!requests.length" class="form-hint">No new requests right now.</p>
+            <p v-if="!requests.length" class="form-hint">{{ t('No new requests right now.') }}</p>
             <WorkshopJob
               v-for="booking in requests"
               :key="booking.id"
@@ -179,7 +197,7 @@ async function handleLeave() {
 
           <section class="dashboard__day">
             <h2 class="section-title">
-              {{ day === today ? 'Jobs today' : `Jobs on ${formatDate(day)}` }}
+              {{ day === today ? t('Jobs today') : t('Jobs on {date}', { date: formatDate(day) }) }}
             </h2>
             <WorkshopDay
               :day="day"
@@ -207,7 +225,7 @@ async function handleLeave() {
         </div>
 
         <details v-if="closed.length" class="dashboard__closed">
-          <summary>Done and closed ({{ closed.length }})</summary>
+          <summary>{{ t('Done and closed ({count})', { count: closed.length }) }}</summary>
           <div class="card-grid">
             <WorkshopJob
               v-for="booking in closed"

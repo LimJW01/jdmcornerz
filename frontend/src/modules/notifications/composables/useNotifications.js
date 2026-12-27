@@ -13,6 +13,8 @@ import {
   watchNewNotifications,
 } from '@backend/notifications/notificationService'
 import { getReminderStatus, needsAttention } from '@/modules/garage/utils/reminders'
+import { t } from '@/shared/composables/useLanguage'
+import { notificationText } from '@/modules/notifications/utils/notificationText'
 
 // What the bell in the top bar shows, shared by the whole site:
 //   notifications  from the database, arriving live while the page is open
@@ -21,7 +23,8 @@ import { getReminderStatus, needsAttention } from '@/modules/garage/utils/remind
 //   const { notifications, reminders, unreadCount, markRead, markAllRead } = useNotifications()
 
 const notifications = ref([])
-const reminders = ref([])
+const garageCars = ref([])
+const reminders = computed(() => toReminders(garageCars.value))
 const loading = ref(false)
 const ringCount = ref(0) // goes up each time a new notification arrives, so the bell can ring
 let stopWatching = null
@@ -48,7 +51,7 @@ function toReminders(cars) {
 // Reloads the garage reminders, e.g. after a renewal or a new service date, so the bell matches.
 export async function refreshGarageReminders() {
   try {
-    reminders.value = toReminders(await fetchGarageCars())
+    garageCars.value = await fetchGarageCars()
   } catch (err) {
     reportError(err, 'useNotifications: refreshGarageReminders')
   }
@@ -64,7 +67,7 @@ function watchLogin() {
       stopWatching?.()
       stopWatching = null
       notifications.value = []
-      reminders.value = []
+      garageCars.value = []
       if (!userId) return
 
       // Loaded side by side; if one fails, the other still shows.
@@ -74,13 +77,13 @@ function watchLogin() {
       if (user.value?.id !== userId) return // someone else logged in meanwhile
       if (latest.status === 'fulfilled') notifications.value = latest.value
       else reportError(latest.reason, 'useNotifications: load notifications')
-      if (cars.status === 'fulfilled') reminders.value = toReminders(cars.value)
+      if (cars.status === 'fulfilled') garageCars.value = cars.value
       else reportError(cars.reason, 'useNotifications: load garage reminders')
 
       stopWatching = watchNewNotifications(userId, (notification) => {
         notifications.value = [notification, ...notifications.value].slice(0, NOTIFICATIONS_SHOWN)
         ringCount.value += 1
-        showToast(notification.title)
+        showToast(notificationText(notification.title))
         // An approved business gets its dashboard in the menu straight away.
         if (notification.kind === 'application_decided') refreshProfile()
       })
@@ -115,7 +118,7 @@ export function useNotifications() {
       await markAllNotificationsRead(user.value.id)
     } catch (err) {
       reportError(err, 'useNotifications: markAllRead')
-      showToast('Could not mark them as read. Please try again.', 'error')
+      showToast(t('Could not mark them as read. Please try again.'), 'error')
     }
   }
 

@@ -27,6 +27,7 @@ import { fetchWorkshopById } from '@backend/workshops/workshopService'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { listedByWorkshop } from '@/modules/reviews/utils/listedBy'
 import { workshopLook } from '@/modules/workshops/constants/workshops'
+import { t, translatable } from '@/shared/composables/useLanguage'
 
 // One workshop: what they do, where they are and their reviews on the left; booking (or, for the
 // person who runs it, their dashboard and "Edit your page") on the right.
@@ -49,26 +50,31 @@ const isMine = computed(
 const bookRoute = computed(() => ({ name: 'book-workshop', params: { id: route.params.id } }))
 
 const HOW_IT_WORKS = [
-  'Pick a date and tell the workshop what your car needs.',
-  'The workshop confirms, or suggests another time.',
-  'After the service, leave a verified review.',
+  translatable('Pick a date and tell the workshop what your car needs.'),
+  translatable('The workshop confirms, or suggests another time.'),
+  translatable('After the service, leave a verified review.'),
 ]
 </script>
 
 <template>
   <section>
     <RouterLink :to="{ name: 'workshops' }" class="back-link">
-      <ArrowLeft :size="16" /> All workshops
+      <ArrowLeft :size="16" /> {{ t('All workshops') }}
     </RouterLink>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this workshop. Please try again later.
+      {{ t('Could not load this workshop. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!workshop" :icon="SearchX" title-tag="h1" title="Workshop not found">
-      It may have been removed.
+    <EmptyState
+      v-else-if="!workshop"
+      :icon="SearchX"
+      title-tag="h1"
+      :title="t('Workshop not found')"
+    >
+      {{ t('It may have been removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'workshops' }">See all workshops</BaseButton>
+        <BaseButton :to="{ name: 'workshops' }">{{ t('See all workshops') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -79,8 +85,8 @@ const HOW_IT_WORKS = [
             :icon="workshopLook(workshop).icon"
             :name="workshop.name"
             :verified="workshop.verified"
-            verified-label="Verified workshop"
-            :location="`${workshop.area}, ${workshop.state}`"
+            :verified-label="t('Verified workshop')"
+            :location="`${workshop.area}, ${t(workshop.state)}`"
           >
             <RatingSummary :rating="workshop.rating" :count="workshop.reviewCount" />
           </EntityHeading>
@@ -104,9 +110,9 @@ const HOW_IT_WORKS = [
             v-if="workshop.brands.length || workshop.specialties.length"
             class="surface-card panel"
           >
-            <h2 class="section-title">What they work on</h2>
+            <h2 class="section-title">{{ t('What they work on') }}</h2>
             <div v-if="workshop.brands.length" class="panel__row">
-              <span class="panel__label">Car brands</span>
+              <span class="panel__label">{{ t('Car brands') }}</span>
               <div class="tag-row">
                 <BaseTag v-for="brand in workshop.brands" :key="brand">
                   {{ brand }}
@@ -114,10 +120,10 @@ const HOW_IT_WORKS = [
               </div>
             </div>
             <div v-if="workshop.specialties.length" class="panel__row">
-              <span class="panel__label">Specialties</span>
+              <span class="panel__label">{{ t('Specialties') }}</span>
               <div class="tag-row">
                 <BaseTag v-for="specialty in workshop.specialties" :key="specialty">
-                  {{ specialty }}
+                  {{ t(specialty) }}
                 </BaseTag>
               </div>
             </div>
@@ -126,31 +132,33 @@ const HOW_IT_WORKS = [
           <ReviewsPanel
             kind="workshop"
             :reviews="reviews"
-            empty-text="Book a service and be the first to review."
+            :empty-text="t('Book a service and be the first to review.')"
           />
         </div>
 
         <!-- Booking panel (stays in view on wide screens) -->
         <aside v-if="isMine" class="surface-card panel book-panel">
-          <h2>This is your workshop</h2>
-          <p>Add your address, phone and opening hours to its page.</p>
+          <h2>{{ t('This is your workshop') }}</h2>
+          <p>{{ t('Add your address, phone and opening hours to its page.') }}</p>
           <div class="button-row">
-            <BaseButton :to="{ name: 'edit-workshop' }"><Pencil :size="15" /> Edit page</BaseButton>
+            <BaseButton :to="{ name: 'edit-workshop' }"
+              ><Pencil :size="15" /> {{ t('Edit page') }}</BaseButton
+            >
             <BaseButton :to="{ name: 'workshop-dashboard' }" variant="ghost">
-              <LayoutDashboard :size="15" /> Bookings
+              <LayoutDashboard :size="15" /> {{ t('Bookings') }}
             </BaseButton>
           </div>
         </aside>
         <aside v-else class="surface-card panel book-panel">
-          <h2>Book a service</h2>
-          <p>Free to book. No payment online.</p>
+          <h2>{{ t('Book a service') }}</h2>
+          <p>{{ t('Free to book. No payment online.') }}</p>
           <ol class="book-panel__steps">
             <li v-for="(step, index) in HOW_IT_WORKS" :key="step">
-              <span>{{ index + 1 }}</span> {{ step }}
+              <span>{{ index + 1 }}</span> {{ t(step) }}
             </li>
           </ol>
           <BaseButton :to="bookRoute" class="book-panel__button">
-            <CalendarCheck :size="17" /> Book appointment
+            <CalendarCheck :size="17" /> {{ t('Book appointment') }}
           </BaseButton>
         </aside>
       </div>

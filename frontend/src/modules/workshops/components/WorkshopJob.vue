@@ -39,7 +39,11 @@ const whatsAppLink = computed(() => {
   const { contactPhone, customerName, carName } = props.booking
   return toWhatsAppLink(
     contactPhone,
-    `Hi ${customerName}, this is about your ${carName} booking on ${when.value}.`,
+    t('Hi {name}, this is about your {car} booking on {time}.', {
+      name: customerName,
+      car: carName,
+      time: when.value,
+    }),
   )
 })
 </script>
@@ -55,7 +59,9 @@ const whatsAppLink = computed(() => {
       <div class="workshop-job__contact">
         <a
           :href="toTelLink(booking.contactPhone)"
-          :aria-label="`Call ${booking.customerName}, ${booking.contactPhone}`"
+          :aria-label="
+            t('Call {name}, {phone}', { name: booking.customerName, phone: booking.contactPhone })
+          "
           :title="booking.contactPhone"
         >
           <Phone :size="17" />
@@ -74,14 +80,14 @@ const whatsAppLink = computed(() => {
 
     <p class="workshop-job__problem">{{ booking.problem }}</p>
     <p v-if="booking.quotedPrice" class="workshop-job__note">
-      <span>Your quote</span> {{ formatPrice(booking.quotedPrice) }}
+      <span>{{ t('Your quote') }}</span> {{ formatPrice(booking.quotedPrice) }}
     </p>
     <p v-if="booking.status === 'rescheduled'" class="workshop-job__note">
-      <span>New time suggested</span>
+      <span>{{ t('New time suggested') }}</span>
       {{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}
     </p>
     <p v-if="booking.workshopNote" class="workshop-job__note">
-      <span>Note to the customer</span> {{ booking.workshopNote }}
+      <span>{{ t('Note to the customer') }}</span> {{ booking.workshopNote }}
     </p>
 
     <StatusBadge
@@ -92,13 +98,20 @@ const whatsAppLink = computed(() => {
       v-else-if="canAnswer && booking.status !== 'rescheduled'"
       :booking="booking"
       :busy="busyId !== null"
-      @confirm="(note) => run(booking, () => confirmBooking(booking.id, note), 'Booking confirmed')"
+      @confirm="
+        (note) => run(booking, () => confirmBooking(booking.id, note), t('Booking confirmed'))
+      "
       @decline="
-        (note) => run(booking, () => declineBooking(booking.id, note), 'The customer has been told')
+        (note) =>
+          run(booking, () => declineBooking(booking.id, note), t('The customer has been told'))
       "
       @propose="
         (proposal) =>
-          run(booking, () => proposeNewTime(booking.id, proposal), 'New time sent to the customer')
+          run(
+            booking,
+            () => proposeNewTime(booking.id, proposal),
+            t('New time sent to the customer'),
+          )
       "
       @complete="
         (report) =>

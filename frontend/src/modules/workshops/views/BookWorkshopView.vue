@@ -10,6 +10,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fetchQuoteRequestById } from '@backend/workshops/quoteRequestService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
+import { t } from '@/shared/composables/useLanguage'
 
 const route = useRoute()
 
@@ -28,19 +29,24 @@ async function loadPage() {
 
 const { data: page, loading, error } = useAsyncData(loadPage, null)
 const workshop = computed(() => page.value?.workshop)
-usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
+usePageTitle(() => workshop.value && t('Book {name}', { name: workshop.value.name }))
 </script>
 
 <template>
   <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this workshop. Please try again later.
+      {{ t('Could not load this workshop. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!workshop" :icon="SearchX" title-tag="h1" title="Workshop not found">
-      It may have been removed.
+    <EmptyState
+      v-else-if="!workshop"
+      :icon="SearchX"
+      title-tag="h1"
+      :title="t('Workshop not found')"
+    >
+      {{ t('It may have been removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'workshops' }">See all workshops</BaseButton>
+        <BaseButton :to="{ name: 'workshops' }">{{ t('See all workshops') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -48,11 +54,11 @@ usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
       v-else-if="route.query.quote && !page.quote"
       :icon="SearchX"
       title-tag="h1"
-      title="This quote is no longer available"
+      :title="t('This quote is no longer available')"
     >
-      The workshop took it back, or you already booked or closed the request.
+      {{ t('The workshop took it back, or you already booked or closed the request.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'my-quote-requests' }">My quotes</BaseButton>
+        <BaseButton :to="{ name: 'my-quote-requests' }">{{ t('My quotes') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -60,10 +66,15 @@ usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
       <RouterLink :to="{ name: 'workshop-detail', params: { id: workshop.id } }" class="back-link">
         <ArrowLeft :size="16" /> {{ workshop.name }}
       </RouterLink>
-      <h1>Book {{ workshop.name }}</h1>
+      <h1>{{ t('Book {name}', { name: workshop.name }) }}</h1>
       <p class="page-subtitle">
-        <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm
-        your request or suggest another time.
+        <MapPin :size="15" />
+        {{
+          t('{area}, {state}. The workshop will confirm your request or suggest another time.', {
+            area: workshop.area,
+            state: t(workshop.state),
+          })
+        }}
       </p>
       <div class="form-panel surface-card">
         <BookingForm

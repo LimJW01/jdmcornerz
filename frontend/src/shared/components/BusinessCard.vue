@@ -52,7 +52,7 @@ defineProps({
       >
     </div>
     <div class="card-meta">
-      <span><MapPin :size="13" /> {{ business.area }}, {{ business.state }}</span>
+      <span><MapPin :size="13" /> {{ business.area }}, {{ t(business.state) }}</span>
     </div>
 
     <!-- the first paragraph; the rest is on its own page -->

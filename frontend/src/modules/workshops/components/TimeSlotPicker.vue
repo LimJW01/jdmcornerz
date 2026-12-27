@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { WORKSHOP_TIME_SLOTS } from '@/modules/workshops/constants/bookings'
 import { todayIsoDate, toTimeOfDay } from '@/shared/utils/dates'
 import { formatTimeOfDay } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // Picks a workshop time slot ("10:00") as a grid of buttons, grouped into morning, afternoon and
 // evening. Slots someone else has are marked "Booked"; on today's date, times that have passed
@@ -37,7 +38,11 @@ const freeCount = computed(
   <div class="time-slot-picker" :class="{ 'time-slot-picker--loading': loading }">
     <div v-for="group in WORKSHOP_TIME_SLOTS" :key="group.group" class="time-slot-picker__group">
       <span class="time-slot-picker__label">{{ group.group }}</span>
-      <div class="time-slot-picker__slots" role="radiogroup" :aria-label="`${group.group} times`">
+      <div
+        class="time-slot-picker__slots"
+        role="radiogroup"
+        :aria-label="t('{group} times', { group: group.group })"
+      >
         <button
           v-for="slot in group.times"
           :key="slot"
@@ -50,13 +55,13 @@ const freeCount = computed(
           @click="time = slot"
         >
           {{ formatTimeOfDay(slot) }}
-          <small v-if="stateOf(slot) === 'taken'">Booked</small>
+          <small v-if="stateOf(slot) === 'taken'">{{ t('Booked') }}</small>
         </button>
       </div>
     </div>
 
     <p v-if="!loading && !freeCount" class="time-slot-picker__none">
-      This day is fully booked. Please try another date.
+      {{ t('This day is fully booked. Please try another date.') }}
     </p>
 
     <!-- Invisible field so a "required" time slot takes part in the form's normal checks. -->
@@ -67,7 +72,7 @@ const freeCount = computed(
       aria-hidden="true"
       :value="time"
       required
-      data-required-message="Please pick a time slot."
+      :data-required-message="t('Please pick a time slot.')"
     />
   </div>
 </template>

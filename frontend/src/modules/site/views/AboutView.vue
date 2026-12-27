@@ -4,6 +4,8 @@ import { LEGEND_CARS } from '@/shared/art/legendCars'
 import PartRender from '@/shared/art/PartRender.vue'
 import CallToAction from '@/modules/site/components/CallToAction.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // The About page: why JDM Cornerz exists and what you can do on it.
 
@@ -12,73 +14,143 @@ const { isLoggedIn } = useAuth()
 const PROBLEMS = [
   {
     part: 'half-cut',
-    title: 'Parts are scarce',
-    text: 'Many JDM parts stopped being made years ago. Finding the right half-cut or used part means asking around in many groups.',
+    get title() {
+      return t('Parts are scarce')
+    },
+    get text() {
+      return t(
+        'Many JDM parts stopped being made years ago. Finding the right half-cut or used part means asking around in many groups.',
+      )
+    },
   },
   {
     part: 'lift',
-    title: 'Good mechanics are hard to find',
-    text: 'Not every workshop knows rotaries, RB26s or old Honda B-series. Owners rely on word of mouth.',
+    get title() {
+      return t('Good mechanics are hard to find')
+    },
+    get text() {
+      return t(
+        'Not every workshop knows rotaries, RB26s or old Honda B-series. Owners rely on word of mouth.',
+      )
+    },
   },
   {
     part: 'inspection',
-    title: 'Buying is risky',
-    text: 'Car listings are spread across many sites with little information about the seller or the car.',
+    get title() {
+      return t('Buying is risky')
+    },
+    get text() {
+      return t(
+        'Car listings are spread across many sites with little information about the seller or the car.',
+      )
+    },
   },
 ]
 
 const FEATURES = [
   {
-    title: 'Verified reviews',
-    text: 'Only people who really booked or bought something can review it.',
+    get title() {
+      return t('Verified reviews')
+    },
+    get text() {
+      return t('Only people who really booked or bought something can review it.')
+    },
   },
   {
-    title: 'Online bookings',
-    text: 'Request a service slot and get it confirmed by the workshop.',
+    get title() {
+      return t('Online bookings')
+    },
+    get text() {
+      return t('Request a service slot and get it confirmed by the workshop.')
+    },
   },
   {
-    title: 'Parts by chassis code',
-    text: 'Search half-cuts and used parts by chassis or engine code.',
+    get title() {
+      return t('Parts by chassis code')
+    },
+    get text() {
+      return t('Search half-cuts and used parts by chassis or engine code.')
+    },
   },
   {
-    title: 'Part alerts',
-    text: 'Tell us your chassis code and get a notification when a matching part is posted.',
+    get title() {
+      return t('Part alerts')
+    },
+    get text() {
+      return t('Tell us your chassis code and get a notification when a matching part is posted.')
+    },
   },
   {
-    title: 'Cars for sale',
-    text: 'Private sellers and dealers post cars with photos and contact details.',
+    get title() {
+      return t('Cars for sale')
+    },
+    get text() {
+      return t('Private sellers and dealers post cars with photos and contact details.')
+    },
   },
   {
-    title: 'Find my car',
-    text: 'Say which car you want and get a notification when a match is posted.',
+    get title() {
+      return t('Find my car')
+    },
+    get text() {
+      return t('Say which car you want and get a notification when a match is posted.')
+    },
   },
   {
-    title: 'Car rentals',
-    text: 'Licensed car rental companies. You book with them directly.',
+    get title() {
+      return t('Car rentals')
+    },
+    get text() {
+      return t('Licensed car rental companies. You book with them directly.')
+    },
   },
   {
-    title: 'Car services',
-    text: 'Towing, road tax, insurance, inspections and JPJ runners in one place.',
+    get title() {
+      return t('Car services')
+    },
+    get text() {
+      return t('Towing, road tax, insurance, inspections and JPJ runners in one place.')
+    },
   },
   {
-    title: 'Meets & events',
-    text: 'Find car meets, touge runs, track days and shows, then tap “I’m going”.',
+    get title() {
+      return t('Meets & events')
+    },
+    get text() {
+      return t('Find car meets, touge runs, track days and shows, then tap “I’m going”.')
+    },
   },
   {
-    title: 'Garage reminders',
-    text: 'Keep a service log for each car, and see when road tax and insurance are due.',
+    get title() {
+      return t('Garage reminders')
+    },
+    get text() {
+      return t('Keep a service log for each car, and see when road tax and insurance are due.')
+    },
   },
   {
-    title: 'Save for later',
-    text: 'Put a heart on cars, parts and meets to find them again on your Saved page.',
+    get title() {
+      return t('Save for later')
+    },
+    get text() {
+      return t('Put a heart on cars, parts and meets to find them again on your Saved page.')
+    },
   },
   {
-    title: 'Report bad listings',
-    text: 'Anyone logged in can flag a suspicious listing for us to review.',
+    get title() {
+      return t('Report bad listings')
+    },
+    get text() {
+      return t('Anyone logged in can flag a suspicious listing for us to review.')
+    },
   },
   {
-    title: 'Made for Malaysia',
-    text: 'Prices in RM, states and areas you know, and WhatsApp contact.',
+    get title() {
+      return t('Made for Malaysia')
+    },
+    get text() {
+      return t('Prices in RM, states and areas you know, and WhatsApp contact.')
+    },
   },
 ]
 </script>
@@ -86,10 +158,13 @@ const FEATURES = [
 <template>
   <div class="about">
     <header class="about__intro">
-      <h1>Keeping Japan's legends on Malaysian roads.</h1>
+      <h1>{{ t("Keeping Japan's legends on Malaysian roads.") }}</h1>
       <p>
-        JDM Cornerz brings owners, trusted workshops and parts sellers together in one place, so
-        that keeping an old Japanese car running is easier, safer and more fun.
+        {{
+          t(
+            'JDM Cornerz brings owners, trusted workshops and parts sellers together in one place, so that keeping an old Japanese car running is easier, safer and more fun.',
+          )
+        }}
       </p>
     </header>
 
@@ -99,15 +174,20 @@ const FEATURES = [
         <LegendCar :model="model" />
         <strong>{{ car.name }}</strong>
         <small>
-          {{ car.chassis[0] }} · Drawn from a photo by
-          <a :href="car.credit.href" target="_blank" rel="noopener">{{ car.credit.by }}</a
+          {{ car.chassis[0] }} ·
+          <TranslatedText :text="t('Drawn from a photo by {photographer}')">
+            <template #photographer
+              ><a :href="car.credit.href" target="_blank" rel="noopener">{{
+                car.credit.by
+              }}</a></template
+            > </TranslatedText
           >, {{ car.credit.licence }}
         </small>
       </li>
     </ul>
 
     <section>
-      <h2>Why we built it</h2>
+      <h2>{{ t('Why we built it') }}</h2>
       <div class="about__problems">
         <article v-for="item in PROBLEMS" :key="item.title">
           <PartRender :name="item.part" />
@@ -118,7 +198,7 @@ const FEATURES = [
     </section>
 
     <section>
-      <h2>What you can do here</h2>
+      <h2>{{ t('What you can do here') }}</h2>
       <dl class="about__features">
         <div v-for="item in FEATURES" :key="item.title">
           <dt>{{ item.title }}</dt>
@@ -128,10 +208,10 @@ const FEATURES = [
     </section>
 
     <CallToAction
-      title="Free for everyone, while we grow."
-      text="Owners, workshops, dealers and parts sellers can all join at no cost."
+      :title="t('Free for everyone, while we grow.')"
+      :text="t('Owners, workshops, dealers and parts sellers can all join at no cost.')"
       :to="{ name: isLoggedIn ? 'workshops' : 'signup' }"
-      :label="isLoggedIn ? 'Find a workshop' : 'Create a free account'"
+      :label="isLoggedIn ? t('Find a workshop') : t('Create a free account')"
     />
   </div>
 </template>

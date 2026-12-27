@@ -25,6 +25,7 @@ import {
 } from '@backend/carServices/serviceAppointmentService'
 import { replaceById } from '@/shared/utils/collections'
 import { toIsoDate, todayIsoDate } from '@/shared/utils/dates'
+import { t } from '@/shared/composables/useLanguage'
 
 const { user } = useAuth()
 const today = todayIsoDate()
@@ -47,18 +48,18 @@ useReloadOnNotification(() => Promise.all([reloadBookings(), reloadAppointments(
 // The bookings in three groups, most urgent first; empty groups are not shown.
 // "Needs your answer": the workshop suggested another time. Upcoming: soonest first. Past: newest first.
 function sectionOf(booking) {
-  if (booking.status === 'rescheduled') return 'Needs your answer'
+  if (booking.status === 'rescheduled') return t('Needs your answer')
   const isOpen = ['pending', 'confirmed'].includes(booking.status)
-  return isOpen && booking.preferredDate >= today ? 'Upcoming' : 'Past'
+  return isOpen && booking.preferredDate >= today ? t('Upcoming') : t('Past')
 }
 
 const sections = computed(() => {
   const byDate = (a, b) => a.preferredDate.localeCompare(b.preferredDate)
   const inSection = (title) => bookings.value.filter((b) => sectionOf(b) === title).sort(byDate)
   return [
-    { title: 'Needs your answer', bookings: inSection('Needs your answer') },
-    { title: 'Upcoming', bookings: inSection('Upcoming') },
-    { title: 'Past', bookings: inSection('Past').reverse() },
+    { title: t('Needs your answer'), bookings: inSection(t('Needs your answer')) },
+    { title: t('Upcoming'), bookings: inSection(t('Upcoming')) },
+    { title: t('Past'), bookings: inSection(t('Past')).reverse() },
   ].filter((section) => section.bookings.length)
 })
 
@@ -73,16 +74,16 @@ const { busyId, run } = useRowAction((updated) => {
 
 async function handleCancel(booking) {
   const confirmed = await askConfirm({
-    title: 'Cancel this booking?',
-    message: `${booking.workshop.name} will be told you are not coming.`,
-    confirmLabel: 'Cancel booking',
+    title: t('Cancel this booking?'),
+    message: t('{name} will be told you are not coming.', { name: booking.workshop.name }),
+    confirmLabel: t('Cancel booking'),
   })
   if (!confirmed) return
-  run(booking, () => cancelBooking(booking.id), 'Booking cancelled')
+  run(booking, () => cancelBooking(booking.id), t('Booking cancelled'))
 }
 
 function handleAccept(booking) {
-  run(booking, () => acceptProposedTime(booking), 'New time accepted')
+  run(booking, () => acceptProposedTime(booking), t('New time accepted'))
 }
 
 // ---------- Car service appointments (road tax, insurance, inspection, JPJ runner, towing) ----------
@@ -111,33 +112,35 @@ const { busyId: busyAppointmentId, run: runAppointmentAction } = useRowAction((u
 
 async function handleCancelAppointment(appointment) {
   const confirmed = await askConfirm({
-    title: 'Cancel this appointment?',
-    message: `${appointment.vendor.name} will be told you are not coming.`,
-    confirmLabel: 'Cancel appointment',
+    title: t('Cancel this appointment?'),
+    message: t('{name} will be told you are not coming.', { name: appointment.vendor.name }),
+    confirmLabel: t('Cancel appointment'),
   })
   if (!confirmed) return
   runAppointmentAction(
     appointment,
     () => cancelServiceAppointment(appointment.id),
-    'Appointment cancelled',
+    t('Appointment cancelled'),
   )
 }
 </script>
 
 <template>
   <section>
-    <h1>My bookings</h1>
+    <h1>{{ t('My bookings') }}</h1>
     <p class="page-subtitle">
-      Your workshop bookings and car service appointments, and where each one stands.
+      {{ t('Your workshop bookings and car service appointments, and where each one stands.') }}
     </p>
 
     <LoadingSkeleton v-if="loading || loadingAppointments" />
     <EmptyState v-else-if="error || appointmentsError" tone="error" :icon="TriangleAlert">
-      Could not load your bookings. Please try again later.
+      {{ t('Could not load your bookings. Please try again later.') }}
     </EmptyState>
     <template v-else-if="bookings.length || appointments.length">
       <section v-if="appointments.length" class="list-group">
-        <h2 class="section-title">Car services ({{ appointments.length }})</h2>
+        <h2 class="section-title">
+          {{ t('Car services ({count})', { count: appointments.length }) }}
+        </h2>
         <div class="card-grid">
           <ServiceAppointmentCard
             v-for="appointment in sortedAppointments"
@@ -155,7 +158,7 @@ async function handleCancelAppointment(appointment) {
                 :disabled="busyAppointmentId === appointment.id"
                 @click="handleCancelAppointment(appointment)"
               >
-                Cancel appointment
+                {{ t('Cancel appointment') }}
               </BaseButton>
               <ReviewPrompt
                 v-else
@@ -178,7 +181,7 @@ async function handleCancelAppointment(appointment) {
                 :disabled="busyId === booking.id"
                 @click="handleAccept(booking)"
               >
-                Accept new time
+                {{ t('Accept new time') }}
               </BaseButton>
               <BaseButton
                 v-if="CANCELLABLE_STATUSES.includes(booking.status)"
@@ -186,7 +189,7 @@ async function handleCancelAppointment(appointment) {
                 :disabled="busyId === booking.id"
                 @click="handleCancel(booking)"
               >
-                Cancel booking
+                {{ t('Cancel booking') }}
               </BaseButton>
               <ReviewPrompt
                 v-if="booking.status === 'completed'"
@@ -200,10 +203,10 @@ async function handleCancelAppointment(appointment) {
         </div>
       </section>
     </template>
-    <EmptyState v-else :icon="CalendarDays" title="No bookings yet">
-      Find a trusted workshop and book your first service.
+    <EmptyState v-else :icon="CalendarDays" :title="t('No bookings yet')">
+      {{ t('Find a trusted workshop and book your first service.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'workshops' }">Find a workshop</BaseButton>
+        <BaseButton :to="{ name: 'workshops' }">{{ t('Find a workshop') }}</BaseButton>
       </template>
     </EmptyState>
   </section>

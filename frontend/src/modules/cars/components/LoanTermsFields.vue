@@ -5,16 +5,19 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import { useLoanTerms } from '@/modules/cars/composables/useLoanTerms'
 import { maxLoanRate } from '@/modules/cars/utils/loan'
 import { LOAN_YEAR_OPTIONS } from '@/modules/cars/constants/loan'
+import { t } from '@/shared/composables/useLanguage'
 
 // The down payment, years and interest rate of a loan estimate (shared, see useLoanTerms).
 const { terms } = useLoanTerms()
 
 const maxRate = computed(() => maxLoanRate(terms.years))
 const errorText = computed(() => {
-  if (terms.depositPercent > 90) return 'Please enter a down payment of 90% or less.'
-  if (terms.rate < 0) return 'Please enter an interest rate of 0% or more.'
+  if (terms.depositPercent > 90) return t('Please enter a down payment of 90% or less.')
+  if (terms.rate < 0) return t('Please enter an interest rate of 0% or more.')
   if (terms.rate > maxRate.value) {
-    return `Banks may charge at most ${maxRate.value}% a year on a fixed-rate loan this long.`
+    return t('Banks may charge at most {maxRate}% a year on a fixed-rate loan this long.', {
+      maxRate: maxRate.value,
+    })
   }
   return ''
 })
@@ -24,23 +27,23 @@ const errorText = computed(() => {
   <div class="form-stack">
     <div class="loan-terms">
       <label>
-        Down payment
+        {{ t('Down payment') }}
         <BaseNumberInput v-model="terms.depositPercent" suffix="%" />
       </label>
       <label>
-        Pay over
+        {{ t('Pay over') }}
         <BaseSelect
           v-model="terms.years"
-          label="Pay over"
+          :label="t('Pay over')"
           :options="LOAN_YEAR_OPTIONS"
           :allow-empty="false"
         />
       </label>
       <label>
-        Interest rate (EIR)
+        {{ t('Interest rate (EIR)') }}
         <span class="input-shell">
           <input v-model.number="terms.rate" type="text" inputmode="decimal" autocomplete="off" />
-          <span class="input-shell__unit">% a year</span>
+          <span class="input-shell__unit">{{ t('% a year') }}</span>
         </span>
       </label>
     </div>

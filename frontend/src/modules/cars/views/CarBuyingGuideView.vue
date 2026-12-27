@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import LoanEstimate from '@/modules/cars/components/LoanEstimate.vue'
 import OwnershipTransferGuide from '@/modules/cars/components/OwnershipTransferGuide.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // Buying a car: what a loan costs a month, and the steps and fees to change the owner.
 </script>
@@ -10,10 +11,12 @@ import OwnershipTransferGuide from '@/modules/cars/components/OwnershipTransferG
 <template>
   <section>
     <RouterLink :to="{ name: 'car-listings' }" class="back-link"
-      ><ArrowLeft :size="16" /> All cars</RouterLink
+      ><ArrowLeft :size="16" /> {{ t('All cars') }}</RouterLink
     >
-    <h1>Car buying guide</h1>
-    <p class="page-subtitle">Work out the monthly payment, then put the car in your name.</p>
+    <h1>{{ t('Car buying guide') }}</h1>
+    <p class="page-subtitle">
+      {{ t('Work out the monthly payment, then put the car in your name.') }}
+    </p>
 
     <div class="detail-layout buying-guide">
       <LoanEstimate />

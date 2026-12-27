@@ -1,6 +1,7 @@
 <script setup>
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { formatReviewCount } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // One line that sums up a workshop's reviews: ★★★★☆ 4.4 (32 reviews), or "No reviews yet".
 defineProps({
@@ -15,7 +16,7 @@ defineProps({
     <strong>{{ rating.toFixed(1) }}</strong>
     <span>({{ formatReviewCount(count) }})</span>
   </span>
-  <span v-else>No reviews yet</span>
+  <span v-else>{{ t('No reviews yet') }}</span>
 </template>
 
 <style scoped>

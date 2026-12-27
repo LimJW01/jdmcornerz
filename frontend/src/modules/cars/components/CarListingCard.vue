@@ -13,6 +13,7 @@ import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatDate, formatMileage, formatPrice, keepHyphens } from '@/shared/utils/format'
 import { isExpired } from '@/modules/cars/utils/expiry'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
+import { t } from '@/shared/composables/useLanguage'
 
 // One car in a list. The photo and title link to the car's page.
 // Pages can add buttons by filling the "actions" slot (used on My car listings).
@@ -27,16 +28,18 @@ const photoUrl = computed(() =>
 
 const isLive = computed(() => props.car.status === 'active' && !isExpired(props.car))
 const statusText = computed(() => {
-  if (props.car.status === 'sold') return 'Sold'
-  return isLive.value ? `Active until ${formatDate(props.car.expiresAt)}` : 'Expired'
+  if (props.car.status === 'sold') return t('Sold')
+  return isLive.value
+    ? t('Active until {date}', { date: formatDate(props.car.expiresAt) })
+    : t('Expired')
 })
 
 // ruled in two columns, like the top of the car's sheet (CarSheet.vue)
 const facts = computed(() => [
-  { label: 'Chassis', value: props.car.chassis || 'Not given' },
-  { label: 'Year', value: props.car.year },
-  { label: 'Mileage', value: formatMileage(props.car.mileageKm) },
-  { label: 'Gearbox', value: transmissionLabel(props.car.transmission) },
+  { label: t('Chassis'), value: props.car.chassis || t('Not given') },
+  { label: t('Year'), value: props.car.year },
+  { label: t('Mileage'), value: formatMileage(props.car.mileageKm) },
+  { label: t('Gearbox'), value: transmissionLabel(props.car.transmission) },
 ])
 
 const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: props.car.id } }))
@@ -68,7 +71,7 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
     </dl>
     <div class="price-row">
       <span class="price">{{ formatPrice(car.price) }}</span>
-      <span class="price-row__state">{{ car.state }}</span>
+      <span class="price-row__state">{{ t(car.state) }}</span>
     </div>
     <CompareCheckbox v-if="!showStatus" :car-id="car.id" />
 

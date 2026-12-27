@@ -11,6 +11,7 @@ import { showToast } from '@/shared/composables/useToast'
 import { reportError } from '@backend/shared/errorReportService'
 import { refusalText } from '@/shared/utils/refusals'
 import { fetchInvitedWorkshopName, joinWorkshop } from '@backend/workshops/workshopInviteService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Opened from an invite link: a worker joins the workshop that sent it.
 
@@ -32,14 +33,14 @@ async function handleJoin() {
   joining.value = true
   try {
     await joinWorkshop(route.params.code)
-    showToast(`Welcome to ${workshopName.value}!`)
+    showToast(t('Welcome to {workshopName}!', { workshopName: workshopName.value }))
     reloadAppointments() // puts the Dashboard tab in the top bar
     router.push({ name: 'workshop-dashboard' })
   } catch (err) {
     errorMessage.value = refusalText(err)
     if (!errorMessage.value) {
       reportError(err, 'JoinWorkshopView: handleJoin')
-      errorMessage.value = 'Could not join. Please try again.'
+      errorMessage.value = t('Could not join. Please try again.')
     }
   } finally {
     joining.value = false
@@ -51,25 +52,33 @@ async function handleJoin() {
   <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not open this invite. Please try again later.
+      {{ t('Could not open this invite. Please try again later.') }}
     </EmptyState>
     <EmptyState
       v-else-if="!workshopName"
       :icon="Link2Off"
       title-tag="h1"
-      title="This invite does not work any more"
+      :title="t('This invite does not work any more')"
     >
-      It has expired or was already used. Ask the workshop for a new link.
+      {{ t('It has expired or was already used. Ask the workshop for a new link.') }}
     </EmptyState>
-    <EmptyState v-else :icon="Users" title-tag="h1" :title="`Join ${workshopName}?`">
-      You will see the workshop's bookings on your dashboard, and the workshop will see your name.
-      You can leave at any time.
+    <EmptyState
+      v-else
+      :icon="Users"
+      title-tag="h1"
+      :title="t('Join {workshopName}?', { workshopName })"
+    >
+      {{
+        t(
+          "You will see the workshop's bookings on your dashboard, and the workshop will see your name. You can leave at any time.",
+        )
+      }}
       <p v-if="errorMessage" class="form-message form-message--error" role="alert">
         {{ errorMessage }}
       </p>
       <template #actions>
-        <BaseButton :loading="joining" @click="handleJoin">Join</BaseButton>
-        <BaseButton :to="{ name: 'home' }" variant="ghost">Not now</BaseButton>
+        <BaseButton :loading="joining" @click="handleJoin">{{ t('Join') }}</BaseButton>
+        <BaseButton :to="{ name: 'home' }" variant="ghost">{{ t('Not now') }}</BaseButton>
       </template>
     </EmptyState>
   </section>

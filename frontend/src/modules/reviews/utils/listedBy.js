@@ -1,20 +1,19 @@
 import { ShieldCheck, Store, Wrench } from 'lucide-vue-next'
 import { SITE_TEAM_NAME } from '@/modules/reviews/constants/reviews'
 import { sellerType } from '@/modules/reviews/constants/sellers'
+import { t } from '@/shared/composables/useLanguage'
 
 // What <ListedBy> shows for each feature: who listed it, what kind of member they are, and the
 // rating that matters there. Use as <ListedBy v-bind="listedByWorkshop(workshop)" />.
 // `listedBy` on an item is the member's public card, added by attachListedBy (memberProfileService).
 
-const MEMBER_FALLBACK_NAME = 'JDM Cornerz member'
-
 // Workshops and service vendors without a manager are run by the site team.
-const SITE_TEAM = { name: SITE_TEAM_NAME, label: 'Official', icon: ShieldCheck }
+const siteTeam = () => ({ name: t(SITE_TEAM_NAME), label: t('Official'), icon: ShieldCheck })
 
 function managedBy(item, label, icon) {
   const team = !item.listedBy
   return {
-    ...(team ? SITE_TEAM : { name: item.listedBy.name || MEMBER_FALLBACK_NAME, label, icon }),
+    ...(team ? siteTeam() : { name: item.listedBy.name || t('JDM Cornerz member'), label, icon }),
     rating: item.rating,
     reviewCount: item.reviewCount,
     memberSince: item.listedBy?.memberSince ?? null,
@@ -23,18 +22,18 @@ function managedBy(item, label, icon) {
 }
 
 export function listedByWorkshop(workshop) {
-  return managedBy(workshop, 'Workshop', Wrench)
+  return managedBy(workshop, t('Workshop'), Wrench)
 }
 
 export function listedByServiceVendor(vendor) {
-  return managedBy(vendor, 'Vendor', Store)
+  return managedBy(vendor, t('Vendor'), Store)
 }
 
 // Parts and cars for sale show the seller's rating from the buyers they confirmed.
 export function listedBySeller(listing) {
   const type = sellerType(listing.sellerType)
   return {
-    name: listing.sellerName || SITE_TEAM_NAME,
+    name: listing.sellerName || t(SITE_TEAM_NAME),
     label: type.label,
     icon: type.icon,
     rating: listing.listedBy?.sellerRating ?? null,

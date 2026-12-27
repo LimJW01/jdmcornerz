@@ -7,6 +7,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { useGarage } from '@/modules/garage/composables/useGarage'
 import { useSavedItems } from '@/modules/saved/composables/useSavedItems'
 import { fetchMyBookings } from '@backend/workshops/bookingService'
+import { t } from '@/shared/composables/useLanguage'
 
 // "Get set up" on the home page for members: four first steps that tick themselves off
 // as they are done. It can be hidden, and goes away by itself once every step is done.
@@ -19,29 +20,29 @@ const { data: bookings, loading } = useAsyncData(() => fetchMyBookings(user.valu
 const steps = computed(() => [
   {
     icon: Warehouse,
-    title: 'Add your car to My garage',
-    text: 'Get reminders for road tax, insurance and servicing.',
+    title: t('Add your car to My garage'),
+    text: t('Get reminders for road tax, insurance and servicing.'),
     to: { name: 'garage' },
     done: cars.value.length > 0,
   },
   {
     icon: Phone,
-    title: 'Save your phone number',
-    text: 'It fills in your listings and bookings for you.',
+    title: t('Save your phone number'),
+    text: t('It fills in your listings and bookings for you.'),
     to: { name: 'account-settings' },
     done: phone.value !== '',
   },
   {
     icon: Heart,
-    title: 'Save something you like',
-    text: 'Tap the heart on a car, part or meet to keep it.',
+    title: t('Save something you like'),
+    text: t('Tap the heart on a car, part or meet to keep it.'),
     to: { name: 'car-listings' },
     done: savedCount.value > 0,
   },
   {
     icon: CalendarCheck,
-    title: 'Book your first service',
-    text: 'Trusted workshops confirm your slot online.',
+    title: t('Book your first service'),
+    text: t('Trusted workshops confirm your slot online.'),
     to: { name: 'workshops' },
     done: bookings.value.length > 0,
   },
@@ -75,15 +76,21 @@ const isVisible = computed(
 </script>
 
 <template>
-  <section v-if="isVisible" class="getting-started" aria-label="Get set up">
+  <section v-if="isVisible" class="getting-started" :aria-label="t('Get set up')">
     <div class="title-row">
       <div>
         <h2 class="getting-started__title">
-          Welcome{{ displayName && `, ${displayName}` }}! Get set up
+          {{
+            displayName
+              ? t('Welcome, {name}! Get set up', { name: displayName })
+              : t('Welcome! Get set up')
+          }}
         </h2>
-        <p class="getting-started__count">{{ doneCount }} of {{ steps.length }} done</p>
+        <p class="getting-started__count">
+          {{ t('{doneCount} of {count} done', { doneCount, count: steps.length }) }}
+        </p>
       </div>
-      <button type="button" class="getting-started__hide" aria-label="Hide" @click="hide">
+      <button type="button" class="getting-started__hide" :aria-label="t('Hide')" @click="hide">
         <X :size="18" />
       </button>
     </div>
@@ -113,7 +120,7 @@ const isVisible = computed(
           <strong>{{ step.title }}</strong>
           <small>{{ step.text }}</small>
         </span>
-        <BaseButton v-if="!step.done" :to="step.to" variant="ghost">Go</BaseButton>
+        <BaseButton v-if="!step.done" :to="step.to" variant="ghost">{{ t('Go') }}</BaseButton>
       </li>
     </ol>
   </section>

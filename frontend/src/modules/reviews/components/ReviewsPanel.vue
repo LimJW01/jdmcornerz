@@ -6,14 +6,15 @@ import ReviewList from '@/modules/reviews/components/ReviewList.vue'
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { RATING_WORDS, VERIFIED_REVIEW_NOTES } from '@/modules/reviews/constants/reviews'
 import { formatReviewCount } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // The reviews section of a workshop, service or listing page: the average score,
 // a bar for each number of stars, who may review, and the reviews themselves.
 const props = defineProps({
   reviews: { type: Array, required: true },
   kind: { type: String, required: true }, // see modules/reviews/constants/reviews.js
-  title: { type: String, default: 'Reviews' },
-  emptyText: { type: String, default: 'Be the first to leave a review.' },
+  title: { type: String, default: () => t('Reviews') },
+  emptyText: { type: String, default: () => t('Be the first to leave a review.') },
 })
 
 const average = computed(
@@ -37,7 +38,7 @@ const breakdown = computed(() =>
       <div class="reviews-panel__score">
         <strong>{{ average.toFixed(1) }}</strong>
         <StarRating :value="average" />
-        <span class="reviews-panel__word">{{ RATING_WORDS[Math.round(average) - 1] }}</span>
+        <span class="reviews-panel__word">{{ t(RATING_WORDS[Math.round(average) - 1]) }}</span>
         <span>{{ formatReviewCount(reviews.length) }}</span>
       </div>
       <ul class="reviews-panel__bars">
@@ -57,7 +58,7 @@ const breakdown = computed(() =>
     <p class="reviews-panel__note"><BadgeCheck :size="15" /> {{ VERIFIED_REVIEW_NOTES[kind] }}</p>
 
     <ReviewList v-if="reviews.length" :reviews="reviews" />
-    <EmptyState v-else :icon="MessageSquareText" title="No reviews yet">
+    <EmptyState v-else :icon="MessageSquareText" :title="t('No reviews yet')">
       {{ emptyText }}
     </EmptyState>
   </section>

@@ -6,6 +6,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { createCarListing } from '@backend/cars/carListingService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // The "Sell your car" page.
 
@@ -20,11 +21,11 @@ async function handleSubmit({ fields, photos }) {
   busy.value = true
   try {
     const id = await createCarListing(user.value.id, fields, photos)
-    showToast('Your car is now listed')
+    showToast(t('Your car is now listed'))
     router.push({ name: 'car-listing-detail', params: { id } })
   } catch (err) {
     reportError(err, 'NewCarListingView: handleSubmit')
-    errorMessage.value = 'Could not post your car. Please check the details and try again.'
+    errorMessage.value = t('Could not post your car. Please check the details and try again.')
   } finally {
     busy.value = false
   }
@@ -33,9 +34,11 @@ async function handleSubmit({ fields, photos }) {
 
 <template>
   <section class="form-page">
-    <h1>Sell your car</h1>
+    <h1>{{ t('Sell your car') }}</h1>
     <p class="page-subtitle">
-      Your listing goes live straight away and stays up for 60 days. You can renew it later.
+      {{
+        t('Your listing goes live straight away and stays up for 60 days. You can renew it later.')
+      }}
     </p>
     <div class="form-panel surface-card">
       <CarListingForm :busy="busy" :error-message="errorMessage" @submit="handleSubmit" />

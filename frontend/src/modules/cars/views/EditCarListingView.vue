@@ -10,6 +10,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { fetchCarListingById, updateCarListing } from '@backend/cars/carListingService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Lets a seller change one of their car listings, including its photos.
 
@@ -27,11 +28,11 @@ async function handleSubmit({ fields, photos }) {
   busy.value = true
   try {
     await updateCarListing(car.value, fields, photos)
-    showToast('Changes saved')
+    showToast(t('Changes saved'))
     router.push({ name: 'car-listing-detail', params: { id: car.value.id } })
   } catch (err) {
     reportError(err, 'EditCarListingView: handleSubmit')
-    errorMessage.value = 'Could not save your changes. Please check the details and try again.'
+    errorMessage.value = t('Could not save your changes. Please check the details and try again.')
   } finally {
     busy.value = false
   }
@@ -42,19 +43,19 @@ async function handleSubmit({ fields, photos }) {
   <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this car. Please try again later.
+      {{ t('Could not load this car. Please try again later.') }}
     </EmptyState>
     <EmptyState
       v-else-if="!car || car.userId !== user.id"
       :icon="SearchX"
       title-tag="h1"
-      title="Car not found"
+      :title="t('Car not found')"
     >
-      Only the seller can edit a listing, and this one may have been removed.
+      {{ t('Only the seller can edit a listing, and this one may have been removed.') }}
     </EmptyState>
 
     <template v-else>
-      <h1>Edit listing</h1>
+      <h1>{{ t('Edit listing') }}</h1>
       <div class="form-panel surface-card">
         <CarListingForm
           :car="car"

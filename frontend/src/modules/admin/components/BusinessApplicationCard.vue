@@ -11,6 +11,7 @@ import { formatDate } from '@/shared/utils/format'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { toTelLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
 
 // One business application on the admin page. For a waiting application it shows Approve and
 // Reject (with an optional reason). The page does the actual approving and rejecting.
@@ -47,38 +48,47 @@ const rejectReason = ref('')
         <Phone :size="14" />
         <a :href="toTelLink(application.contactPhone)">{{ application.contactPhone }}</a>
       </span>
-      <span><MapPin :size="14" /> {{ application.area }}, {{ application.state }}</span>
-      <span><Calendar :size="14" /> Sent {{ formatDate(application.createdAt) }}</span>
+      <span><MapPin :size="14" /> {{ application.area }}, {{ t(application.state) }}</span>
+      <span
+        ><Calendar :size="14" />
+        {{ t('Sent {date}', { date: formatDate(application.createdAt) }) }}</span
+      >
     </div>
 
     <!-- compare the signboard with the business name before approving; a photo opens full size -->
     <div v-if="photoUrls.length" class="application-photos">
       <a v-for="url in photoUrls" :key="url" :href="url" target="_blank" rel="noopener">
-        <img :src="url" :alt="`Photo from ${application.businessName}`" loading="lazy" />
+        <img
+          :src="url"
+          :alt="t('Photo from {businessName}', { businessName: application.businessName })"
+          loading="lazy"
+        />
       </a>
     </div>
 
     <div v-if="application.brands.length || application.specialties.length" class="tag-row">
       <BaseTag v-for="brand in application.brands" :key="brand">{{ brand }}</BaseTag>
       <BaseTag v-for="specialty in application.specialties" :key="specialty">
-        {{ specialty }}
+        {{ t(specialty) }}
       </BaseTag>
     </div>
 
     <p v-if="application.description" class="seller-text">{{ application.description }}</p>
-    <p v-if="application.adminNote" class="form-hint">Note: {{ application.adminNote }}</p>
+    <p v-if="application.adminNote" class="form-hint">
+      {{ t('Note: {note}', { note: application.adminNote }) }}
+    </p>
 
     <template v-if="application.status === 'pending'" #footer>
       <input
         v-model="rejectReason"
         type="text"
         maxlength="500"
-        placeholder="Reason, if you reject (shown to the applicant)"
-        aria-label="Reason for rejecting"
+        :placeholder="t('Reason, if you reject (shown to the applicant)')"
+        :aria-label="t('Reason for rejecting')"
       />
-      <BaseButton :disabled="busy" @click="emit('approve')">Approve</BaseButton>
+      <BaseButton :disabled="busy" @click="emit('approve')">{{ t('Approve') }}</BaseButton>
       <BaseButton variant="ghost" :disabled="busy" @click="emit('reject', rejectReason.trim())">
-        Reject
+        {{ t('Reject') }}
       </BaseButton>
     </template>
   </BaseCard>

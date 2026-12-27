@@ -1,5 +1,6 @@
 import { showToast } from '@/shared/composables/useToast'
 import { storedRef } from '@/shared/utils/storedRef'
+import { t } from '@/shared/composables/useLanguage'
 
 // The cars someone ticked "Compare" on, remembered on this device (no account needed).
 //   const { comparedIds, isCompared, toggleCompared } = useCompareCars()
@@ -17,7 +18,10 @@ export function useCompareCars() {
     } else if (comparedIds.value.length < MAX_COMPARED_CARS) {
       comparedIds.value = [...comparedIds.value, id]
     } else {
-      showToast(`You can compare up to ${MAX_COMPARED_CARS} cars. Untick one first.`, 'error')
+      showToast(
+        t('You can compare up to {count} cars. Untick one first.', { count: MAX_COMPARED_CARS }),
+        'error',
+      )
     }
   }
 

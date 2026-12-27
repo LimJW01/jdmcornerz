@@ -28,6 +28,7 @@ import { formatMileage, formatPrice, formatTimeAgo, keepHyphens } from '@/shared
 import { isExpired } from '@/modules/cars/utils/expiry'
 import { useLoanTerms } from '@/modules/cars/composables/useLoanTerms'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
+import { t } from '@/shared/composables/useLanguage'
 
 // One car for sale: photos, its sheet (details and notes) and what buyers say about
 // the seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
@@ -60,24 +61,29 @@ async function handlePurchaseChanged() {
 <template>
   <section>
     <RouterLink :to="{ name: 'car-listings' }" class="back-link"
-      ><ArrowLeft :size="16" /> All cars</RouterLink
+      ><ArrowLeft :size="16" /> {{ t('All cars') }}</RouterLink
     >
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this car. Please try again later.
+      {{ t('Could not load this car. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!car" :icon="SearchX" title-tag="h1" title="This car is not available">
-      It may have been sold or removed.
+    <EmptyState
+      v-else-if="!car"
+      :icon="SearchX"
+      title-tag="h1"
+      :title="t('This car is not available')"
+    >
+      {{ t('It may have been sold or removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'car-listings' }">See all cars</BaseButton>
+        <BaseButton :to="{ name: 'car-listings' }">{{ t('See all cars') }}</BaseButton>
       </template>
     </EmptyState>
 
     <template v-else>
-      <p v-if="isSold" class="notice listing-notice">This car is marked as sold.</p>
+      <p v-if="isSold" class="notice listing-notice">{{ t('This car is marked as sold.') }}</p>
       <p v-else-if="hasExpired" class="notice listing-notice">
-        This listing has expired and is hidden from other visitors.
+        {{ t('This listing has expired and is hidden from other visitors.') }}
       </p>
 
       <div class="listing-layout open-sections">
@@ -98,12 +104,14 @@ async function handlePurchaseChanged() {
               <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
             </div>
             <a v-if="isForSale && loanEstimate" href="#loan" class="loan-link">
-              About {{ formatPrice(loanEstimate.monthly) }} a month with a loan
+              {{
+                t('About {price} a month with a loan', { price: formatPrice(loanEstimate.monthly) })
+              }}
             </a>
             <p class="price-card__meta">
               <span><Gauge :size="14" /> {{ formatMileage(car.mileageKm) }}</span>
-              <span><MapPin :size="14" /> {{ car.state }}</span>
-              <span title="When it was listed">
+              <span><MapPin :size="14" /> {{ t(car.state) }}</span>
+              <span :title="t('When it was listed')">
                 <Clock :size="14" /> {{ formatTimeAgo(car.createdAt) }}
               </span>
             </p>
@@ -112,10 +120,10 @@ async function handlePurchaseChanged() {
 
             <div v-if="isMine" class="price-card__owner">
               <BaseButton :to="{ name: 'edit-car-listing', params: { id: car.id } }">
-                <Pencil :size="15" /> Edit listing
+                <Pencil :size="15" /> {{ t('Edit listing') }}
               </BaseButton>
               <BaseButton :to="{ name: 'my-car-listings' }" variant="ghost">
-                My car listings
+                {{ t('My car listings') }}
               </BaseButton>
             </div>
           </section>
@@ -135,7 +143,7 @@ async function handlePurchaseChanged() {
           <div v-if="isForSale" class="detail-stack loan-and-transfer">
             <LoanEstimate :price="car.price" />
             <RouterLink :to="{ name: 'car-buying-guide', hash: '#transfer' }">
-              How to transfer the car to your name
+              {{ t('How to transfer the car to your name') }}
             </RouterLink>
           </div>
         </div>
@@ -144,8 +152,10 @@ async function handlePurchaseChanged() {
           class="listing-layout__reviews"
           kind="purchase"
           :reviews="sellerReviews"
-          :title="`What buyers say about ${car.sellerName}`"
-          empty-text="Bought from this seller? Tap “I bought this”, and rate them once they confirm."
+          :title="t('What buyers say about {name}', { name: car.sellerName })"
+          :empty-text="
+            t('Bought from this seller? Tap “I bought this”, and rate them once they confirm.')
+          "
         />
       </div>
       <CompareBar />

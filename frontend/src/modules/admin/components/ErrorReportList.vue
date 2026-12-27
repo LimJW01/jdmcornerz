@@ -12,6 +12,7 @@ import {
   reportError,
 } from '@backend/shared/errorReportService'
 import { formatDateTime } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // The problem log on the Admin page: the latest unexpected errors from visitors' devices,
 // newest first. "Where" names the file and function to look at, e.g. "NewCarListingView: handleSubmit".
@@ -26,7 +27,7 @@ async function reload() {
     error.value = null
   } catch (err) {
     reportError(err, 'ErrorReportList: reload')
-    showToast('Could not load the problem log. Please try again.', 'error')
+    showToast(t('Could not load the problem log. Please try again.'), 'error')
   } finally {
     busy.value = false
   }
@@ -34,18 +35,20 @@ async function reload() {
 
 async function handleClear() {
   const confirmed = await askConfirm({
-    title: 'Clear the problem log?',
-    message: `All ${reports.value.length} reports are deleted. Do this once the problems are fixed.`,
-    confirmLabel: 'Clear log',
+    title: t('Clear the problem log?'),
+    message: t('All {count} reports are deleted. Do this once the problems are fixed.', {
+      count: reports.value.length,
+    }),
+    confirmLabel: t('Clear log'),
   })
   if (!confirmed) return
   try {
     await clearErrorReports()
     reports.value = []
-    showToast('Problem log cleared')
+    showToast(t('Problem log cleared'))
   } catch (err) {
     reportError(err, 'ErrorReportList: handleClear')
-    showToast('Could not clear the problem log. Please try again.', 'error')
+    showToast(t('Could not clear the problem log. Please try again.'), 'error')
   }
 }
 </script>
@@ -54,19 +57,23 @@ async function handleClear() {
   <div class="error-report-list">
     <div class="button-row">
       <BaseButton variant="ghost" :loading="busy" @click="reload">
-        <RefreshCw :size="15" /> Refresh
+        <RefreshCw :size="15" /> {{ t('Refresh') }}
       </BaseButton>
       <BaseButton v-if="reports.length" variant="ghost" @click="handleClear">
-        <Trash2 :size="15" /> Clear log
+        <Trash2 :size="15" /> {{ t('Clear log') }}
       </BaseButton>
     </div>
 
-    <p v-if="loading" class="form-hint">Loading the problem log...</p>
+    <p v-if="loading" class="form-hint">{{ t('Loading the problem log...') }}</p>
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the problem log. Has its database table been created?
+      {{ t('Could not load the problem log. Has its database table been created?') }}
     </EmptyState>
-    <EmptyState v-else-if="!reports.length" :icon="ShieldCheck" title="No problems reported">
-      Unexpected errors on visitors' devices will appear here, with where in the code they happened.
+    <EmptyState v-else-if="!reports.length" :icon="ShieldCheck" :title="t('No problems reported')">
+      {{
+        t(
+          "Unexpected errors on visitors' devices will appear here, with where in the code they happened.",
+        )
+      }}
     </EmptyState>
 
     <ol v-else class="error-report-list__items">
@@ -76,15 +83,15 @@ async function handleClear() {
           <span class="error-report-list__time">{{ formatDateTime(report.createdAt) }}</span>
         </div>
         <dl class="spec-list">
-          <dt>Where</dt>
+          <dt>{{ t('Where') }}</dt>
           <dd>
             <code>{{ report.source }}</code>
           </dd>
-          <dt>Page</dt>
+          <dt>{{ t('Page') }}</dt>
           <dd>{{ report.page || '-' }}</dd>
         </dl>
         <details v-if="report.details || report.userAgent">
-          <summary>Details</summary>
+          <summary>{{ t('Details') }}</summary>
           <pre>{{ report.details }}</pre>
           <p class="form-hint">{{ report.userAgent }}</p>
         </details>

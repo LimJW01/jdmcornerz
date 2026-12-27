@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { transmissionLabel } from '@/shared/constants/carOptions'
 import { japaneseYear } from '@/modules/cars/utils/japaneseYear'
 import { formatMileage } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // Everything about a car for sale on one ruled sheet, laid out like the sheet of a Japanese car
 // auction: its details, then the seller's notes.
@@ -12,26 +13,26 @@ const props = defineProps({
 
 const facts = computed(() =>
   [
-    { label: 'Chassis', value: props.car.chassis },
-    { label: 'Year', value: `${props.car.year} / ${japaneseYear(props.car.year)}` },
-    { label: 'Mileage', value: formatMileage(props.car.mileageKm) },
-    { label: 'Gearbox', value: transmissionLabel(props.car.transmission) },
-    { label: 'Location', value: props.car.state },
+    { label: t('Chassis'), value: props.car.chassis },
+    { label: t('Year'), value: `${props.car.year} / ${japaneseYear(props.car.year)}` },
+    { label: t('Mileage'), value: formatMileage(props.car.mileageKm) },
+    { label: t('Gearbox'), value: transmissionLabel(props.car.transmission) },
+    { label: t('Location'), value: t(props.car.state) },
   ].filter(({ value }) => value),
 )
 </script>
 
 <template>
   <section aria-labelledby="sheet-title">
-    <h2 id="sheet-title">Car sheet</h2>
+    <h2 id="sheet-title">{{ t('Car sheet') }}</h2>
     <div class="sheet">
       <dl class="sheet__row">
         <div class="sheet__cell">
-          <dt>Lot</dt>
+          <dt>{{ t('Lot') }}</dt>
           <dd class="sheet__figure">{{ String(car.id).padStart(4, '0') }}</dd>
         </div>
         <div class="sheet__cell sheet__cell--name">
-          <dt>Car</dt>
+          <dt>{{ t('Car') }}</dt>
           <dd>{{ car.brand }} {{ car.model }}</dd>
         </div>
       </dl>
@@ -45,7 +46,7 @@ const facts = computed(() =>
 
       <div v-if="car.description" class="sheet__row">
         <div class="sheet__cell sheet__cell--notes">
-          <h3>Seller’s notes</h3>
+          <h3>{{ t('Seller’s notes') }}</h3>
           <p class="seller-text">{{ car.description }}</p>
         </div>
       </div>

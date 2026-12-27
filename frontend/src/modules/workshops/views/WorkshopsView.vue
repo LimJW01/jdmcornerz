@@ -57,21 +57,29 @@ const filteredWorkshops = computed(() =>
 <template>
   <section>
     <PageHero
-      title="Find a trusted workshop"
-      subtitle="Filter by your car brand and the kind of work you need, or describe the job once and compare prices."
+      :title="t('Find a trusted workshop')"
+      :subtitle="
+        t(
+          'Filter by your car brand and the kind of work you need, or describe the job once and compare prices.',
+        )
+      "
     >
-      <BaseButton :to="{ name: 'new-quote-request' }">Get quotes</BaseButton>
+      <BaseButton :to="{ name: 'new-quote-request' }">{{ t('Get quotes') }}</BaseButton>
     </PageHero>
 
     <div class="filter-row">
-      <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
-      <BaseSelect v-model="filters.specialty" label="All specialties" :options="specialtyOptions" />
-      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
+      <BaseSelect v-model="filters.brand" :label="t('All brands')" :options="brandOptions" />
+      <BaseSelect
+        v-model="filters.specialty"
+        :label="t('All specialties')"
+        :options="specialtyOptions"
+      />
+      <BaseSelect v-model="filters.state" :label="t('All states')" :options="stateOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load workshops. Please try again later.
+      {{ t('Could not load workshops. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <ResultsBar
@@ -91,7 +99,7 @@ const filteredWorkshops = computed(() =>
           :workshop="workshop"
         />
       </div>
-      <EmptyState v-else>No workshop matches. Try changing the filters.</EmptyState>
+      <EmptyState v-else>{{ t('No workshop matches. Try changing the filters.') }}</EmptyState>
     </template>
   </section>
 </template>

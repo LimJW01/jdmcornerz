@@ -1,6 +1,7 @@
 <script setup>
 import LegendCar from '@/shared/art/LegendCar.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // Shown for any address that does not exist on the site.
 </script>
@@ -11,14 +12,16 @@ import BaseButton from '@/shared/components/BaseButton.vue'
       <span>404</span>
       <LegendCar model="rx7" />
     </div>
-    <h1>Wrong turn on the touge</h1>
+    <h1>{{ t('Wrong turn on the touge') }}</h1>
     <p class="page-subtitle">
-      This page does not exist, or it was moved. Let's get you back on the road.
+      {{ t("This page does not exist, or it was moved. Let's get you back on the road.") }}
     </p>
     <div class="button-row">
-      <BaseButton :to="{ name: 'home' }">Back to home</BaseButton>
-      <BaseButton :to="{ name: 'workshops' }" variant="ghost">Workshops</BaseButton>
-      <BaseButton :to="{ name: 'car-listings' }" variant="ghost">Cars for sale</BaseButton>
+      <BaseButton :to="{ name: 'home' }">{{ t('Back to home') }}</BaseButton>
+      <BaseButton :to="{ name: 'workshops' }" variant="ghost">{{ t('Workshops') }}</BaseButton>
+      <BaseButton :to="{ name: 'car-listings' }" variant="ghost">{{
+        t('Cars for sale')
+      }}</BaseButton>
     </div>
   </section>
 </template>

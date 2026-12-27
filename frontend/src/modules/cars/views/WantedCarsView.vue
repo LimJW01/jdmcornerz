@@ -18,6 +18,7 @@ import { transmissionLabel } from '@/shared/constants/carOptions'
 import { formatMileage, formatPrice } from '@/shared/utils/format'
 import { createWantedCar, deleteWantedCar, fetchWantedCars } from '@backend/cars/wantedCarService'
 import { fetchPartners } from '@backend/partners/partnerService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Find my car: someone says which car they want, sees the ones for sale now, and gets a
 // notification when another one is posted. With none for sale here, partner marketplaces are offered.
@@ -38,42 +39,48 @@ function handleAdd(fields) {
       await router.replace({ query: {} })
       formKey.value++
     },
-    `We will tell you when a ${fields.brand} ${fields.model} is posted`,
+    t('We will tell you when a {brand} {model} is posted', {
+      brand: fields.brand,
+      model: fields.model,
+    }),
   )
 }
 
 async function handleRemove(wanted) {
   const confirmed = await askConfirm({
-    title: `Stop looking for ${wanted.brand} ${wanted.model}?`,
-    message: 'You will no longer be told when one is posted.',
-    confirmLabel: 'Stop looking',
+    title: t('Stop looking for {brand} {model}?', { brand: wanted.brand, model: wanted.model }),
+    message: t('You will no longer be told when one is posted.'),
+    confirmLabel: t('Stop looking'),
   })
-  if (confirmed) run(wanted, () => deleteWantedCar(wanted.id), 'Removed')
+  if (confirmed) run(wanted, () => deleteWantedCar(wanted.id), t('Removed'))
 }
 
 function wishes(wanted) {
   return [
-    wanted.maxPrice && `Up to ${formatPrice(wanted.maxPrice)}`,
-    wanted.yearFrom && `${wanted.yearFrom} or newer`,
-    wanted.maxMileageKm && `Up to ${formatMileage(wanted.maxMileageKm)}`,
+    wanted.maxPrice && t('Up to {price}', { price: formatPrice(wanted.maxPrice) }),
+    wanted.yearFrom && t('{year} or newer', { year: wanted.yearFrom }),
+    wanted.maxMileageKm && t('Up to {mileage}', { mileage: formatMileage(wanted.maxMileageKm) }),
     wanted.transmission && transmissionLabel(wanted.transmission),
-    wanted.state,
+    wanted.state && t(wanted.state),
   ].filter(Boolean)
 }
 </script>
 
 <template>
   <section>
-    <h1>Find my car</h1>
+    <h1>{{ t('Find my car') }}</h1>
     <p class="page-subtitle">
-      Tell us which car you want. See the ones for sale now, and get a notification when another is
-      posted.
+      {{
+        t(
+          'Tell us which car you want. See the ones for sale now, and get a notification when another is posted.',
+        )
+      }}
     </p>
     <WantedCarForm :key="formKey" :busy="busyId === 'new'" @submit="handleAdd" />
 
     <LoadingSkeleton v-if="loading" class="wanted-car" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your wanted cars. Please try again later.
+      {{ t('Could not load your wanted cars. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <section v-for="wanted in wantedCars" :key="wanted.id" class="wanted-car">
@@ -91,7 +98,7 @@ function wishes(wanted) {
             :disabled="busyId === wanted.id"
             @click="handleRemove(wanted)"
           >
-            Stop looking
+            {{ t('Stop looking') }}
           </BaseButton>
         </div>
         <div v-if="wanted.matches.length" class="card-grid">
@@ -99,8 +106,10 @@ function wishes(wanted) {
         </div>
         <template v-else>
           <p class="form-hint">
-            None for sale on JDM Cornerz right now. We tell you when one is posted.
-            <template v-if="partners.length">Until then, look on our partners' websites:</template>
+            {{ t('None for sale on JDM Cornerz right now. We tell you when one is posted.') }}
+            <template v-if="partners.length">{{
+              t("Until then, look on our partners' websites:")
+            }}</template>
           </p>
           <div v-if="partners.length" class="button-row wanted-car__partners">
             <BaseButton

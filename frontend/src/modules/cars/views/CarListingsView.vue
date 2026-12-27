@@ -73,32 +73,34 @@ const wantedCarRoute = computed(() => ({
 <template>
   <section>
     <PageHero
-      title="Cars for sale"
-      subtitle="JDM cars from private sellers and dealers across Malaysia."
+      :title="t('Cars for sale')"
+      :subtitle="t('JDM cars from private sellers and dealers across Malaysia.')"
     >
       <div class="button-row">
-        <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
-        <BaseButton :to="wantedCarRoute" variant="ghost">Find my car</BaseButton>
-        <BaseButton :to="{ name: 'car-buying-guide' }" variant="ghost">Buying guide</BaseButton>
+        <BaseButton :to="{ name: 'new-car-listing' }">{{ t('Sell your car') }}</BaseButton>
+        <BaseButton :to="wantedCarRoute" variant="ghost">{{ t('Find my car') }}</BaseButton>
+        <BaseButton :to="{ name: 'car-buying-guide' }" variant="ghost">{{
+          t('Buying guide')
+        }}</BaseButton>
       </div>
     </PageHero>
 
     <div class="filter-row">
-      <BaseSearchInput v-model="filters.search" placeholder="Search Supra, FD3S..." />
-      <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
-      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
-      <BaseSelect v-model="filters.sellerType" label="All sellers" :options="sellerOptions" />
+      <BaseSearchInput v-model="filters.search" :placeholder="t('Search Supra, FD3S...')" />
+      <BaseSelect v-model="filters.brand" :label="t('All brands')" :options="brandOptions" />
+      <BaseSelect v-model="filters.state" :label="t('All states')" :options="stateOptions" />
+      <BaseSelect v-model="filters.sellerType" :label="t('All sellers')" :options="sellerOptions" />
       <BaseNumberInput
         v-model="filters.maxPrice"
         prefix="RM"
-        placeholder="Max price"
-        label="Max price"
+        :placeholder="t('Max price')"
+        :label="t('Max price')"
       />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the cars. Please try again later.
+      {{ t('Could not load the cars. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <ResultsBar
@@ -114,16 +116,16 @@ const wantedCarRoute = computed(() => ({
       <div v-if="filteredCars.length" class="card-grid">
         <CarListingCard v-for="car in filteredCars" :key="car.id" :car="car" />
       </div>
-      <EmptyState v-else-if="cars.length" :icon="SearchX" title="No matching cars">
-        Try a different search, or let us tell you when one is posted.
+      <EmptyState v-else-if="cars.length" :icon="SearchX" :title="t('No matching cars')">
+        {{ t('Try a different search, or let us tell you when one is posted.') }}
         <template #actions>
-          <BaseButton :to="wantedCarRoute">Tell me when one is posted</BaseButton>
+          <BaseButton :to="wantedCarRoute">{{ t('Tell me when one is posted') }}</BaseButton>
         </template>
       </EmptyState>
-      <EmptyState v-else :icon="CarFront" title="No cars for sale yet">
-        Be the first to list your JDM car. It is free and takes a few minutes.
+      <EmptyState v-else :icon="CarFront" :title="t('No cars for sale yet')">
+        {{ t('Be the first to list your JDM car. It is free and takes a few minutes.') }}
         <template #actions>
-          <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
+          <BaseButton :to="{ name: 'new-car-listing' }">{{ t('Sell your car') }}</BaseButton>
         </template>
       </EmptyState>
     </template>

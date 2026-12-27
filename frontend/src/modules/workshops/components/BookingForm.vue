@@ -67,7 +67,7 @@ async function handleSubmit() {
   errorMessage.value = ''
 
   if (preferredDate.value < today) {
-    errorMessage.value = 'Please choose today or a later date.'
+    errorMessage.value = t('Please choose today or a later date.')
     return
   }
 
@@ -84,14 +84,14 @@ async function handleSubmit() {
       quoteRequestId: props.quoteRequest?.id,
       quotedPrice: props.quote?.price,
     })
-    showToast('Request sent. The workshop will confirm or suggest another time.')
+    showToast(t('Request sent. The workshop will confirm or suggest another time.'))
     router.push({ name: 'my-bookings' })
   } catch (err) {
     // e.g. someone took the slot a moment ago: say so, and refresh the slots.
     const refusal = refusalText(err)
     if (refusal) loadTakenTimes(preferredDate.value)
     else reportError(err, 'BookingForm: handleSubmit')
-    errorMessage.value = refusal || 'Could not send your request. Please try again.'
+    errorMessage.value = refusal || t('Could not send your request. Please try again.')
   } finally {
     submitting.value = false
   }
@@ -103,53 +103,58 @@ async function handleSubmit() {
     <FormProgress :noun="t('booking request')" />
 
     <dl v-if="quote" class="spec-list">
-      <dt>Quote</dt>
+      <dt>{{ t('Quote') }}</dt>
       <dd>
         <strong>{{ formatPrice(quote.price) }}</strong>
       </dd>
-      <dt>Includes</dt>
+      <dt>{{ t('Includes') }}</dt>
       <dd>{{ quote.message }}</dd>
-      <dt>Car</dt>
+      <dt>{{ t('Car') }}</dt>
       <dd>{{ carName }}</dd>
-      <dt>Job</dt>
+      <dt>{{ t('Job') }}</dt>
       <dd class="seller-text">{{ problem }}</dd>
     </dl>
-    <FormSection v-else :step="1" title="Your car" hint="So the workshop knows what to expect">
+    <FormSection
+      v-else
+      :step="1"
+      :title="t('Your car')"
+      :hint="t('So the workshop knows what to expect')"
+    >
       <label>
-        Your car
+        {{ t('Your car') }}
         <input
           v-model="carName"
           type="text"
           required
           maxlength="100"
-          placeholder="e.g. Honda Civic EK9"
+          :placeholder="t('e.g. Honda Civic EK9')"
         />
       </label>
       <GarageCarChips v-model="carName" class="booking-form__garage" />
 
       <label>
-        What does the car need?
+        {{ t('What does the car need?') }}
         <BaseTextarea
           v-model="problem"
           required
           :maxlength="1000"
           :rows="4"
-          placeholder="e.g. Rough idle and hard to start when hot. Compression test needed."
+          :placeholder="t('e.g. Rough idle and hard to start when hot. Compression test needed.')"
         />
       </label>
     </FormSection>
 
     <FormSection
       :step="quote ? 1 : 2"
-      title="When"
-      hint="Pick a free slot; the workshop confirms it"
+      :title="t('When')"
+      :hint="t('Pick a free slot; the workshop confirms it')"
     >
       <label>
-        Preferred date
+        {{ t('Preferred date') }}
         <BaseDatePicker v-model="preferredDate" required :min="today" />
       </label>
       <div class="form-stack">
-        <span class="form-label">Time slot</span>
+        <span class="form-label">{{ t('Time slot') }}</span>
         <TimeSlotPicker
           v-model="preferredTime"
           :date="preferredDate"
@@ -160,14 +165,18 @@ async function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="quote ? 2 : 3" title="Your details" hint="How the workshop reaches you">
+    <FormSection
+      :step="quote ? 2 : 3"
+      :title="t('Your details')"
+      :hint="t('How the workshop reaches you')"
+    >
       <div class="form-row">
         <label>
-          Your name
+          {{ t('Your name') }}
           <input v-model="customerName" type="text" required maxlength="60" autocomplete="name" />
         </label>
         <label>
-          Phone number
+          {{ t('Phone number') }}
           <BasePhoneInput v-model="contactPhone" required />
         </label>
       </div>
@@ -175,7 +184,7 @@ async function handleSubmit() {
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :loading="submitting"> Send booking request </BaseButton>
+    <BaseButton type="submit" :loading="submitting"> {{ t('Send booking request') }} </BaseButton>
   </form>
 </template>
 

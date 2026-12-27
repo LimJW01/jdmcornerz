@@ -3,6 +3,8 @@ import { Mail } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import { CONTACT_EMAIL } from '@/shared/constants/site'
 import { formatDate } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // Shows one legal document (the Privacy Policy or the Terms of Use) from the modules/site/content/ folder.
 // The router passes the document in, so both pages share this one layout:
@@ -15,45 +17,54 @@ defineProps({
 <template>
   <section class="legal">
     <header class="legal__header">
-      <h1>{{ document.title }}</h1>
-      <p class="page-subtitle">Last updated {{ formatDate(document.updated) }}</p>
+      <h1>{{ t(document.title) }}</h1>
+      <p class="page-subtitle">
+        {{ t('Last updated {date}', { date: formatDate(document.updated) }) }}
+      </p>
     </header>
 
-    <nav class="legal__contents" aria-label="On this page">
-      <strong>On this page</strong>
+    <nav class="legal__contents" :aria-label="t('On this page')">
+      <strong>{{ t('On this page') }}</strong>
       <a v-for="section in document.sections" :key="section.id" :href="`#${section.id}`">
-        {{ section.heading }}
+        {{ t(section.heading) }}
       </a>
-      <a href="#contact">Contact us</a>
+      <a href="#contact">{{ t('Contact us') }}</a>
     </nav>
 
     <article class="legal__body">
-      <p class="legal__intro">{{ document.intro }}</p>
+      <p class="legal__intro">{{ t(document.intro) }}</p>
 
       <section v-for="section in document.sections" :id="section.id" :key="section.id">
-        <h2>{{ section.heading }}</h2>
+        <h2>{{ t(section.heading) }}</h2>
         <ul v-if="section.points">
-          <li v-for="point in section.points" :key="point">{{ point }}</li>
+          <li v-for="point in section.points" :key="point">{{ t(point) }}</li>
         </ul>
-        <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+        <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ t(paragraph) }}</p>
       </section>
 
       <section id="contact">
-        <h2>Contact us</h2>
+        <h2>{{ t('Contact us') }}</h2>
         <p v-if="CONTACT_EMAIL">
-          <Mail :size="16" /> Email us at
-          <a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a> and we will reply within 7
-          working days.
+          <Mail :size="16" />
+          <TranslatedText :text="t('Email us at {email} and we will reply within 7 working days.')">
+            <template #email
+              ><a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a></template
+            >
+          </TranslatedText>
         </p>
         <p v-else class="notice">
-          <Mail :size="16" /> Our support email address will be added here soon.
+          <Mail :size="16" /> {{ t('Our support email address will be added here soon.') }}
         </p>
       </section>
 
       <p class="legal__other">
-        See also our
-        <RouterLink :to="{ name: document.related.route }">{{ document.related.title }}</RouterLink
-        >.
+        <TranslatedText :text="t('See also our {document}.')">
+          <template #document
+            ><RouterLink :to="{ name: document.related.route }">{{
+              t(document.related.title)
+            }}</RouterLink></template
+          >
+        </TranslatedText>
       </p>
     </article>
   </section>

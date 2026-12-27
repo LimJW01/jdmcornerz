@@ -15,6 +15,8 @@ import {
 } from '@backend/reviews/listingPurchaseService'
 import { fetchMyReviews, findReview } from '@backend/reviews/reviewService'
 import { formatTimeAgo } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // "Bought it? Rate the seller" on a part or car page. Buying happens outside the site, so:
 //   the buyer   says "I bought this", waits for the seller, then rates them
@@ -67,7 +69,7 @@ async function runStep(step, message) {
     emit('changed')
   } catch (err) {
     reportError(err, 'RateSellerPanel: runStep')
-    showToast('That did not work. Please try again.', 'error')
+    showToast(t('That did not work. Please try again.'), 'error')
   } finally {
     busy.value = false
   }
@@ -76,28 +78,28 @@ async function runStep(step, message) {
 function handleRequest() {
   runStep(
     () => requestListingPurchase(props.listingKind, props.listing.id),
-    `${props.listing.sellerName} has been asked to confirm`,
+    t('{sellerName} has been asked to confirm', { sellerName: props.listing.sellerName }),
   )
 }
 
 function handleWithdraw() {
-  runStep(() => withdrawListingPurchase(myPurchase.value.id), 'Request withdrawn')
+  runStep(() => withdrawListingPurchase(myPurchase.value.id), t('Request withdrawn'))
 }
 
 async function handleConfirm(purchase) {
   const confirmed = await askConfirm({
-    title: `Confirm ${purchase.buyerName} bought this?`,
-    message: 'The listing is marked as sold, and they can then rate you as a seller.',
-    confirmLabel: 'Confirm sale',
+    title: t('Confirm {buyerName} bought this?', { buyerName: purchase.buyerName }),
+    message: t('The listing is marked as sold, and they can then rate you as a seller.'),
+    confirmLabel: t('Confirm sale'),
   })
   if (!confirmed) return
-  runStep(() => answerListingPurchase(purchase.id, 'confirmed'), 'Sale confirmed. Listing sold.')
+  runStep(() => answerListingPurchase(purchase.id, 'confirmed'), t('Sale confirmed. Listing sold.'))
 }
 
 function handleDecline(purchase) {
   runStep(
     () => answerListingPurchase(purchase.id, 'declined'),
-    `${purchase.buyerName} has been told`,
+    t('{buyerName} has been told', { buyerName: purchase.buyerName }),
   )
 }
 
@@ -110,20 +112,27 @@ function handleReviewed(review) {
 <template>
   <!-- ---------- The seller ---------- -->
   <section v-if="shown && isSeller && purchases.length" class="surface-card panel rate-seller">
-    <h2 class="rate-seller__title"><Handshake :size="18" /> Buyers</h2>
+    <h2 class="rate-seller__title"><Handshake :size="18" /> {{ t('Buyers') }}</h2>
     <p v-if="soldTo" class="rate-seller__state rate-seller__state--good">
-      <BadgeCheck :size="16" /> Sold to {{ soldTo.buyerName }}. They can now rate you.
+      <BadgeCheck :size="16" />
+      {{ t('Sold to {buyerName}. They can now rate you.', { buyerName: soldTo.buyerName }) }}
     </p>
     <ul v-if="waiting.length" class="rate-seller__requests">
       <li v-for="purchase in waiting" :key="purchase.id">
         <span>
-          <strong>{{ purchase.buyerName }}</strong> says they bought this
+          <TranslatedText :text="t('{buyer} says they bought this')">
+            <template #buyer
+              ><strong>{{ purchase.buyerName }}</strong></template
+            >
+          </TranslatedText>
           <small>{{ formatTimeAgo(purchase.createdAt) }}</small>
         </span>
         <span class="button-row">
-          <BaseButton :disabled="busy" @click="handleConfirm(purchase)">Confirm sale</BaseButton>
+          <BaseButton :disabled="busy" @click="handleConfirm(purchase)">{{
+            t('Confirm sale')
+          }}</BaseButton>
           <BaseButton variant="ghost" :disabled="busy" @click="handleDecline(purchase)">
-            Not my buyer
+            {{ t('Not my buyer') }}
           </BaseButton>
         </span>
       </li>
@@ -136,28 +145,40 @@ function handleReviewed(review) {
     class="surface-card panel rate-seller"
   >
     <template v-if="!myPurchase">
-      <h2 class="rate-seller__title"><ShoppingBag :size="18" /> Bought this?</h2>
+      <h2 class="rate-seller__title"><ShoppingBag :size="18" /> {{ t('Bought this?') }}</h2>
       <p class="rate-seller__text">
-        Let {{ listing.sellerName }} confirm the sale, then rate them. Ratings help every member buy
-        with confidence.
+        {{
+          t(
+            'Let {sellerName} confirm the sale, then rate them. Ratings help every member buy with confidence.',
+            { sellerName: listing.sellerName },
+          )
+        }}
       </p>
-      <BaseButton variant="ghost" :disabled="busy" @click="handleRequest">I bought this</BaseButton>
+      <BaseButton variant="ghost" :disabled="busy" @click="handleRequest">{{
+        t('I bought this')
+      }}</BaseButton>
     </template>
 
     <template v-else-if="myPurchase.status === 'pending'">
-      <h2 class="rate-seller__title"><Clock :size="18" /> Waiting for the seller</h2>
+      <h2 class="rate-seller__title"><Clock :size="18" /> {{ t('Waiting for the seller') }}</h2>
       <p class="rate-seller__text">
-        {{ listing.sellerName }} has been asked to confirm you bought this. You will get a
-        notification, then you can rate them.
+        {{
+          t(
+            '{sellerName} has been asked to confirm you bought this. You will get a notification, then you can rate them.',
+            { sellerName: listing.sellerName },
+          )
+        }}
       </p>
       <BaseButton variant="ghost" :disabled="busy" @click="handleWithdraw">
-        Withdraw request
+        {{ t('Withdraw request') }}
       </BaseButton>
     </template>
 
     <template v-else-if="myPurchase.status === 'confirmed'">
-      <h2 class="rate-seller__title"><BadgeCheck :size="18" /> Purchase confirmed</h2>
-      <p class="rate-seller__text">How was buying from {{ listing.sellerName }}?</p>
+      <h2 class="rate-seller__title"><BadgeCheck :size="18" /> {{ t('Purchase confirmed') }}</h2>
+      <p class="rate-seller__text">
+        {{ t('How was buying from {sellerName}?', { sellerName: listing.sellerName }) }}
+      </p>
       <ReviewPrompt
         kind="purchase"
         :source-id="myPurchase.id"
@@ -167,7 +188,8 @@ function handleReviewed(review) {
     </template>
 
     <p v-else class="rate-seller__state">
-      <XCircle :size="16" /> {{ listing.sellerName }} did not confirm this sale.
+      <XCircle :size="16" />
+      {{ t('{sellerName} did not confirm this sale.', { sellerName: listing.sellerName }) }}
     </p>
   </section>
 </template>

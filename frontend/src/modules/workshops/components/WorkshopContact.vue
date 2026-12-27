@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Clock, ExternalLink, MapPin, Phone } from 'lucide-vue-next'
 import { toMapsLink } from '@/shared/utils/links'
 import { toTelLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
 
 // Where a workshop is, when it is open and its phone number. The workshop fills these in on its
 // "Edit your page" page; until then the map searches for its name and area.
@@ -18,13 +19,13 @@ const place = computed(() => {
 
 <template>
   <section class="surface-card panel">
-    <h2 class="section-title">Find and contact them</h2>
+    <h2 class="section-title">{{ t('Find and contact them') }}</h2>
     <ul class="workshop-contact">
       <li>
         <MapPin :size="17" />
-        <span>{{ workshop.address || `${workshop.area}, ${workshop.state}` }}</span>
+        <span>{{ workshop.address || `${workshop.area}, ${t(workshop.state)}` }}</span>
         <a :href="toMapsLink(place)" target="_blank" rel="noopener">
-          Open in Maps <ExternalLink :size="13" />
+          {{ t('Open in Maps') }} <ExternalLink :size="13" />
         </a>
       </li>
       <li v-if="workshop.openingHours">

@@ -1,5 +1,6 @@
 <script setup>
 import { useCompareCars } from '@/modules/cars/composables/useCompareCars'
+import { t } from '@/shared/composables/useLanguage'
 
 // The "Compare" tick-box of a car for sale. CompareBar shows what is ticked.
 const props = defineProps({
@@ -18,7 +19,7 @@ function handleChange(event) {
 <template>
   <label class="checkbox-field compare-checkbox">
     <input type="checkbox" :checked="isCompared(carId)" @change="handleChange" />
-    Compare
+    {{ t('Compare') }}
   </label>
 </template>
 

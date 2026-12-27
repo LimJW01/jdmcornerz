@@ -5,6 +5,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import BaseNumberInput from '@/shared/components/BaseNumberInput.vue'
 import { todayIsoDate } from '@/shared/utils/dates'
+import { t } from '@/shared/composables/useLanguage'
 
 // The form for adding one service or modification to a car's log.
 // It does not save anything itself: it announces "submit" and the page does the saving,
@@ -47,40 +48,40 @@ defineExpose({ reset })
   <form class="form-stack" @submit.prevent="handleSubmit">
     <div class="form-row">
       <label>
-        Date
+        {{ t('Date') }}
         <BaseDatePicker v-model="form.serviceDate" required :max="today" />
       </label>
       <label>
-        Mileage (optional)
+        {{ t('Mileage (optional)') }}
         <BaseNumberInput v-model="form.mileageKm" :max="2000000" suffix="km" />
       </label>
       <label>
-        Cost (optional)
+        {{ t('Cost (optional)') }}
         <BaseNumberInput v-model="form.cost" :max="10000000" prefix="RM" />
       </label>
     </div>
     <div class="form-row">
       <label>
-        Work done
+        {{ t('Work done') }}
         <input
           v-model="form.description"
           type="text"
           required
           minlength="2"
           maxlength="300"
-          placeholder="e.g. Oil change and new spark plugs"
+          :placeholder="t('e.g. Oil change and new spark plugs')"
         />
       </label>
       <label>
-        Workshop (optional)
+        {{ t('Workshop (optional)') }}
         <input
           v-model="form.workshopName"
           type="text"
           maxlength="80"
-          placeholder="e.g. Rotary Garage KL"
+          :placeholder="t('e.g. Rotary Garage KL')"
         />
       </label>
     </div>
-    <BaseButton type="submit" :loading="busy"><Plus :size="16" /> Add to log</BaseButton>
+    <BaseButton type="submit" :loading="busy"><Plus :size="16" /> {{ t('Add to log') }}</BaseButton>
   </form>
 </template>

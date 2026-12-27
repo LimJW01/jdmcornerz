@@ -7,6 +7,8 @@ import { useDropdown } from '@/shared/composables/useDropdown'
 import { useNotifications } from '@/modules/notifications/composables/useNotifications'
 import { notificationIcon } from '@/modules/notifications/constants/notifications'
 import { formatTimeAgo } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
+import { notificationText } from '@/modules/notifications/utils/notificationText'
 
 // The bell in the top bar. A red count shows unread notifications; the bell rings when a new one
 // arrives while the page is open. The menu lists My garage reminders that need attention first,
@@ -19,8 +21,18 @@ const { notifications, reminders, loading, unreadCount, ringCount, markRead, mar
   useNotifications()
 
 const TABS = [
-  { value: 'all', label: 'All' },
-  { value: 'unread', label: 'Unread' },
+  {
+    value: 'all',
+    get label() {
+      return t('All')
+    },
+  },
+  {
+    value: 'unread',
+    get label() {
+      return t('Unread')
+    },
+  },
 ]
 const tab = ref('all')
 
@@ -31,8 +43,8 @@ const shown = computed(() =>
 const badgeText = computed(() => (unreadCount.value > 9 ? '9+' : String(unreadCount.value)))
 
 const buttonLabel = computed(() => {
-  if (!unreadCount.value) return 'Notifications'
-  return `Notifications, ${unreadCount.value} unread`
+  if (!unreadCount.value) return t('Notifications')
+  return t('Notifications, {count} unread', { count: unreadCount.value })
 })
 
 // Ring the bell for a moment whenever a new notification arrives.
@@ -73,18 +85,20 @@ function openNotification(notification) {
       <span
         v-else-if="reminders.length"
         class="notification-bell__dot"
-        title="Garage reminders need attention"
+        :title="t('Garage reminders need attention')"
       />
     </button>
 
-    <div v-if="open" class="top-bar-panel" role="dialog" aria-label="Notifications">
+    <div v-if="open" class="top-bar-panel" role="dialog" :aria-label="t('Notifications')">
       <div class="top-bar-panel__head">
         <h2>
-          Notifications
-          <span v-if="unreadCount" class="top-bar-panel__count">{{ unreadCount }} new</span>
+          {{ t('Notifications') }}
+          <span v-if="unreadCount" class="top-bar-panel__count">{{
+            t('{count} new', { count: unreadCount })
+          }}</span>
         </h2>
         <button v-if="unreadCount" type="button" class="top-bar-panel__action" @click="markAllRead">
-          <CheckCheck :size="15" /> Mark all as read
+          <CheckCheck :size="15" /> {{ t('Mark all as read') }}
         </button>
       </div>
 
@@ -109,7 +123,7 @@ function openNotification(notification) {
       <div class="top-bar-panel__list">
         <!-- My garage dates that are overdue or due soon -->
         <template v-if="reminders.length && tab === 'all'">
-          <p class="top-bar-panel__section">Needs attention</p>
+          <p class="top-bar-panel__section">{{ t('Needs attention') }}</p>
           <RouterLink
             v-for="reminder in reminders"
             :key="reminder.id"
@@ -123,7 +137,7 @@ function openNotification(notification) {
               <StatusBadge v-bind="reminder.status" />
             </span>
           </RouterLink>
-          <p v-if="shown.length" class="top-bar-panel__section">Latest</p>
+          <p v-if="shown.length" class="top-bar-panel__section">{{ t('Latest') }}</p>
         </template>
 
         <template v-if="loading">
@@ -142,9 +156,9 @@ function openNotification(notification) {
               <component :is="notificationIcon(notification.kind)" :size="17" />
             </span>
             <span class="top-bar-item__text">
-              <strong>{{ notification.title }}</strong>
+              <strong>{{ notificationText(notification.title) }}</strong>
               <span v-if="notification.body" class="notification-bell__body">
-                {{ notification.body }}
+                {{ notificationText(notification.body) }}
               </span>
               <small>{{ formatTimeAgo(notification.createdAt) }}</small>
             </span>
@@ -157,10 +171,13 @@ function openNotification(notification) {
           class="top-bar-panel__empty"
         >
           <CheckCheck :size="26" />
-          <strong>You're all caught up</strong>
+          <strong>{{ t("You're all caught up") }}</strong>
           <p>
-            We'll let you know when a workshop replies, someone joins your meet or saves your
-            listing.
+            {{
+              t(
+                "We'll let you know when a workshop replies, someone joins your meet or saves your listing.",
+              )
+            }}
           </p>
         </div>
       </div>

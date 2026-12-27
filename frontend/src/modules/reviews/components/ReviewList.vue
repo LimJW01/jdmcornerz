@@ -3,6 +3,7 @@ import { BadgeCheck } from 'lucide-vue-next'
 import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { RATING_WORDS } from '@/modules/reviews/constants/reviews'
 import { formatDate, toInitials } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // The list of verified reviews on a workshop, service or listing page.
 
@@ -25,7 +26,7 @@ defineProps({
         }}</span>
         <span class="review-list__who">
           <strong>{{ review.reviewerName }}</strong>
-          <span class="review-list__verified"><BadgeCheck :size="13" /> Verified</span>
+          <span class="review-list__verified"><BadgeCheck :size="13" /> {{ t('Verified') }}</span>
         </span>
         <span class="review-list__score">
           <StarRating :value="review.rating" />
