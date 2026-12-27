@@ -14,6 +14,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  MessagesSquare,
   Pencil,
   Settings,
   ShieldCheck,
@@ -71,6 +72,7 @@ const mainLinks = computed(() =>
   isWorkshop.value
     ? [
         dashboardLink.value,
+        { label: 'Quotes', to: { name: 'workshop-quotes' }, icon: MessagesSquare },
         { label: 'Edit your page', to: { name: 'edit-workshop' }, icon: Pencil },
         { label: 'Workers', to: { name: 'workshop-workers' }, icon: Users },
         PARTS,
@@ -99,6 +101,7 @@ const accountLinks = computed(() => {
     links.unshift(
       { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
       { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
+      { label: 'My Quotes', to: { name: 'my-quote-requests' }, icon: MessagesSquare },
     )
     links.push({ label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound })
   }
@@ -374,7 +377,7 @@ async function handleLogOut() {
   color: inherit;
 }
 
-/* A worker has a seventh link, which needs a little more room. */
+/* A workshop and a worker have a seventh link, which needs a little more room. */
 @media (max-width: 1080px) {
   .app-header__nav {
     --link-space: 9px;

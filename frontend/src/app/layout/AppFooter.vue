@@ -35,6 +35,7 @@ const columns = computed(() => [
         title: 'Your workshop',
         links: [
           { label: 'Dashboard', to: { name: 'workshop-dashboard' } },
+          { label: 'Quotes', to: { name: 'workshop-quotes' } },
           { label: 'Edit your page', to: { name: 'edit-workshop' } },
           { label: 'Workers', to: { name: 'workshop-workers' } },
           ...MY_LISTINGS,
@@ -47,6 +48,7 @@ const columns = computed(() => [
         links: [
           { label: 'My garage', to: { name: 'garage' } },
           { label: 'My bookings', to: { name: 'my-bookings' } },
+          { label: 'My quotes', to: { name: 'my-quote-requests' } },
           ...MY_LISTINGS,
           { label: 'My rentals', to: { name: 'my-rentals' } },
           SAVED,

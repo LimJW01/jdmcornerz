@@ -19,6 +19,10 @@ where problem in (
   'Full service and check the transfer case.'
 );
 
+-- Quote requests (their quotes, and bookings made from them, are removed with them)
+delete from public.quote_requests
+where problem = 'Timing belt and water pump are due at 148,000 km. Please quote for parts and labour.';
+
 -- Cars for sale (their reports are removed with them)
 delete from public.car_listings
 where title in (

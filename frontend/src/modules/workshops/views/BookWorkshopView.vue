@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { ArrowLeft, MapPin, SearchX, TriangleAlert } from 'lucide-vue-next'
 import BookingForm from '@/modules/workshops/components/BookingForm.vue'
@@ -7,16 +8,26 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
+import { fetchQuoteRequestById } from '@backend/workshops/quoteRequestService'
 import { fetchWorkshopById } from '@backend/workshops/workshopService'
 
 const route = useRoute()
 
 // The address looks like /workshops/3/book, so route.params.id is "3".
-const {
-  data: workshop,
-  loading,
-  error,
-} = useAsyncData(() => fetchWorkshopById(route.params.id), null)
+// From "Book this quote" the address also has the quote request, e.g. ?quote=12.
+async function loadPage() {
+  const [workshop, quoteRequest] = await Promise.all([
+    fetchWorkshopById(route.params.id),
+    route.query.quote ? fetchQuoteRequestById(route.query.quote) : null,
+  ])
+  const quote =
+    quoteRequest?.status === 'open' &&
+    quoteRequest.quotes.find((q) => q.workshopId === workshop?.id)
+  return { workshop, quoteRequest, quote }
+}
+
+const { data: page, loading, error } = useAsyncData(loadPage, null)
+const workshop = computed(() => page.value?.workshop)
 usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
 </script>
 
@@ -33,6 +44,18 @@ usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
       </template>
     </EmptyState>
 
+    <EmptyState
+      v-else-if="route.query.quote && !page.quote"
+      :icon="SearchX"
+      title-tag="h1"
+      title="This quote is no longer available"
+    >
+      The workshop took it back, or you already booked or closed the request.
+      <template #actions>
+        <BaseButton :to="{ name: 'my-quote-requests' }">My quotes</BaseButton>
+      </template>
+    </EmptyState>
+
     <template v-else>
       <RouterLink :to="{ name: 'workshop-detail', params: { id: workshop.id } }" class="back-link">
         <ArrowLeft :size="16" /> {{ workshop.name }}
@@ -42,7 +65,13 @@ usePageTitle(() => workshop.value && `Book ${workshop.value.name}`)
         <MapPin :size="15" /> {{ workshop.area }}, {{ workshop.state }}. The workshop will confirm
         your request or suggest another time.
       </p>
-      <div class="form-panel surface-card"><BookingForm :workshop="workshop" /></div>
+      <div class="form-panel surface-card">
+        <BookingForm
+          :workshop="workshop"
+          :quote-request="page.quoteRequest"
+          :quote="page.quote || null"
+        />
+      </div>
     </template>
   </section>
 </template>

@@ -9,25 +9,28 @@ import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import TimeSlotPicker from '@/modules/workshops/components/TimeSlotPicker.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
-import { useGarage } from '@/modules/garage/composables/useGarage'
+import GarageCarChips from '@/modules/garage/components/GarageCarChips.vue'
 import { showToast } from '@/shared/composables/useToast'
 import { createBooking, fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
 import { refusalMessage } from '@backend/shared/refusals'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
+import { formatPrice } from '@/shared/utils/format'
 
 const props = defineProps({
   workshop: { type: Object, required: true },
+  // Booking a quote: the job is settled, so it is shown instead of asked.
+  quoteRequest: { type: Object, default: null },
+  quote: { type: Object, default: null },
 })
 
 const router = useRouter()
 const { displayName, phone } = useAuth()
-const { cars } = useGarage() // the owner's saved cars, offered as one-tap choices
 
 const today = todayIsoDate()
 
-const carName = ref('')
-const problem = ref('')
+const carName = ref(props.quoteRequest?.carName ?? '')
+const problem = ref(props.quoteRequest?.problem ?? '')
 const preferredDate = ref(addDays(today, 1))
 const preferredTime = ref('')
 
@@ -77,6 +80,8 @@ async function handleSubmit() {
       problem: problem.value.trim(),
       preferredDate: preferredDate.value,
       preferredTime: preferredTime.value,
+      quoteRequestId: props.quoteRequest?.id,
+      quotedPrice: props.quote?.price,
     })
     showToast('Request sent. The workshop will confirm or suggest another time.')
     router.push({ name: 'my-bookings' })
@@ -96,7 +101,19 @@ async function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress noun="booking request" />
 
-    <FormSection :step="1" title="Your car" hint="So the workshop knows what to expect">
+    <dl v-if="quote" class="spec-list">
+      <dt>Quote</dt>
+      <dd>
+        <strong>{{ formatPrice(quote.price) }}</strong>
+      </dd>
+      <dt>Includes</dt>
+      <dd>{{ quote.message }}</dd>
+      <dt>Car</dt>
+      <dd>{{ carName }}</dd>
+      <dt>Job</dt>
+      <dd class="seller-text">{{ problem }}</dd>
+    </dl>
+    <FormSection v-else :step="1" title="Your car" hint="So the workshop knows what to expect">
       <label>
         Your car
         <input
@@ -107,21 +124,7 @@ async function handleSubmit() {
           placeholder="e.g. Honda Civic EK9"
         />
       </label>
-      <!-- one tap fills in a car from My garage -->
-      <div v-if="cars.length" class="booking-form__garage">
-        <span class="form-hint">From your garage:</span>
-        <button
-          v-for="car in cars"
-          :key="car.id"
-          type="button"
-          class="choice-chip"
-          :class="{ 'choice-chip--on': carName === car.name }"
-          :aria-pressed="carName === car.name"
-          @click="carName = car.name"
-        >
-          {{ car.name }}
-        </button>
-      </div>
+      <GarageCarChips v-model="carName" class="booking-form__garage" />
 
       <label>
         What does the car need?
@@ -135,7 +138,11 @@ async function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection :step="2" title="When" hint="Pick a free slot; the workshop confirms it">
+    <FormSection
+      :step="quote ? 1 : 2"
+      title="When"
+      hint="Pick a free slot; the workshop confirms it"
+    >
       <label>
         Preferred date
         <BaseDatePicker v-model="preferredDate" required :min="today" />
@@ -152,7 +159,7 @@ async function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="3" title="Your details" hint="How the workshop reaches you">
+    <FormSection :step="quote ? 2 : 3" title="Your details" hint="How the workshop reaches you">
       <div class="form-row">
         <label>
           Your name
@@ -173,14 +180,6 @@ async function handleSubmit() {
 
 <style scoped>
 .booking-form__garage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
   margin-top: calc(-1 * var(--space-2));
-}
-
-.booking-form__garage .form-hint {
-  margin: 0;
 }
 </style>

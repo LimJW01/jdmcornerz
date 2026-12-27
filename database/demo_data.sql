@@ -160,4 +160,22 @@ insert into public.service_vendors (category, name, area, state, description, co
   ('jpj_runner', 'Ipoh JPJ Runner Services',      'Ipoh',           'Perak',        'Ownership transfers, number plate changes and licence renewals. We queue so you do not have to.',         '+60 12-000 0108',  60, 'per job',     '1-2 days', true,  false),
   ('jpj_runner', 'Kuching Document Runner',       'Kuching',        'Sarawak',      'JPJ paperwork for East Malaysia, including transfers between states.',                                     '+60 12-000 0109',  70, 'per job',     '2 days',   true,  false);
 
+-- ---------- A job you asked quotes for, with two prices to choose from ----------
+insert into public.quote_requests (car_name, brand, state, problem)
+values ('Honda Integra DC2', 'Honda', 'Selangor', 'Timing belt and water pump are due at 148,000 km. Please quote for parts and labour.');
+
+-- Nobody can quote for their own request, so stop acting as the first account for this last part.
+select set_config('request.jwt.claims', '', true);
+
+insert into public.workshop_quotes (quote_request_id, workshop_id, price, message)
+select r.id, w.id, q.price, q.message
+from (values
+  ('Turbo Works Subang', 980,  'Gates belt kit, water pump, coolant and labour. Ready the same day.'),
+  ('Gearbox Lab Klang',  1150, 'Genuine Honda parts and labour, with a 6-month warranty on the work.')
+) as q(workshop, price, message)
+join public.workshops w on w.name = q.workshop
+join public.quote_requests r
+  on r.problem = 'Timing belt and water pump are due at 148,000 km. Please quote for parts and labour.';
+
+
 commit;

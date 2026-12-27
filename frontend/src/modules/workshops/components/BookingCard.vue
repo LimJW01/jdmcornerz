@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { MapPin } from 'lucide-vue-next'
 import AppointmentCard from '@/shared/components/AppointmentCard.vue'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
-import { formatDate, formatTimeOfDay } from '@/shared/utils/format'
+import { formatDate, formatPrice, formatTimeOfDay } from '@/shared/utils/format'
 
 // One workshop booking as the customer sees it (the workshop sees WorkshopJob). The page decides which buttons to show by filling the "actions" slot.
 const props = defineProps({
@@ -41,6 +41,10 @@ const message = computed(() => {
     </div>
     <div class="appointment-row">
       <span>Needs</span> <strong>{{ booking.problem }}</strong>
+    </div>
+
+    <div v-if="booking.quotedPrice" class="appointment-row">
+      <span>Quote</span> <strong>{{ formatPrice(booking.quotedPrice) }}</strong>
     </div>
 
     <template #notes>

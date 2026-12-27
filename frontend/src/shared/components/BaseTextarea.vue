@@ -5,6 +5,7 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 // never a small box with its own scrollbar, and shows how much is used, e.g. "120 / 2000".
 // The counter turns red when 90% of the limit is used.
 const props = defineProps({
+  minlength: { type: Number, default: null },
   maxlength: { type: Number, required: true },
   rows: { type: Number, default: 4 }, // the starting height, in lines
   placeholder: { type: String, default: '' },
@@ -31,6 +32,7 @@ onMounted(fitHeightToText)
       ref="textarea"
       v-model="text"
       :rows="rows"
+      :minlength="minlength"
       :maxlength="maxlength"
       :placeholder="placeholder"
       :required="required"

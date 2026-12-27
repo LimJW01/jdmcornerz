@@ -9,6 +9,7 @@ import {
   Handshake,
   Heart,
   KeyRound,
+  MessagesSquare,
   ShoppingBag,
   Sparkles,
   Star,
@@ -39,6 +40,8 @@ const NOTIFICATION_KINDS = {
   purchase_request: ShoppingBag,
   purchase_update: Handshake,
   part_alert: BellPlus,
+  quote_request: MessagesSquare,
+  quote_new: MessagesSquare,
 }
 
 export function notificationIcon(kind) {

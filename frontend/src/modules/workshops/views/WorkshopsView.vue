@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { TriangleAlert } from 'lucide-vue-next'
+import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -56,8 +57,10 @@ const filteredWorkshops = computed(() =>
   <section>
     <PageHero
       title="Find a trusted workshop"
-      subtitle="Filter by your car brand and the kind of work you need."
-    />
+      subtitle="Filter by your car brand and the kind of work you need, or describe the job once and compare prices."
+    >
+      <BaseButton :to="{ name: 'new-quote-request' }">Get quotes</BaseButton>
+    </PageHero>
 
     <div class="filter-row">
       <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />

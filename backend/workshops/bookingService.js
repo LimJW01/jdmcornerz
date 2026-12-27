@@ -3,7 +3,7 @@ import { supabase } from '@backend/supabaseClient'
 // "workshops(...)" also fetches the workshop each booking belongs to.
 const BOOKING_COLUMNS =
   'id, workshop_id, customer_name, contact_phone, car_name, problem, preferred_date, preferred_time, ' +
-  'status, proposed_date, proposed_time, workshop_note, created_at, ' +
+  'status, proposed_date, proposed_time, workshop_note, quoted_price, created_at, ' +
   'workshops(name, area, state, contact_phone)'
 
 // The database gives times as "10:00:00"; the site uses "10:00".
@@ -30,6 +30,7 @@ function toBooking(row) {
     proposedDate: row.proposed_date,
     proposedTime: toShortTime(row.proposed_time),
     workshopNote: row.workshop_note,
+    quotedPrice: row.quoted_price, // null unless it was booked from a quote
     createdAt: row.created_at,
   }
 }
@@ -72,6 +73,8 @@ export async function fetchWorkshopTakenTimes(workshopId, day) {
 
 // ---------- Creating ----------
 
+// `quoteRequestId` and `quotedPrice` only when booking a quote: the database then takes the car and the
+// job from the quote request.
 export async function createBooking(booking) {
   const { error } = await supabase.from('bookings').insert({
     workshop_id: booking.workshopId,
@@ -81,6 +84,8 @@ export async function createBooking(booking) {
     problem: booking.problem,
     preferred_date: booking.preferredDate,
     preferred_time: booking.preferredTime,
+    quote_request_id: booking.quoteRequestId,
+    quoted_price: booking.quotedPrice,
   })
   if (error) throw error
 }

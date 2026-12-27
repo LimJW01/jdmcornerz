@@ -10,7 +10,7 @@ import BaseTimePicker from '@/shared/components/BaseTimePicker.vue'
 import FormProgress from '@/shared/components/FormProgress.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
-import { useGarage } from '@/modules/garage/composables/useGarage'
+import GarageCarChips from '@/modules/garage/components/GarageCarChips.vue'
 import {
   DEFAULT_APPOINTMENT_TIME,
   paymentMethodsFor,
@@ -38,7 +38,6 @@ const props = defineProps({
 const emit = defineEmits(['submit'])
 
 const { displayName, phone } = useAuth()
-const { cars } = useGarage()
 const today = todayIsoDate()
 
 const isTowing = computed(() => props.vendor.category === 'towing')
@@ -158,21 +157,7 @@ function handleSubmit() {
           />
         </label>
       </div>
-      <!-- one tap fills in a car from My garage -->
-      <div v-if="cars.length" class="service-form__garage">
-        <span class="form-hint">From your garage:</span>
-        <button
-          v-for="car in cars"
-          :key="car.id"
-          type="button"
-          class="choice-chip"
-          :class="{ 'choice-chip--on': form.carName === car.name }"
-          :aria-pressed="form.carName === car.name"
-          @click="form.carName = car.name"
-        >
-          {{ car.name }}
-        </button>
-      </div>
+      <GarageCarChips v-model="form.carName" />
     </FormSection>
 
     <FormSection
@@ -330,13 +315,6 @@ function handleSubmit() {
 
 .service-form__plate:not(:placeholder-shown) {
   text-transform: uppercase;
-}
-
-.service-form__garage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 /* Online payment is shown but not available yet. */

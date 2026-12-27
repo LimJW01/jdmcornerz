@@ -5,7 +5,7 @@ import StatusBadge from '@/shared/components/StatusBadge.vue'
 import WorkshopBookingActions from '@/modules/workshops/components/WorkshopBookingActions.vue'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
-import { formatDate, formatTimeOfDay } from '@/shared/utils/format'
+import { formatDate, formatPrice, formatTimeOfDay } from '@/shared/utils/format'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
 import {
   completeBooking,
@@ -70,6 +70,9 @@ const whatsAppLink = computed(() => {
     </header>
 
     <p class="workshop-job__problem">{{ booking.problem }}</p>
+    <p v-if="booking.quotedPrice" class="workshop-job__note">
+      <span>Your quote</span> {{ formatPrice(booking.quotedPrice) }}
+    </p>
     <p v-if="booking.status === 'rescheduled'" class="workshop-job__note">
       <span>New time suggested</span>
       {{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}

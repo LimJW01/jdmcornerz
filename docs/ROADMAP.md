@@ -44,7 +44,8 @@ One person can be an owner and also sell a car. A business account is requested 
     all of them. (done)
 15. **Step 14** Businesses edit their own page, car services register themselves, reports for every kind
     of listing, part alerts, and photos made smaller before upload. (done)
-16. **Step 15** Deploy online.
+16. **Step 15** Job quotes: owners describe a job once, workshops send a price, the owner books one. (done)
+17. **Step 16** Deploy online.
 
 ## Before launch checklist
 
