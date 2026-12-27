@@ -124,6 +124,6 @@ const wantedCarRoute = computed(() => ({
       </EmptyState>
     </template>
 
-    <MoreCarsFromPartners />
+    <MoreCarsFromPartners :car="`${filters.brand} ${filters.search}`.trim()" />
   </section>
 </template>

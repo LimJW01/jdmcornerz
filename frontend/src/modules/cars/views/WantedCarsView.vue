@@ -1,13 +1,14 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { TriangleAlert } from 'lucide-vue-next'
+import { ExternalLink, TriangleAlert } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseTag from '@/shared/components/BaseTag.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
 import WantedCarForm from '@/modules/cars/components/WantedCarForm.vue'
+import { toPartnerLink } from '@/modules/partners/utils/partnerLink'
 import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { askConfirm } from '@/shared/composables/useConfirm'
@@ -15,13 +16,15 @@ import { useRowAction } from '@/shared/composables/useRowAction'
 import { transmissionLabel } from '@/shared/constants/carOptions'
 import { formatMileage, formatPrice } from '@/shared/utils/format'
 import { createWantedCar, deleteWantedCar, fetchWantedCars } from '@backend/cars/wantedCarService'
+import { fetchPartners } from '@backend/partners/partnerService'
 
 // Find my car: someone says which car they want, sees the ones for sale now, and gets a
-// notification when another one is posted.
+// notification when another one is posted. With none for sale here, partner marketplaces are offered.
 
 const router = useRouter()
 const { data: wantedCars, loading, error, reload } = useAsyncData(fetchWantedCars)
 useReloadOnNotification(reload)
+const { data: partners } = useAsyncData(() => fetchPartners('cars'))
 
 const formKey = ref(0) // a new key gives an empty form after saving
 const { busyId, run } = useRowAction(reload)
@@ -93,7 +96,24 @@ function wishes(wanted) {
         <div v-if="wanted.matches.length" class="card-grid">
           <CarListingCard v-for="car in wanted.matches" :key="car.id" :car="car" />
         </div>
-        <p v-else class="form-hint">None for sale right now. We tell you when one is posted.</p>
+        <template v-else>
+          <p class="form-hint">
+            None for sale on JDM Cornerz right now. We tell you when one is posted.
+            <template v-if="partners.length">Until then, look on our partners' websites:</template>
+          </p>
+          <div v-if="partners.length" class="button-row wanted-car__partners">
+            <BaseButton
+              v-for="partner in partners"
+              :key="partner.id"
+              :href="toPartnerLink(partner, `${wanted.brand} ${wanted.model}`)"
+              variant="ghost"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ partner.name }} <ExternalLink :size="15" />
+            </BaseButton>
+          </div>
+        </template>
       </section>
     </template>
   </section>
@@ -106,6 +126,10 @@ function wishes(wanted) {
 
 .wanted-car .page-header {
   margin-bottom: var(--space-3);
+}
+
+.wanted-car__partners {
+  margin-top: var(--space-3);
 }
 
 .wanted-car .section-title {

@@ -65,6 +65,10 @@ function handleSubmit() {
           title="Use the full address, starting with https://"
           maxlength="500"
         />
+        <span v-if="!isRental" class="form-hint">
+          To open their results for the car someone wants, put {car} in the address, e.g.
+          https://partner.my/search?q={car}
+        </span>
       </label>
       <label>
         Areas

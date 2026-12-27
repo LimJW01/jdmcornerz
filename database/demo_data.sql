@@ -144,7 +144,7 @@ from car, (values
 insert into public.partners (kind, name, website, areas, description, licence_number, price_from) values
   ('rentals', 'Klang Valley Sports Rentals', 'https://example.com/klang-valley-sports', 'Kuala Lumpur, Selangor', 'GR86, Civic Type R and Swift Sport by the day, with insurance included.', 'SAMPLE-001', 280),
   ('rentals', 'Island Car Hire Penang',      'https://example.com/island-car-hire',     'Penang, Kedah',          'Everyday cars and MPVs, with airport pick-up.',                          'SAMPLE-002', 95),
-  ('cars',    'Sample Car Marketplace',      'https://example.com/car-marketplace',     'All of Malaysia',        'Thousands of used cars from dealers around the country.',                '',           null);
+  ('cars',    'Sample Car Marketplace',      'https://example.com/car-marketplace?q={car}', 'All of Malaysia',        'Thousands of used cars from dealers around the country.',                '',           null);
 
 
 -- ---------- A car you want to buy (the sample cars are your own, so they do not show as matches) ----------
