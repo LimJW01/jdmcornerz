@@ -114,7 +114,7 @@ async function handleLeave() {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the dashboard. Please try again later.
     </EmptyState>
-    <NoBusinessYet v-else-if="!dashboard.workshop" noun="workshop" />
+    <NoBusinessYet v-else-if="!dashboard.workshop" />
 
     <template v-else>
       <div class="page-header">

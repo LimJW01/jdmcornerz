@@ -11,6 +11,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { MEET_TYPES } from '@/modules/meets/constants/meets'
 import { combineDateAndTime, todayIsoDate, toIsoDate, toTimeOfDay } from '@/shared/utils/dates'
+import { t } from '@/shared/composables/useLanguage'
 
 // The form for posting a car meet (and for editing one: pass the existing `meet`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -67,7 +68,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="meet" />
+    <FormProgress :noun="t('meet')" />
 
     <FormSection :step="1" title="The event" hint="What kind of meet it is">
       <label>

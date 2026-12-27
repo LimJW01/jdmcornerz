@@ -48,7 +48,7 @@ async function handleSubmit({ fields, photos }) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your page. Please try again later.
     </EmptyState>
-    <NoBusinessYet v-else-if="!workshop" noun="workshop" />
+    <NoBusinessYet v-else-if="!workshop" />
 
     <template v-else>
       <h1>Edit your page</h1>

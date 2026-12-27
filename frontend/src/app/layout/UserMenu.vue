@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { LogOut } from 'lucide-vue-next'
 import { useDropdown } from '@/shared/composables/useDropdown'
+import { t } from '@/shared/composables/useLanguage'
 
 // The round avatar (the first letter of the name) with a drop-down menu for a logged-in user.
 // The full name shows inside the menu, so the top bar stays short.
@@ -26,30 +27,34 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
     <button
       type="button"
       class="user-menu__button"
-      aria-label="Account menu"
+      :aria-label="t('Account menu')"
       :aria-expanded="open"
       @click="open = !open"
     >
       <span class="user-menu__avatar">{{ initial }}</span>
     </button>
 
-    <div v-if="open" class="user-menu__panel">
+    <div v-if="open" class="menu-panel">
       <div class="user-menu__who">
         <span class="user-menu__avatar user-menu__avatar--big">{{ initial }}</span>
         <div>
-          <small>Signed in as</small>
+          <small>{{ t('Signed in as') }}</small>
           <strong>{{ name }}</strong>
         </div>
       </div>
 
-      <RouterLink v-for="link in links" :key="link.label" :to="link.to" class="user-menu__item">
+      <RouterLink v-for="link in links" :key="link.label" :to="link.to" class="menu-panel__item">
         <component :is="link.icon" :size="17" />
         {{ link.label }}
       </RouterLink>
 
-      <button type="button" class="user-menu__item user-menu__item--logout" @click="emit('logout')">
+      <button
+        type="button"
+        class="menu-panel__item user-menu__item--logout"
+        @click="emit('logout')"
+      >
         <LogOut :size="17" />
-        Log out
+        {{ t('Log out') }}
       </button>
     </div>
   </div>
@@ -101,27 +106,6 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   font-size: 17px;
 }
 
-.user-menu__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 12px);
-  z-index: 30;
-  min-width: 240px;
-  padding: var(--space-2);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-popup);
-  animation: menu-in 0.15s ease-out;
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
 .user-menu__who {
   display: flex;
   align-items: center;
@@ -143,32 +127,6 @@ const initial = computed(() => (props.name.trim()[0] ?? '?').toUpperCase())
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.user-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px var(--space-3);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.user-menu__item svg {
-  color: var(--color-text-muted);
-}
-
-.user-menu__item:hover {
-  background: var(--color-surface-alt);
 }
 
 .user-menu__item--logout {

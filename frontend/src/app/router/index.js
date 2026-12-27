@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { initAuth, useAuth } from '@/modules/account/composables/useAuth'
 import { setPageTitle } from '@/shared/composables/usePageTitle'
+import { t, translatable } from '@/shared/composables/useLanguage'
 import { showToast } from '@/shared/composables/useToast'
 import { PRIVACY_POLICY } from '@/modules/site/content/privacyPolicy'
 import { TERMS_OF_USE } from '@/modules/site/content/termsOfUse'
@@ -314,57 +315,57 @@ async function waitForPageHeight(top) {
 // thing's name instead once it has loaded (see usePageTitle).
 const PAGE_TITLES = {
   home: '',
-  workshops: 'Trusted workshops',
-  'workshop-detail': 'Workshop',
-  'book-workshop': 'Book a service',
-  'part-listings': 'Half-cut & parts',
-  'new-part-listing': 'Sell a part',
-  'part-listing-detail': 'Part for sale',
-  'my-part-listings': 'My part listings',
-  'edit-part-listing': 'Edit part',
-  'car-listings': 'Cars for sale',
-  'new-car-listing': 'Sell your car',
-  'car-listing-detail': 'Car for sale',
-  'my-car-listings': 'My car listings',
-  'edit-car-listing': 'Edit car',
-  'wanted-cars': 'Find my car',
-  'compare-cars': 'Compare cars',
-  'car-buying-guide': 'Car buying guide',
-  garage: 'My garage',
-  'garage-car-detail': 'My garage',
-  'car-meets': 'Car meets & events',
-  'new-car-meet': 'Post a meet',
-  'car-meet-detail': 'Car meet',
-  'edit-car-meet': 'Edit meet',
-  'car-services': 'Car services',
-  'service-vendor-detail': 'Car service',
-  'car-rentals': 'Car rentals',
-  'my-bookings': 'My bookings',
-  'my-quote-requests': 'My quotes',
-  'new-quote-request': 'Get quotes',
-  'saved-items': 'Saved',
-  'account-settings': 'Account settings',
-  'workshop-dashboard': 'Dashboard',
-  'edit-workshop': 'Edit your page',
-  'workshop-quotes': 'Quotes',
-  'workshop-workers': 'Workers',
-  'join-workshop': 'Join a workshop',
-  'service-dashboard': 'Appointments',
-  'edit-service-vendor': 'Edit your page',
-  'business-application': 'Register your business',
-  admin: 'Admin',
-  login: 'Log in',
-  signup: 'Create account',
-  'forgot-password': 'Forgot password',
-  'reset-password': 'Choose a new password',
-  about: 'About us',
-  privacy: 'Privacy Policy',
-  terms: 'Terms of Use',
-  'not-found': 'Page not found',
+  workshops: translatable('Trusted workshops'),
+  'workshop-detail': translatable('Workshop'),
+  'book-workshop': translatable('Book a service'),
+  'part-listings': translatable('Half-cut & parts'),
+  'new-part-listing': translatable('Sell a part'),
+  'part-listing-detail': translatable('Part for sale'),
+  'my-part-listings': translatable('My part listings'),
+  'edit-part-listing': translatable('Edit part'),
+  'car-listings': translatable('Cars for sale'),
+  'new-car-listing': translatable('Sell your car'),
+  'car-listing-detail': translatable('Car for sale'),
+  'my-car-listings': translatable('My car listings'),
+  'edit-car-listing': translatable('Edit car'),
+  'wanted-cars': translatable('Find my car'),
+  'compare-cars': translatable('Compare cars'),
+  'car-buying-guide': translatable('Car buying guide'),
+  garage: translatable('My garage'),
+  'garage-car-detail': translatable('My garage'),
+  'car-meets': translatable('Car meets & events'),
+  'new-car-meet': translatable('Post a meet'),
+  'car-meet-detail': translatable('Car meet'),
+  'edit-car-meet': translatable('Edit meet'),
+  'car-services': translatable('Car services'),
+  'service-vendor-detail': translatable('Car service'),
+  'car-rentals': translatable('Car rentals'),
+  'my-bookings': translatable('My bookings'),
+  'my-quote-requests': translatable('My quotes'),
+  'new-quote-request': translatable('Get quotes'),
+  'saved-items': translatable('Saved'),
+  'account-settings': translatable('Account settings'),
+  'workshop-dashboard': translatable('Dashboard'),
+  'edit-workshop': translatable('Edit your page'),
+  'workshop-quotes': translatable('Quotes'),
+  'workshop-workers': translatable('Workers'),
+  'join-workshop': translatable('Join a workshop'),
+  'service-dashboard': translatable('Appointments'),
+  'edit-service-vendor': translatable('Edit your page'),
+  'business-application': translatable('Register your business'),
+  admin: translatable('Admin'),
+  login: translatable('Log in'),
+  signup: translatable('Create account'),
+  'forgot-password': translatable('Forgot password'),
+  'reset-password': translatable('Choose a new password'),
+  about: translatable('About us'),
+  privacy: translatable('Privacy Policy'),
+  terms: translatable('Terms of Use'),
+  'not-found': translatable('Page not found'),
 }
 
 router.afterEach((to, from) => {
-  if (to.path !== from.path || !from.name) setPageTitle(PAGE_TITLES[to.name])
+  if (to.path !== from.path || !from.name) setPageTitle(() => t(PAGE_TITLES[to.name]))
 })
 
 // A page's file could not be loaded: either a new version of the site was published while this tab
@@ -376,7 +377,7 @@ router.onError((error, to) => {
     sessionStorage.setItem(RELOADED_KEY, to.fullPath)
     window.location.assign(to.fullPath)
   } else {
-    showToast('Could not open this page. Please check your connection and try again.', 'error')
+    showToast(t('Could not open this page. Please check your connection and try again.'), 'error')
   }
 })
 

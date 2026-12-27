@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // The key facts about a car or part as ruled rows, like the sheet of a car auction.
 //   <SpecSheet :items="[{ label: 'Mileage', value: '98,000 km' }, ...]" />
@@ -13,7 +14,7 @@ const shown = computed(() => props.items.filter((item) => item.value))
 
 <template>
   <section>
-    <h2>Details</h2>
+    <h2>{{ t('Details') }}</h2>
     <dl class="spec-sheet">
       <div
         v-for="item in shown"

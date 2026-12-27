@@ -13,6 +13,7 @@ import { CAR_BRAND_OPTIONS } from '@/shared/constants/carOptions'
 import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { PART_CATEGORIES } from '@/modules/parts/constants/parts'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { t } from '@/shared/composables/useLanguage'
 
 // The form for posting a part (and for editing one: pass the existing `part`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -69,7 +70,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="listing" />
+    <FormProgress :noun="t('listing')" />
 
     <FormSection :step="1" title="The part" hint="What it is and which cars it fits">
       <label>

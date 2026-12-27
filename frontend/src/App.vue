@@ -5,6 +5,7 @@ import ToastList from '@/shared/components/ToastList.vue'
 import AppFooter from '@/app/layout/AppFooter.vue'
 import AppHeader from '@/app/layout/AppHeader.vue'
 import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // The frame around every page: header, prototype notice, the page itself, footer,
 // plus the "Are you sure?" box and the slide-in messages that any page can open.
@@ -12,7 +13,7 @@ import PrototypeBanner from '@/app/layout/PrototypeBanner.vue'
 
 <template>
   <!-- for people using the keyboard: jumps over the menu -->
-  <a href="#main-content" class="skip-link">Skip to content</a>
+  <a href="#main-content" class="skip-link">{{ t('Skip to content') }}</a>
   <div class="app-shell">
     <AppHeader />
     <main id="main-content" class="app-main" tabindex="-1">

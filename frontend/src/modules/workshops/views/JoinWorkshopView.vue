@@ -9,7 +9,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAppointments } from '@/modules/notifications/composables/useAppointments'
 import { showToast } from '@/shared/composables/useToast'
 import { reportError } from '@backend/shared/errorReportService'
-import { refusalMessage } from '@backend/shared/refusals'
+import { refusalText } from '@/shared/utils/refusals'
 import { fetchInvitedWorkshopName, joinWorkshop } from '@backend/workshops/workshopInviteService'
 
 // Opened from an invite link: a worker joins the workshop that sent it.
@@ -36,7 +36,7 @@ async function handleJoin() {
     reloadAppointments() // puts the Dashboard tab in the top bar
     router.push({ name: 'workshop-dashboard' })
   } catch (err) {
-    errorMessage.value = refusalMessage(err)
+    errorMessage.value = refusalText(err)
     if (!errorMessage.value) {
       reportError(err, 'JoinWorkshopView: handleJoin')
       errorMessage.value = 'Could not join. Please try again.'

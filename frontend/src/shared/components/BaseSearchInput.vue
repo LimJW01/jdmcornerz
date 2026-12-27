@@ -1,11 +1,12 @@
 <script setup>
 import { ref } from 'vue'
 import { Search, X } from 'lucide-vue-next'
+import { t } from '@/shared/composables/useLanguage'
 
 // A search box with a magnifying glass, and an × button to clear it once something is typed.
 // Pressing Escape also clears it. The text is shared via v-model.
 defineProps({
-  placeholder: { type: String, default: 'Search' },
+  placeholder: { type: String, default: () => t('Search') },
 })
 
 const text = defineModel({ type: String, default: '' })
@@ -33,7 +34,7 @@ function clear() {
       v-if="text"
       type="button"
       class="search-input__clear"
-      aria-label="Clear search"
+      :aria-label="t('Clear search')"
       @click="clear"
     >
       <X :size="15" />

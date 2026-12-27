@@ -15,6 +15,7 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { WORKSHOP_SORTS } from '@/modules/workshops/constants/workshops'
 import { fetchWorkshops } from '@backend/workshops/workshopService'
 import { groupLike, uniqueSorted } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Loads the workshops from the database when the page opens.
 const { data: workshops, loading, error } = useAsyncData(fetchWorkshops)
@@ -77,7 +78,8 @@ const filteredWorkshops = computed(() =>
         v-if="workshops.length"
         v-model:sort="sortBy"
         :count="filteredWorkshops.length"
-        noun="workshop"
+        :noun="t('workshop')"
+        :plural="t('workshops')"
         :sort-options="WORKSHOP_SORTS"
         :is-filtered="isFiltered"
         @clear="clearFilters"

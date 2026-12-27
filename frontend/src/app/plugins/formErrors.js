@@ -1,3 +1,4 @@
+import { t } from '@/shared/composables/useLanguage'
 // Shows our own short message under a form field when something is missing or wrong, instead of
 // the browser's pop-up bubble ("Please fill out this field"), which looks different in every
 // browser and cannot be styled.
@@ -30,10 +31,10 @@ function fieldName(field) {
     .join(' ')
   const firstPart = label.firstElementChild?.contains(field) ? '' : label.firstElementChild
   const name = (ownText.trim() || firstPart?.textContent || '')
-    .replace(/\(.*?\)/g, '')
+    .replace(/[(（].*?[)）]/g, '')
     .trim()
     .replace(/\b[A-Z](?=[a-z])/g, (letter) => letter.toLowerCase()) // but "SSM" stays as it is
-  return name.endsWith('?') ? '' : name
+  return /[?？]$/.test(name) ? '' : name
 }
 
 function messageFor(field) {
@@ -41,15 +42,17 @@ function messageFor(field) {
   const name = fieldName(field)
   if (validity.valueMissing) {
     if (field.dataset.requiredMessage) return field.dataset.requiredMessage
-    if (field.type === 'checkbox') return 'Please tick this box to continue.'
+    if (field.type === 'checkbox') return t('Please tick this box to continue.')
     // "the venue", but not "the your name"
-    const what = /^(your|my) /.test(name) ? name : `the ${name}`
-    if (field.closest('.picker')) return name ? `Please choose ${what}.` : 'Please choose one.'
-    return name ? `Please fill in ${what}.` : 'Please fill this in.'
+    const what = /^(your|my) /.test(name) ? name : t('the {name}', { name })
+    if (field.closest('.picker'))
+      return name ? t('Please choose {what}.', { what }) : t('Please choose one.')
+    return name ? t('Please fill in {what}.', { what }) : t('Please fill this in.')
   }
-  if (validity.tooShort) return `Please use at least ${field.minLength} characters.`
+  if (validity.tooShort)
+    return t('Please use at least {minLength} characters.', { minLength: field.minLength })
   if (validity.typeMismatch && field.type === 'email') {
-    return 'Please enter a valid email address, e.g. name@gmail.com.'
+    return t('Please enter a valid email address, e.g. name@gmail.com.')
   }
   // a field with its own format (a web address, a car model) explains it in its title
   if (field.title && (validity.patternMismatch || validity.typeMismatch)) return field.title

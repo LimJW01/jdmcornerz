@@ -13,9 +13,10 @@ import GarageCarChips from '@/modules/garage/components/GarageCarChips.vue'
 import { showToast } from '@/shared/composables/useToast'
 import { createBooking, fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
-import { refusalMessage } from '@backend/shared/refusals'
+import { refusalText } from '@/shared/utils/refusals'
 import { addDays, todayIsoDate } from '@/shared/utils/dates'
 import { formatPrice } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 const props = defineProps({
   workshop: { type: Object, required: true },
@@ -87,7 +88,7 @@ async function handleSubmit() {
     router.push({ name: 'my-bookings' })
   } catch (err) {
     // e.g. someone took the slot a moment ago: say so, and refresh the slots.
-    const refusal = refusalMessage(err)
+    const refusal = refusalText(err)
     if (refusal) loadTakenTimes(preferredDate.value)
     else reportError(err, 'BookingForm: handleSubmit')
     errorMessage.value = refusal || 'Could not send your request. Please try again.'
@@ -99,7 +100,7 @@ async function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="booking request" />
+    <FormProgress :noun="t('booking request')" />
 
     <dl v-if="quote" class="spec-list">
       <dt>Quote</dt>

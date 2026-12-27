@@ -28,7 +28,7 @@ npm run dev      # start the site locally, then open the address it prints
 
 ```sh
 npm run build    # create the final files for putting the site online
-npm run lint     # check the code for mistakes
+npm run lint     # check the code for mistakes and missing translations
 npm run format   # tidy up code formatting
 npm run db:list  # list the database migrations
 npm run db:migrate  # run new database migrations (after going live, see docs/GOING_LIVE.md)
@@ -79,7 +79,7 @@ frontend/
     app/             The site frame, shared by every module
       router/        Which web address shows which page, and which pages need a login
       layout/        AppHeader, AppFooter,
-                     UserMenu, ThemeToggle, PrototypeBanner
+                     UserMenu, LanguageMenu, ThemeToggle, PrototypeBanner
       plugins/       formErrors: our own message under a form field instead of the browser bubble
       styles/        tokens.css: colours, fonts and sizes for the light and dark themes
                      base.css: text, icons and scrollbars. controls.css: fields, chips, choice
@@ -92,6 +92,7 @@ frontend/
       constants/     Fixed lists and labels (statuses, categories, sort orders, ...)
       composables/   That feature's reusable logic, names start with "use" (e.g. useAuth)
       utils/         That feature's small helpers (e.g. garage reminders, "Listed by")
+      translations/  ms.json and zh.json: that feature's texts in Bahasa Malaysia and Chinese
       content/       (site only) the Privacy Policy and Terms of Use texts
       three/         (site only) the home page's DC2 Integra Type R: engineModel (its B18C),
                      dashModel (the driver's side), dashControls (wheel, gear lever, ignition,
@@ -110,7 +111,7 @@ frontend/
                      own page), PageHero (the stage with a car at the top of a main
                      section), TruncatedText
                      (cuts off with "…" and shows a tooltip), PhotoGallery,
-                     CancelWithMessage, SpecSheet, StatusBadge, AppointmentCard, ...
+                     CancelWithMessage, TranslatedText (a sentence with a link inside), SpecSheet, StatusBadge, AppointmentCard, ...
       art/           AppLogo (the turbo logo), PartRender (piston, gears, wheel...: a picture that
                      turns into the moving 3D model on hover) and LegendCar (the four signature cars
                      drawn in light: legendCarLines has their lines, legendCars their credits and which
@@ -121,12 +122,15 @@ frontend/
                      topicModels (what a page is about: a garage, a tow truck...) and liveParts (the
                      one under the mouse)
       composables/   useAsyncData, useConfirm (askConfirm), useToast (showToast),
-                     useFloatingPanel, useListFilters, usePageTitle, useRowAction, useTheme, ...
+                     useFloatingPanel, useLanguage (t: the site's three languages), useListFilters, usePageTitle,
+                     useRowAction, useTheme, ...
       constants/     carOptions (brands, years, transmissions), stateOptions (Malaysia's states),
                      photos (size and type rules), site (contact email)
       utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links,
-                     preparePhoto (shrinks photos before upload), watchForever, storedRef (choices
+                     preparePhoto (shrinks photos before upload), refusals (the database's own "no" in
+                     the visitor's language), watchForever, storedRef (choices
                      remembered on this device), ...
+      translations/  The texts that several modules use, in Bahasa Malaysia and Chinese
 backend/
   supabaseClient.js  The one connection to Supabase (address and key from .env.local)
   <module>/          One service file per table, e.g. parts/partListingService.js and

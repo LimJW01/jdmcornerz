@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import AppLogo from '@/shared/art/AppLogo.vue'
 import wheelPicture from '@/shared/art/renders/wheel-front.webp'
+import { t } from '@/shared/composables/useLanguage'
 
 // The footer at the bottom of every page: logo, link columns and copyright.
 
@@ -12,45 +13,65 @@ const year = new Date().getFullYear()
 const { isLoggedIn, isWorkshop } = useAuth()
 
 const MY_LISTINGS = [
-  { label: 'My car listings', to: { name: 'my-car-listings' } },
-  { label: 'My part listings', to: { name: 'my-part-listings' } },
+  {
+    get label() {
+      return t('My car listings')
+    },
+    to: { name: 'my-car-listings' },
+  },
+  {
+    get label() {
+      return t('My part listings')
+    },
+    to: { name: 'my-part-listings' },
+  },
 ]
-const SAVED = { label: 'Saved', to: { name: 'saved-items' } }
-const SETTINGS = { label: 'Account settings', to: { name: 'account-settings' } }
+const SAVED = {
+  get label() {
+    return t('Saved')
+  },
+  to: { name: 'saved-items' },
+}
+const SETTINGS = {
+  get label() {
+    return t('Account settings')
+  },
+  to: { name: 'account-settings' },
+}
 
 const columns = computed(() => [
   {
-    title: 'Explore',
+    title: t('Explore'),
     links: [
-      { label: 'Trusted workshops', to: { name: 'workshops' } },
-      { label: 'Half-cut & parts', to: { name: 'part-listings' } },
-      { label: 'Cars for sale', to: { name: 'car-listings' } },
-      { label: 'Car buying guide', to: { name: 'car-buying-guide' } },
-      { label: 'Car rentals', to: { name: 'car-rentals' } },
-      { label: 'Car services', to: { name: 'car-services' } },
-      { label: 'Car meets & events', to: { name: 'car-meets' } },
+      { label: t('Trusted workshops'), to: { name: 'workshops' } },
+      { label: t('Half-cut & parts'), to: { name: 'part-listings' } },
+      { label: t('Cars for sale'), to: { name: 'car-listings' } },
+      { label: t('Car buying guide'), to: { name: 'car-buying-guide' } },
+      { label: t('Car rentals'), to: { name: 'car-rentals' } },
+      { label: t('Car services'), to: { name: 'car-services' } },
+      { label: t('Car meets & events'), to: { name: 'car-meets' } },
     ],
   },
   isWorkshop.value
     ? {
-        title: 'Your workshop',
+        title: t('Your workshop'),
         links: [
-          { label: 'Dashboard', to: { name: 'workshop-dashboard' } },
-          { label: 'Quotes', to: { name: 'workshop-quotes' } },
-          { label: 'Edit your page', to: { name: 'edit-workshop' } },
-          { label: 'Workers', to: { name: 'workshop-workers' } },
+          { label: t('Dashboard'), to: { name: 'workshop-dashboard' } },
+          { label: t('Quotes'), to: { name: 'workshop-quotes' } },
+          { label: t('Edit your page'), to: { name: 'edit-workshop' } },
+          { label: t('Workers'), to: { name: 'workshop-workers' } },
           ...MY_LISTINGS,
           SAVED,
           SETTINGS,
         ],
       }
     : {
-        title: 'Your account',
+        title: t('Your account'),
         links: [
-          { label: 'My garage', to: { name: 'garage' } },
-          { label: 'My bookings', to: { name: 'my-bookings' } },
-          { label: 'My quotes', to: { name: 'my-quote-requests' } },
-          { label: 'Find my car', to: { name: 'wanted-cars' } },
+          { label: t('My garage'), to: { name: 'garage' } },
+          { label: t('My bookings'), to: { name: 'my-bookings' } },
+          { label: t('My quotes'), to: { name: 'my-quote-requests' } },
+          { label: t('Find my car'), to: { name: 'wanted-cars' } },
           ...MY_LISTINGS,
           SAVED,
           SETTINGS,
@@ -59,15 +80,15 @@ const columns = computed(() => [
   {
     title: 'JDM Cornerz',
     links: [
-      { label: 'About us', to: { name: 'about' } },
+      { label: t('About us'), to: { name: 'about' } },
       ...(isWorkshop.value
         ? []
-        : [{ label: 'Register your business', to: { name: 'business-application' } }]),
+        : [{ label: t('Register your business'), to: { name: 'business-application' } }]),
       ...(isLoggedIn.value
         ? []
         : [
-            { label: 'Log in', to: { name: 'login' } },
-            { label: 'Create account', to: { name: 'signup' } },
+            { label: t('Log in'), to: { name: 'login' } },
+            { label: t('Create account'), to: { name: 'signup' } },
           ]),
     ],
   },
@@ -79,12 +100,19 @@ const columns = computed(() => [
     <img :src="wheelPicture" alt="" class="app-footer__wheel" loading="lazy" />
     <div class="app-footer__inner">
       <div class="app-footer__brand">
-        <RouterLink :to="{ name: 'home' }" class="app-footer__logo" aria-label="JDM Cornerz, home">
+        <RouterLink
+          :to="{ name: 'home' }"
+          class="app-footer__logo"
+          :aria-label="t('JDM Cornerz, home')"
+        >
           <AppLogo />
         </RouterLink>
         <p>
-          Trusted workshops, hard-to-find parts, JDM cars to buy or rent, and car services, all in
-          one place for car lovers in Malaysia.
+          {{
+            t(
+              'Trusted workshops, hard-to-find parts, JDM cars to buy or rent, and car services, all in one place for car lovers in Malaysia.',
+            )
+          }}
         </p>
       </div>
 
@@ -102,9 +130,9 @@ const columns = computed(() => [
     </div>
 
     <div class="app-footer__bottom">
-      © {{ year }} JDM Cornerz. Made for JDM lovers in Malaysia.
-      <RouterLink :to="{ name: 'privacy' }">Privacy Policy</RouterLink>
-      <RouterLink :to="{ name: 'terms' }">Terms of Use</RouterLink>
+      {{ t('© {year} JDM Cornerz. Made for JDM lovers in Malaysia.', { year }) }}
+      <RouterLink :to="{ name: 'privacy' }">{{ t('Privacy Policy') }}</RouterLink>
+      <RouterLink :to="{ name: 'terms' }">{{ t('Terms of Use') }}</RouterLink>
     </div>
   </footer>
 </template>

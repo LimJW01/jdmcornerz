@@ -13,6 +13,7 @@ import { WORKSHOP_SPECIALTIES } from '@/modules/workshops/constants/workshops'
 import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
 import { CAR_BRAND_OPTIONS } from '@/shared/constants/carOptions'
 import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
+import { t } from '@/shared/composables/useLanguage'
 
 // The form for applying to become a workshop, a dealer or a car service.
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -61,7 +62,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="application" />
+    <FormProgress :noun="t('application')" />
 
     <FormSection :step="1" title="Your business" hint="As registered with SSM">
       <div class="form-row">

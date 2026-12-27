@@ -12,6 +12,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { CAR_BRAND_OPTIONS, CAR_YEARS, TRANSMISSIONS } from '@/shared/constants/carOptions'
 import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { t } from '@/shared/composables/useLanguage'
 
 // The form for posting a car (and for editing one: pass the existing `car`).
 // It does not save anything itself: it announces "submit" and the page does the saving.
@@ -67,7 +68,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="listing" />
+    <FormProgress :noun="t('listing')" />
 
     <FormSection :step="1" title="The car" hint="What buyers search for first">
       <label>

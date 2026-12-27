@@ -3,6 +3,7 @@ import { computed, ref, watchEffect } from 'vue'
 import { Phone } from 'lucide-vue-next'
 import { formatNationalPhone, isValidNationalPhone, toNationalDigits } from '@/shared/utils/phone'
 import { showTidiedText } from '@/shared/utils/textField'
+import { t } from '@/shared/composables/useLanguage'
 
 // A Malaysian phone number field: "+60" is fixed in front, the number is spaced while typing
 // (12-345 6789), and the form will not submit a number that cannot be real.
@@ -31,7 +32,7 @@ watchEffect(() => {
   const digits = toNationalDigits(phone.value)
   input.value?.setCustomValidity(
     digits && !isValidNationalPhone(digits)
-      ? 'Please enter a valid Malaysian number, e.g. 12-345 6789.'
+      ? t('Please enter a valid Malaysian number, e.g. 12-345 6789.')
       : '',
   )
 })

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Check, Eye, EyeOff, Lock, TriangleAlert } from 'lucide-vue-next'
+import { t } from '@/shared/composables/useLanguage'
 
 // A password field with a show / hide button and a warning when Caps Lock is on.
 // For a NEW password (`isNew`), it also shows how strong the password is while typing:
@@ -18,20 +19,57 @@ const visible = ref(false)
 const capsLockOn = ref(false)
 
 const CHECKS = [
-  { label: `At least ${MIN_LENGTH} characters`, passes: (text) => text.length >= MIN_LENGTH },
-  { label: 'A number', passes: (text) => /\d/.test(text) },
   {
-    label: 'Upper and lower case letters',
+    get label() {
+      return t('At least {minLength} characters', { minLength: MIN_LENGTH })
+    },
+    passes: (text) => text.length >= MIN_LENGTH,
+  },
+  {
+    get label() {
+      return t('A number')
+    },
+    passes: (text) => /\d/.test(text),
+  },
+  {
+    get label() {
+      return t('Upper and lower case letters')
+    },
     passes: (text) => /[a-z]/.test(text) && /[A-Z]/.test(text),
   },
 ]
 
 const LEVELS = [
-  { label: 'Too short', tone: 'danger' },
-  { label: 'Weak', tone: 'danger' },
-  { label: 'Okay', tone: 'warning' },
-  { label: 'Strong', tone: 'success' },
-  { label: 'Very strong', tone: 'success' },
+  {
+    get label() {
+      return t('Too short')
+    },
+    tone: 'danger',
+  },
+  {
+    get label() {
+      return t('Weak')
+    },
+    tone: 'danger',
+  },
+  {
+    get label() {
+      return t('Okay')
+    },
+    tone: 'warning',
+  },
+  {
+    get label() {
+      return t('Strong')
+    },
+    tone: 'success',
+  },
+  {
+    get label() {
+      return t('Very strong')
+    },
+    tone: 'success',
+  },
 ]
 
 // 0 = too short; then one point per check passed, plus one for a long password or a symbol.
@@ -59,7 +97,11 @@ function checkCapsLock(event) {
         :required="required"
         :minlength="isNew ? MIN_LENGTH : undefined"
         :autocomplete="isNew ? 'new-password' : 'current-password'"
-        :placeholder="isNew ? `At least ${MIN_LENGTH} characters` : 'Your password'"
+        :placeholder="
+          isNew
+            ? t('At least {minLength} characters', { minLength: MIN_LENGTH })
+            : t('Your password')
+        "
         @keydown="checkCapsLock"
         @keyup="checkCapsLock"
         @blur="capsLockOn = false"
@@ -67,7 +109,7 @@ function checkCapsLock(event) {
       <button
         type="button"
         class="password-input__eye"
-        :aria-label="visible ? 'Hide password' : 'Show password'"
+        :aria-label="visible ? t('Hide password') : t('Show password')"
         @click="visible = !visible"
       >
         <EyeOff v-if="visible" :size="17" />
@@ -76,7 +118,7 @@ function checkCapsLock(event) {
     </span>
 
     <span v-if="capsLockOn" class="password-input__caps" role="status">
-      <TriangleAlert :size="14" /> Caps Lock is on
+      <TriangleAlert :size="14" /> {{ t('Caps Lock is on') }}
     </span>
 
     <span v-if="isNew && password" class="password-input__strength" aria-live="polite">

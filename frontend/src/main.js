@@ -15,6 +15,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './app/router'
 import { initAuth } from '@/modules/account/composables/useAuth'
+import { initLanguage } from '@/shared/composables/useLanguage'
 import { initTheme } from '@/shared/composables/useTheme'
 import formErrors from '@/app/plugins/formErrors'
 import { reportError } from '@backend/shared/errorReportService'
@@ -25,8 +26,8 @@ initTheme()
 window.addEventListener('unhandledrejection', (event) => reportError(event.reason, 'Uncaught'))
 
 // Find out if the visitor is already logged in before showing the first page,
-// so the header does not flash "Log in" for someone who is logged in.
-initAuth().finally(() => {
+// so the header does not flash "Log in" for someone who is logged in, and get their language.
+Promise.allSettled([initAuth(), initLanguage()]).then(() => {
   const app = createApp(App)
   // A crash inside a page is logged with the name of the part of the page that crashed.
   app.config.errorHandler = (error, instance, info) => {

@@ -14,6 +14,7 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { MEET_TYPES } from '@/modules/meets/constants/meets'
 import { fetchUpcomingCarMeets } from '@backend/meets/carMeetService'
 import { groupLike } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Upcoming car meets, touge runs, track days and car shows, soonest first.
 
@@ -60,7 +61,8 @@ const filteredMeets = computed(() =>
       <ResultsBar
         v-if="meets.length"
         :count="filteredMeets.length"
-        noun="upcoming event"
+        :noun="t('upcoming event')"
+        :plural="t('upcoming events')"
         :is-filtered="isFiltered"
         @clear="clearFilters"
       />

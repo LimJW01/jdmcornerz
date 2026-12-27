@@ -20,6 +20,7 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { sellerTypeOptions } from '@/modules/reviews/constants/sellers'
 import { fetchCarListings } from '@backend/cars/carListingService'
 import { groupLike } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Cars for sale, with search and filters.
 
@@ -104,7 +105,8 @@ const wantedCarRoute = computed(() => ({
         v-if="cars.length"
         v-model:sort="sortBy"
         :count="filteredCars.length"
-        noun="car"
+        :noun="t('car')"
+        :plural="t('cars')"
         :sort-options="CAR_LISTING_SORTS"
         :is-filtered="isFiltered"
         @clear="clearFilters"

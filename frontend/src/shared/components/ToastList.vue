@@ -1,6 +1,7 @@
 <script setup>
 import { CircleCheck, TriangleAlert, X } from 'lucide-vue-next'
 import { useToastList } from '@/shared/composables/useToast'
+import { t } from '@/shared/composables/useLanguage'
 
 // The slide-in messages shown by showToast(). Placed once in App.vue.
 // Bottom-right on computers, bottom-centre on phones. Screen readers read each one out.
@@ -17,7 +18,7 @@ const { toasts, dismissToast } = useToastList()
         <button
           type="button"
           class="toast__close"
-          aria-label="Close"
+          :aria-label="t('Close')"
           @click="dismissToast(toast.id)"
         >
           <X :size="15" />

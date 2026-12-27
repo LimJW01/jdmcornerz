@@ -2,6 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import { useConfirmDialog } from '@/shared/composables/useConfirm'
+import { t } from '@/shared/composables/useLanguage'
 
 // The themed "Are you sure?" box. It is placed once in App.vue; pages open it with askConfirm().
 // It uses the browser's <dialog> element, which keeps the keyboard inside the box while it is open
@@ -28,7 +29,7 @@ watch(request, async (current) => {
       <h2 id="confirm-dialog-title">{{ request.title }}</h2>
       <p v-if="request.message">{{ request.message }}</p>
       <div class="confirm-dialog__actions">
-        <BaseButton variant="ghost" @click="answer(false)">Go back</BaseButton>
+        <BaseButton variant="ghost" @click="answer(false)">{{ t('Go back') }}</BaseButton>
         <BaseButton @click="answer(true)">{{ request.confirmLabel }}</BaseButton>
       </div>
     </div>

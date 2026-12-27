@@ -14,8 +14,9 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { showToast } from '@/shared/composables/useToast'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { reportError } from '@backend/shared/errorReportService'
-import { refusalMessage } from '@backend/shared/refusals'
+import { refusalText } from '@/shared/utils/refusals'
 import { createQuoteRequest } from '@backend/workshops/quoteRequestService'
+import { t } from '@/shared/composables/useLanguage'
 
 // "Get quotes": describe a job once, and workshops answer with a price.
 
@@ -39,7 +40,7 @@ async function handleSubmit() {
     showToast('Request sent. We tell you as soon as a workshop sends a price.')
     router.push({ name: 'my-quote-requests' })
   } catch (err) {
-    const refusal = refusalMessage(err)
+    const refusal = refusalText(err)
     if (!refusal) reportError(err, 'NewQuoteRequestView: handleSubmit')
     errorMessage.value = refusal || 'Could not send your request. Please try again.'
   } finally {
@@ -57,7 +58,7 @@ async function handleSubmit() {
     </p>
     <div class="form-panel surface-card">
       <form class="form-stack" @submit.prevent="handleSubmit">
-        <FormProgress noun="quote request" />
+        <FormProgress :noun="t('quote request')" />
 
         <FormSection :step="1" title="Your car" hint="So the right workshops answer">
           <div class="form-row">

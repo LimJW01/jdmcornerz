@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watchEffect } from 'vue'
 import { onlyDigits, showTidiedText } from '@/shared/utils/textField'
+import { t } from '@/shared/composables/useLanguage'
 
 // A whole-number field that adds thousands separators while typing (150,000), with an optional
 // unit inside the box ("RM" in front, "km" behind) and without the browser's tiny up/down arrows.
@@ -46,10 +47,10 @@ function handleInput(event) {
 const rangeMessage = computed(() => {
   if (value.value === null) return ''
   if (props.min !== null && value.value < props.min) {
-    return `Please enter at least ${withUnit(props.min)}.`
+    return t('Please enter at least {withUnit}.', { withUnit: withUnit(props.min) })
   }
   if (props.max !== null && value.value > props.max) {
-    return `Please enter no more than ${withUnit(props.max)}.`
+    return t('Please enter no more than {withUnit}.', { withUnit: withUnit(props.max) })
   }
   return ''
 })

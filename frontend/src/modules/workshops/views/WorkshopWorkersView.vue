@@ -98,7 +98,7 @@ async function handleRemove(worker) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load your workers. Please try again later.
     </EmptyState>
-    <NoBusinessYet v-else-if="!page.workshop" noun="workshop" />
+    <NoBusinessYet v-else-if="!page.workshop" />
 
     <template v-else>
       <div class="page-header">

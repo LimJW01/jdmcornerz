@@ -2,12 +2,13 @@
 import { computed, nextTick, ref, useId } from 'vue'
 import { Check, ChevronDown } from 'lucide-vue-next'
 import { useFloatingPanel } from '@/shared/composables/useFloatingPanel'
+import { t } from '@/shared/composables/useLanguage'
 
 // A styled dropdown that replaces the browser's built-in one (which cannot be restyled).
 // The chosen value is shared with the parent via v-model.
 //
 //   label       placeholder text, e.g. "All brands" or "Choose brand"
-//   options     a list of strings, or of { value, label } objects. Choices can be grouped under
+//   options     a list of fixed texts (shown translated), or of { value, label } objects. Choices can be grouped under
 //               a small heading with { group: 'Japan', options: [...] } (e.g. brands by country)
 //   allowEmpty  true:  the label is also a choice that clears the value (good for filters)
 //               false: the label is only a placeholder (good for forms)
@@ -27,7 +28,9 @@ const selected = defineModel({ type: [String, Number], default: '' })
 const uid = useId()
 
 function toItem(option, group = '') {
-  return typeof option === 'string' ? { value: option, label: option, group } : { ...option, group }
+  return typeof option === 'string'
+    ? { value: option, label: t(option), group }
+    : { ...option, group }
 }
 
 // Every choice as { value, label, group }, in order. (Headings are drawn where the group changes.)

@@ -18,6 +18,7 @@ import { PART_CATEGORIES, PART_LISTING_SORTS } from '@/modules/parts/constants/p
 import { SELLER_TYPES, sellerTypeOptions } from '@/modules/reviews/constants/sellers'
 import { fetchPartListings } from '@backend/parts/partListingService'
 import { groupLike } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Half-cut and used parts for sale, with search and filters, and alerts for parts not posted yet.
 
@@ -83,7 +84,8 @@ const filteredParts = computed(() => {
         v-if="parts.length"
         v-model:sort="sortBy"
         :count="filteredParts.length"
-        noun="part"
+        :noun="t('part')"
+        :plural="t('parts')"
         :sort-options="PART_LISTING_SORTS"
         :is-filtered="isFiltered"
         @clear="clearFilters"

@@ -12,6 +12,7 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
+    "lint:translations": "node frontend/checkTranslations.mjs",
     "format": "prettier --write --experimental-cli frontend/src/ backend/ deploy/"
   },
   "dependencies": {

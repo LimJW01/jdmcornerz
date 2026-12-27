@@ -27,8 +27,16 @@ having to learn something new. Car meets (`car_meets`) are a good example to cop
    a main feature.
 8. **Messages**: success with `showToast()`, "Are you sure?" with `askConfirm()`, and every caught
    error with `reportError(err, '<File>: <function>')` so it reaches the problem log.
-9. **Docs**: the table in `docs/DATABASE.md`, and the folder guide and module table in `README.md` if the module is new.
-10. **Check**: `npm run format`, `npm run lint`, `npm run build`, then try it in the browser in light
+9. **Languages**: the site is in English, Bahasa Malaysia and Simplified Chinese. Write every text people
+   see as `t('Log in')`, with `t('{count} cars', { count })` for what changes, and add both translations
+   to the module's `translations/ms.json` and `zh.json` (or `shared/translations/` when more than one
+   module uses the text). Always use whole sentences, never pieces joined with `+`. A fixed label
+   outside a component is a getter, `get label() { return t('Towing') }`, so it follows a switch of
+   language; a sentence with a link inside uses `TranslatedText`. Dates go through `format.js`. What members write is
+   never translated. A new `raise exception` in the database is added to `shared/utils/refusals.js`.
+   `npm run lint` lists what is missing.
+10. **Docs**: the table in `docs/DATABASE.md`, and the folder guide and module table in `README.md` if the module is new.
+11. **Check**: `npm run format`, `npm run lint`, `npm run build`, then try it in the browser in light
     and dark mode and on a phone width.
 
 ## Naming at a glance

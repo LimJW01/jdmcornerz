@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { CircleCheckBig } from 'lucide-vue-next'
 import { useFieldCompletion } from '@/shared/composables/useFieldCompletion'
+import { t } from '@/shared/composables/useLanguage'
 
 // The bar at the top of a long form: "Your listing is 60% ready", filling up as the required
 // fields are done. Put it first inside the <form>.
@@ -23,9 +24,15 @@ const left = computed(() => total.value - filled.value)
     <div class="form-progress__text">
       <strong>
         <CircleCheckBig v-if="isDone" :size="16" />
-        {{ isDone ? `Your ${noun} is ready to send` : `Your ${noun} is ${percent}% ready` }}
+        {{
+          isDone
+            ? t('Your {noun} is ready to send', { noun })
+            : t('Your {noun} is {percent}% ready', { noun, percent })
+        }}
       </strong>
-      <span v-if="!isDone">{{ left }} required {{ left === 1 ? 'field' : 'fields' }} to go</span>
+      <span v-if="!isDone">{{
+        t(left === 1 ? '{left} required field to go' : '{left} required fields to go', { left })
+      }}</span>
     </div>
     <div
       class="form-progress__track"
@@ -33,7 +40,7 @@ const left = computed(() => total.value - filled.value)
       :aria-valuenow="percent"
       aria-valuemin="0"
       aria-valuemax="100"
-      :aria-label="`${noun} completion`"
+      :aria-label="t('{noun} completion', { noun })"
     >
       <div class="form-progress__fill" :style="{ width: `${percent}%` }" />
     </div>

@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/shared/composables/useLanguage'
 // Grey shimmering shapes shown while a page loads, in the shape of what is coming,
 // so the page feels faster than a plain "Loading..." line.
 //   <LoadingSkeleton />               a grid of cards (for lists of cars, parts, meets...)
@@ -10,7 +11,7 @@ defineProps({
 </script>
 
 <template>
-  <div role="status" aria-label="Loading">
+  <div role="status" :aria-label="t('Loading')">
     <div v-if="layout === 'cards'" class="card-grid">
       <div v-for="index in count" :key="index">
         <div class="loading-skeleton__shape loading-skeleton__photo" />

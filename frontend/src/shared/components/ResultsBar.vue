@@ -1,14 +1,17 @@
 <script setup>
+import { computed } from 'vue'
 import BaseSelect from '@/shared/components/BaseSelect.vue'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // The line above a list of results: how many there are ("8 cars"), a "Clear filters" link when
 // filters are set, and an optional "Sort by" dropdown.
-//   <ResultsBar :count="cars.length" noun="car" v-model:sort="sortBy" :sort-options="CAR_LISTING_SORTS"
+//   <ResultsBar :count="cars.length" :noun="t('car')" :plural="t('cars')" v-model:sort="sortBy" :sort-options="CAR_LISTING_SORTS"
 //               :is-filtered="isFiltered" @clear="clearFilters" />
 const props = defineProps({
   count: { type: Number, required: true },
   noun: { type: String, required: true }, // e.g. "car"
-  plural: { type: String, default: '' }, // only needed when it is not noun + "s"
+  plural: { type: String, required: true }, // e.g. "cars"
   sortOptions: { type: Array, default: () => [] },
   isFiltered: { type: Boolean, default: false },
 })
@@ -16,22 +19,33 @@ const props = defineProps({
 const sort = defineModel('sort', { type: String, default: '' })
 const emit = defineEmits(['clear'])
 
-function nounFor(count) {
-  return count === 1 ? props.noun : props.plural || `${props.noun}s`
-}
+const summary = computed(() =>
+  t(props.isFiltered ? '{count} {noun} found' : '{count} {noun}', {
+    noun: props.count === 1 ? props.noun : props.plural,
+  }),
+)
 </script>
 
 <template>
   <div class="results-bar">
     <p class="results-bar__count" role="status">
-      <strong>{{ count }}</strong> {{ nounFor(count) }}{{ isFiltered ? ' found' : '' }}
+      <TranslatedText :text="summary">
+        <template #count
+          ><strong>{{ count }}</strong></template
+        >
+      </TranslatedText>
       <button v-if="isFiltered" type="button" class="results-bar__clear" @click="emit('clear')">
-        Clear filters
+        {{ t('Clear filters') }}
       </button>
     </p>
     <div v-if="sortOptions.length" class="results-bar__sort">
-      <span class="results-bar__sort-label">Sort by</span>
-      <BaseSelect v-model="sort" label="Sort by" :options="sortOptions" :allow-empty="false" />
+      <span class="results-bar__sort-label">{{ t('Sort by') }}</span>
+      <BaseSelect
+        v-model="sort"
+        :label="t('Sort by')"
+        :options="sortOptions"
+        :allow-empty="false"
+      />
     </div>
   </div>
 </template>

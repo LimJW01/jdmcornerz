@@ -29,6 +29,7 @@ import AppLogo from '@/shared/art/AppLogo.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import AppointmentsShortcut from '@/modules/notifications/components/AppointmentsShortcut.vue'
 import NotificationBell from '@/modules/notifications/components/NotificationBell.vue'
+import LanguageMenu from '@/app/layout/LanguageMenu.vue'
 import ThemeToggle from '@/app/layout/ThemeToggle.vue'
 import UserMenu from '@/app/layout/UserMenu.vue'
 import { useAuth } from '@/modules/account/composables/useAuth'
@@ -36,6 +37,7 @@ import { useAppointments } from '@/modules/notifications/composables/useAppointm
 import { showToast } from '@/shared/composables/useToast'
 import { signOut } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,13 +55,31 @@ watch(
   },
 )
 
-const PARTS = { label: 'Parts', to: { name: 'part-listings' }, icon: Cog }
-const CARS = { label: 'Cars', to: { name: 'car-listings' }, icon: CarFront }
-const MEETS = { label: 'Meets', to: { name: 'car-meets' }, icon: CalendarDays }
+const PARTS = {
+  get label() {
+    return t('Parts')
+  },
+  to: { name: 'part-listings' },
+  icon: Cog,
+}
+const CARS = {
+  get label() {
+    return t('Cars')
+  },
+  to: { name: 'car-listings' },
+  icon: CarFront,
+}
+const MEETS = {
+  get label() {
+    return t('Meets')
+  },
+  to: { name: 'car-meets' },
+  icon: CalendarDays,
+}
 
 const { isWorker, workshopToAnswer } = useAppointments()
 const dashboardLink = computed(() => ({
-  label: 'Dashboard',
+  label: t('Dashboard'),
   to: { name: 'workshop-dashboard' },
   icon: LayoutDashboard,
   count: workshopToAnswer.value,
@@ -72,20 +92,20 @@ const mainLinks = computed(() =>
   isWorkshop.value
     ? [
         dashboardLink.value,
-        { label: 'Quotes', to: { name: 'workshop-quotes' }, icon: MessagesSquare },
-        { label: 'Edit your page', to: { name: 'edit-workshop' }, icon: Pencil },
-        { label: 'Workers', to: { name: 'workshop-workers' }, icon: Users },
+        { label: t('Quotes'), to: { name: 'workshop-quotes' }, icon: MessagesSquare },
+        { label: t('Edit your page'), to: { name: 'edit-workshop' }, icon: Pencil },
+        { label: t('Workers'), to: { name: 'workshop-workers' }, icon: Users },
         PARTS,
         CARS,
         MEETS,
       ]
     : [
         ...(isWorker.value ? [dashboardLink.value] : []),
-        { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
+        { label: t('Workshops'), to: { name: 'workshops' }, icon: Wrench },
         PARTS,
         CARS,
-        { label: 'Rentals', to: { name: 'car-rentals' }, icon: KeyRound },
-        { label: 'Services', to: { name: 'car-services' }, icon: ClipboardCheck },
+        { label: t('Rentals'), to: { name: 'car-rentals' }, icon: KeyRound },
+        { label: t('Services'), to: { name: 'car-services' }, icon: ClipboardCheck },
         MEETS,
       ],
 )
@@ -94,32 +114,36 @@ const mainLinks = computed(() =>
 // someone's own car.
 const accountLinks = computed(() => {
   const links = [
-    { label: 'My Car Listings', to: { name: 'my-car-listings' }, icon: ClipboardList },
-    { label: 'My Part Listings', to: { name: 'my-part-listings' }, icon: Cog },
+    { label: t('My Car Listings'), to: { name: 'my-car-listings' }, icon: ClipboardList },
+    { label: t('My Part Listings'), to: { name: 'my-part-listings' }, icon: Cog },
   ]
   if (!isWorkshop.value) {
     links.unshift(
-      { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
-      { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
-      { label: 'My Quotes', to: { name: 'my-quote-requests' }, icon: MessagesSquare },
-      { label: 'Find My Car', to: { name: 'wanted-cars' }, icon: CarFront },
+      { label: t('My Garage'), to: { name: 'garage' }, icon: Warehouse },
+      { label: t('My Bookings'), to: { name: 'my-bookings' }, icon: CalendarCheck },
+      { label: t('My Quotes'), to: { name: 'my-quote-requests' }, icon: MessagesSquare },
+      { label: t('Find My Car'), to: { name: 'wanted-cars' }, icon: CarFront },
     )
   }
-  links.push({ label: 'Saved', to: { name: 'saved-items' }, icon: Heart })
+  links.push({ label: t('Saved'), to: { name: 'saved-items' }, icon: Heart })
   if (role.value === 'service') {
     links.push({
-      label: 'Service Dashboard',
+      label: t('Service Dashboard'),
       to: { name: 'service-dashboard' },
       icon: LayoutDashboard,
     })
   }
   if (role.value === 'owner') {
-    links.push({ label: 'Register My Business', to: { name: 'business-application' }, icon: Store })
+    links.push({
+      label: t('Register My Business'),
+      to: { name: 'business-application' },
+      icon: Store,
+    })
   }
   if (isAdmin.value) {
-    links.push({ label: 'Admin', to: { name: 'admin' }, icon: ShieldCheck })
+    links.push({ label: t('Admin'), to: { name: 'admin' }, icon: ShieldCheck })
   }
-  links.push({ label: 'Account Settings', to: { name: 'account-settings' }, icon: Settings })
+  links.push({ label: t('Account Settings'), to: { name: 'account-settings' }, icon: Settings })
   return links
 })
 
@@ -131,7 +155,7 @@ async function handleLogOut() {
     reportError(err, 'AppHeader: handleLogOut')
   }
   menuOpen.value = false
-  showToast('You are logged out')
+  showToast(t('You are logged out'))
   router.push({ name: 'home' })
 }
 </script>
@@ -143,21 +167,26 @@ async function handleLogOut() {
         :to="{ name: 'home' }"
         class="app-header__logo"
         :class="{ 'app-header__logo--compact': isLoggedIn }"
-        aria-label="JDM Cornerz, home"
+        :aria-label="t('JDM Cornerz, home')"
       >
         <AppLogo />
       </RouterLink>
 
-      <nav class="app-header__nav" aria-label="Main">
+      <nav class="app-header__nav" :aria-label="t('Main')">
         <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">
           {{ link.label }}
-          <span v-if="link.count" class="tab__count" :aria-label="`${link.count} to answer`">
+          <span
+            v-if="link.count"
+            class="tab__count"
+            :aria-label="t('{count} to answer', { count: link.count })"
+          >
             {{ link.count }}
           </span>
         </RouterLink>
       </nav>
 
       <div class="app-header__actions">
+        <LanguageMenu />
         <ThemeToggle />
 
         <template v-if="isLoggedIn">
@@ -173,8 +202,12 @@ async function handleLogOut() {
           @logout="handleLogOut"
         />
         <template v-else>
-          <RouterLink :to="{ name: 'login' }" class="app-header__login">Log in</RouterLink>
-          <BaseButton :to="{ name: 'signup' }" class="app-header__signup">Sign up</BaseButton>
+          <RouterLink :to="{ name: 'login' }" class="app-header__login">{{
+            t('Log in')
+          }}</RouterLink>
+          <BaseButton :to="{ name: 'signup' }" class="app-header__signup">{{
+            t('Sign up')
+          }}</BaseButton>
         </template>
 
         <button
@@ -182,7 +215,7 @@ async function handleLogOut() {
           class="top-bar-button app-header__burger"
           :aria-expanded="menuOpen"
           aria-controls="app-header-panel"
-          :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+          :aria-label="menuOpen ? t('Close menu') : t('Open menu')"
           @click="menuOpen = !menuOpen"
         >
           <component :is="menuOpen ? X : Menu" :size="20" />
@@ -194,7 +227,9 @@ async function handleLogOut() {
     <div v-if="menuOpen" id="app-header-panel" class="app-header__panel">
       <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to" class="app-header__row">
         <component :is="link.icon" :size="19" /> {{ link.label }}
-        <span v-if="link.count" class="tab__count">{{ link.count }} to answer</span>
+        <span v-if="link.count" class="tab__count">{{
+          t('{count} to answer', { count: link.count })
+        }}</span>
       </RouterLink>
 
       <template v-if="isLoggedIn">
@@ -208,15 +243,15 @@ async function handleLogOut() {
           <component :is="link.icon" :size="19" /> {{ link.label }}
         </RouterLink>
         <button type="button" class="app-header__row" @click="handleLogOut">
-          <LogOut :size="19" /> Log out
+          <LogOut :size="19" /> {{ t('Log out') }}
         </button>
       </template>
       <template v-else>
         <RouterLink :to="{ name: 'login' }" class="app-header__row"
-          ><LogIn :size="19" /> Log in</RouterLink
+          ><LogIn :size="19" /> {{ t('Log in') }}</RouterLink
         >
         <RouterLink :to="{ name: 'signup' }" class="app-header__row app-header__row--cta">
-          <UserPlus :size="19" /> Create free account
+          <UserPlus :size="19" /> {{ t('Create free account') }}
         </RouterLink>
       </template>
     </div>
@@ -402,8 +437,8 @@ async function handleLogOut() {
   }
 }
 
-/* The smallest phones: a logged-in person's extra buttons only fit next to the logo's picture. */
-@media (max-width: 350px) {
+/* Phones: a logged-in person's extra buttons only fit next to the logo's picture. */
+@media (max-width: 430px) {
   .app-header__logo--compact :deep(.logo__name) {
     display: none;
   }

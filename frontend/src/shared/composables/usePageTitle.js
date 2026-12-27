@@ -1,4 +1,4 @@
-import { watchEffect } from 'vue'
+import { shallowRef, watchEffect } from 'vue'
 
 // The text in the browser tab, e.g. "Cars for sale · JDM Cornerz".
 // Every page gets one from PAGE_TITLES in the router; pages about one thing (a car, a meet...)
@@ -7,13 +7,20 @@ import { watchEffect } from 'vue'
 
 const SITE_NAME = 'JDM Cornerz'
 
-export function setPageTitle(title) {
+const currentTitle = shallowRef(() => '')
+
+// Written again whenever the title or the language changes.
+watchEffect(() => {
+  const title = currentTitle.value()
   document.title = title ? `${title} · ${SITE_NAME}` : SITE_NAME
+})
+
+export function setPageTitle(getTitle) {
+  currentTitle.value = getTitle
 }
 
 export function usePageTitle(getTitle) {
   watchEffect(() => {
-    const title = getTitle()
-    if (title) setPageTitle(title)
+    if (getTitle()) setPageTitle(getTitle)
   })
 }

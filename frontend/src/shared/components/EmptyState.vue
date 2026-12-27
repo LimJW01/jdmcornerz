@@ -1,6 +1,7 @@
 <script setup>
 import { RotateCw } from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // The box shown when a list has nothing to show, or when loading failed.
 //   <EmptyState :icon="CarFront" title="No cars yet">...</EmptyState> icon, title and text
@@ -30,7 +31,7 @@ defineProps({
     <div v-if="$slots.actions || tone === 'error'" class="empty-state__actions">
       <slot name="actions" />
       <BaseButton v-if="tone === 'error'" variant="ghost" @click="reloadPage">
-        <RotateCw :size="15" /> Try again
+        <RotateCw :size="15" /> {{ t('Try again') }}
       </BaseButton>
     </div>
   </div>

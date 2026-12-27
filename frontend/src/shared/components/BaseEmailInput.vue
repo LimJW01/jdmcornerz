@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { Mail } from 'lucide-vue-next'
 import { suggestEmail } from '@/shared/utils/email'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // An email field that spots a typo in common addresses and offers the fix in one tap:
 // "Did you mean ahmad@gmail.com?" (shown once the visitor leaves the field, not while typing).
@@ -29,8 +31,11 @@ const suggestion = computed(() => (hasLeftField.value ? suggestEmail(email.value
       />
     </span>
     <span v-if="suggestion" class="email-input__suggestion" role="status">
-      Did you mean
-      <button type="button" @click="email = suggestion">{{ suggestion }}</button>?
+      <TranslatedText :text="t('Did you mean {email}?')">
+        <template #email>
+          <button type="button" @click="email = suggestion">{{ suggestion }}</button>
+        </template>
+      </TranslatedText>
     </span>
   </span>
 </template>

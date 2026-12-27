@@ -4,6 +4,7 @@ import { MessageCircle, Phone } from 'lucide-vue-next'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // The card for anything booked for a date and time: workshop bookings and car service
 // appointments. The date in big numbers, how far along it is (e.g. Requested > Confirmed > Done) as
@@ -28,17 +29,18 @@ const props = defineProps({
   phone: { type: String, default: '' },
   message: { type: String, default: '' },
   status: { type: Object, required: true },
-  steps: { type: Array, default: () => ['Requested', 'Confirmed', 'Done'] },
+  steps: { type: Array, default: () => [t('Requested'), t('Confirmed'), t('Done')] },
   step: { type: Number, default: 0 },
   stopped: { type: String, default: '' },
 })
 
+const { locale } = useLanguage()
 const day = computed(() => {
   const date = props.date.length === 10 ? new Date(`${props.date}T00:00:00`) : new Date(props.date)
   return {
     number: date.getDate(),
-    weekday: date.toLocaleDateString('en-MY', { weekday: 'short' }),
-    month: date.toLocaleDateString('en-MY', { month: 'short' }),
+    weekday: date.toLocaleDateString(locale.value, { weekday: 'short' }),
+    month: date.toLocaleDateString(locale.value, { month: 'short' }),
   }
 })
 </script>
@@ -57,7 +59,11 @@ const day = computed(() => {
     </header>
 
     <!-- Where it stands -->
-    <ol v-if="!stopped" class="appointment-card__steps" :aria-label="`Progress: ${steps[step]}`">
+    <ol
+      v-if="!stopped"
+      class="appointment-card__steps"
+      :aria-label="t('Progress: {step}', { step: steps[step] })"
+    >
       <li
         v-for="(label, index) in steps"
         :key="label"
@@ -73,14 +79,14 @@ const day = computed(() => {
       <component :is="icon" v-if="icon" :size="13" /> {{ subtitle }}
     </p>
     <div v-if="phone" class="appointment-card__contact">
-      <a :href="toTelLink(phone)" :aria-label="`Call ${title}, ${phone}`">
+      <a :href="toTelLink(phone)" :aria-label="t('Call {title}, {phone}', { title, phone })">
         <Phone :size="15" /> {{ phone }}
       </a>
       <a
         :href="toWhatsAppLink(phone, message)"
         target="_blank"
         rel="noopener noreferrer"
-        :aria-label="`WhatsApp ${title}`"
+        :aria-label="t('WhatsApp {title}', { title })"
       >
         <MessageCircle :size="15" /> WhatsApp
       </a>

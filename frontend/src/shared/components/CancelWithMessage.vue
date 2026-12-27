@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // For a business or car owner backing out of something they already confirmed: a quiet button that
 // opens a small form, so the customer can be told why. Announces "cancel" with the message.
@@ -23,17 +24,19 @@ const message = ref('')
   </BaseButton>
   <form v-else class="cancel-with-message" @submit.prevent="emit('cancel', message.trim())">
     <label>
-      Why? They will see this (optional)
+      {{ t('Why? They will see this (optional)') }}
       <input
         v-model="message"
         type="text"
         maxlength="500"
-        placeholder="e.g. Sorry, something came up that day"
+        :placeholder="t('e.g. Sorry, something came up that day')"
       />
     </label>
     <div class="button-row">
       <BaseButton type="submit" :loading="busy">{{ label }}</BaseButton>
-      <BaseButton variant="ghost" :disabled="busy" @click="open = false">Keep it</BaseButton>
+      <BaseButton variant="ghost" :disabled="busy" @click="open = false">{{
+        t('Keep it')
+      }}</BaseButton>
     </div>
   </form>
 </template>

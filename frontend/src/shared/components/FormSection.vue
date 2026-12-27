@@ -2,6 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { Check } from 'lucide-vue-next'
 import { useFieldCompletion } from '@/shared/composables/useFieldCompletion'
+import { t } from '@/shared/composables/useLanguage'
 
 // One numbered step of a long form ("1 The car", "2 Price and location"...). The number turns into
 // a tick once every required field in the step is filled in, so people see at a glance what is left.
@@ -39,7 +40,7 @@ const isDone = computed(() => !isOptional.value && filled.value === total.value)
     <div class="form-section__head">
       <h2 :id="titleId" class="form-section__title">
         {{ title }}
-        <span v-if="isOptional" class="form-section__tag">Optional</span>
+        <span v-if="isOptional" class="form-section__tag">{{ t('Optional') }}</span>
       </h2>
       <p v-if="hint" class="form-section__hint">{{ hint }}</p>
     </div>

@@ -1,5 +1,6 @@
 <script setup>
 import { BadgeCheck, MapPin } from 'lucide-vue-next'
+import { t } from '@/shared/composables/useLanguage'
 
 // The heading at the top of a workshop's or service's own page: an icon tile, the name (the h1) with
 // a "Verified" check, and where it is. Anything in the default slot goes next to the location (e.g.
@@ -11,7 +12,7 @@ defineProps({
   name: { type: String, required: true },
   kicker: { type: String, default: '' }, // a small label above the name
   verified: { type: Boolean, default: false },
-  verifiedLabel: { type: String, default: 'Verified' },
+  verifiedLabel: { type: String, default: () => t('Verified') },
   location: { type: String, required: true },
 })
 </script>

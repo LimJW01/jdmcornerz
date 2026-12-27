@@ -4,6 +4,7 @@ import { BadgeCheck, MapPin, Star } from 'lucide-vue-next'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import CardMedia from '@/shared/components/CardMedia.vue'
 import PartRender from '@/shared/art/PartRender.vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // A workshop or a car service in a list: its photo (or, without one, a 3D picture of what it does
 // in a dark studio), its name with the rating, where it is, a few words, and short facts.
@@ -33,7 +34,12 @@ defineProps({
     <div class="title-row">
       <h3 class="card-title">
         <RouterLink :to="to">{{ business.name }}</RouterLink>
-        <span v-if="business.verified" role="img" aria-label="Verified" title="Verified">
+        <span
+          v-if="business.verified"
+          role="img"
+          :aria-label="t('Verified')"
+          :title="t('Verified')"
+        >
           <BadgeCheck :size="17" />
         </span>
       </h3>
@@ -41,7 +47,9 @@ defineProps({
         <Star :size="14" /> {{ business.rating.toFixed(1) }}
         <small>({{ business.reviewCount }})</small>
       </span>
-      <span v-else class="rating"><small>New</small></span>
+      <span v-else class="rating"
+        ><small>{{ t('New') }}</small></span
+      >
     </div>
     <div class="card-meta">
       <span><MapPin :size="13" /> {{ business.area }}, {{ business.state }}</span>

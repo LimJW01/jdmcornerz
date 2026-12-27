@@ -24,6 +24,7 @@ import {
 } from '@/shared/utils/dates'
 import { formatDayAndTime, formatPrice } from '@/shared/utils/format'
 import { toMapsLink } from '@/shared/utils/links'
+import { t } from '@/shared/composables/useLanguage'
 
 // Booking an appointment with a service vendor. For a tow it also asks where the car is (with a
 // "use my current location" button), offers "as soon as possible", and lets the member claim it
@@ -130,7 +131,7 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormProgress noun="appointment" />
+    <FormProgress :noun="t('appointment')" />
 
     <FormSection :step="1" title="Your car" hint="Which car the service is for">
       <div class="form-row">

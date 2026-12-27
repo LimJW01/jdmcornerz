@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-vue-next'
 import { getPhotoUrl } from '@backend/shared/photoService'
+import { t } from '@/shared/composables/useLanguage'
 
 // A big photo with arrows and a "2 / 5" counter, and small thumbnails underneath.
 // Clicking the big photo opens it full screen, where the arrow keys (or swiping on a phone)
@@ -49,7 +50,7 @@ function handleSwipeEnd(event) {
       <button
         type="button"
         class="gallery__open"
-        aria-label="Open photo full screen"
+        :aria-label="t('Open photo full screen')"
         @click="fullScreen.showModal()"
       >
         <img class="gallery__main" :src="urls[selectedIndex]" :alt="title" />
@@ -59,7 +60,7 @@ function handleSwipeEnd(event) {
         <button
           type="button"
           class="gallery__arrow gallery__arrow--prev"
-          aria-label="Previous photo"
+          :aria-label="t('Previous photo')"
           @click="step(-1)"
         >
           <ChevronLeft :size="20" />
@@ -67,7 +68,7 @@ function handleSwipeEnd(event) {
         <button
           type="button"
           class="gallery__arrow gallery__arrow--next"
-          aria-label="Next photo"
+          :aria-label="t('Next photo')"
           @click="step(1)"
         >
           <ChevronRight :size="20" />
@@ -83,7 +84,7 @@ function handleSwipeEnd(event) {
         type="button"
         class="gallery__thumb"
         :class="{ 'gallery__thumb--active': index === selectedIndex }"
-        :aria-label="`Show photo ${index + 1}`"
+        :aria-label="t('Show photo {number}', { number: index + 1 })"
         @click="selectedIndex = index"
       >
         <img :src="url" alt="" loading="lazy" />
@@ -94,7 +95,7 @@ function handleSwipeEnd(event) {
     <dialog
       ref="fullScreen"
       class="gallery__full"
-      :aria-label="`${title}, photo ${counter}`"
+      :aria-label="t('{title}, photo {counter}', { title, counter })"
       @keydown="handleKeydown"
       @click.self="fullScreen.close()"
       @touchstart.passive="swipeStartX = $event.touches[0].clientX"
@@ -104,7 +105,7 @@ function handleSwipeEnd(event) {
       <button
         type="button"
         class="gallery__arrow gallery__full-close"
-        aria-label="Close"
+        :aria-label="t('Close')"
         @click="fullScreen.close()"
       >
         <X :size="20" />
@@ -113,7 +114,7 @@ function handleSwipeEnd(event) {
         <button
           type="button"
           class="gallery__arrow gallery__arrow--prev"
-          aria-label="Previous photo"
+          :aria-label="t('Previous photo')"
           @click="step(-1)"
         >
           <ChevronLeft :size="22" />
@@ -121,7 +122,7 @@ function handleSwipeEnd(event) {
         <button
           type="button"
           class="gallery__arrow gallery__arrow--next"
-          aria-label="Next photo"
+          :aria-label="t('Next photo')"
           @click="step(1)"
         >
           <ChevronRight :size="22" />
@@ -133,7 +134,7 @@ function handleSwipeEnd(event) {
   <!-- no photos yet: the page can show its own cover here (e.g. the chassis code) -->
   <div v-else class="gallery__empty card-photo">
     <slot name="empty">
-      <span class="gallery__no-photos"><ImageOff :size="28" /> No photos</span>
+      <span class="gallery__no-photos"><ImageOff :size="28" /> {{ t('No photos') }}</span>
     </slot>
   </div>
 </template>

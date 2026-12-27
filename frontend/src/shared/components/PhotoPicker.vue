@@ -4,6 +4,7 @@ import { ChevronLeft, ImagePlus, Star, X } from 'lucide-vue-next'
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTOS } from '@/shared/constants/photos'
 import { preparePhoto } from '@/shared/utils/preparePhoto'
 import { getPhotoUrl } from '@backend/shared/photoService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Lets a seller choose a listing's photos: drag them onto the box (or click to choose),
 // see previews, drag previews to change the order, pick the cover photo, and remove photos.
@@ -52,18 +53,20 @@ async function addFiles(chosenFiles) {
   isPreparing.value = true
   for (const file of chosenFiles) {
     if (isFull.value) {
-      errorMessage.value = `You can add up to ${MAX_PHOTOS} photos.`
+      errorMessage.value = t('You can add up to {maxPhotos} photos.', { maxPhotos: MAX_PHOTOS })
       break
     }
     if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-      errorMessage.value = 'Photos must be JPG, PNG or WebP files.'
+      errorMessage.value = t('Photos must be JPG, PNG or WebP files.')
       continue
     }
     try {
       const photo = await preparePhoto(file)
       setPreviews([...previews.value, toPreview(photo)])
     } catch {
-      errorMessage.value = `"${file.name}" could not be opened. Please choose another photo.`
+      errorMessage.value = t('"{name}" could not be opened. Please choose another photo.', {
+        name: file.name,
+      })
     }
   }
   isPreparing.value = false
@@ -110,7 +113,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
 <template>
   <section class="photo-picker">
     <div class="title-row">
-      <span class="form-label">Photos</span>
+      <span class="form-label">{{ t('Photos') }}</span>
       <span class="photo-picker__count">{{ previews.length }}/{{ MAX_PHOTOS }}</span>
     </div>
 
@@ -126,11 +129,11 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       @drop.prevent="handleDropOnBox"
     >
       <ImagePlus :size="26" />
-      <strong v-if="isPreparing">Preparing your photos...</strong>
+      <strong v-if="isPreparing">{{ t('Preparing your photos...') }}</strong>
       <strong v-else>
-        {{ isFull ? 'Photo limit reached' : 'Drag photos here, or click to choose' }}
+        {{ isFull ? t('Photo limit reached') : t('Drag photos here, or click to choose') }}
       </strong>
-      <span>JPG, PNG or WebP, up to {{ MAX_PHOTOS }} photos</span>
+      <span>{{ t('JPG, PNG or WebP, up to {maxPhotos} photos', { maxPhotos: MAX_PHOTOS }) }}</span>
     </button>
     <input
       ref="fileInput"
@@ -153,8 +156,8 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       required
       :data-required-message="
         isPreparing
-          ? 'Your photos are almost ready. Please try again in a moment.'
-          : 'Please add at least one photo.'
+          ? t('Your photos are almost ready. Please try again in a moment.')
+          : t('Please add at least one photo.')
       "
     />
 
@@ -170,9 +173,9 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
         @dragover.prevent
         @drop.prevent="handleDropOnPhoto(index)"
       >
-        <img :src="preview.url" :alt="`Photo ${index + 1}`" />
+        <img :src="preview.url" :alt="t('Photo {number}', { number: index + 1 })" />
         <span v-if="index === 0" class="photo-picker__label photo-picker__label--cover">
-          <Star :size="12" /> Cover
+          <Star :size="12" /> {{ t('Cover') }}
         </span>
         <button
           v-else
@@ -180,13 +183,13 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
           class="photo-picker__label photo-picker__label--button"
           @click="move(index, 0)"
         >
-          Set as cover
+          {{ t('Set as cover') }}
         </button>
         <button
           v-if="index > 0"
           type="button"
           class="photo-picker__button photo-picker__button--earlier"
-          :aria-label="`Move photo ${index + 1} earlier`"
+          :aria-label="t('Move photo {number} earlier', { number: index + 1 })"
           @click="move(index, index - 1)"
         >
           <ChevronLeft :size="15" />
@@ -194,7 +197,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
         <button
           type="button"
           class="photo-picker__button photo-picker__button--remove"
-          :aria-label="`Remove photo ${index + 1}`"
+          :aria-label="t('Remove photo {number}', { number: index + 1 })"
           @click="remove(index)"
         >
           <X :size="14" />
@@ -202,7 +205,7 @@ onBeforeUnmount(() => previews.value.forEach(freePreview))
       </li>
     </ol>
     <p v-if="previews.length > 1" class="form-hint">
-      Drag the photos, or tap their arrows, to change the order.
+      {{ t('Drag the photos, or tap their arrows, to change the order.') }}
     </p>
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
   </section>

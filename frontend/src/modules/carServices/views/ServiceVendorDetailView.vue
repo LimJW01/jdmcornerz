@@ -28,7 +28,7 @@ import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { showToast } from '@/shared/composables/useToast'
 import { serviceCategory } from '@/modules/carServices/constants/carServices'
 import { reportError } from '@backend/shared/errorReportService'
-import { refusalMessage } from '@backend/shared/refusals'
+import { refusalText } from '@/shared/utils/refusals'
 import { fetchReviews } from '@backend/reviews/reviewService'
 import { createServiceAppointment } from '@backend/carServices/serviceAppointmentService'
 import { fetchServiceVendorById } from '@backend/carServices/serviceVendorService'
@@ -64,7 +64,7 @@ async function handleSubmit(fields) {
     router.push({ name: 'my-bookings' })
   } catch (err) {
     // An expected "no" (e.g. too soon) is shown to the visitor, not a problem to log.
-    const refusal = refusalMessage(err)
+    const refusal = refusalText(err)
     if (!refusal) reportError(err, 'ServiceVendorDetailView: handleSubmit')
     errorMessage.value =
       refusal || 'Could not book the appointment. Please check the details and try again.'

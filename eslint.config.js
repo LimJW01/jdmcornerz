@@ -22,9 +22,9 @@ export default defineConfig([
   },
 
   {
-    // The deploy scripts run in Node.js (GitHub Actions), not in the browser.
-    name: 'app/deploy-scripts',
-    files: ['deploy/**/*.mjs'],
+    // These scripts run in Node.js (GitHub Actions, npm run lint), not in the browser.
+    name: 'app/node-scripts',
+    files: ['**/*.mjs'],
     languageOptions: { globals: { ...globals.node } },
   },
 

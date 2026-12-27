@@ -4,6 +4,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useFloatingPanel } from '@/shared/composables/useFloatingPanel'
 import { addDays, todayIsoDate, toIsoDate } from '@/shared/utils/dates'
 import { formatDate } from '@/shared/utils/format'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // A date field that opens a calendar in the site's own colours and light/dark theme
 // (the browser's built-in date picker cannot be restyled).
@@ -17,7 +18,7 @@ import { formatDate } from '@/shared/utils/format'
 // Keyboard: Enter / Space / arrow keys open it, arrows move by a day or a week,
 // Page Up / Page Down change the month, Enter picks, Escape closes.
 const props = defineProps({
-  label: { type: String, default: 'Choose date' },
+  label: { type: String, default: () => t('Choose date') },
   min: { type: String, default: '' },
   max: { type: String, default: '' },
   required: { type: Boolean, default: false },
@@ -25,7 +26,14 @@ const props = defineProps({
 
 const selected = defineModel({ type: String, default: '' })
 
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+const { locale } = useLanguage()
+
+// "Mo", "Tu"... (2 November 2026 is a Monday)
+const weekdays = computed(() =>
+  Array.from({ length: 7 }, (_, index) =>
+    new Date(2026, 10, 2 + index).toLocaleDateString(locale.value, { weekday: 'short' }),
+  ),
+)
 const KEY_STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
 const uid = useId()
@@ -43,7 +51,7 @@ const activeDate = ref(today)
 
 const shownMonth = computed(() => new Date(`${activeDate.value.slice(0, 7)}-01T00:00:00`))
 const monthTitle = computed(() =>
-  shownMonth.value.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }),
+  shownMonth.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }),
 )
 
 function isAllowed(isoDate) {
@@ -162,7 +170,7 @@ function handleKeydown(event) {
         ref="panel"
         class="picker-panel calendar"
         role="dialog"
-        :aria-label="`Choose a date: ${monthTitle}`"
+        :aria-label="t('Choose a date: {monthTitle}', { monthTitle })"
         :style="panelStyle"
         @mousedown.prevent
       >
@@ -170,7 +178,7 @@ function handleKeydown(event) {
           <button
             type="button"
             class="calendar__nav"
-            aria-label="Previous month"
+            :aria-label="t('Previous month')"
             @click="changeMonth(-1)"
           >
             <ChevronLeft :size="18" />
@@ -179,7 +187,7 @@ function handleKeydown(event) {
           <button
             type="button"
             class="calendar__nav"
-            aria-label="Next month"
+            :aria-label="t('Next month')"
             @click="changeMonth(1)"
           >
             <ChevronRight :size="18" />
@@ -187,7 +195,7 @@ function handleKeydown(event) {
         </div>
 
         <div class="calendar__grid">
-          <span v-for="weekday in WEEKDAYS" :key="weekday" class="calendar__weekday">
+          <span v-for="weekday in weekdays" :key="weekday" class="calendar__weekday">
             {{ weekday }}
           </span>
           <button
@@ -217,7 +225,7 @@ function handleKeydown(event) {
             :disabled="!isAllowed(today)"
             @click="choose(today)"
           >
-            Today
+            {{ t('Today') }}
           </button>
           <button
             v-if="!required && selected"
@@ -225,7 +233,7 @@ function handleKeydown(event) {
             class="picker-panel__action"
             @click="clear"
           >
-            Clear
+            {{ t('Clear') }}
           </button>
         </div>
       </div>

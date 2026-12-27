@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { t } from '@/shared/composables/useLanguage'
 
 // A themed "Are you sure?" box, used instead of the browser's plain confirm() pop-up.
 // Any page can ask a question; the one <ConfirmDialog /> in App.vue shows it.
@@ -12,7 +13,7 @@ import { ref } from 'vue'
 // The question on screen: { title, message, confirmLabel, resolve } or null.
 const request = ref(null)
 
-export function askConfirm({ title, message = '', confirmLabel = 'Confirm' }) {
+export function askConfirm({ title, message = '', confirmLabel = t('Confirm') }) {
   request.value?.resolve(false) // a newer question replaces an unanswered one
   return new Promise((resolve) => {
     request.value = { title, message, confirmLabel, resolve }

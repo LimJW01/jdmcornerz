@@ -44,7 +44,7 @@ function handleUpdated(appointment) {
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
       Could not load the dashboard. Please try again later.
     </EmptyState>
-    <NoBusinessYet v-else-if="!dashboard.vendor" noun="car service" />
+    <NoBusinessYet v-else-if="!dashboard.vendor" />
 
     <template v-else>
       <div class="page-header">

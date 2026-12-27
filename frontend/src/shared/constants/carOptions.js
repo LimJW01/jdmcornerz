@@ -1,3 +1,4 @@
+import { t, translatable } from '@/shared/composables/useLanguage'
 // What a car can be: choices used wherever a car is sold, repaired or looked for.
 
 // Car brands sold or driven in Malaysia, grouped by the brand's home country (Japan first,
@@ -6,7 +7,9 @@
 // Used as dropdown / chip options: each group shows as a small heading.
 export const CAR_BRAND_OPTIONS = [
   {
-    group: 'Japan',
+    get group() {
+      return t('Japan')
+    },
     options: [
       'Daihatsu',
       'Honda',
@@ -21,9 +24,16 @@ export const CAR_BRAND_OPTIONS = [
       'Toyota',
     ],
   },
-  { group: 'Malaysia', options: ['Perodua', 'Proton'] },
   {
-    group: 'China',
+    get group() {
+      return t('Malaysia')
+    },
+    options: ['Perodua', 'Proton'],
+  },
+  {
+    get group() {
+      return t('China')
+    },
     options: [
       'BYD',
       'Chery',
@@ -39,19 +49,40 @@ export const CAR_BRAND_OPTIONS = [
       'Zeekr',
     ],
   },
-  { group: 'France', options: ['Citroën', 'Peugeot', 'Renault'] },
   {
-    group: 'Germany',
+    get group() {
+      return t('France')
+    },
+    options: ['Citroën', 'Peugeot', 'Renault'],
+  },
+  {
+    get group() {
+      return t('Germany')
+    },
     options: ['Audi', 'BMW', 'Mercedes-Benz', 'Mini', 'Porsche', 'Smart', 'Volkswagen'],
   },
   {
-    group: 'Italy',
+    get group() {
+      return t('Italy')
+    },
     options: ['Abarth', 'Alfa Romeo', 'Ferrari', 'Fiat', 'Lamborghini', 'Maserati'],
   },
-  { group: 'South Korea', options: ['Genesis', 'Hyundai', 'Kia', 'KGM SsangYong'] },
-  { group: 'Sweden', options: ['Polestar', 'Volvo'] },
   {
-    group: 'United Kingdom',
+    get group() {
+      return t('South Korea')
+    },
+    options: ['Genesis', 'Hyundai', 'Kia', 'KGM SsangYong'],
+  },
+  {
+    get group() {
+      return t('Sweden')
+    },
+    options: ['Polestar', 'Volvo'],
+  },
+  {
+    get group() {
+      return t('United Kingdom')
+    },
     options: [
       'Aston Martin',
       'Bentley',
@@ -63,16 +94,36 @@ export const CAR_BRAND_OPTIONS = [
       'Rolls-Royce',
     ],
   },
-  { group: 'United States', options: ['Cadillac', 'Chevrolet', 'Ford', 'Jeep', 'Tesla'] },
-  { group: 'Other', options: ['Other'] },
+  {
+    get group() {
+      return t('United States')
+    },
+    options: ['Cadillac', 'Chevrolet', 'Ford', 'Jeep', 'Tesla'],
+  },
+  {
+    get group() {
+      return t('Other')
+    },
+    options: [translatable('Other')],
+  },
 ]
 
 // The years a car can be from (next year's models are already sold this year).
 export const CAR_YEARS = { oldest: 1950, newest: new Date().getFullYear() + 1 }
 
 export const TRANSMISSIONS = [
-  { value: 'manual', label: 'Manual' },
-  { value: 'automatic', label: 'Automatic' },
+  {
+    value: 'manual',
+    get label() {
+      return t('Manual')
+    },
+  },
+  {
+    value: 'automatic',
+    get label() {
+      return t('Automatic')
+    },
+  },
 ]
 
 export function transmissionLabel(value) {

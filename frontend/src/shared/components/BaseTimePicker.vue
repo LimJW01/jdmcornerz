@@ -4,6 +4,7 @@ import { Clock } from 'lucide-vue-next'
 import { useFloatingPanel } from '@/shared/composables/useFloatingPanel'
 import { toTimeOfDay } from '@/shared/utils/dates'
 import { formatTimeOfDay } from '@/shared/utils/format'
+import { t, translatable } from '@/shared/composables/useLanguage'
 
 // A time field that opens a pop-up with three scrolling columns (hour, minute, am / pm),
 // in the site's own colours and light/dark theme (the browser's built-in time picker cannot be
@@ -16,7 +17,7 @@ import { formatTimeOfDay } from '@/shared/utils/format'
 // Keyboard: Enter / Space open and close it, arrow up / down move the time by one minute,
 // Escape closes.
 defineProps({
-  label: { type: String, default: 'Choose time' },
+  label: { type: String, default: () => t('Choose time') },
   required: { type: Boolean, default: false },
 })
 
@@ -24,7 +25,7 @@ const selected = defineModel({ type: String, default: '' })
 
 const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const MINUTES = Array.from({ length: 60 }, (_, minute) => minute)
-const PERIODS = ['am', 'pm']
+const PERIODS = [translatable('am'), translatable('pm')]
 const MINUTES_PER_DAY = 24 * 60
 
 const pad = (number) => String(number).padStart(2, '0')
@@ -153,7 +154,7 @@ function handleKeydown(event) {
         </p>
 
         <div class="time-picker__columns">
-          <div class="time-picker__column" role="group" aria-label="Hour">
+          <div class="time-picker__column" role="group" :aria-label="t('Hour')">
             <button
               v-for="hour in HOURS"
               :key="hour"
@@ -166,7 +167,7 @@ function handleKeydown(event) {
               {{ hour }}
             </button>
           </div>
-          <div class="time-picker__column" role="group" aria-label="Minute">
+          <div class="time-picker__column" role="group" :aria-label="t('Minute')">
             <button
               v-for="minute in MINUTES"
               :key="minute"
@@ -182,7 +183,7 @@ function handleKeydown(event) {
           <div
             class="time-picker__column time-picker__column--period"
             role="group"
-            aria-label="am or pm"
+            :aria-label="t('am or pm')"
           >
             <button
               v-for="period in PERIODS"
@@ -193,14 +194,18 @@ function handleKeydown(event) {
               :aria-pressed="parts?.period === period"
               @click="setPart({ period })"
             >
-              {{ period }}
+              {{ t(period) }}
             </button>
           </div>
         </div>
 
         <div class="picker-panel__footer">
-          <button type="button" class="picker-panel__action" @click="setToNow">Now</button>
-          <button type="button" class="picker-panel__action" @click="closePanel(true)">Done</button>
+          <button type="button" class="picker-panel__action" @click="setToNow">
+            {{ t('Now') }}
+          </button>
+          <button type="button" class="picker-panel__action" @click="closePanel(true)">
+            {{ t('Done') }}
+          </button>
         </div>
       </div>
     </Teleport>

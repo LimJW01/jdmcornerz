@@ -16,6 +16,7 @@ import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
 import { SERVICE_CATEGORIES } from '@/modules/carServices/constants/carServices'
 import { fetchServiceVendors } from '@backend/carServices/serviceVendorService'
 import { groupLike } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Car services: towing, road tax, insurance, inspection and JPJ runners. The "Broken down?"
 // panel comes first for emergencies. Pick a category to see tips, the official channels, and
@@ -147,7 +148,8 @@ const shownVendors = computed(() =>
     <template v-else>
       <ResultsBar
         :count="shownVendors.length"
-        noun="vendor"
+        :noun="t('vendor')"
+        :plural="t('vendors')"
         :is-filtered="isFiltered || !!category"
         @clear="clearAll"
       />
