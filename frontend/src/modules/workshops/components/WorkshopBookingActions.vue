@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import CancelWithMessage from '@/shared/components/CancelWithMessage.vue'
+import JobReportForm from '@/modules/workshops/components/JobReportForm.vue'
 import TimeSlotPicker from '@/modules/workshops/components/TimeSlotPicker.vue'
 import { fetchWorkshopTakenTimes } from '@backend/workshops/bookingService'
 import { reportError } from '@backend/shared/errorReportService'
@@ -10,7 +11,8 @@ import { addDays, todayIsoDate } from '@/shared/utils/dates'
 
 // The buttons a workshop sees on a waiting or confirmed booking. It does not talk to the database
 // itself: it announces what the workshop chose ("decline" also for backing out after confirming),
-// and the page does the saving. "Mark as completed" appears from the day of the booking.
+// and the page does the saving. "Mark as completed" appears from the day of the booking and asks what
+// was done, for the customer's Car Passport.
 const props = defineProps({
   booking: { type: Object, required: true },
   busy: { type: Boolean, default: false },
@@ -20,6 +22,7 @@ const emit = defineEmits(['confirm', 'decline', 'propose', 'complete'])
 
 const note = ref('')
 const showProposal = ref(false)
+const showReport = ref(false)
 const today = todayIsoDate()
 const proposedDate = ref(addDays(today, 1))
 const proposedTime = ref('')
@@ -60,9 +63,9 @@ function submitProposal() {
       Confirm
     </BaseButton>
     <BaseButton
-      v-else-if="booking.preferredDate <= today"
+      v-else-if="booking.preferredDate <= today && !showReport"
       :disabled="busy"
-      @click="emit('complete')"
+      @click="((showReport = true), (showProposal = false))"
     >
       Mark as completed
     </BaseButton>
@@ -70,7 +73,7 @@ function submitProposal() {
       variant="plain"
       :disabled="busy"
       :aria-expanded="showProposal"
-      @click="showProposal = !showProposal"
+      @click="((showProposal = !showProposal), (showReport = false))"
     >
       Propose another time
     </BaseButton>
@@ -90,6 +93,14 @@ function submitProposal() {
       @cancel="(message) => emit('decline', message)"
     />
 
+    <JobReportForm
+      v-if="showReport"
+      class="actions__report"
+      :busy="busy"
+      @submit="(report) => emit('complete', report)"
+      @cancel="showReport = false"
+    />
+
     <form v-if="showProposal" class="actions__proposal" @submit.prevent="submitProposal">
       <BaseDatePicker v-model="proposedDate" label="Proposed date" required :min="today" />
       <TimeSlotPicker v-model="proposedTime" :date="proposedDate" :taken="takenTimes" required />
@@ -106,12 +117,16 @@ function submitProposal() {
   gap: var(--space-1) var(--space-3);
 }
 
-label {
+label:not(.actions__report label) {
   flex: 1 1 100%;
   display: grid;
   gap: var(--space-1);
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+.actions__report {
+  flex: 1 1 100%;
 }
 
 .actions__proposal {

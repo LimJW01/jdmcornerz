@@ -5,6 +5,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PageHero from '@/shared/components/PageHero.vue'
+import WaitingPassportEntries from '@/modules/garage/components/WaitingPassportEntries.vue'
 import GarageCarCard from '@/modules/garage/components/GarageCarCard.vue'
 import { useGarage } from '@/modules/garage/composables/useGarage'
 import { showToast } from '@/shared/composables/useToast'
@@ -58,6 +59,8 @@ async function handleAddCar() {
       {{ remindersDue }} {{ remindersDue === 1 ? 'reminder needs' : 'reminders need' }} your
       attention soon.
     </p>
+
+    <WaitingPassportEntries :cars="cars" />
 
     <!-- A real form, so pressing Enter also adds the car -->
     <form class="garage__add" @submit.prevent="handleAddCar">

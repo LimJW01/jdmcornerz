@@ -127,6 +127,16 @@ from car, (values
   (10,  'New tyres: Yokohama AD08R 205/50R15',      154000, 1680, 'Tyre shop, Skudai')
 ) as s(days_ago, description, mileage_km, cost, workshop_name);
 
+-- two of its jobs confirmed by a workshop, for its Car Passport
+insert into public.passport_entries (user_id, garage_car_id, workshop_id, workshop_name, car_name, service_date, work_done, mileage_km)
+select c.user_id, c.id, w.id, w.name, c.name, current_date - s.days_ago, s.work_done, s.mileage_km
+from (values
+  (160, 'Gearbox oil and clutch fluid changed. Clutch at about 60%.',      150200),
+  (30,  'Valve clearance adjusted and VTEC solenoid gasket replaced.',     153600)
+) as s(days_ago, work_done, mileage_km)
+join public.garage_cars c on c.user_id = auth.uid() and c.name = 'Honda Integra Type R DC2'
+join public.workshops w on w.name = 'Old School Honda JB';
+
 with car as (
   insert into public.garage_cars (name, note, road_tax_expiry, insurance_expiry, next_service_date)
   values ('Nissan Silvia S15 Spec-R', 'SR20DET, daily and weekend touge', current_date + 200, current_date + 25, current_date + 60)

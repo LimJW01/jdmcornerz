@@ -1,5 +1,6 @@
 import { supabase } from '@backend/supabaseClient'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
+import { removePassportPhotos } from '@backend/garage/passportEntryService'
 import { removeAllPhotosOf } from '@backend/shared/photoService'
 
 // Creates an account. If the project asks users to confirm their email first,
@@ -62,6 +63,7 @@ export async function changePassword(newPassword) {
 // Deletes the logged-in person's account for good: first their listing photos, then the account
 // itself (the database removes everything else they made with it), then logs them out.
 export async function deleteAccount(userId) {
+  await removePassportPhotos({ user_id: userId })
   for (const bucket of Object.values(PHOTO_BUCKETS)) {
     await removeAllPhotosOf(bucket, userId)
   }

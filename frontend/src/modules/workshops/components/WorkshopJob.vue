@@ -3,10 +3,12 @@ import { computed } from 'vue'
 import { MessageCircle, Phone } from 'lucide-vue-next'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import WorkshopBookingActions from '@/modules/workshops/components/WorkshopBookingActions.vue'
+import { useAuth } from '@/modules/account/composables/useAuth'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
 import { formatDate, formatPrice, formatTimeOfDay } from '@/shared/utils/format'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
 import {
   completeBooking,
   confirmBooking,
@@ -25,6 +27,7 @@ const props = defineProps({
 
 const emit = defineEmits(['updated'])
 
+const { user } = useAuth()
 const { busyId, run } = useRowAction((updated) => emit('updated', updated))
 
 const when = computed(
@@ -97,7 +100,14 @@ const whatsAppLink = computed(() => {
         (proposal) =>
           run(booking, () => proposeNewTime(booking.id, proposal), 'New time sent to the customer')
       "
-      @complete="run(booking, () => completeBooking(booking.id), 'Marked as completed')"
+      @complete="
+        (report) =>
+          run(
+            booking,
+            () => completeBooking(booking.id, user.id, report),
+            t('Marked as completed. The customer has been told'),
+          )
+      "
     />
   </article>
 </template>

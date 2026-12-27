@@ -15,6 +15,10 @@ erDiagram
   auth_users ||--o{ garage_cars : owns
   garage_cars ||--o{ garage_service_records : "service log"
   garage_cars ||--o{ garage_renewals : "road tax & insurance"
+  garage_cars ||--o| car_passports : shares
+  garage_cars ||--o{ passport_entries : "confirmed work"
+  bookings ||--o| passport_entries : "written down in"
+  car_listings ||--o| car_passports : "shown on"
   auth_users ||--o{ bookings : makes
   workshops ||--o{ bookings : receives
   workshops ||--o{ workshop_workers : "worked at by"
@@ -80,6 +84,8 @@ without a name.
 | `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageCarService.js` |
 | `garage_service_records` | Each garage car's service log | `backend/garage/garageServiceRecordService.js` |
 | `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageRenewalService.js` |
+| `passport_entries` | Car Passport: work a workshop confirmed when it completed a booking (photos in `passport-photos`). The owner can only choose its car or remove it | `backend/garage/passportEntryService.js` |
+| `car_passports` | Each garage car's plate and chassis number, what its passport shows, its share link and the listing it is on | `backend/garage/carPassportService.js` |
 | `partners` | Companies the site links to: licensed car rental companies and marketplaces with more cars for sale. Added by admins | `backend/partners/partnerService.js` |
 | `rental_cars`, `rental_bookings` | From when members rented out their own cars. The site no longer uses them and nothing new can be added | none |
 | `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses; without a `manager_id` the admins answer for them | `backend/carServices/serviceVendorService.js` |
@@ -123,6 +129,10 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `member_profiles(ids)` | function | The public card of members who list things (name, account type, member since, seller rating), shown as "Listed by" |
 | `is_admin()` | function | Used by the security rules for admin-only actions |
 | `approve_business_application(id)` / `reject_business_application(id, note)` | functions | Admin decisions on business applications; approving creates the workshop or car service page |
+| `complete_booking(id, work_done, mileage_km, photo_paths)` | function | The workshop completes a confirmed booking and writes the work in the customer's Car Passport. The garage car with the booking's car name gets it; otherwise the customer chooses. No entry for the manager's own car |
+| `car_passport(code, listing_id, own_car_id)` | function | The only way others read a Car Passport: by share link or live listing, without what the owner does not share. Costs are never included |
+| `hand_over_car_passport(listing_id)` | function | Moves the garage car and its history to the confirmed buyer of the listing. Costs, the note, renewals and sharing choices do not go with it |
+| `is_passport_photo(path)` | function | Used by the security rules of the `passport-photos` bucket: once an entry shows a photo, only the car's owner can delete it |
 | `sync_garage_car_expiry` | trigger on `garage_renewals` | Sets the car's road tax or insurance expiry to its latest renewal (or back to the date before it, when the last one is removed) |
 | `remember_previous_expiry` | trigger on `garage_renewals` | Notes the expiry date the car had before each renewal, to go back to |
 | `set_rental_booking_details` | trigger on `rental_bookings` | Checks a new rental request (dates, own car, already booked, offer at most 50% off) and works out the days and price |

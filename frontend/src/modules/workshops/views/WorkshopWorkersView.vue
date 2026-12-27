@@ -10,6 +10,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { askConfirm } from '@/shared/composables/useConfirm'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { showToast } from '@/shared/composables/useToast'
+import { copyLink } from '@/shared/utils/copyLink'
 import { formatDate, formatDateTime } from '@/shared/utils/format'
 import { toWhatsAppShareLink } from '@/shared/utils/links'
 import { reportError } from '@backend/shared/errorReportService'
@@ -69,15 +70,6 @@ const invites = computed(() =>
     return { ...invite, link, whatsApp: toWhatsAppShareLink(message) }
   }),
 )
-
-async function copyLink(link) {
-  try {
-    await navigator.clipboard.writeText(link)
-    showToast('Link copied')
-  } catch {
-    showToast('Could not copy. Select the link and copy it yourself.', 'error')
-  }
-}
 
 // ---------- Workers ----------
 async function handleRemove(worker) {

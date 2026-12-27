@@ -166,6 +166,23 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/garage/:id(\\d+)/passport',
+      name: 'garage-car-passport',
+      component: () => import('@/modules/garage/views/GarageCarPassportView.vue'),
+      meta: { requiresAuth: true },
+    },
+    // The same passport for others, through a share link or a car listing.
+    {
+      path: '/passport/:code([0-9a-f-]{36})',
+      name: 'shared-car-passport',
+      component: () => import('@/modules/garage/views/CarPassportView.vue'),
+    },
+    {
+      path: '/cars/:id(\\d+)/passport',
+      name: 'car-listing-passport',
+      component: () => import('@/modules/garage/views/CarPassportView.vue'),
+    },
+    {
       path: '/services',
       name: 'car-services',
       component: () => import('@/modules/carServices/views/CarServicesView.vue'),
@@ -333,6 +350,9 @@ const PAGE_TITLES = {
   'car-buying-guide': translatable('Car buying guide'),
   garage: translatable('My garage'),
   'garage-car-detail': translatable('My garage'),
+  'garage-car-passport': translatable('Car Passport'),
+  'shared-car-passport': translatable('Car Passport'),
+  'car-listing-passport': translatable('Car Passport'),
   'car-meets': translatable('Car meets & events'),
   'new-car-meet': translatable('Post a meet'),
   'car-meet-detail': translatable('Car meet'),

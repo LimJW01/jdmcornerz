@@ -1,7 +1,14 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ClipboardList, Trash2, SearchX, TriangleAlert } from 'lucide-vue-next'
+import {
+  ArrowLeft,
+  BookCheck,
+  ClipboardList,
+  Trash2,
+  SearchX,
+  TriangleAlert,
+} from 'lucide-vue-next'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseDatePicker from '@/shared/components/BaseDatePicker.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
@@ -34,6 +41,7 @@ import {
   fetchGarageServiceRecords,
 } from '@backend/garage/garageServiceRecordService'
 import { formatDate } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 import { getReminderStatus } from '@/modules/garage/utils/reminders'
 
 // One car in My garage: road tax and insurance (with renewals), its details and next service date,
@@ -137,7 +145,9 @@ async function removeRenewal(renewal) {
 async function handleRemoveCar() {
   const confirmed = await askConfirm({
     title: `Remove ${car.value.name}?`,
-    message: 'Its whole service log and reminders are removed too. This cannot be undone.',
+    message: t(
+      'Its service log, reminders and Car Passport are removed too, with the work your workshops confirmed. This cannot be undone.',
+    ),
     confirmLabel: 'Remove car',
   })
   if (!confirmed) return
@@ -217,9 +227,14 @@ async function removeRecord(record) {
           <h1 class="name-title">{{ car.name }}</h1>
           <p class="page-subtitle">{{ car.note || 'Service log and reminders for this car.' }}</p>
         </div>
-        <BaseButton variant="ghost" @click="handleRemoveCar">
-          <Trash2 :size="15" /> Remove car
-        </BaseButton>
+        <div class="button-row">
+          <BaseButton :to="{ name: 'garage-car-passport', params: { id: carId } }">
+            <BookCheck :size="16" /> {{ t('Car Passport') }}
+          </BaseButton>
+          <BaseButton variant="ghost" @click="handleRemoveCar">
+            <Trash2 :size="15" /> Remove car
+          </BaseButton>
+        </div>
       </div>
 
       <!-- Road tax & insurance -->
@@ -276,6 +291,13 @@ async function removeRecord(record) {
         <!-- Service log -->
         <section class="surface-card panel">
           <h2 class="section-title">Service log</h2>
+          <p class="form-hint garage-car__log-hint">
+            {{
+              t(
+                'What you add here also shows in the Car Passport, marked as added by you and without the cost.',
+              )
+            }}
+          </p>
           <ServiceRecordForm ref="recordForm" :busy="addingRecord" @submit="addRecord" />
           <p v-if="recordError" class="form-message form-message--error">{{ recordError }}</p>
 
@@ -303,6 +325,10 @@ async function removeRecord(record) {
 <style scoped>
 .garage-car__records {
   margin-top: var(--space-4);
+}
+
+.garage-car__log-hint {
+  margin-bottom: var(--space-4);
 }
 
 .garage-car__renewals {

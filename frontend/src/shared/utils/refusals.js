@@ -48,6 +48,11 @@ const REFUSALS = [
     'The workshop has just changed its price to RM {price}. Please open the quote again.',
   ),
   translatable('You can have up to 20 wanted cars. Remove one to add another.'),
+  translatable('Only the workshop can complete this booking.'),
+  translatable('Only a confirmed booking can be completed.'),
+  translatable('You can only add photos you uploaded.'),
+  translatable('There is no Car Passport of yours on this listing.'),
+  translatable('Confirm who bought the car first.'),
 ]
 
 // Why the database refused a request, in the visitor's language, or '' for any other error

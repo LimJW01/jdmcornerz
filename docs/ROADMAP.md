@@ -51,7 +51,9 @@ One person can be an owner and also sell a car. A business account is requested 
 18. **Step 17** Buyer toolkit: compare cars side by side, a monthly loan estimate, and the ownership
     transfer steps and fees (kept in `frontend/src/modules/cars/constants/ownershipTransfer.js`: check
     them against JPJ and Puspakom now and then). (done)
-19. **Step 18** Deploy online.
+19. **Step 18** Car Passport: workshops confirm the work when they finish a booking, owners share it by link or on
+    a listing, and hand it to the buyer. (done)
+20. **Step 19** Deploy online.
 
 ## Before launch checklist
 

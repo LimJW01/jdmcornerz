@@ -60,7 +60,7 @@ the same name on both sides, e.g. `frontend/src/modules/parts/` and `backend/par
 | `partners`      | Links to partner companies: the Rentals page, and marketplaces on the Cars page                                       |
 | `carServices`   | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments, the vendor dashboard and page editor |
 | `meets`         | Car meets and events                                                                                                  |
-| `garage`        | My garage: cars, service log, road tax and insurance renewals and reminders                                           |
+| `garage`        | My garage: cars, service log, road tax and insurance renewals and reminders, and the Car Passport (history confirmed by workshops, shared by link or on a listing, handed to the buyer) |
 | `reports`       | "Report this ..." on every car, part and meet                                                                         |
 | `reviews`       | Verified ratings for every feature, "Listed by", the seller's contact box, and "I bought this" for parts and cars     |
 | `notifications` | The bell and the appointments shortcut (B key) in the top bar                                                         |
@@ -127,7 +127,7 @@ frontend/
       constants/     carOptions (brands, years, transmissions), stateOptions (Malaysia's states),
                      photos (size and type rules), site (contact email)
       utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links,
-                     preparePhoto (shrinks photos before upload), refusals (the database's own "no" in
+                     copyLink, preparePhoto (shrinks photos before upload), refusals (the database's own "no" in
                      the visitor's language), watchForever, storedRef (choices
                      remembered on this device), ...
       translations/  The texts that several modules use, in Bahasa Malaysia and Chinese

@@ -1,4 +1,6 @@
 import { supabase } from '@backend/supabaseClient'
+import { saveWithPhotos } from '@backend/shared/photoService'
+import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 
 // "workshops(...)" also fetches the workshop each booking belongs to.
 const BOOKING_COLUMNS =
@@ -123,7 +125,25 @@ export const proposeNewTime = (id, { date, time, note }) =>
     ...withNote(note),
   })
 
-export const completeBooking = (id) => updateBooking(id, { status: 'completed' })
+// Also writes the work down in the customer's Car Passport.
+export async function completeBooking(id, managerId, { workDone, mileageKm, photos }) {
+  await saveWithPhotos(PHOTO_BUCKETS.passports, managerId, photos, [], async (photoPaths) => {
+    const { error } = await supabase.rpc('complete_booking', {
+      booking_id: id,
+      work_done: workDone,
+      mileage_km: mileageKm,
+      photo_paths: photoPaths,
+    })
+    if (error) throw error
+  })
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(BOOKING_COLUMNS)
+    .eq('id', id)
+    .single()
+  if (error) throw error
+  return toBooking(data)
+}
 
 // Customer actions
 export const cancelBooking = (id) => updateBooking(id, { status: 'cancelled' })

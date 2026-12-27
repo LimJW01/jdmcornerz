@@ -1,4 +1,5 @@
 import { supabase } from '@backend/supabaseClient'
+import { removePassportPhotos } from '@backend/garage/passportEntryService'
 
 // The cars people keep in "My garage" and their reminder dates (the garage_cars table).
 // The database rules make sure people only see and change their own.
@@ -60,8 +61,10 @@ export async function updateGarageCar(id, fields) {
   if (error) throw error
 }
 
-// Removing a car also removes its service records and renewals (the database does that by itself).
+// Removing a car also removes its service records, renewals and Car Passport (the database does that
+// by itself, except for the photos).
 export async function deleteGarageCar(id) {
+  await removePassportPhotos({ garage_car_id: id })
   const { error } = await supabase.from('garage_cars').delete().eq('id', id)
   if (error) throw error
 }

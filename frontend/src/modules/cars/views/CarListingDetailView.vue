@@ -8,6 +8,7 @@ import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/modules/reviews/components/SellerContact.vue'
+import ListingPassport from '@/modules/garage/components/ListingPassport.vue'
 import CarSheet from '@/modules/cars/components/CarSheet.vue'
 import CompareBar from '@/modules/cars/components/CompareBar.vue'
 import CompareCheckbox from '@/modules/cars/components/CompareCheckbox.vue'
@@ -124,6 +125,7 @@ async function handlePurchaseChanged() {
             :phone="car.contactPhone"
             :item-title="car.title"
           />
+          <ListingPassport :listing="car" />
           <RateSellerPanel listing-kind="car" :listing="car" @changed="handlePurchaseChanged" />
           <ReportForm v-if="!isMine" kind="car" :item-id="car.id" />
         </aside>

@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   BellPlus,
+  BookCheck,
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
@@ -40,6 +41,8 @@ const NOTIFICATION_KINDS = {
   quote_request: MessagesSquare,
   quote_new: MessagesSquare,
   wanted_car: CarFront,
+  passport_entry: BookCheck,
+  passport_received: BookCheck,
 }
 
 export function notificationIcon(kind) {
