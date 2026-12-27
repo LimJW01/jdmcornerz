@@ -10,6 +10,7 @@ import { showToast } from '@/shared/composables/useToast'
 import { changePassword, deleteAccount } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
 import { updateProfile } from '@backend/account/profileService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Account settings: the name shown on the site, a phone number that fills in forms,
 // a new password, and deleting the account.
@@ -31,10 +32,10 @@ async function saveDetails() {
       phone: details.value.phone,
     })
     await refreshProfile()
-    showToast('Details saved')
+    showToast(t('Details saved'))
   } catch (err) {
     reportError(err, 'AccountView: saveDetails')
-    detailsError.value = 'Could not save your details. Please try again.'
+    detailsError.value = t('Could not save your details. Please try again.')
   } finally {
     savingDetails.value = false
   }
@@ -51,10 +52,10 @@ async function savePassword() {
   try {
     await changePassword(newPassword.value)
     newPassword.value = ''
-    showToast('Password changed')
+    showToast(t('Password changed'))
   } catch (err) {
     reportError(err, 'AccountView: savePassword')
-    passwordError.value = 'Could not change your password. Try a different one.'
+    passwordError.value = t('Could not change your password. Try a different one.')
   } finally {
     savingPassword.value = false
   }
@@ -65,21 +66,22 @@ const deleting = ref(false)
 
 async function handleDeleteAccount() {
   const confirmed = await askConfirm({
-    title: 'Delete your account?',
-    message:
+    title: t('Delete your account?'),
+    message: t(
       'Your garage, bookings, reviews, listings, meets and saved items are deleted for good, ' +
-      'and your business page if you have one. This cannot be undone.',
-    confirmLabel: 'Delete my account',
+        'and your business page if you have one. This cannot be undone.',
+    ),
+    confirmLabel: t('Delete my account'),
   })
   if (!confirmed) return
   deleting.value = true
   try {
     await deleteAccount(user.value.id)
-    showToast('Your account has been deleted')
+    showToast(t('Your account has been deleted'))
     router.push({ name: 'home' })
   } catch (err) {
     reportError(err, 'AccountView: handleDeleteAccount')
-    showToast('Could not delete your account. Please try again.', 'error')
+    showToast(t('Could not delete your account. Please try again.'), 'error')
   } finally {
     deleting.value = false
   }
@@ -88,51 +90,58 @@ async function handleDeleteAccount() {
 
 <template>
   <section>
-    <h1>Account settings</h1>
-    <p class="page-subtitle">Signed in as {{ user?.email }}</p>
+    <h1>{{ t('Account settings') }}</h1>
+    <p class="page-subtitle">{{ t('Signed in as {email}', { email: user?.email }) }}</p>
 
     <div class="detail-layout open-sections account__sections">
       <section class="surface-card panel">
-        <h2>Your details</h2>
+        <h2>{{ t('Your details') }}</h2>
         <form class="form-stack" @submit.prevent="saveDetails">
           <label>
-            Name shown on the site
+            {{ t('Name shown on the site') }}
             <input v-model="details.displayName" type="text" required maxlength="60" />
           </label>
           <label>
-            Phone number (optional)
+            {{ t('Phone number (optional)') }}
             <BasePhoneInput v-model="details.phone" />
           </label>
           <p class="form-hint">
-            Your phone number fills in the contact field when you sell a car or part, or book a
-            workshop. You can still change it there.
+            {{
+              t(
+                'Your phone number fills in the contact field when you sell a car or part, or book a workshop. You can still change it there.',
+              )
+            }}
           </p>
           <p v-if="detailsError" class="form-message form-message--error">{{ detailsError }}</p>
-          <BaseButton type="submit" :loading="savingDetails">Save details</BaseButton>
+          <BaseButton type="submit" :loading="savingDetails">{{ t('Save details') }}</BaseButton>
         </form>
       </section>
 
       <section class="surface-card panel">
-        <h2>Password</h2>
+        <h2>{{ t('Password') }}</h2>
         <form class="form-stack" @submit.prevent="savePassword">
           <label>
-            New password
+            {{ t('New password') }}
             <BasePasswordInput v-model="newPassword" is-new required />
           </label>
           <p v-if="passwordError" class="form-message form-message--error">{{ passwordError }}</p>
-          <BaseButton type="submit" :loading="savingPassword">Change password</BaseButton>
+          <BaseButton type="submit" :loading="savingPassword">{{
+            t('Change password')
+          }}</BaseButton>
         </form>
       </section>
 
       <section class="surface-card panel detail-layout__full account__danger">
-        <h2>Delete account</h2>
+        <h2>{{ t('Delete account') }}</h2>
         <p>
-          Deletes your account and everything you added: your garage, bookings, reviews, listings
-          with their photos, meets, saved items, part alerts and wanted cars. If you run a business
-          here, its page is removed too, and customers with a booking are told.
+          {{
+            t(
+              'Deletes your account and everything you added: your garage, bookings, reviews, listings with their photos, meets, saved items, part alerts and wanted cars. If you run a business here, its page is removed too, and customers with a booking are told.',
+            )
+          }}
         </p>
         <BaseButton variant="ghost" :loading="deleting" @click="handleDeleteAccount">
-          Delete my account
+          {{ t('Delete my account') }}
         </BaseButton>
       </section>
     </div>

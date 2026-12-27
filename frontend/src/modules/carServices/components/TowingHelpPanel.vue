@@ -6,6 +6,8 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import { INSURED_TOW_STEPS } from '@/modules/carServices/constants/carServices'
 import { formatPrice } from '@/shared/utils/format'
 import { toTelLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // The "Broken down?" panel at the top of the Services page: a car at night with its hazard lights
 // flashing, and two ways to get a tow:
@@ -19,8 +21,24 @@ const props = defineProps({
 const emit = defineEmits(['show-towing'])
 
 const CHOICES = [
-  { value: 'insurance', label: 'Covered by my insurance', hint: 'Free within your policy limit' },
-  { value: 'self', label: "I'll pay myself", hint: 'Call a tow truck directly' },
+  {
+    value: 'insurance',
+    get label() {
+      return t('Covered by my insurance')
+    },
+    get hint() {
+      return t('Free within your policy limit')
+    },
+  },
+  {
+    value: 'self',
+    get label() {
+      return t("I'll pay myself")
+    },
+    get hint() {
+      return t('Call a tow truck directly')
+    },
+  },
 ]
 const SHOWN_VENDORS = 3
 
@@ -34,8 +52,8 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
 
     <div class="towing-help__main">
       <div>
-        <h2 id="towing-help-title">Broken down or in an accident?</h2>
-        <p>Get a tow truck to you. First choose how it is paid.</p>
+        <h2 id="towing-help-title">{{ t('Broken down or in an accident?') }}</h2>
+        <p>{{ t('Get a tow truck to you. First choose how it is paid.') }}</p>
       </div>
 
       <div class="towing-help__choices" role="tablist">
@@ -60,12 +78,21 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
       <template v-if="choice === 'insurance'">
         <ol class="towing-help__steps">
           <li v-for="(step, index) in INSURED_TOW_STEPS" :key="index">
-            <span>{{ index + 1 }}</span> {{ step }}
+            <span>{{ index + 1 }}</span> {{ t(step) }}
           </li>
         </ol>
         <p>
-          Cannot reach your insurer? Book one of our towing vendors and choose
-          <strong>Covered by my insurance</strong>; they handle the claim with your insurer.
+          <TranslatedText
+            :text="
+              t(
+                'Cannot reach your insurer? Book one of our towing vendors and choose {choice}; they handle the claim with your insurer.',
+              )
+            "
+          >
+            <template #choice
+              ><strong>{{ t('Covered by my insurance') }}</strong></template
+            >
+          </TranslatedText>
         </p>
       </template>
 
@@ -76,28 +103,28 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
             <span>
               <strong>
                 {{ vendor.name }}
-                <BadgeCheck v-if="vendor.verified" :size="15" aria-label="Verified" />
+                <BadgeCheck v-if="vendor.verified" :size="15" :aria-label="t('Verified')" />
               </strong>
               <small>
-                {{ vendor.area }}, {{ vendor.state }}
+                {{ vendor.area }}, {{ t(vendor.state) }}
                 <template v-if="vendor.priceFrom">
-                  · from {{ formatPrice(vendor.priceFrom) }}
+                  · {{ t('from {price}', { price: formatPrice(vendor.priceFrom) }) }}
                 </template>
                 <template v-if="vendor.turnaround"> · {{ vendor.turnaround }}</template>
               </small>
             </span>
             <BaseButton :href="toTelLink(vendor.contactPhone)">
-              <Phone :size="15" /> Call now
+              <Phone :size="15" /> {{ t('Call now') }}
             </BaseButton>
             <BaseButton
               :to="{ name: 'service-vendor-detail', params: { id: vendor.id } }"
               variant="ghost"
             >
-              Book
+              {{ t('Book') }}
             </BaseButton>
           </li>
         </ul>
-        <p v-else>No towing vendors listed yet in your area.</p>
+        <p v-else>{{ t('No towing vendors listed yet in your area.') }}</p>
       </template>
 
       <button
@@ -106,12 +133,16 @@ const quickVendors = computed(() => props.vendors.slice(0, SHOWN_VENDORS))
         class="towing-help__link"
         @click="emit('show-towing')"
       >
-        See all towing vendors <ArrowRight :size="15" />
+        {{ t('See all towing vendors') }} <ArrowRight :size="15" />
       </button>
 
       <p class="towing-help__safety">
-        <TriangleAlert :size="15" /> Stay safe: hazard lights on, warning triangle behind the car,
-        and wait behind the barrier, not in the car.
+        <TriangleAlert :size="15" />
+        {{
+          t(
+            'Stay safe: hazard lights on, warning triangle behind the car, and wait behind the barrier, not in the car.',
+          )
+        }}
       </p>
     </div>
   </section>

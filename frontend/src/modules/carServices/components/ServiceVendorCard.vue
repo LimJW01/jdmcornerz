@@ -4,6 +4,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BusinessCard from '@/shared/components/BusinessCard.vue'
 import ServicePrice from '@/modules/carServices/components/ServicePrice.vue'
 import { serviceCategory } from '@/modules/carServices/constants/carServices'
+import { t } from '@/shared/composables/useLanguage'
 
 // One service vendor (towing, road tax, insurance, inspection or JPJ runner) in the Services list,
 // with the picture of its kind of service.
@@ -18,8 +19,8 @@ const detailRoute = computed(() => ({
   params: { id: props.vendor.id },
 }))
 const facts = computed(() => [
-  { label: 'Time', value: props.vendor.turnaround },
-  { label: 'Where', value: props.vendor.comesToYou ? 'Comes to you' : 'At their place' },
+  { label: t('Time'), value: props.vendor.turnaround },
+  { label: t('Where'), value: props.vendor.comesToYou ? t('Comes to you') : t('At their place') },
 ])
 </script>
 
@@ -33,7 +34,7 @@ const facts = computed(() => [
   >
     <ServicePrice :vendor="vendor" />
     <template #footer>
-      <BaseButton :to="detailRoute">Book appointment</BaseButton>
+      <BaseButton :to="detailRoute">{{ t('Book appointment') }}</BaseButton>
     </template>
   </BusinessCard>
 </template>

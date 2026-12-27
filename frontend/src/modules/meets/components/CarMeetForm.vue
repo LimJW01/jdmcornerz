@@ -27,7 +27,7 @@ const { displayName } = useAuth()
 const isEdit = computed(() => props.meet !== null)
 
 const submitLabel = computed(() => {
-  return isEdit.value ? 'Save changes' : 'Post meet'
+  return isEdit.value ? t('Save changes') : t('Post meet')
 })
 
 const form = reactive({
@@ -50,7 +50,7 @@ function handleSubmit() {
   // the fields give local date and time; the database stores an exact moment
   const startsAt = combineDateAndTime(form.startDate, form.startTime)
   timeProblem.value =
-    !isEdit.value && startsAt < new Date() ? 'That start time has already passed today.' : ''
+    !isEdit.value && startsAt < new Date() ? t('That start time has already passed today.') : ''
   if (timeProblem.value) return
 
   emit('submit', {
@@ -70,24 +70,24 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress :noun="t('meet')" />
 
-    <FormSection :step="1" title="The event" hint="What kind of meet it is">
+    <FormSection :step="1" :title="t('The event')" :hint="t('What kind of meet it is')">
       <label>
-        Title
+        {{ t('Title') }}
         <input
           v-model="form.title"
           type="text"
           required
           minlength="3"
           maxlength="100"
-          placeholder="e.g. Friday night JDM meet at Genting"
+          :placeholder="t('e.g. Friday night JDM meet at Genting')"
         />
       </label>
 
       <label>
-        Type of event
+        {{ t('Type of event') }}
         <BaseSelect
           v-model="form.meetType"
-          label="Choose type"
+          :label="t('Choose type')"
           :options="MEET_TYPES"
           :allow-empty="false"
           required
@@ -95,49 +95,49 @@ function handleSubmit() {
       </label>
     </FormSection>
 
-    <FormSection :step="2" title="When" hint="The day and time people should arrive">
+    <FormSection :step="2" :title="t('When')" :hint="t('The day and time people should arrive')">
       <div class="form-row">
         <label>
-          Date
+          {{ t('Date') }}
           <BaseDatePicker v-model="form.startDate" required :min="isEdit ? '' : today" />
         </label>
         <label>
-          Start time
+          {{ t('Start time') }}
           <BaseTimePicker v-model="form.startTime" required />
         </label>
       </div>
     </FormSection>
 
-    <FormSection :step="3" title="Where" hint="Where everyone meets up">
+    <FormSection :step="3" :title="t('Where')" :hint="t('Where everyone meets up')">
       <label>
-        Venue
+        {{ t('Venue') }}
         <input
           v-model="form.venue"
           type="text"
           required
           minlength="2"
           maxlength="120"
-          placeholder="e.g. Petronas Genting Highlands"
+          :placeholder="t('e.g. Petronas Genting Highlands')"
         />
       </label>
 
       <div class="form-row">
         <label>
-          Area
+          {{ t('Area') }}
           <input
             v-model="form.area"
             type="text"
             required
             minlength="2"
             maxlength="60"
-            placeholder="e.g. Genting"
+            :placeholder="t('e.g. Genting')"
           />
         </label>
         <label>
-          State
+          {{ t('State') }}
           <BaseSelect
             v-model="form.state"
-            label="Choose state"
+            :label="t('Choose state')"
             :options="MALAYSIAN_STATE_OPTIONS"
             :allow-empty="false"
             required
@@ -148,21 +148,21 @@ function handleSubmit() {
 
     <FormSection
       :step="4"
-      title="Details and organiser"
-      hint="What people should know before they come"
+      :title="t('Details and organiser')"
+      :hint="t('What people should know before they come')"
     >
       <label>
-        Details (optional)
+        {{ t('Details (optional)') }}
         <BaseTextarea
           v-model="form.description"
           :rows="5"
           :maxlength="2000"
-          placeholder="Route, convoy start point, rules (no street racing), what to bring..."
+          :placeholder="t('Route, convoy start point, rules (no street racing), what to bring...')"
         />
       </label>
 
       <label>
-        Organiser name (shown to everyone)
+        {{ t('Organiser name (shown to everyone)') }}
         <input v-model="form.organiserName" type="text" required maxlength="60" />
       </label>
     </FormSection>

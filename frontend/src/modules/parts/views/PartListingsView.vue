@@ -61,23 +61,23 @@ const filteredParts = computed(() => {
 <template>
   <section>
     <PageHero
-      title="Half-cut &amp; used parts"
-      subtitle="Search by chassis code (e.g. FD3S, JZA80) or engine (e.g. 13B, 2JZ)."
+      :title="t('Half-cut & used parts')"
+      :subtitle="t('Search by chassis code (e.g. FD3S, JZA80) or engine (e.g. 13B, 2JZ).')"
     >
-      <BaseButton :to="{ name: 'new-part-listing' }">Sell a part</BaseButton>
+      <BaseButton :to="{ name: 'new-part-listing' }">{{ t('Sell a part') }}</BaseButton>
     </PageHero>
 
     <div class="filter-row">
-      <BaseSearchInput v-model="filters.search" placeholder="Search FD3S, 2JZ..." />
-      <BaseSelect v-model="filters.category" label="All types" :options="PART_CATEGORIES" />
-      <BaseSelect v-model="filters.brand" label="All brands" :options="brandOptions" />
-      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
-      <BaseSelect v-model="filters.sellerType" label="All sellers" :options="sellerOptions" />
+      <BaseSearchInput v-model="filters.search" :placeholder="t('Search FD3S, 2JZ...')" />
+      <BaseSelect v-model="filters.category" :label="t('All types')" :options="PART_CATEGORIES" />
+      <BaseSelect v-model="filters.brand" :label="t('All brands')" :options="brandOptions" />
+      <BaseSelect v-model="filters.state" :label="t('All states')" :options="stateOptions" />
+      <BaseSelect v-model="filters.sellerType" :label="t('All sellers')" :options="sellerOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load parts. Please try again later.
+      {{ t('Could not load parts. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <ResultsBar
@@ -93,13 +93,13 @@ const filteredParts = computed(() => {
       <div v-if="filteredParts.length" class="card-grid">
         <PartListingCard v-for="part in filteredParts" :key="part.id" :part="part" />
       </div>
-      <EmptyState v-else-if="parts.length" :icon="SearchX" title="Nothing found">
-        Try another chassis code or engine, or clear some filters.
+      <EmptyState v-else-if="parts.length" :icon="SearchX" :title="t('Nothing found')">
+        {{ t('Try another chassis code or engine, or clear some filters.') }}
       </EmptyState>
-      <EmptyState v-else :icon="Cog" title="No parts for sale yet">
-        Got a half-cut or spare parts? List them for free.
+      <EmptyState v-else :icon="Cog" :title="t('No parts for sale yet')">
+        {{ t('Got a half-cut or spare parts? List them for free.') }}
         <template #actions>
-          <BaseButton :to="{ name: 'new-part-listing' }">Sell a part</BaseButton>
+          <BaseButton :to="{ name: 'new-part-listing' }">{{ t('Sell a part') }}</BaseButton>
         </template>
       </EmptyState>
       <PartAlertPanel :suggestion="filteredParts.length ? '' : filters.search" />

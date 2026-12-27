@@ -1,4 +1,5 @@
 import { ClipboardCheck, Landmark, Route, ShieldCheck, Truck } from 'lucide-vue-next'
+import { t, translatable } from '@/shared/composables/useLanguage'
 
 // Shared settings for car services (the "Services" tab in the top bar).
 //
@@ -9,21 +10,35 @@ import { ClipboardCheck, Landmark, Route, ShieldCheck, Truck } from 'lucide-vue-
 export const SERVICE_CATEGORIES = [
   {
     value: 'towing',
-    label: 'Towing',
+    get label() {
+      return t('Towing')
+    },
     icon: Truck,
     part: 'tow-truck',
-    summary: 'Broken down or in an accident? A tow truck to your workshop, 24 hours.',
-    tip: 'Most comprehensive policies include free towing up to a set distance. Check yours first.',
+    get summary() {
+      return t('Broken down or in an accident? A tow truck to your workshop, 24 hours.')
+    },
+    get tip() {
+      return t(
+        'Most comprehensive policies include free towing up to a set distance. Check yours first.',
+      )
+    },
     officialLinks: [],
     partnerNote: '',
   },
   {
     value: 'road_tax',
-    label: 'Road tax',
+    get label() {
+      return t('Road tax')
+    },
     icon: Landmark,
     part: 'road-tax',
-    summary: 'Renew your road tax (LKM) and get it delivered or printed.',
-    tip: 'Road tax needs valid insurance first, so renew insurance before road tax.',
+    get summary() {
+      return t('Renew your road tax (LKM) and get it delivered or printed.')
+    },
+    get tip() {
+      return t('Road tax needs valid insurance first, so renew insurance before road tax.')
+    },
     officialLinks: [
       { label: 'JPJ', href: 'https://www.jpj.gov.my' },
       { label: 'MyEG', href: 'https://www.myeg.com.my' },
@@ -32,24 +47,39 @@ export const SERVICE_CATEGORIES = [
   },
   {
     value: 'insurance',
-    label: 'Insurance',
+    get label() {
+      return t('Insurance')
+    },
     icon: ShieldCheck,
     part: 'insurance',
-    summary: 'Compare and renew car insurance, including modified and imported cars.',
-    tip: 'Declare your modifications to the insurer, or a claim can be rejected.',
+    get summary() {
+      return t('Compare and renew car insurance, including modified and imported cars.')
+    },
+    get tip() {
+      return t('Declare your modifications to the insurer, or a claim can be rejected.')
+    },
     officialLinks: [],
     partnerNote: '',
   },
   {
     value: 'inspection',
-    label: 'Inspection',
+    get label() {
+      return t('Inspection')
+    },
     icon: ClipboardCheck,
     part: 'inspection',
-    summary: 'Puspakom checks for ownership transfer and imports, or a full pre-purchase check.',
-    tip: 'Buying used? A pre-purchase inspection costs little and can save you thousands.',
+    get summary() {
+      return t('Puspakom checks for ownership transfer and imports, or a full pre-purchase check.')
+    },
+    get tip() {
+      return t('Buying used? A pre-purchase inspection costs little and can save you thousands.')
+    },
     officialLinks: [{ label: 'Puspakom', href: 'https://www.puspakom.com.my' }],
-    partnerNote:
-      'Selling your car? Carsome, myTukar and Carro inspect it for free when you sell to them.',
+    get partnerNote() {
+      return t(
+        'Selling your car? Carsome, myTukar and Carro inspect it for free when you sell to them.',
+      )
+    },
     partnerLinks: [
       { label: 'Carsome', href: 'https://www.carsome.my' },
       { label: 'myTukar', href: 'https://www.mytukar.com' },
@@ -58,11 +88,21 @@ export const SERVICE_CATEGORIES = [
   },
   {
     value: 'jpj_runner',
-    label: 'JPJ runner',
+    get label() {
+      return t('JPJ runner')
+    },
     icon: Route,
     part: 'papers',
-    summary: 'A runner queues at JPJ for you: ownership transfer, number plates, licence renewal.',
-    tip: 'Have your IC copy and the car grant ready; the runner will tell you what else is needed.',
+    get summary() {
+      return t(
+        'A runner queues at JPJ for you: ownership transfer, number plates, licence renewal.',
+      )
+    },
+    get tip() {
+      return t(
+        'Have your IC copy and the car grant ready; the runner will tell you what else is needed.',
+      )
+    },
     officialLinks: [{ label: 'JPJ', href: 'https://www.jpj.gov.my' }],
     partnerNote: '',
   },
@@ -74,19 +114,56 @@ export function serviceCategory(value) {
 
 // "tone" decides the badge colour: success (green), warning (yellow), danger (red), muted (grey).
 export const SERVICE_APPOINTMENT_STATUS = {
-  pending: { label: 'Waiting for vendor', tone: 'warning' },
-  confirmed: { label: 'Confirmed', tone: 'success' },
-  declined: { label: 'Declined', tone: 'danger' },
-  cancelled: { label: 'Cancelled', tone: 'muted' },
-  completed: { label: 'Done', tone: 'success' },
+  pending: {
+    get label() {
+      return t('Waiting for vendor')
+    },
+    tone: 'warning',
+  },
+  confirmed: {
+    get label() {
+      return t('Confirmed')
+    },
+    tone: 'success',
+  },
+  declined: {
+    get label() {
+      return t('Declined')
+    },
+    tone: 'danger',
+  },
+  cancelled: {
+    get label() {
+      return t('Cancelled')
+    },
+    tone: 'muted',
+  },
+  completed: {
+    get label() {
+      return t('Done')
+    },
+    tone: 'success',
+  },
 }
 
 // The sections of the service dashboard: requests that need an answer come first.
 export const SERVICE_DASHBOARD_GROUPS = [
-  { title: 'Needs your answer', statuses: ['pending'] },
-  { title: 'Confirmed', statuses: ['confirmed'] },
   {
-    title: 'Done and closed',
+    get title() {
+      return t('Needs your answer')
+    },
+    statuses: ['pending'],
+  },
+  {
+    get title() {
+      return t('Confirmed')
+    },
+    statuses: ['confirmed'],
+  },
+  {
+    get title() {
+      return t('Done and closed')
+    },
     statuses: ['completed', 'declined', 'cancelled'],
     newestFirst: true,
   },
@@ -97,19 +174,39 @@ export const SERVICE_DASHBOARD_GROUPS = [
 // is not set up yet, so it is shown as "coming soon".
 const PAY_AT_SERVICE = {
   value: 'pay_at_service',
-  label: 'Pay at the appointment',
-  hint: 'Cash, card or DuitNow QR',
+  get label() {
+    return t('Pay at the appointment')
+  },
+  get hint() {
+    return t('Cash, card or DuitNow QR')
+  },
 }
-const PAY_TOW_DRIVER = { ...PAY_AT_SERVICE, label: 'Pay myself', hint: 'Pay the driver on arrival' }
+const PAY_TOW_DRIVER = {
+  value: PAY_AT_SERVICE.value,
+  get label() {
+    return t('Pay myself')
+  },
+  get hint() {
+    return t('Pay the driver on arrival')
+  },
+}
 const INSURANCE_CLAIM = {
   value: 'insurance_claim',
-  label: 'Covered by my insurance',
-  hint: 'The tow is claimed from your policy',
+  get label() {
+    return t('Covered by my insurance')
+  },
+  get hint() {
+    return t('The tow is claimed from your policy')
+  },
 }
 const PAY_ONLINE = {
   value: 'online',
-  label: 'Pay online (FPX)',
-  hint: 'Coming soon',
+  get label() {
+    return t('Pay online (FPX)')
+  },
+  get hint() {
+    return t('Coming soon')
+  },
   disabled: true,
 }
 
@@ -125,9 +222,11 @@ export function paymentLabel(method) {
 
 // What to do first when a car breaks down and is insured: the steps in the Services page panel.
 export const INSURED_TOW_STEPS = [
-  'Call the 24-hour roadside number on your policy or in your insurer’s app.',
-  'Tell them where you are and what happened. Share your live location if you can.',
-  'Their tow truck takes the car to a panel workshop, usually at no cost within the policy limit.',
+  translatable('Call the 24-hour roadside number on your policy or in your insurer’s app.'),
+  translatable('Tell them where you are and what happened. Share your live location if you can.'),
+  translatable(
+    'Their tow truck takes the car to a panel workshop, usually at no cost within the policy limit.',
+  ),
 ]
 
 export const DEFAULT_APPOINTMENT_TIME = '10:00'

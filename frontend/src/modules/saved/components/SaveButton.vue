@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Heart } from 'lucide-vue-next'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { useSavedItems } from '@/modules/saved/composables/useSavedItems'
+import { t } from '@/shared/composables/useLanguage'
 
 // The heart that saves a car, part or meet to the person's Saved page.
 //   <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" />           round icon (cards)
@@ -37,11 +38,11 @@ function handleClick() {
     class="save-button"
     :class="{ 'save-button--saved': saved, 'save-button--labelled': withLabel }"
     :aria-pressed="saved"
-    :aria-label="withLabel ? undefined : saved ? 'Remove from Saved' : 'Save'"
+    :aria-label="withLabel ? undefined : saved ? t('Remove from Saved') : t('Save')"
     @click="handleClick"
   >
     <Heart :size="withLabel ? 16 : 18" class="save-button__heart" />
-    <template v-if="withLabel">{{ saved ? 'Saved' : 'Save' }}</template>
+    <template v-if="withLabel">{{ saved ? t('Saved') : t('Save') }}</template>
   </button>
 </template>
 

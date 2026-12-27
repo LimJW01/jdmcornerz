@@ -15,6 +15,7 @@ import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatPrice } from '@/shared/utils/format'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 import { toWhatsAppLink } from '@/shared/utils/phone'
+import { t } from '@/shared/composables/useLanguage'
 
 // One part in a list. The photo and title link to the part's page.
 // Pages can swap the buttons by filling the "actions" slot (used on My part listings).
@@ -34,7 +35,7 @@ const whatsAppLink = computed(() =>
   props.part.contactPhone
     ? toWhatsAppLink(
         props.part.contactPhone,
-        `Hi, I'm interested in your ${props.part.title} on JDM Cornerz.`,
+        t("Hi, I'm interested in your {title} on JDM Cornerz.", { title: props.part.title }),
       )
     : null,
 )
@@ -51,7 +52,7 @@ const whatsAppLink = computed(() =>
           class="status-pill"
           :class="{ 'status-pill--active': part.status === 'active' }"
         >
-          {{ part.status === 'sold' ? 'Sold' : 'For sale' }}
+          {{ part.status === 'sold' ? t('Sold') : t('For sale') }}
         </span>
       </RouterLink>
     </template>
@@ -65,10 +66,12 @@ const whatsAppLink = computed(() =>
 
     <div class="card-meta">
       <span>{{ [part.brand, part.chassis, part.engine].filter(Boolean).join(' · ') }}</span>
-      <span><MapPin :size="14" /> {{ part.state }}</span>
+      <span><MapPin :size="14" /> {{ t(part.state) }}</span>
     </div>
 
-    <p v-if="part.includes" class="two-lines"><strong>Includes:</strong> {{ part.includes }}</p>
+    <p v-if="part.includes" class="two-lines">
+      <strong>{{ t('Includes:') }}</strong> {{ part.includes }}
+    </p>
 
     <div class="part-listing-card__price">
       <BaseTag>{{ partCategoryLabel(part.category) }}</BaseTag>
@@ -85,9 +88,9 @@ const whatsAppLink = computed(() =>
           target="_blank"
           rel="noopener noreferrer"
         >
-          <MessageCircle :size="15" /> WhatsApp seller
+          <MessageCircle :size="15" /> {{ t('WhatsApp seller') }}
         </BaseButton>
-        <BaseButton :to="detailRoute" variant="ghost">Details</BaseButton>
+        <BaseButton :to="detailRoute" variant="ghost">{{ t('Details') }}</BaseButton>
       </slot>
     </template>
   </BaseCard>

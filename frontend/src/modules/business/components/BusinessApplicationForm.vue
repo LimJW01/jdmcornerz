@@ -64,44 +64,44 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress :noun="t('application')" />
 
-    <FormSection :step="1" title="Your business" hint="As registered with SSM">
+    <FormSection :step="1" :title="t('Your business')" :hint="t('As registered with SSM')">
       <div class="form-row">
         <label>
-          Type of business
+          {{ t('Type of business') }}
           <BaseSelect
             v-model="form.businessType"
-            label="Choose type"
+            :label="t('Choose type')"
             :options="BUSINESS_TYPES"
             :allow-empty="false"
             required
           />
         </label>
         <label v-if="form.businessType === 'service'">
-          Which service?
+          {{ t('Which service?') }}
           <BaseSelect
             v-model="form.serviceCategory"
-            label="Choose service"
+            :label="t('Choose service')"
             :options="SERVICE_CATEGORIES"
             :allow-empty="false"
             required
           />
         </label>
         <label>
-          Business name
+          {{ t('Business name') }}
           <input
             v-model="form.businessName"
             type="text"
             required
             minlength="2"
             maxlength="80"
-            placeholder="e.g. Rotary Garage KL"
+            :placeholder="t('e.g. Rotary Garage KL')"
           />
         </label>
       </div>
 
       <div class="form-row">
         <label>
-          SSM registration number
+          {{ t('SSM registration number') }}
           <input
             v-model="form.ssmNumber"
             type="text"
@@ -112,30 +112,30 @@ function handleSubmit() {
           />
         </label>
         <label>
-          Business phone number
+          {{ t('Business phone number') }}
           <BasePhoneInput v-model="form.contactPhone" required />
         </label>
       </div>
     </FormSection>
 
-    <FormSection :step="2" title="Where you are" hint="So nearby drivers can find you">
+    <FormSection :step="2" :title="t('Where you are')" :hint="t('So nearby drivers can find you')">
       <div class="form-row">
         <label>
-          Area
+          {{ t('Area') }}
           <input
             v-model="form.area"
             type="text"
             required
             minlength="2"
             maxlength="60"
-            placeholder="e.g. Cheras"
+            :placeholder="t('e.g. Cheras')"
           />
         </label>
         <label>
-          State
+          {{ t('State') }}
           <BaseSelect
             v-model="form.state"
-            label="Choose state"
+            :label="t('Choose state')"
             :options="MALAYSIAN_STATE_OPTIONS"
             :allow-empty="false"
             required
@@ -144,33 +144,39 @@ function handleSubmit() {
       </div>
     </FormSection>
 
-    <FormSection :step="3" title="What you do" hint="What customers should know about you">
+    <FormSection
+      :step="3"
+      :title="t('What you do')"
+      :hint="t('What customers should know about you')"
+    >
       <template v-if="isWorkshop">
         <div class="form-stack">
-          <span class="form-label">Car brands you work on</span>
+          <span class="form-label">{{ t('Car brands you work on') }}</span>
           <BaseCheckboxGroup
             v-model="form.brands"
             :options="CAR_BRAND_OPTIONS"
-            label="Car brands"
+            :label="t('Car brands')"
           />
         </div>
         <div class="form-stack">
-          <span class="form-label">What you specialise in</span>
+          <span class="form-label">{{ t('What you specialise in') }}</span>
           <BaseCheckboxGroup
             v-model="form.specialties"
             :options="WORKSHOP_SPECIALTIES"
-            label="Specialties"
+            :label="t('Specialties')"
           />
         </div>
       </template>
 
       <label>
-        About your business (optional)
+        {{ t('About your business (optional)') }}
         <BaseTextarea
           v-model="form.description"
           :rows="4"
           :maxlength="1000"
-          placeholder="What you are known for, how long you have been running, opening hours..."
+          :placeholder="
+            t('What you are known for, how long you have been running, opening hours...')
+          "
         />
       </label>
     </FormSection>
@@ -178,19 +184,24 @@ function handleSubmit() {
     <FormSection
       v-if="isWorkshop"
       :step="4"
-      title="Your shopfront"
-      hint="So customers recognise your shop when they arrive"
+      :title="t('Your shopfront')"
+      :hint="t('So customers recognise your shop when they arrive')"
     >
       <ShopfrontPhotos v-model="photos" />
     </FormSection>
 
     <p class="form-hint">
-      We check your SSM number{{ isWorkshop ? ' and signboard' : '' }} before approving. This
-      usually takes 1–2 working days.
+      {{
+        t(
+          isWorkshop
+            ? 'We check your SSM number and signboard before approving. This usually takes 1–2 working days.'
+            : 'We check your SSM number before approving. This usually takes 1–2 working days.',
+        )
+      }}
     </p>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
-    <BaseButton type="submit" :loading="busy"> Send application </BaseButton>
+    <BaseButton type="submit" :loading="busy"> {{ t('Send application') }} </BaseButton>
   </form>
 </template>

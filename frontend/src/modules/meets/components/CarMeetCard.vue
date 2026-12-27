@@ -9,6 +9,7 @@ import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import { meetTypeIcon, meetTypeLabel } from '@/modules/meets/constants/meets'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatDateTime } from '@/shared/utils/format'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
 
 // One car meet in the list: a coloured header with the date, then where, when and how many going.
 const props = defineProps({
@@ -17,10 +18,12 @@ const props = defineProps({
 
 const detailRoute = computed(() => ({ name: 'car-meet-detail', params: { id: props.meet.id } }))
 
+const { locale } = useLanguage()
+
 // e.g. "8 NOV", shown big in the card header
 const shortDate = computed(() =>
   new Date(props.meet.startsAt)
-    .toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })
+    .toLocaleDateString(locale.value, { day: 'numeric', month: 'short' })
     .toUpperCase(),
 )
 </script>
@@ -47,15 +50,16 @@ const shortDate = computed(() =>
 
     <div class="card-meta">
       <span><CalendarClock :size="14" /> {{ formatDateTime(meet.startsAt) }}</span>
-      <span><MapPin :size="14" /> {{ meet.venue }}, {{ meet.area }}, {{ meet.state }}</span>
+      <span><MapPin :size="14" /> {{ meet.venue }}, {{ meet.area }}, {{ t(meet.state) }}</span>
     </div>
 
     <p class="car-meet-card__going">
-      <Users :size="15" /> <strong>{{ meet.goingCount }}</strong> going
+      <Users :size="15" />
+      {{ t('{count} going', { count: meet.goingCount }) }}
     </p>
 
     <template #footer>
-      <BaseButton :to="detailRoute" variant="ghost">Details</BaseButton>
+      <BaseButton :to="detailRoute" variant="ghost">{{ t('Details') }}</BaseButton>
     </template>
   </BaseCard>
 </template>

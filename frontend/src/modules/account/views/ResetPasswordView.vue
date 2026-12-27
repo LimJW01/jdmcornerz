@@ -8,6 +8,7 @@ import { useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { changePassword } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Opened from the link in a "Forgot password?" email. The link logs the person in for a moment,
 // so they can choose a new password here. Without a valid link there is nothing to change.
@@ -24,11 +25,11 @@ async function handleSubmit() {
   saving.value = true
   try {
     await changePassword(newPassword.value)
-    showToast('Password changed. You are logged in.')
+    showToast(t('Password changed. You are logged in.'))
     router.push({ name: 'home' })
   } catch (err) {
     reportError(err, 'ResetPasswordView: handleSubmit')
-    errorMessage.value = 'Could not change your password. Try a different one.'
+    errorMessage.value = t('Could not change your password. Try a different one.')
   } finally {
     saving.value = false
   }
@@ -36,19 +37,19 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <AuthLayout title="Choose a new password">
+  <AuthLayout :title="t('Choose a new password')">
     <form v-if="isLoggedIn" class="form-stack" @submit.prevent="handleSubmit">
       <label>
-        New password
+        {{ t('New password') }}
         <BasePasswordInput v-model="newPassword" is-new required />
       </label>
       <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
-      <BaseButton type="submit" :loading="saving">Save new password</BaseButton>
+      <BaseButton type="submit" :loading="saving">{{ t('Save new password') }}</BaseButton>
     </form>
 
     <div v-else class="form-stack">
-      <p class="notice">This link has expired or was already used.</p>
-      <BaseButton :to="{ name: 'forgot-password' }">Send a new link</BaseButton>
+      <p class="notice">{{ t('This link has expired or was already used.') }}</p>
+      <BaseButton :to="{ name: 'forgot-password' }">{{ t('Send a new link') }}</BaseButton>
     </div>
   </AuthLayout>
 </template>

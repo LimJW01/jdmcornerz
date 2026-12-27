@@ -16,6 +16,7 @@ import {
   fetchMyBusinessApplications,
 } from '@backend/business/businessApplicationService'
 import { formatDate } from '@/shared/utils/format'
+import { t } from '@/shared/composables/useLanguage'
 
 // Register my business: a car owner applies to become a workshop, a dealer or a car service, and
 // can see whether their application is waiting, approved or not approved.
@@ -49,10 +50,12 @@ async function handleSubmit({ fields, photos }) {
   try {
     await createBusinessApplication(user.value.id, fields, photos)
     applications.value = await fetchMyBusinessApplications(user.value.id)
-    showToast('Application sent. We will review it soon.')
+    showToast(t('Application sent. We will review it soon.'))
   } catch (err) {
     reportError(err, 'BusinessApplicationView: handleSubmit')
-    errorMessage.value = 'Could not send your application. Please check the details and try again.'
+    errorMessage.value = t(
+      'Could not send your application. Please check the details and try again.',
+    )
   } finally {
     busy.value = false
   }
@@ -61,23 +64,26 @@ async function handleSubmit({ fields, photos }) {
 
 <template>
   <section class="form-page">
-    <h1>Register my business</h1>
+    <h1>{{ t('Register my business') }}</h1>
     <p class="page-subtitle">
-      Run a workshop, sell cars, or offer towing, road tax or inspections? Get bookings and a
-      verified badge on JDM Cornerz, free.
+      {{
+        t(
+          'Run a workshop, sell cars, or offer towing, road tax or inspections? Get bookings and a verified badge on JDM Cornerz, free.',
+        )
+      }}
     </p>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your application. Please try again later.
+      {{ t('Could not load your application. Please try again later.') }}
     </EmptyState>
 
     <template v-else>
-      <EmptyState v-if="business" :icon="BadgeCheck" title="Your business is registered">
-        This account is a {{ business.label.toLowerCase() }}.
+      <EmptyState v-if="business" :icon="BadgeCheck" :title="t('Your business is registered')">
+        {{ t('This account is a {business}.', { business: business.label.toLowerCase() }) }}
         <template #actions>
           <BaseButton :to="{ name: business.dashboard }">
-            {{ role === 'dealer' ? 'My car listings' : 'Open dashboard' }}
+            {{ role === 'dealer' ? t('My car listings') : t('Open dashboard') }}
           </BaseButton>
         </template>
       </EmptyState>
@@ -88,14 +94,19 @@ async function handleSubmit({ fields, photos }) {
           <StatusBadge v-bind="APPLICATION_STATUS[latest.status]" />
         </div>
         <p class="form-hint">
-          {{ businessType(latest.businessType).label }} · sent {{ formatDate(latest.createdAt) }}
+          {{ businessType(latest.businessType).label }} ·
+          {{ t('sent {date}', { date: formatDate(latest.createdAt) }) }}
         </p>
         <p v-if="latest.status === 'pending'">
-          Thank you! We are checking your details and will decide within 1–2 working days.
+          {{
+            t('Thank you! We are checking your details and will decide within 1–2 working days.')
+          }}
         </p>
         <p v-else-if="latest.status === 'rejected'">
-          <template v-if="latest.adminNote">Reason: {{ latest.adminNote }}<br /></template>
-          You can fix the details and apply again below.
+          <template v-if="latest.adminNote"
+            >{{ t('Reason: {note}', { note: latest.adminNote }) }}<br
+          /></template>
+          {{ t('You can fix the details and apply again below.') }}
         </p>
       </div>
 

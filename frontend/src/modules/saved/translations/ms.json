@@ -1,0 +1,16 @@
+{
+  "Cars, parts and meets you put a heart on.": "Kereta, alat ganti dan perjumpaan yang anda tandakan dengan hati.",
+  "Could not load your saved items. Please try again later.": "Item yang disimpan tidak dapat dimuatkan. Sila cuba lagi nanti.",
+  "Nothing saved yet": "Belum ada yang disimpan",
+  "Browse cars": "Lihat kereta",
+  "Browse parts": "Lihat alat ganti",
+  "Tap the heart on a car, part or meet to keep it here.": "Ketik hati pada kereta, alat ganti atau perjumpaan untuk menyimpannya di sini.",
+  "Cars ({count})": "Kereta ({count})",
+  "Parts ({count})": "Alat ganti ({count})",
+  "Meets ({count})": "Perjumpaan ({count})",
+  "Removed from Saved": "Dibuang daripada Disimpan",
+  "Saved. Find it under Saved in your menu.": "Disimpan. Cari di bawah Disimpan dalam menu anda.",
+  "That did not work. Please try again.": "Tidak berjaya. Sila cuba lagi.",
+  "Remove from Saved": "Buang daripada Disimpan",
+  "Save": "Simpan"
+}

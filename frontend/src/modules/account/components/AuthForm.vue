@@ -8,6 +8,8 @@ import BasePasswordInput from '@/shared/components/BasePasswordInput.vue'
 import { initAuth, useAuth } from '@/modules/account/composables/useAuth'
 import { showToast } from '@/shared/composables/useToast'
 import { sendLoginLink, signIn, signUp } from '@backend/account/authService'
+import { t } from '@/shared/composables/useLanguage'
+import TranslatedText from '@/shared/components/TranslatedText.vue'
 
 // One form used for both pages: mode="login" or mode="signup".
 const props = defineProps({
@@ -41,18 +43,19 @@ function getRedirectPath() {
 function friendlyError(message = '') {
   const text = message.toLowerCase()
   if (text.includes('invalid login credentials'))
-    return 'Wrong email or password. Please try again.'
+    return t('Wrong email or password. Please try again.')
   if (text.includes('email not confirmed'))
-    return 'Please confirm your email first: click the link we sent you.'
+    return t('Please confirm your email first: click the link we sent you.')
   if (text.includes('already registered'))
-    return 'An account with this email already exists. Log in instead.'
-  if (text.includes('rate limit')) return 'Too many tries. Please wait a minute and try again.'
-  if (text.includes('fetch')) return 'Could not reach the server. Check your internet connection.'
-  return message || 'Something went wrong. Please try again.'
+    return t('An account with this email already exists. Log in instead.')
+  if (text.includes('rate limit')) return t('Too many tries. Please wait a minute and try again.')
+  if (text.includes('fetch'))
+    return t('Could not reach the server. Check your internet connection.')
+  return message || t('Something went wrong. Please try again.')
 }
 
 const submitLabel = computed(() => {
-  return isSignUp.value ? 'Create account' : 'Log in'
+  return isSignUp.value ? t('Create account') : t('Log in')
 })
 
 async function handleSubmit() {
@@ -67,14 +70,15 @@ async function handleSubmit() {
         displayName: displayName.value.trim(),
       })
       if (needsEmailConfirmation) {
-        infoMessage.value =
-          'Account created. Check your email and click the confirmation link, then log in.'
+        infoMessage.value = t(
+          'Account created. Check your email and click the confirmation link, then log in.',
+        )
         return
       }
     } else {
       await signIn({ email: email.value.trim(), password: password.value })
     }
-    showToast(isSignUp.value ? 'Welcome to JDM Cornerz!' : 'Welcome back!')
+    showToast(isSignUp.value ? t('Welcome to JDM Cornerz!') : t('Welcome back!'))
     await initAuth() // now the account type is known: a workshop starts on its dashboard
     const path = getRedirectPath()
     router.push(path === '/' && isWorkshop.value ? { name: 'workshop-dashboard' } : path)
@@ -94,7 +98,9 @@ async function handleSendLink() {
   sendingLink.value = true
   try {
     await sendLoginLink(email.value.trim(), getRedirectPath())
-    infoMessage.value = `We sent a login link to ${email.value.trim()}. Open it on this device.`
+    infoMessage.value = t('We sent a login link to {email}. Open it on this device.', {
+      email: email.value.trim(),
+    })
   } catch (err) {
     errorMessage.value = friendlyError(err.message)
   } finally {
@@ -107,11 +113,16 @@ async function handleSendLink() {
   <form ref="form" class="auth-form" @submit.prevent="handleSubmit">
     <!-- sent here from a page that needs an account (e.g. after tapping a heart) -->
     <p v-if="route.query.redirect" class="notice">
-      {{ isSignUp ? 'Create a free account' : 'Log in' }} to continue. We will bring you back to
-      where you were.
+      {{
+        t(
+          isSignUp
+            ? 'Create a free account to continue. We will bring you back to where you were.'
+            : 'Log in to continue. We will bring you back to where you were.',
+        )
+      }}
     </p>
     <label v-if="isSignUp" class="auth-form__field">
-      <span>Your name</span>
+      <span>{{ t('Your name') }}</span>
       <span class="input-shell">
         <UserRound :size="17" />
         <input
@@ -120,32 +131,38 @@ async function handleSendLink() {
           required
           maxlength="60"
           autocomplete="name"
-          placeholder="e.g. Ahmad Faiz"
+          :placeholder="t('e.g. Ahmad Faiz')"
         />
       </span>
     </label>
 
     <label class="auth-form__field">
-      <span>Email</span>
+      <span>{{ t('Email') }}</span>
       <BaseEmailInput v-model="email" required />
     </label>
 
     <label class="auth-form__field">
-      <span>Password</span>
+      <span>{{ t('Password') }}</span>
       <BasePasswordInput v-model="password" :is-new="isSignUp" required />
     </label>
     <RouterLink v-if="!isSignUp" :to="{ name: 'forgot-password' }" class="auth-form__forgot">
-      Forgot password?
+      {{ t('Forgot password?') }}
     </RouterLink>
 
     <!-- PDPA: people must agree to how we use their data before we collect it -->
     <label v-if="isSignUp" class="checkbox-field">
       <input type="checkbox" required />
       <span>
-        I agree to the
-        <RouterLink :to="{ name: 'terms' }" target="_blank">Terms of Use</RouterLink>
-        and the
-        <RouterLink :to="{ name: 'privacy' }" target="_blank">Privacy Policy</RouterLink>.
+        <TranslatedText :text="t('I agree to the {terms} and the {privacy}.')">
+          <template #terms>
+            <RouterLink :to="{ name: 'terms' }" target="_blank">{{ t('Terms of Use') }}</RouterLink>
+          </template>
+          <template #privacy>
+            <RouterLink :to="{ name: 'privacy' }" target="_blank">{{
+              t('Privacy Policy')
+            }}</RouterLink>
+          </template>
+        </TranslatedText>
       </span>
     </label>
 
@@ -161,19 +178,23 @@ async function handleSendLink() {
     </BaseButton>
 
     <template v-if="!isSignUp">
-      <p class="auth-form__or"><span>or</span></p>
+      <p class="auth-form__or">
+        <span>{{ t('or') }}</span>
+      </p>
       <BaseButton
         variant="ghost"
         class="auth-form__submit"
         :loading="sendingLink"
         @click="handleSendLink"
       >
-        Email me a login link
+        {{ t('Email me a login link') }}
       </BaseButton>
-      <p class="auth-form__note">No password needed: we email you a link that logs you in.</p>
+      <p class="auth-form__note">
+        {{ t('No password needed: we email you a link that logs you in.') }}
+      </p>
     </template>
 
-    <p v-if="isSignUp" class="auth-form__note">Free to join. No credit card needed.</p>
+    <p v-if="isSignUp" class="auth-form__note">{{ t('Free to join. No credit card needed.') }}</p>
   </form>
 </template>
 

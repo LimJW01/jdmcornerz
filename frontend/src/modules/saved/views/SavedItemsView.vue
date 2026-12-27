@@ -12,6 +12,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useAuth } from '@/modules/account/composables/useAuth'
 import { useSavedItems } from '@/modules/saved/composables/useSavedItems'
 import { fetchSavedItems, SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Saved: the cars, parts and meets the person put a heart on, in three sections.
 // Taking the heart off removes the card from this page straight away.
@@ -41,25 +42,27 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
 <template>
   <section class="saved">
     <div>
-      <h1>Saved</h1>
-      <p class="page-subtitle">Cars, parts and meets you put a heart on.</p>
+      <h1>{{ t('Saved') }}</h1>
+      <p class="page-subtitle">{{ t('Cars, parts and meets you put a heart on.') }}</p>
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your saved items. Please try again later.
+      {{ t('Could not load your saved items. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="isEmpty" :icon="Heart" title="Nothing saved yet">
-      Tap the heart on a car, part or meet to keep it here.
+    <EmptyState v-else-if="isEmpty" :icon="Heart" :title="t('Nothing saved yet')">
+      {{ t('Tap the heart on a car, part or meet to keep it here.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'car-listings' }">Browse cars</BaseButton>
-        <BaseButton :to="{ name: 'part-listings' }" variant="ghost">Browse parts</BaseButton>
+        <BaseButton :to="{ name: 'car-listings' }">{{ t('Browse cars') }}</BaseButton>
+        <BaseButton :to="{ name: 'part-listings' }" variant="ghost">{{
+          t('Browse parts')
+        }}</BaseButton>
       </template>
     </EmptyState>
 
     <template v-else>
       <section v-if="cars.length">
-        <h2 class="section-title">Cars ({{ cars.length }})</h2>
+        <h2 class="section-title">{{ t('Cars ({count})', { count: cars.length }) }}</h2>
         <div class="card-grid">
           <CarListingCard
             v-for="car in cars"
@@ -70,7 +73,7 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
         </div>
       </section>
       <section v-if="parts.length">
-        <h2 class="section-title">Parts ({{ parts.length }})</h2>
+        <h2 class="section-title">{{ t('Parts ({count})', { count: parts.length }) }}</h2>
         <div class="card-grid">
           <PartListingCard
             v-for="part in parts"
@@ -81,7 +84,7 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
         </div>
       </section>
       <section v-if="meets.length">
-        <h2 class="section-title">Meets ({{ meets.length }})</h2>
+        <h2 class="section-title">{{ t('Meets ({count})', { count: meets.length }) }}</h2>
         <div class="card-grid">
           <CarMeetCard v-for="meet in meets" :key="meet.id" :meet="meet" />
         </div>

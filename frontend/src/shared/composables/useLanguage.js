@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef } from 'vue'
+import { storedRef } from '@/shared/utils/storedRef'
 
 // The site in English, Bahasa Malaysia and Simplified Chinese.
 //
@@ -10,8 +11,6 @@ import { computed, ref, shallowRef } from 'vue'
 // used by several modules in shared/translations/. `npm run lint` reports what is missing.
 // Use t() where the text is shown (a template, computed or function), so that it follows a switch
 // of language. For a sentence with a link or bold words inside, see TranslatedText.vue.
-
-const STORAGE_KEY = 'jdmcornerz.language'
 
 //   locale  how dates are written
 export const LANGUAGES = [
@@ -27,6 +26,7 @@ const TRANSLATIONS = {
   zh: () => import('@/app/translations/zh.js'),
 }
 
+const savedLanguage = storedRef('jdmcornerz.language', null)
 const language = ref('en')
 const translations = shallowRef({})
 const locale = computed(() => LANGUAGES.find(({ value }) => value === language.value).locale)
@@ -55,13 +55,7 @@ export function translateSentence(text, sentences) {
 
 // The saved choice, or else the first of the browser's languages that the site has.
 function preferredLanguage() {
-  let saved = null
-  try {
-    saved = localStorage.getItem(STORAGE_KEY)
-  } catch {
-    // Storage can be blocked (e.g. private browsing).
-  }
-  return [saved, ...navigator.languages.map((code) => code.slice(0, 2))].find(
+  return [savedLanguage.value, ...navigator.languages.map((code) => code.slice(0, 2))].find(
     (code) => code in TRANSLATIONS,
   )
 }
@@ -80,11 +74,7 @@ export function initLanguage() {
 export function useLanguage() {
   async function setLanguage(value) {
     await showLanguage(value)
-    try {
-      localStorage.setItem(STORAGE_KEY, value)
-    } catch {
-      // The switch still works for this visit.
-    }
+    savedLanguage.value = value
   }
 
   return { language, locale, setLanguage }

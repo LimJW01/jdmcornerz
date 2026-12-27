@@ -6,6 +6,7 @@ import PageHero from '@/shared/components/PageHero.vue'
 import PartnerCard from '@/modules/partners/components/PartnerCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { fetchPartners } from '@backend/partners/partnerService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Car rentals: the licensed rental companies we work with. Booking happens on their website.
 
@@ -15,19 +16,23 @@ const { data: partners, loading, error } = useAsyncData(() => fetchPartners('ren
 <template>
   <section>
     <PageHero
-      title="Car rentals"
-      subtitle="Rent from licensed companies. You book, pay and get your insurance with them directly."
+      :title="t('Car rentals')"
+      :subtitle="
+        t('Rent from licensed companies. You book, pay and get your insurance with them directly.')
+      "
     />
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the rental companies. Please try again later.
+      {{ t('Could not load the rental companies. Please try again later.') }}
     </EmptyState>
     <div v-else-if="partners.length" class="card-grid">
       <PartnerCard v-for="partner in partners" :key="partner.id" :partner="partner" />
     </div>
-    <EmptyState v-else :icon="KeyRound" title="Rental companies are coming soon">
-      We are choosing licensed car rental companies to work with. Please check back later.
+    <EmptyState v-else :icon="KeyRound" :title="t('Rental companies are coming soon')">
+      {{
+        t('We are choosing licensed car rental companies to work with. Please check back later.')
+      }}
     </EmptyState>
   </section>
 </template>

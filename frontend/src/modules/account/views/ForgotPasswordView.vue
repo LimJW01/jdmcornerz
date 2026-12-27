@@ -7,6 +7,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseEmailInput from '@/shared/components/BaseEmailInput.vue'
 import { requestPasswordReset } from '@backend/account/authService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // "Forgot password?": emails a link that opens the Reset password page, where a new one is chosen.
 // For privacy, the message after sending is the same whether or not the email has an account.
@@ -24,7 +25,7 @@ async function handleSubmit() {
     sentTo.value = email.value.trim()
   } catch (err) {
     reportError(err, 'ForgotPasswordView: handleSubmit')
-    errorMessage.value = 'Could not send the email. Please wait a minute and try again.'
+    errorMessage.value = t('Could not send the email. Please wait a minute and try again.')
   } finally {
     sending.value = false
   }
@@ -32,27 +33,36 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <AuthLayout title="Forgot your password?">
+  <AuthLayout :title="t('Forgot your password?')">
     <template #switch>
-      Remembered it?
-      <RouterLink :to="{ name: 'login' }">Log in</RouterLink>
+      {{ t('Remembered it?') }}
+      <RouterLink :to="{ name: 'login' }">{{ t('Log in') }}</RouterLink>
     </template>
 
     <p v-if="sentTo" class="form-message form-message--success" role="status">
-      <MailCheck :size="16" /> If an account exists for {{ sentTo }}, we have sent it a link to
-      choose a new password. Check your inbox and spam folder.
+      <MailCheck :size="16" />
+      {{
+        t(
+          'If an account exists for {sentTo}, we have sent it a link to choose a new password. Check your inbox and spam folder.',
+          { sentTo },
+        )
+      }}
     </p>
 
     <form v-else class="form-stack" @submit.prevent="handleSubmit">
       <p class="form-hint">
-        Enter the email you signed up with, and we will send you a link to choose a new password.
+        {{
+          t(
+            'Enter the email you signed up with, and we will send you a link to choose a new password.',
+          )
+        }}
       </p>
       <label>
-        Email
+        {{ t('Email') }}
         <BaseEmailInput v-model="email" required />
       </label>
       <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
-      <BaseButton type="submit" :loading="sending">Send reset link</BaseButton>
+      <BaseButton type="submit" :loading="sending">{{ t('Send reset link') }}</BaseButton>
     </form>
   </AuthLayout>
 </template>

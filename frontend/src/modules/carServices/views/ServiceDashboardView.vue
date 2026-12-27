@@ -13,6 +13,7 @@ import { SERVICE_DASHBOARD_GROUPS } from '@/modules/carServices/constants/carSer
 import { fetchVendorAppointments } from '@backend/carServices/serviceAppointmentService'
 import { fetchManagedServiceVendor } from '@backend/carServices/serviceVendorService'
 import { groupByStatus, replaceById } from '@/shared/utils/collections'
+import { t } from '@/shared/composables/useLanguage'
 
 // Where a service vendor (towing, road tax, insurance...) answers their appointments.
 
@@ -42,37 +43,39 @@ function handleUpdated(appointment) {
   <section>
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the dashboard. Please try again later.
+      {{ t('Could not load the dashboard. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!dashboard.vendor" />
 
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>Appointments</h1>
+          <h1>{{ t('Appointments') }}</h1>
           <p class="page-subtitle">{{ dashboard.vendor.name }}</p>
         </div>
         <div class="button-row">
-          <BaseButton :to="{ name: 'edit-service-vendor' }">Edit your page</BaseButton>
+          <BaseButton :to="{ name: 'edit-service-vendor' }">{{ t('Edit your page') }}</BaseButton>
           <BaseButton
             :to="{ name: 'service-vendor-detail', params: { id: dashboard.vendor.id } }"
             variant="ghost"
           >
-            View it
+            {{ t('View it') }}
           </BaseButton>
         </div>
       </div>
 
       <p v-if="!dashboard.vendor.priceFrom" class="notice">
-        Your page says "Ask for the price". Set your starting price so more customers book.
+        {{
+          t('Your page says "Ask for the price". Set your starting price so more customers book.')
+        }}
       </p>
 
       <section v-for="group in groups" :key="group.title" class="list-group">
         <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
         <ServiceAppointmentList :appointments="group.items" @updated="handleUpdated" />
       </section>
-      <EmptyState v-if="!groups.length" :icon="Inbox" title="No appointments yet">
-        When a customer books, it appears here and you get a notification.
+      <EmptyState v-if="!groups.length" :icon="Inbox" :title="t('No appointments yet')">
+        {{ t('When a customer books, it appears here and you get a notification.') }}
       </EmptyState>
     </template>
   </section>

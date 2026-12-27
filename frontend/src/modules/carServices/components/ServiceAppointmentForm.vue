@@ -66,7 +66,7 @@ const locationError = ref('')
 // Asks the browser for the phone's GPS position (the visitor is asked for permission first).
 function useCurrentLocation() {
   if (!navigator.geolocation) {
-    locationError.value = 'This browser cannot share a location. Please type the address.'
+    locationError.value = t('This browser cannot share a location. Please type the address.')
     return
   }
   locating.value = true
@@ -77,7 +77,7 @@ function useCurrentLocation() {
       locating.value = false
     },
     () => {
-      locationError.value = 'Could not get your location. Please type the address or a landmark.'
+      locationError.value = t('Could not get your location. Please type the address or a landmark.')
       locating.value = false
     },
     { enableHighAccuracy: true, timeout: 10000 },
@@ -98,8 +98,8 @@ const timeProblem = computed(() => {
   const earliest = isTowing.value ? Date.now() - 10 * 60 * 1000 : Date.now() + 60 * 60 * 1000
   if (appointmentAt.value >= new Date(earliest)) return ''
   return isTowing.value
-    ? 'Please choose a time from now on, or "As soon as possible".'
-    : 'Please choose a time at least one hour from now.'
+    ? t('Please choose a time from now on, or "As soon as possible".')
+    : t('Please choose a time at least one hour from now.')
 })
 
 function toggleAsap() {
@@ -133,27 +133,27 @@ function handleSubmit() {
   <form class="form-stack" @submit.prevent="handleSubmit">
     <FormProgress :noun="t('appointment')" />
 
-    <FormSection :step="1" title="Your car" hint="Which car the service is for">
+    <FormSection :step="1" :title="t('Your car')" :hint="t('Which car the service is for')">
       <div class="form-row">
         <label>
-          Car
+          {{ t('Car') }}
           <input
             v-model="form.carName"
             type="text"
             required
             maxlength="100"
-            placeholder="e.g. Honda Civic EK9"
+            :placeholder="t('e.g. Honda Civic EK9')"
           />
         </label>
         <label>
-          Number plate
+          {{ t('Number plate') }}
           <input
             v-model="form.plateNumber"
             type="text"
             required
             minlength="2"
             maxlength="12"
-            placeholder="e.g. WXY 1234"
+            :placeholder="t('e.g. WXY 1234')"
             class="service-form__plate"
           />
         </label>
@@ -163,18 +163,18 @@ function handleSubmit() {
 
     <FormSection
       :step="2"
-      :title="asksLocation ? 'Where and when' : 'When'"
+      :title="asksLocation ? t('Where and when') : t('When')"
       :hint="
         isTowing
-          ? 'Where the car is, so the tow truck can find it'
+          ? t('Where the car is, so the tow truck can find it')
           : vendor.comesToYou
-            ? 'Where and when they should come to you'
-            : 'When you will come in'
+            ? t('Where and when they should come to you')
+            : t('When you will come in')
       "
     >
       <template v-if="asksLocation">
         <label>
-          {{ isTowing ? 'Where is the car?' : 'Your address' }}
+          {{ isTowing ? t('Where is the car?') : t('Your address') }}
           <input
             v-model="form.location"
             type="text"
@@ -182,17 +182,17 @@ function handleSubmit() {
             minlength="3"
             maxlength="200"
             :placeholder="
-              isTowing ? 'e.g. NKVE KM 23 towards Bukit Raja, after the Petronas' : 'Address'
+              isTowing ? t('e.g. NKVE KM 23 towards Bukit Raja, after the Petronas') : t('Address')
             "
           />
         </label>
         <div class="service-form__where">
           <BaseButton variant="ghost" :loading="locating" @click="useCurrentLocation">
             <Crosshair :size="16" />
-            {{ locating ? 'Finding you...' : 'Use my current location' }}
+            {{ locating ? t('Finding you...') : t('Use my current location') }}
           </BaseButton>
           <a v-if="mapsLink" :href="mapsLink" target="_blank" rel="noopener">
-            Check on Google Maps <ExternalLink :size="13" />
+            {{ t('Check on Google Maps') }} <ExternalLink :size="13" />
           </a>
         </div>
         <p v-if="locationError" class="form-message form-message--error">
@@ -203,18 +203,18 @@ function handleSubmit() {
       <BaseSwitch
         v-if="isTowing"
         :model-value="form.asap"
-        label="As soon as possible"
-        hint="The tow company calls you back right away with the arrival time."
+        :label="t('As soon as possible')"
+        :hint="t('The tow company calls you back right away with the arrival time.')"
         @update:model-value="toggleAsap"
       />
 
       <div v-if="!form.asap" class="form-row">
         <label>
-          Date
+          {{ t('Date') }}
           <BaseDatePicker v-model="form.date" required :min="today" />
         </label>
         <label>
-          Time
+          {{ t('Time') }}
           <BaseTimePicker v-model="form.time" required />
         </label>
       </div>
@@ -222,12 +222,16 @@ function handleSubmit() {
         <CircleAlert :size="16" /> {{ timeProblem }}
       </p>
       <p v-else-if="!form.asap" class="form-hint">
-        Booked for {{ formatDayAndTime(appointmentAt) }}.
+        {{ t('Booked for {dayAndTime}.', { dayAndTime: formatDayAndTime(appointmentAt) }) }}
       </p>
     </FormSection>
 
-    <FormSection :step="3" title="Payment and contact" hint="How you pay and how they reach you">
-      <div class="service-form__payments" role="radiogroup" aria-label="Payment">
+    <FormSection
+      :step="3"
+      :title="t('Payment and contact')"
+      :hint="t('How you pay and how they reach you')"
+    >
+      <div class="service-form__payments" role="radiogroup" :aria-label="t('Payment')">
         <label
           v-for="method in paymentMethods"
           :key="method.value"
@@ -248,47 +252,51 @@ function handleSubmit() {
         </label>
       </div>
       <label v-if="form.paymentMethod === 'insurance_claim'">
-        Your insurer
+        {{ t('Your insurer') }}
         <input
           v-model="form.insurer"
           type="text"
           required
           minlength="2"
           maxlength="60"
-          placeholder="e.g. Allianz, Etiqa, Takaful Malaysia"
+          :placeholder="t('e.g. Allianz, Etiqa, Takaful Malaysia')"
         />
       </label>
       <p v-if="form.paymentMethod === 'insurance_claim'" class="form-hint">
-        Have your policy number ready. If the tow goes further than your policy covers, the extra
-        distance is paid to the driver.
+        {{
+          t(
+            'Have your policy number ready. If the tow goes further than your policy covers, the extra distance is paid to the driver.',
+          )
+        }}
       </p>
       <p v-else class="form-hint">
         <template v-if="vendor.priceFrom">
-          From <strong>{{ formatPrice(vendor.priceFrom) }}</strong> {{ vendor.priceUnit }}.
+          {{ t('From') }} <strong>{{ formatPrice(vendor.priceFrom) }}</strong>
+          {{ vendor.priceUnit }}.
         </template>
-        The vendor confirms the final price before any work starts.
+        {{ t('The vendor confirms the final price before any work starts.') }}
       </p>
 
       <div class="form-row">
         <label>
-          Your name
+          {{ t('Your name') }}
           <input v-model="form.customerName" type="text" required maxlength="60" />
         </label>
         <label>
-          Phone number
+          {{ t('Phone number') }}
           <BasePhoneInput v-model="form.contactPhone" required />
         </label>
       </div>
       <label>
-        Anything they should know? (optional)
+        {{ t('Anything they should know? (optional)') }}
         <BaseTextarea
           v-model="form.note"
           :rows="3"
           :maxlength="500"
           :placeholder="
             isTowing
-              ? 'e.g. Tow to Rotary Garage KL. The car is lowered, a flatbed please.'
-              : 'e.g. Road tax expires on 30 Nov. Car has a turbo kit declared on the grant.'
+              ? t('e.g. Tow to Rotary Garage KL. The car is lowered, a flatbed please.')
+              : t('e.g. Road tax expires on 30 Nov. Car has a turbo kit declared on the grant.')
           "
         />
       </label>
@@ -297,10 +305,11 @@ function handleSubmit() {
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
 
     <BaseButton type="submit" :loading="busy" :disabled="!!timeProblem">
-      {{ isTowing && form.asap ? 'Request a tow now' : 'Book appointment' }}
+      {{ isTowing && form.asap ? t('Request a tow now') : t('Book appointment') }}
     </BaseButton>
     <p class="form-hint">
-      <Info :size="14" /> Nothing is charged now. The vendor confirms, and you get a notification.
+      <Info :size="14" />
+      {{ t('Nothing is charged now. The vendor confirms, and you get a notification.') }}
     </p>
   </form>
 </template>

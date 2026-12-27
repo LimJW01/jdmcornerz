@@ -42,20 +42,20 @@ const filteredMeets = computed(() =>
 <template>
   <section>
     <PageHero
-      title="Car meets &amp; events"
-      subtitle="JDM meets, touge runs, track days and car shows across Malaysia."
+      :title="t('Car meets & events')"
+      :subtitle="t('JDM meets, touge runs, track days and car shows across Malaysia.')"
     >
-      <BaseButton :to="{ name: 'new-car-meet' }">Post a meet</BaseButton>
+      <BaseButton :to="{ name: 'new-car-meet' }">{{ t('Post a meet') }}</BaseButton>
     </PageHero>
 
     <div class="filter-row">
-      <BaseSelect v-model="filters.meetType" label="All events" :options="MEET_TYPES" />
-      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
+      <BaseSelect v-model="filters.meetType" :label="t('All events')" :options="MEET_TYPES" />
+      <BaseSelect v-model="filters.state" :label="t('All states')" :options="stateOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load meets. Please try again later.
+      {{ t('Could not load meets. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <ResultsBar
@@ -69,13 +69,13 @@ const filteredMeets = computed(() =>
       <div v-if="filteredMeets.length" class="card-grid">
         <CarMeetCard v-for="meet in filteredMeets" :key="meet.id" :meet="meet" />
       </div>
-      <EmptyState v-else-if="meets.length" :icon="SearchX" title="No matching events">
-        Try another type of event or state.
+      <EmptyState v-else-if="meets.length" :icon="SearchX" :title="t('No matching events')">
+        {{ t('Try another type of event or state.') }}
       </EmptyState>
-      <EmptyState v-else :icon="CalendarX" title="No upcoming meets yet">
-        Organising a meet or touge run? Post it here so others can join.
+      <EmptyState v-else :icon="CalendarX" :title="t('No upcoming meets yet')">
+        {{ t('Organising a meet or touge run? Post it here so others can join.') }}
         <template #actions>
-          <BaseButton :to="{ name: 'new-car-meet' }">Post a meet</BaseButton>
+          <BaseButton :to="{ name: 'new-car-meet' }">{{ t('Post a meet') }}</BaseButton>
         </template>
       </EmptyState>
     </template>

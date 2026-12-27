@@ -7,6 +7,7 @@ import BaseSelect from '@/shared/components/BaseSelect.vue'
 import BaseTextarea from '@/shared/components/BaseTextarea.vue'
 import FormSection from '@/shared/components/FormSection.vue'
 import { MALAYSIAN_STATE_OPTIONS } from '@/shared/constants/stateOptions'
+import { t } from '@/shared/composables/useLanguage'
 
 // What a service vendor can change on their own page. It does not save anything itself: it
 // announces "submit" with the new details, and the page does the saving.
@@ -43,65 +44,74 @@ function handleSubmit() {
 
 <template>
   <form class="form-stack" @submit.prevent="handleSubmit">
-    <FormSection :step="1" title="Your service" hint="What it costs and how it works">
+    <FormSection :step="1" :title="t('Your service')" :hint="t('What it costs and how it works')">
       <div class="form-row">
         <label>
-          Price from (optional)
+          {{ t('Price from (optional)') }}
           <BaseNumberInput v-model="form.priceFrom" :min="1" :max="100000" prefix="RM" />
         </label>
         <label>
-          Price is for (optional)
+          {{ t('Price is for (optional)') }}
           <input
             v-model="form.priceUnit"
             type="text"
             maxlength="40"
-            placeholder="e.g. per trip, service fee"
+            :placeholder="t('e.g. per trip, service fee')"
           />
         </label>
         <label>
-          How long it takes (optional)
-          <input v-model="form.turnaround" type="text" maxlength="60" placeholder="e.g. Same day" />
+          {{ t('How long it takes (optional)') }}
+          <input
+            v-model="form.turnaround"
+            type="text"
+            maxlength="60"
+            :placeholder="t('e.g. Same day')"
+          />
         </label>
       </div>
       <label class="checkbox-field">
         <input v-model="form.comesToYou" type="checkbox" />
-        <span>We go to the customer (the booking form then asks for their address)</span>
+        <span>{{ t('We go to the customer (the booking form then asks for their address)') }}</span>
       </label>
       <label>
-        About your service (optional)
+        {{ t('About your service (optional)') }}
         <BaseTextarea
           v-model="form.description"
           :rows="5"
           :maxlength="1000"
-          placeholder="What is included, what customers should bring, opening hours..."
+          :placeholder="t('What is included, what customers should bring, opening hours...')"
         />
       </label>
     </FormSection>
 
-    <FormSection :step="2" title="Where you are" hint="So customers can find and call you">
+    <FormSection
+      :step="2"
+      :title="t('Where you are')"
+      :hint="t('So customers can find and call you')"
+    >
       <div class="form-row">
         <label>
-          Area
+          {{ t('Area') }}
           <input v-model="form.area" type="text" required minlength="2" maxlength="60" />
         </label>
         <label>
-          State
+          {{ t('State') }}
           <BaseSelect
             v-model="form.state"
-            label="Choose state"
+            :label="t('Choose state')"
             :options="MALAYSIAN_STATE_OPTIONS"
             :allow-empty="false"
             required
           />
         </label>
         <label>
-          Phone number
+          {{ t('Phone number') }}
           <BasePhoneInput v-model="form.contactPhone" required />
         </label>
       </div>
     </FormSection>
 
     <p v-if="errorMessage" class="form-message form-message--error">{{ errorMessage }}</p>
-    <BaseButton type="submit" :loading="busy">Save changes</BaseButton>
+    <BaseButton type="submit" :loading="busy">{{ t('Save changes') }}</BaseButton>
   </form>
 </template>

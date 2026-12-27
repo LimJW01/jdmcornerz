@@ -72,10 +72,13 @@ const shownVendors = computed(() =>
 
 <template>
   <section>
-    <h1>Car services</h1>
+    <h1>{{ t('Car services') }}</h1>
     <p class="page-subtitle">
-      Towing, road tax, insurance, inspections and JPJ runners. Book a vendor, pay at the
-      appointment.
+      {{
+        t(
+          'Towing, road tax, insurance, inspections and JPJ runners. Book a vendor, pay at the appointment.',
+        )
+      }}
     </p>
 
     <TowingHelpPanel :vendors="towingVendors" @show-towing="showTowing" />
@@ -106,7 +109,7 @@ const shownVendors = computed(() =>
     <aside v-if="category" class="car-services__guide">
       <p>{{ category.tip }}</p>
       <div v-if="category.officialLinks.length" class="car-services__links">
-        <span>Official channels:</span>
+        <span>{{ t('Official channels:') }}</span>
         <BaseButton
           v-for="link in category.officialLinks"
           :key="link.label"
@@ -132,18 +135,21 @@ const shownVendors = computed(() =>
         </BaseButton>
       </div>
       <p class="form-hint">
-        These links open the companies' own websites. JDM Cornerz is not linked to them and takes no
-        bookings or payments for them.
+        {{
+          t(
+            "These links open the companies' own websites. JDM Cornerz is not linked to them and takes no bookings or payments for them.",
+          )
+        }}
       </p>
     </aside>
 
     <div id="service-vendors" class="filter-row car-services__filters">
-      <BaseSelect v-model="filters.state" label="All states" :options="stateOptions" />
+      <BaseSelect v-model="filters.state" :label="t('All states')" :options="stateOptions" />
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load the services. Please try again later.
+      {{ t('Could not load the services. Please try again later.') }}
     </EmptyState>
     <template v-else>
       <ResultsBar
@@ -156,8 +162,10 @@ const shownVendors = computed(() =>
       <div v-if="shownVendors.length" class="card-grid">
         <ServiceVendorCard v-for="vendor in shownVendors" :key="vendor.id" :vendor="vendor" />
       </div>
-      <EmptyState v-else :icon="SearchX" title="No vendors here yet">
-        Try another state or kind of service. The official channels above work everywhere.
+      <EmptyState v-else :icon="SearchX" :title="t('No vendors here yet')">
+        {{
+          t('Try another state or kind of service. The official channels above work everywhere.')
+        }}
       </EmptyState>
     </template>
   </section>

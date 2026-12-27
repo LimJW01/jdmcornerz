@@ -5,6 +5,8 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import { MEET_LENGTH_HOURS } from '@/modules/meets/constants/meets'
 import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
 import { toGoogleCalendarLink, toMapsLink } from '@/shared/utils/links'
+import { t, useLanguage } from '@/shared/composables/useLanguage'
+import { formatTime } from '@/shared/utils/format'
 
 // The top of a meet's page: the date in very big numbers, then how soon it is, when, where and who
 // is going, with buttons to get directions and to add it to a calendar.
@@ -13,31 +15,30 @@ const props = defineProps({
   isGoing: { type: Boolean, default: false },
 })
 
+const { locale } = useLanguage()
 const start = computed(() => new Date(props.meet.startsAt))
 const place = computed(() => `${props.meet.venue}, ${props.meet.area}, ${props.meet.state}`)
 
-const month = computed(() => start.value.toLocaleDateString('en-MY', { month: 'long' }))
-const weekday = computed(() => start.value.toLocaleDateString('en-MY', { weekday: 'long' }))
+const month = computed(() => start.value.toLocaleDateString(locale.value, { month: 'long' }))
+const weekday = computed(() => start.value.toLocaleDateString(locale.value, { weekday: 'long' }))
 const fullDate = computed(() =>
-  start.value.toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }),
+  start.value.toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric' }),
 )
-const time = computed(() =>
-  start.value.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }),
-)
+const time = computed(() => formatTime(start.value))
 
 // "In 6 days", "Tomorrow", "Today" or "Already happened"
 const daysLeft = computed(() => daysUntilMeet(props.meet))
 const countdown = computed(() => {
-  if (daysLeft.value < 0) return 'Already happened'
-  if (daysLeft.value === 0) return 'Today'
-  if (daysLeft.value === 1) return 'Tomorrow'
-  return `In ${daysLeft.value} days`
+  if (daysLeft.value < 0) return t('Already happened')
+  if (daysLeft.value === 0) return t('Today')
+  if (daysLeft.value === 1) return t('Tomorrow')
+  return t('In {daysLeft} days', { daysLeft: daysLeft.value })
 })
 
 const goingHint = computed(() => {
-  if (daysLeft.value < 0) return 'This meet is over'
-  if (props.isGoing) return "You're one of them"
-  return props.meet.goingCount ? 'Join them' : 'Be the first to join'
+  if (daysLeft.value < 0) return t('This meet is over')
+  if (props.isGoing) return t("You're one of them")
+  return props.meet.goingCount ? t('Join them') : t('Be the first to join')
 })
 
 const mapsLink = computed(() => toMapsLink(place.value))
@@ -74,13 +75,15 @@ const calendarLink = computed(() =>
           <MapPin :size="18" />
           <span>
             <strong>{{ meet.venue }}</strong>
-            <small>{{ meet.area }}, {{ meet.state }}</small>
+            <small>{{ meet.area }}, {{ t(meet.state) }}</small>
           </span>
         </li>
         <li>
           <Users :size="18" />
           <span>
-            <strong>{{ meet.goingCount }} {{ daysLeft < 0 ? 'went' : 'going' }}</strong>
+            <strong>{{
+              t(daysLeft < 0 ? '{count} went' : '{count} going', { count: meet.goingCount })
+            }}</strong>
             <small>{{ goingHint }}</small>
           </span>
         </li>
@@ -88,7 +91,7 @@ const calendarLink = computed(() =>
 
       <div class="button-row">
         <BaseButton :href="mapsLink" variant="ghost" target="_blank" rel="noopener">
-          <Navigation :size="15" /> Directions <ExternalLink :size="13" />
+          <Navigation :size="15" /> {{ t('Directions') }} <ExternalLink :size="13" />
         </BaseButton>
         <BaseButton
           v-if="daysLeft >= 0"
@@ -97,7 +100,7 @@ const calendarLink = computed(() =>
           target="_blank"
           rel="noopener"
         >
-          <CalendarPlus :size="15" /> Add to Google Calendar <ExternalLink :size="13" />
+          <CalendarPlus :size="15" /> {{ t('Add to Google Calendar') }} <ExternalLink :size="13" />
         </BaseButton>
       </div>
     </div>

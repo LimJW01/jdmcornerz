@@ -7,6 +7,7 @@ import {
   confirmServiceAppointment,
   declineServiceAppointment,
 } from '@backend/carServices/serviceAppointmentService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Appointments a vendor (or an admin answering for one) can confirm, decline or mark as done.
 // After each change it announces "updated" with the new version of the appointment.
@@ -36,7 +37,7 @@ const { busyId, run } = useRowAction((updated) => emit('updated', updated))
               run(
                 appointment,
                 () => confirmServiceAppointment(appointment.id, note),
-                'Appointment confirmed',
+                t('Appointment confirmed'),
               )
           "
           @decline="
@@ -44,11 +45,11 @@ const { busyId, run } = useRowAction((updated) => emit('updated', updated))
               run(
                 appointment,
                 () => declineServiceAppointment(appointment.id, note),
-                'The customer has been told',
+                t('The customer has been told'),
               )
           "
           @complete="
-            run(appointment, () => completeServiceAppointment(appointment.id), 'Marked as done')
+            run(appointment, () => completeServiceAppointment(appointment.id), t('Marked as done'))
           "
         />
       </template>

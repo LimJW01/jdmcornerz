@@ -13,6 +13,7 @@ import {
   fetchMyPartListings,
   setPartListingStatus,
 } from '@backend/parts/partListingService'
+import { t } from '@/shared/composables/useLanguage'
 
 // My part listings: the parts a user is selling, with buttons to edit, mark as sold, relist or delete.
 
@@ -26,12 +27,12 @@ const { busyId, run } = useRowAction(async () => {
 
 async function handleDelete(part) {
   const confirmed = await askConfirm({
-    title: `Delete ${part.title}?`,
-    message: 'The listing and its photos are removed. This cannot be undone.',
-    confirmLabel: 'Delete',
+    title: t('Delete {title}?', { title: part.title }),
+    message: t('The listing and its photos are removed. This cannot be undone.'),
+    confirmLabel: t('Delete'),
   })
   if (!confirmed) return
-  run(part, () => deletePartListing(part), 'Part listing deleted')
+  run(part, () => deletePartListing(part), t('Part listing deleted'))
 }
 </script>
 
@@ -39,50 +40,52 @@ async function handleDelete(part) {
   <section>
     <div class="page-header">
       <div>
-        <h1>My part listings</h1>
-        <p class="page-subtitle">Parts you are selling. Mark them as sold when they are gone.</p>
+        <h1>{{ t('My part listings') }}</h1>
+        <p class="page-subtitle">
+          {{ t('Parts you are selling. Mark them as sold when they are gone.') }}
+        </p>
       </div>
-      <BaseButton v-if="parts.length" :to="{ name: 'new-part-listing' }"
-        >Sell another part</BaseButton
-      >
+      <BaseButton v-if="parts.length" :to="{ name: 'new-part-listing' }">{{
+        t('Sell another part')
+      }}</BaseButton>
     </div>
 
     <LoadingSkeleton v-if="loading" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your parts. Please try again later.
+      {{ t('Could not load your parts. Please try again later.') }}
     </EmptyState>
     <div v-else-if="parts.length" class="card-grid">
       <PartListingCard v-for="part in parts" :key="part.id" :part="part" show-status>
         <template #actions>
           <BaseButton :to="{ name: 'edit-part-listing', params: { id: part.id } }" variant="ghost">
-            Edit
+            {{ t('Edit') }}
           </BaseButton>
           <BaseButton
             v-if="part.status === 'active'"
             variant="ghost"
             :disabled="busyId === part.id"
-            @click="run(part, () => setPartListingStatus(part.id, 'sold'), 'Marked as sold')"
+            @click="run(part, () => setPartListingStatus(part.id, 'sold'), t('Marked as sold'))"
           >
-            Mark as sold
+            {{ t('Mark as sold') }}
           </BaseButton>
           <BaseButton
             v-else
             variant="ghost"
             :disabled="busyId === part.id"
-            @click="run(part, () => setPartListingStatus(part.id, 'active'), 'Listed again')"
+            @click="run(part, () => setPartListingStatus(part.id, 'active'), t('Listed again'))"
           >
-            Relist
+            {{ t('Relist') }}
           </BaseButton>
           <BaseButton variant="ghost" :disabled="busyId === part.id" @click="handleDelete(part)">
-            Delete
+            {{ t('Delete') }}
           </BaseButton>
         </template>
       </PartListingCard>
     </div>
-    <EmptyState v-else :icon="Cog" title="No parts listed yet">
-      Got a half-cut or spare parts? List them for free.
+    <EmptyState v-else :icon="Cog" :title="t('No parts listed yet')">
+      {{ t('Got a half-cut or spare parts? List them for free.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'new-part-listing' }">Sell your first part</BaseButton>
+        <BaseButton :to="{ name: 'new-part-listing' }">{{ t('Sell your first part') }}</BaseButton>
       </template>
     </EmptyState>
   </section>

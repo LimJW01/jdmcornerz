@@ -4,6 +4,7 @@ import { showToast } from '@/shared/composables/useToast'
 import { watchForever } from '@/shared/utils/watchForever'
 import { reportError } from '@backend/shared/errorReportService'
 import { fetchSavedKeys, saveItem, unsaveItem } from '@backend/saved/savedItemService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Which cars, parts and meets the logged-in person has saved, shared by every heart button
 // on the page, so they all stay in step. Loaded again whenever someone logs in or out.
@@ -53,14 +54,14 @@ export function useSavedItems() {
     try {
       if (wasSaved) await unsaveItem(user.value.id, kind, id)
       else await saveItem(kind, id)
-      showToast(wasSaved ? 'Removed from Saved' : 'Saved. Find it under Saved in your menu.')
+      showToast(wasSaved ? t('Removed from Saved') : t('Saved. Find it under Saved in your menu.'))
     } catch (err) {
       reportError(err, 'useSavedItems: toggleSaved')
       const undone = new Set(savedKeys.value)
       if (wasSaved) undone.add(key)
       else undone.delete(key)
       savedKeys.value = undone
-      showToast('That did not work. Please try again.', 'error')
+      showToast(t('That did not work. Please try again.'), 'error')
     }
   }
 

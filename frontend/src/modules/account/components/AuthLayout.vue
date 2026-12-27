@@ -1,6 +1,7 @@
 <script setup>
 import AppLogo from '@/shared/art/AppLogo.vue'
 import LegendCar from '@/shared/art/LegendCar.vue'
+import { t, translatable } from '@/shared/composables/useLanguage'
 
 // The shared frame for the Log in and Sign up pages: a car in a dark studio on the left (hidden on
 // phones) and the form on the right.
@@ -9,10 +10,10 @@ defineProps({
 })
 
 const PERKS = [
-  'Trusted workshops with verified reviews',
-  'Book a service slot online',
-  'Buy, sell and find rare JDM parts',
-  'Join meets and keep your garage on track',
+  translatable('Trusted workshops with verified reviews'),
+  translatable('Book a service slot online'),
+  translatable('Buy, sell and find rare JDM parts'),
+  translatable('Join meets and keep your garage on track'),
 ]
 </script>
 
@@ -22,9 +23,9 @@ const PERKS = [
       <AppLogo />
       <LegendCar model="gtr" class="auth__car" />
       <div>
-        <p class="auth__tagline">Malaysia's home for JDM owners.</p>
+        <p class="auth__tagline">{{ t("Malaysia's home for JDM owners.") }}</p>
         <ul class="auth__perks">
-          <li v-for="perk in PERKS" :key="perk">{{ perk }}</li>
+          <li v-for="perk in PERKS" :key="perk">{{ t(perk) }}</li>
         </ul>
       </div>
     </aside>

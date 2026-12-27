@@ -14,6 +14,7 @@ import {
   updateServiceVendor,
 } from '@backend/carServices/serviceVendorService'
 import { reportError } from '@backend/shared/errorReportService'
+import { t } from '@/shared/composables/useLanguage'
 
 // Lets a service vendor change what customers see on their page.
 
@@ -34,11 +35,11 @@ async function handleSubmit(fields) {
   busy.value = true
   try {
     await updateServiceVendor(vendor.value.id, fields)
-    showToast('Your page is updated')
+    showToast(t('Your page is updated'))
     router.push({ name: 'service-vendor-detail', params: { id: vendor.value.id } })
   } catch (err) {
     reportError(err, 'EditServiceVendorView: handleSubmit')
-    errorMessage.value = 'Could not save your changes. Please check the details and try again.'
+    errorMessage.value = t('Could not save your changes. Please check the details and try again.')
   } finally {
     busy.value = false
   }
@@ -49,13 +50,15 @@ async function handleSubmit(fields) {
   <section class="form-page">
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load your page. Please try again later.
+      {{ t('Could not load your page. Please try again later.') }}
     </EmptyState>
     <NoBusinessYet v-else-if="!vendor" />
 
     <template v-else>
-      <h1>Edit your page</h1>
-      <p class="page-subtitle">What customers see about {{ vendor.name }}.</p>
+      <h1>{{ t('Edit your page') }}</h1>
+      <p class="page-subtitle">
+        {{ t('What customers see about {name}.', { name: vendor.name }) }}
+      </p>
       <div class="form-panel surface-card">
         <ServiceVendorPageForm
           :vendor="vendor"

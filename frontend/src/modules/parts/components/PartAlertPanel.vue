@@ -9,6 +9,7 @@ import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useRowAction } from '@/shared/composables/useRowAction'
 import { showToast } from '@/shared/composables/useToast'
 import { createPartAlert, deletePartAlert, fetchPartAlerts } from '@backend/parts/partAlertService'
+import { t } from '@/shared/composables/useLanguage'
 
 // "Tell me when a part comes in": members leave a chassis code and get a notification as soon as
 // a matching part is posted. `suggestion` fills in the code, e.g. a search that found nothing.
@@ -36,7 +37,7 @@ const { busyId, run } = useRowAction((change) => change())
 function handleAdd() {
   const code = chassis.value.trim().toUpperCase()
   if (alerts.value.some((alert) => alert.chassis === code)) {
-    showToast(`You already have an alert for ${code}`)
+    showToast(t('You already have an alert for {code}', { code }))
     return
   }
   run(
@@ -48,7 +49,7 @@ function handleAdd() {
         chassis.value = ''
       }
     },
-    `We will tell you when a part for ${code} is posted`,
+    t('We will tell you when a part for {code} is posted', { code }),
   )
 }
 
@@ -61,7 +62,7 @@ function handleRemove(alert) {
         alerts.value = alerts.value.filter((a) => a.id !== alert.id)
       }
     },
-    `Alert for ${alert.chassis} removed`,
+    t('Alert for {chassis} removed', { chassis: alert.chassis }),
   )
 }
 </script>
@@ -70,15 +71,17 @@ function handleRemove(alert) {
   <section class="part-alerts">
     <PartRender name="spark-plug" class="part-alerts__part" />
     <div>
-      <h2>Cannot find your part?</h2>
-      <p>Leave a chassis code and get a notification as soon as a matching part is posted.</p>
+      <h2>{{ t('Cannot find your part?') }}</h2>
+      <p>
+        {{ t('Leave a chassis code and get a notification as soon as a matching part is posted.') }}
+      </p>
 
       <BaseButton
         v-if="!isLoggedIn"
         :to="{ name: 'login', query: { redirect: route.fullPath } }"
         variant="ghost"
       >
-        Log in to set an alert
+        {{ t('Log in to set an alert') }}
       </BaseButton>
       <template v-else>
         <form class="part-alerts__form" @submit.prevent="handleAdd">
@@ -88,18 +91,18 @@ function handleRemove(alert) {
             required
             minlength="2"
             :maxlength="MAX_CODE_LENGTH"
-            placeholder="e.g. FD3S"
-            aria-label="Chassis code"
-            data-required-message="Please type a chassis code, e.g. FD3S."
+            :placeholder="t('e.g. FD3S')"
+            :aria-label="t('Chassis code')"
+            :data-required-message="t('Please type a chassis code, e.g. FD3S.')"
           />
-          <BaseButton type="submit" :loading="busyId === 'new'">Tell me</BaseButton>
+          <BaseButton type="submit" :loading="busyId === 'new'">{{ t('Tell me') }}</BaseButton>
         </form>
-        <ul v-if="alerts.length" class="part-alerts__list" aria-label="Your alerts">
+        <ul v-if="alerts.length" class="part-alerts__list" :aria-label="t('Your alerts')">
           <li v-for="alert in alerts" :key="alert.id" class="choice-chip">
             {{ alert.chassis }}
             <button
               type="button"
-              :aria-label="`Remove the alert for ${alert.chassis}`"
+              :aria-label="t('Remove the alert for {chassis}', { chassis: alert.chassis })"
               :disabled="busyId === alert.id"
               @click="handleRemove(alert)"
             >

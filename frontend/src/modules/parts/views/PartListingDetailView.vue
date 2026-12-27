@@ -23,6 +23,7 @@ import { fetchPartListingById } from '@backend/parts/partListingService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatPrice, formatTimeAgo } from '@/shared/utils/format'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
+import { t } from '@/shared/composables/useLanguage'
 
 // One part for sale: photos, the details, the description and what buyers say about the
 // seller on the left; the price, seller contact, "Bought this?" and (for the seller) edit links,
@@ -49,35 +50,40 @@ async function handlePurchaseChanged() {
 }
 
 const facts = computed(() => [
-  { label: 'Type', value: partCategoryLabel(part.value.category) },
-  { label: 'Fits', value: `${part.value.brand} ${part.value.chassis}`.trim() },
-  { label: 'Engine', value: part.value.engine },
-  { label: 'Grade', value: part.value.grade },
-  { label: 'Location', value: part.value.state },
-  { label: 'What is included', value: part.value.includes, wide: true },
+  { label: t('Type'), value: partCategoryLabel(part.value.category) },
+  { label: t('Fits'), value: `${part.value.brand} ${part.value.chassis}`.trim() },
+  { label: t('Engine'), value: part.value.engine },
+  { label: t('Grade'), value: part.value.grade },
+  { label: t('Location'), value: t(part.value.state) },
+  { label: t('What is included'), value: part.value.includes, wide: true },
 ])
 </script>
 
 <template>
   <section>
     <RouterLink :to="{ name: 'part-listings' }" class="back-link">
-      <ArrowLeft :size="16" /> All parts
+      <ArrowLeft :size="16" /> {{ t('All parts') }}
     </RouterLink>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this part. Please try again later.
+      {{ t('Could not load this part. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!part" :icon="SearchX" title-tag="h1" title="This part is not available">
-      It may have been sold or removed.
+    <EmptyState
+      v-else-if="!part"
+      :icon="SearchX"
+      title-tag="h1"
+      :title="t('This part is not available')"
+    >
+      {{ t('It may have been sold or removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'part-listings' }">See all parts</BaseButton>
+        <BaseButton :to="{ name: 'part-listings' }">{{ t('See all parts') }}</BaseButton>
       </template>
     </EmptyState>
 
     <template v-else>
       <p v-if="part.status === 'sold'" class="notice listing-notice">
-        This part is marked as sold.
+        {{ t('This part is marked as sold.') }}
       </p>
 
       <div class="listing-layout open-sections">
@@ -98,18 +104,18 @@ const facts = computed(() => [
               <SaveButton :kind="SAVED_ITEM_KINDS.partListing" :item-id="part.id" with-label />
             </div>
             <p class="price-card__meta">
-              <span><MapPin :size="14" /> {{ part.state }}</span>
-              <span title="When it was listed"
+              <span><MapPin :size="14" /> {{ t(part.state) }}</span>
+              <span :title="t('When it was listed')"
                 ><Clock :size="14" /> {{ formatTimeAgo(part.createdAt) }}</span
               >
             </p>
 
             <div v-if="isMine" class="price-card__owner">
               <BaseButton :to="{ name: 'edit-part-listing', params: { id: part.id } }">
-                <Pencil :size="15" /> Edit part
+                <Pencil :size="15" /> {{ t('Edit part') }}
               </BaseButton>
               <BaseButton :to="{ name: 'my-part-listings' }" variant="ghost">
-                My part listings
+                {{ t('My part listings') }}
               </BaseButton>
             </div>
           </section>
@@ -120,7 +126,9 @@ const facts = computed(() => [
             :phone="part.contactPhone"
             :item-title="part.title"
           />
-          <p v-else class="notice">This is a sample part, so it has no seller to contact.</p>
+          <p v-else class="notice">
+            {{ t('This is a sample part, so it has no seller to contact.') }}
+          </p>
           <RateSellerPanel listing-kind="part" :listing="part" @changed="handlePurchaseChanged" />
           <ReportForm v-if="part.userId && !isMine" kind="part" :item-id="part.id" />
         </aside>
@@ -128,7 +136,7 @@ const facts = computed(() => [
         <SpecSheet class="listing-layout__facts" :items="facts" />
 
         <section v-if="part.description" class="surface-card panel listing-layout__description">
-          <h2>Description</h2>
+          <h2>{{ t('Description') }}</h2>
           <p class="seller-text">{{ part.description }}</p>
         </section>
 
@@ -137,8 +145,10 @@ const facts = computed(() => [
           class="listing-layout__reviews"
           kind="purchase"
           :reviews="sellerReviews"
-          :title="`What buyers say about ${part.sellerName}`"
-          empty-text="Bought from this seller? Tap “I bought this”, and rate them once they confirm."
+          :title="t('What buyers say about {sellerName}', { sellerName: part.sellerName })"
+          :empty-text="
+            t('Bought from this seller? Tap “I bought this”, and rate them once they confirm.')
+          "
         />
       </div>
     </template>

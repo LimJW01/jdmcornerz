@@ -33,6 +33,7 @@ import { fetchReviews } from '@backend/reviews/reviewService'
 import { createServiceAppointment } from '@backend/carServices/serviceAppointmentService'
 import { fetchServiceVendorById } from '@backend/carServices/serviceVendorService'
 import { listedByServiceVendor } from '@/modules/reviews/utils/listedBy'
+import { t } from '@/shared/composables/useLanguage'
 
 // One service vendor: what they do, who runs it and its customers' reviews, tips and official
 // links for that kind of service, and the appointment form (or, for the person who runs it, their
@@ -60,14 +61,14 @@ async function handleSubmit(fields) {
   busy.value = true
   try {
     await createServiceAppointment({ vendorId, ...fields })
-    showToast(`Appointment request sent to ${vendor.value.name}`)
+    showToast(t('Appointment request sent to {name}', { name: vendor.value.name }))
     router.push({ name: 'my-bookings' })
   } catch (err) {
     // An expected "no" (e.g. too soon) is shown to the visitor, not a problem to log.
     const refusal = refusalText(err)
     if (!refusal) reportError(err, 'ServiceVendorDetailView: handleSubmit')
     errorMessage.value =
-      refusal || 'Could not book the appointment. Please check the details and try again.'
+      refusal || t('Could not book the appointment. Please check the details and try again.')
   } finally {
     busy.value = false
   }
@@ -80,22 +81,22 @@ async function handleSubmit(fields) {
       :to="{ name: 'car-services', query: vendor ? { category: vendor.category } : {} }"
       class="back-link"
     >
-      <ArrowLeft :size="16" /> All {{ vendor ? category.label.toLowerCase() : '' }} services
+      <ArrowLeft :size="16" /> {{ vendor ? category.label : t('All services') }}
     </RouterLink>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this service. Please try again later.
+      {{ t('Could not load this service. Please try again later.') }}
     </EmptyState>
     <EmptyState
       v-else-if="!vendor"
       :icon="SearchX"
       title-tag="h1"
-      title="This service is not available"
+      :title="t('This service is not available')"
     >
-      The vendor may have been removed.
+      {{ t('The vendor may have been removed.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'car-services' }">See all services</BaseButton>
+        <BaseButton :to="{ name: 'car-services' }">{{ t('See all services') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -107,13 +108,15 @@ async function handleSubmit(fields) {
             :kicker="category.label"
             :name="vendor.name"
             :verified="vendor.verified"
-            :location="`${vendor.area}, ${vendor.state}`"
+            :location="`${vendor.area}, ${t(vendor.state)}`"
           >
             <RatingSummary :rating="vendor.rating ?? 0" :count="vendor.reviewCount" />
           </EntityHeading>
           <ServicePrice class="price--large" :vendor="vendor" />
           <div class="tag-row">
-            <BaseTag v-if="vendor.comesToYou"> <Truck :size="13" /> Comes to you </BaseTag>
+            <BaseTag v-if="vendor.comesToYou">
+              <Truck :size="13" /> {{ t('Comes to you') }}
+            </BaseTag>
             <BaseTag v-if="vendor.turnaround">
               <Clock :size="13" /> {{ vendor.turnaround }}
             </BaseTag>
@@ -122,7 +125,7 @@ async function handleSubmit(fields) {
         </section>
 
         <section class="surface-card panel">
-          <h2>Good to know</h2>
+          <h2>{{ t('Good to know') }}</h2>
           <p>{{ category.tip }}</p>
           <div v-if="category.officialLinks.length" class="button-row">
             <BaseButton
@@ -133,7 +136,7 @@ async function handleSubmit(fields) {
               target="_blank"
               rel="noopener"
             >
-              Official {{ link.label }} site <ExternalLink :size="13" />
+              {{ t('Official {label} site', { label: link.label }) }} <ExternalLink :size="13" />
             </BaseButton>
           </div>
         </section>
@@ -141,39 +144,43 @@ async function handleSubmit(fields) {
         <SellerContact
           :lister="listedByServiceVendor(vendor)"
           :phone="vendor.contactPhone"
-          :item-title="`${category.label.toLowerCase()} service`"
-          heading="Vendor"
-          safety-tip="Agree the final price before any work starts, and ask for a receipt."
+          :item-title="category.label"
+          :heading="t('Vendor')"
+          :safety-tip="t('Agree the final price before any work starts, and ask for a receipt.')"
         />
 
         <ReviewsPanel
           kind="service"
           :reviews="reviews"
-          :empty-text="`Book with ${vendor.name} and be the first to review them.`"
+          :empty-text="
+            t('Book with {name} and be the first to review them.', { name: vendor.name })
+          "
         />
       </div>
 
       <section v-if="isMine" class="surface-card panel">
-        <h2>This is your page</h2>
-        <p class="form-hint">Set your price, and tell customers what is included.</p>
+        <h2>{{ t('This is your page') }}</h2>
+        <p class="form-hint">{{ t('Set your price, and tell customers what is included.') }}</p>
         <div class="button-row">
           <BaseButton :to="{ name: 'edit-service-vendor' }">
-            <Pencil :size="15" /> Edit page
+            <Pencil :size="15" /> {{ t('Edit page') }}
           </BaseButton>
           <BaseButton :to="{ name: 'service-dashboard' }" variant="ghost">
-            <LayoutDashboard :size="15" /> Appointments
+            <LayoutDashboard :size="15" /> {{ t('Appointments') }}
           </BaseButton>
         </div>
       </section>
       <section v-else-if="!isLoggedIn" class="surface-card panel">
-        <h2>Book an appointment</h2>
-        <p class="form-hint">Log in to choose a date and time with {{ vendor.name }}.</p>
+        <h2>{{ t('Book an appointment') }}</h2>
+        <p class="form-hint">
+          {{ t('Log in to choose a date and time with {name}.', { name: vendor.name }) }}
+        </p>
         <BaseButton :to="{ name: 'login', query: { redirect: route.fullPath } }">
-          <LogIn :size="16" /> Log in to book
+          <LogIn :size="16" /> {{ t('Log in to book') }}
         </BaseButton>
       </section>
       <section v-else class="surface-card panel">
-        <h2>Book an appointment</h2>
+        <h2>{{ t('Book an appointment') }}</h2>
         <ServiceAppointmentForm
           :vendor="vendor"
           :busy="busy"

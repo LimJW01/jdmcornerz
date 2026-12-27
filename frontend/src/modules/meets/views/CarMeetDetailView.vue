@@ -19,6 +19,7 @@ import { fetchMyCarMeetIds, joinCarMeet, leaveCarMeet } from '@backend/meets/car
 import { deleteCarMeet, fetchCarMeetById } from '@backend/meets/carMeetService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { daysUntilMeet } from '@/modules/meets/utils/meetDays'
+import { t } from '@/shared/composables/useLanguage'
 
 // One car meet: when, where, what, how many are going, and an "I'm going" button (until it is over).
 // The organiser (and admins) can also edit or delete it.
@@ -46,17 +47,17 @@ async function toggleGoing() {
   try {
     if (isGoing.value) {
       await leaveCarMeet(meet.value.id, user.value.id)
-      showToast('You are no longer going')
+      showToast(t('You are no longer going'))
     } else {
       await joinCarMeet(meet.value.id)
-      showToast('See you there!')
+      showToast(t('See you there!'))
     }
     // reload both, so the count and the button always match the database
     meet.value = await fetchCarMeetById(meet.value.id)
     myMeetIds.value = await fetchMyCarMeetIds(user.value.id)
   } catch (err) {
     reportError(err, 'CarMeetDetailView: toggleGoing')
-    showToast('That did not work. Please refresh the page and try again.', 'error')
+    showToast(t('That did not work. Please refresh the page and try again.'), 'error')
   } finally {
     busy.value = false
   }
@@ -64,19 +65,19 @@ async function toggleGoing() {
 
 async function handleDelete() {
   const confirmed = await askConfirm({
-    title: `Delete ${meet.value.title}?`,
-    message: 'Everyone who said they are going is told it is cancelled. This cannot be undone.',
-    confirmLabel: 'Delete meet',
+    title: t('Delete {title}?', { title: meet.value.title }),
+    message: t('Everyone who said they are going is told it is cancelled. This cannot be undone.'),
+    confirmLabel: t('Delete meet'),
   })
   if (!confirmed) return
   deleting.value = true
   try {
     await deleteCarMeet(meet.value.id)
-    showToast('Meet deleted')
+    showToast(t('Meet deleted'))
     router.push({ name: 'car-meets' })
   } catch (err) {
     reportError(err, 'CarMeetDetailView: handleDelete')
-    showToast('Could not delete this meet. Please try again.', 'error')
+    showToast(t('Could not delete this meet. Please try again.'), 'error')
     deleting.value = false
   }
 }
@@ -85,17 +86,17 @@ async function handleDelete() {
 <template>
   <section>
     <RouterLink :to="{ name: 'car-meets' }" class="back-link">
-      <ArrowLeft :size="16" /> All meets
+      <ArrowLeft :size="16" /> {{ t('All meets') }}
     </RouterLink>
 
     <LoadingSkeleton v-if="loading" layout="page" />
     <EmptyState v-else-if="error" tone="error" :icon="TriangleAlert">
-      Could not load this meet. Please try again later.
+      {{ t('Could not load this meet. Please try again later.') }}
     </EmptyState>
-    <EmptyState v-else-if="!meet" :icon="SearchX" title-tag="h1" title="Meet not found">
-      The organiser may have removed it.
+    <EmptyState v-else-if="!meet" :icon="SearchX" title-tag="h1" :title="t('Meet not found')">
+      {{ t('The organiser may have removed it.') }}
       <template #actions>
-        <BaseButton :to="{ name: 'car-meets' }">See all meets</BaseButton>
+        <BaseButton :to="{ name: 'car-meets' }">{{ t('See all meets') }}</BaseButton>
       </template>
     </EmptyState>
 
@@ -104,7 +105,8 @@ async function handleDelete() {
         <div>
           <h1 class="name-title">{{ meet.title }}</h1>
           <p class="page-subtitle">
-            {{ meetTypeLabel(meet.meetType) }} · organised by {{ meet.organiserName }}
+            {{ meetTypeLabel(meet.meetType) }} ·
+            {{ t('organised by {organiserName}', { organiserName: meet.organiserName }) }}
           </p>
         </div>
         <div class="button-row">
@@ -114,7 +116,7 @@ async function handleDelete() {
               v-if="!isLoggedIn"
               :to="{ name: 'login', query: { redirect: route.fullPath } }"
             >
-              Log in to join
+              {{ t('Log in to join') }}
             </BaseButton>
             <BaseButton
               v-else
@@ -123,7 +125,7 @@ async function handleDelete() {
               @click="toggleGoing"
             >
               <CircleCheck v-if="isGoing" :size="16" />
-              {{ isGoing ? "You're going (tap to cancel)" : "I'm going" }}
+              {{ isGoing ? t("You're going (tap to cancel)") : t("I'm going") }}
             </BaseButton>
           </template>
         </div>
@@ -133,13 +135,16 @@ async function handleDelete() {
         <CarMeetTicket :meet="meet" :is-going="isGoing" />
 
         <section v-if="meet.description">
-          <h2>About this meet</h2>
+          <h2>{{ t('About this meet') }}</h2>
           <p class="seller-text">{{ meet.description }}</p>
         </section>
 
         <p class="car-meet-detail__safety">
-          Drive safe and follow the law. JDM Cornerz lists meets for the community but does not
-          organise them.
+          {{
+            t(
+              'Drive safe and follow the law. JDM Cornerz lists meets for the community but does not organise them.',
+            )
+          }}
         </p>
 
         <div v-if="isOrganiser || isAdmin" class="button-row">
@@ -148,10 +153,10 @@ async function handleDelete() {
             :to="{ name: 'edit-car-meet', params: { id: meet.id } }"
             variant="ghost"
           >
-            Edit meet
+            {{ t('Edit meet') }}
           </BaseButton>
           <BaseButton variant="ghost" :loading="deleting" @click="handleDelete">
-            Delete meet
+            {{ t('Delete meet') }}
           </BaseButton>
         </div>
         <ReportForm v-if="!isOrganiser" kind="meet" :item-id="meet.id" />
