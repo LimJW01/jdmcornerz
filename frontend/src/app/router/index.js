@@ -137,6 +137,16 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/cars/compare',
+      name: 'compare-cars',
+      component: () => import('@/modules/cars/views/CompareCarsView.vue'),
+    },
+    {
+      path: '/cars/buying-guide',
+      name: 'car-buying-guide',
+      component: () => import('@/modules/cars/views/CarBuyingGuideView.vue'),
+    },
+    {
       path: '/cars/:id(\\d+)/edit',
       name: 'edit-car-listing',
       component: () => import('@/modules/cars/views/EditCarListingView.vue'),
@@ -318,6 +328,8 @@ const PAGE_TITLES = {
   'my-car-listings': 'My car listings',
   'edit-car-listing': 'Edit car',
   'wanted-cars': 'Find my car',
+  'compare-cars': 'Compare cars',
+  'car-buying-guide': 'Car buying guide',
   garage: 'My garage',
   'garage-car-detail': 'My garage',
   'car-meets': 'Car meets & events',

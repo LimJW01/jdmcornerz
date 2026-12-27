@@ -48,7 +48,10 @@ One person can be an owner and also sell a car. A business account is requested 
 16. **Step 15** Job quotes: owners describe a job once, workshops send a price, the owner books one. (done)
 17. **Step 16** Partner links (licensed rental companies and car marketplaces, replacing rentals between
     members), and wanted cars with alerts. (done)
-18. **Step 17** Deploy online.
+18. **Step 17** Buyer toolkit: compare cars side by side, a monthly loan estimate, and the ownership
+    transfer steps and fees (kept in `frontend/src/modules/cars/constants/ownershipTransfer.js`: check
+    them against JPJ and Puspakom now and then). (done)
+19. **Step 18** Deploy online.
 
 ## Before launch checklist
 

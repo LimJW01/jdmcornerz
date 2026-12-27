@@ -71,7 +71,8 @@ export const PRIVACY_POLICY = {
       paragraphs: [
         'We do not use advertising or tracking cookies. Your browser only stores what the site needs: ' +
           'your login session (so you stay logged in), your choice of light or dark mode, and small ' +
-          'notes such as whether you closed the “Get set up” box.',
+          'notes such as whether you closed the “Get set up” box, the cars you picked to compare and the ' +
+          'ownership transfer steps you ticked.',
         'Links to WhatsApp, Google Maps, Google Calendar, official renewal sites, and our car rental ' +
           'and marketplace partners open those services, which have their own privacy policies.',
       ],

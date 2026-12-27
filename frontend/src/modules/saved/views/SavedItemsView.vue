@@ -5,6 +5,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
+import CompareBar from '@/modules/cars/components/CompareBar.vue'
 import CarMeetCard from '@/modules/meets/components/CarMeetCard.vue'
 import PartListingCard from '@/modules/parts/components/PartListingCard.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
@@ -86,6 +87,7 @@ const isEmpty = computed(() => !cars.value.length && !parts.value.length && !mee
         </div>
       </section>
     </template>
+    <CompareBar />
   </section>
 </template>
 

@@ -7,6 +7,7 @@ import BaseTag from '@/shared/components/BaseTag.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
+import CompareBar from '@/modules/cars/components/CompareBar.vue'
 import WantedCarForm from '@/modules/cars/components/WantedCarForm.vue'
 import { toPartnerLink } from '@/modules/partners/utils/partnerLink'
 import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
@@ -116,6 +117,7 @@ function wishes(wanted) {
         </template>
       </section>
     </template>
+    <CompareBar />
   </section>
 </template>
 

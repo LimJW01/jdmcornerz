@@ -67,6 +67,18 @@ export async function fetchCarListings(limit) {
   return attachListedBy(data.map(toCarListing), (car) => car.userId)
 }
 
+// Those of these cars that are still for sale, e.g. to compare them.
+export async function fetchCarListingsByIds(ids) {
+  const { data, error } = await supabase
+    .from('car_listings')
+    .select(CAR_LISTING_COLUMNS)
+    .in('id', ids)
+    .eq('status', 'active')
+    .gt('expires_at', new Date().toISOString())
+  if (error) throw error
+  return attachListedBy(data.map(toCarListing), (car) => car.userId)
+}
+
 export async function fetchCarListingById(id) {
   const { data, error } = await supabase
     .from('car_listings')

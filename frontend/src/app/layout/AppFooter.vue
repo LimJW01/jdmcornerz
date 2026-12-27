@@ -25,6 +25,7 @@ const columns = computed(() => [
       { label: 'Trusted workshops', to: { name: 'workshops' } },
       { label: 'Half-cut & parts', to: { name: 'part-listings' } },
       { label: 'Cars for sale', to: { name: 'car-listings' } },
+      { label: 'Car buying guide', to: { name: 'car-buying-guide' } },
       { label: 'Car rentals', to: { name: 'car-rentals' } },
       { label: 'Car services', to: { name: 'car-services' } },
       { label: 'Car meets & events', to: { name: 'car-meets' } },

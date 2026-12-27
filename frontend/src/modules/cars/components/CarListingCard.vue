@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import BaseCard from '@/shared/components/BaseCard.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
+import CompareCheckbox from '@/modules/cars/components/CompareCheckbox.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
 import { transmissionLabel } from '@/shared/constants/carOptions'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
@@ -69,6 +70,7 @@ const detailRoute = computed(() => ({ name: 'car-listing-detail', params: { id: 
       <span class="price">{{ formatPrice(car.price) }}</span>
       <span class="price-row__state">{{ car.state }}</span>
     </div>
+    <CompareCheckbox v-if="!showStatus" :car-id="car.id" />
 
     <ListedBy compact v-bind="listedBySeller(car)" />
 

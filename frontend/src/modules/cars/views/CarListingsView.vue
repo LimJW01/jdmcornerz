@@ -10,6 +10,7 @@ import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
+import CompareBar from '@/modules/cars/components/CompareBar.vue'
 import MoreCarsFromPartners from '@/modules/partners/components/MoreCarsFromPartners.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
@@ -77,6 +78,7 @@ const wantedCarRoute = computed(() => ({
       <div class="button-row">
         <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
         <BaseButton :to="wantedCarRoute" variant="ghost">Find my car</BaseButton>
+        <BaseButton :to="{ name: 'car-buying-guide' }" variant="ghost">Buying guide</BaseButton>
       </div>
     </PageHero>
 
@@ -125,5 +127,6 @@ const wantedCarRoute = computed(() => ({
     </template>
 
     <MoreCarsFromPartners :car="`${filters.brand} ${filters.search}`.trim()" />
+    <CompareBar />
   </section>
 </template>

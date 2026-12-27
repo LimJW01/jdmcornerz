@@ -9,6 +9,9 @@ import PhotoGallery from '@/shared/components/PhotoGallery.vue'
 import SaveButton from '@/modules/saved/components/SaveButton.vue'
 import SellerContact from '@/modules/reviews/components/SellerContact.vue'
 import CarSheet from '@/modules/cars/components/CarSheet.vue'
+import CompareBar from '@/modules/cars/components/CompareBar.vue'
+import CompareCheckbox from '@/modules/cars/components/CompareCheckbox.vue'
+import LoanEstimate from '@/modules/cars/components/LoanEstimate.vue'
 import CarListingCover from '@/modules/cars/components/CarListingCover.vue'
 import ReportForm from '@/modules/reports/components/ReportForm.vue'
 import RateSellerPanel from '@/modules/reviews/components/RateSellerPanel.vue'
@@ -22,6 +25,7 @@ import { fetchCarListingById } from '@backend/cars/carListingService'
 import { SAVED_ITEM_KINDS } from '@backend/saved/savedItemService'
 import { formatMileage, formatPrice, formatTimeAgo, keepHyphens } from '@/shared/utils/format'
 import { isExpired } from '@/modules/cars/utils/expiry'
+import { useLoanTerms } from '@/modules/cars/composables/useLoanTerms'
 import { listedBySeller } from '@/modules/reviews/utils/listedBy'
 
 // One car for sale: photos, its sheet (details and notes) and what buyers say about
@@ -37,6 +41,11 @@ usePageTitle(() => car.value?.title)
 const isMine = computed(() => !!car.value && car.value.userId === user.value?.id)
 const isSold = computed(() => car.value?.status === 'sold')
 const hasExpired = computed(() => !!car.value && isExpired(car.value))
+
+const isForSale = computed(() => !isSold.value && !hasExpired.value)
+
+const { estimateLoan } = useLoanTerms()
+const loanEstimate = computed(() => estimateLoan(car.value?.price))
 
 const { reviews: sellerReviews, reload: reloadSellerReviews } = useSellerReviews(car)
 
@@ -87,6 +96,9 @@ async function handlePurchaseChanged() {
               <div class="price price--large">{{ formatPrice(car.price) }}</div>
               <SaveButton :kind="SAVED_ITEM_KINDS.carListing" :item-id="car.id" with-label />
             </div>
+            <a v-if="isForSale && loanEstimate" href="#loan" class="loan-link">
+              About {{ formatPrice(loanEstimate.monthly) }} a month with a loan
+            </a>
             <p class="price-card__meta">
               <span><Gauge :size="14" /> {{ formatMileage(car.mileageKm) }}</span>
               <span><MapPin :size="14" /> {{ car.state }}</span>
@@ -94,6 +106,8 @@ async function handlePurchaseChanged() {
                 <Clock :size="14" /> {{ formatTimeAgo(car.createdAt) }}
               </span>
             </p>
+
+            <CompareCheckbox v-if="isForSale" :car-id="car.id" />
 
             <div v-if="isMine" class="price-card__owner">
               <BaseButton :to="{ name: 'edit-car-listing', params: { id: car.id } }">
@@ -114,7 +128,15 @@ async function handlePurchaseChanged() {
           <ReportForm v-if="!isMine" kind="car" :item-id="car.id" />
         </aside>
 
-        <CarSheet class="listing-layout__facts" :car="car" />
+        <div class="listing-layout__facts detail-stack">
+          <CarSheet :car="car" />
+          <div v-if="isForSale" class="detail-stack loan-and-transfer">
+            <LoanEstimate :price="car.price" />
+            <RouterLink :to="{ name: 'car-buying-guide', hash: '#transfer' }">
+              How to transfer the car to your name
+            </RouterLink>
+          </div>
+        </div>
 
         <ReviewsPanel
           class="listing-layout__reviews"
@@ -124,6 +146,7 @@ async function handlePurchaseChanged() {
           empty-text="Bought from this seller? Tap “I bought this”, and rate them once they confirm."
         />
       </div>
+      <CompareBar />
     </template>
   </section>
 </template>
@@ -131,5 +154,14 @@ async function handlePurchaseChanged() {
 <style scoped>
 .listing-notice {
   margin-bottom: var(--space-4);
+}
+
+.loan-and-transfer {
+  gap: var(--space-4);
+}
+
+.loan-link {
+  width: fit-content;
+  font-size: 14px;
 }
 </style>

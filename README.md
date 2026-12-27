@@ -56,7 +56,7 @@ the same name on both sides, e.g. `frontend/src/modules/parts/` and `backend/par
 | `business`      | "Register my business" (become a workshop, dealer or car service)                                                     |
 | `workshops`     | Workshops, booking them, time slots, My bookings, job quotes, the workshop dashboard, page editor and workers |
 | `parts`         | Half-cut and used parts for sale, and part alerts for a chassis code                                                  |
-| `cars`          | Cars for sale, and wanted cars ("Find my car" with alerts)                                                            |
+| `cars`          | Cars for sale, comparing them, wanted cars ("Find my car" with alerts), and the buying guide (loan estimate, ownership transfer)                                                            |
 | `partners`      | Links to partner companies: the Rentals page, and marketplaces on the Cars page                                       |
 | `carServices`   | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments, the vendor dashboard and page editor |
 | `meets`         | Car meets and events                                                                                                  |
@@ -125,7 +125,8 @@ frontend/
       constants/     carOptions (brands, years, transmissions), stateOptions (Malaysia's states),
                      photos (size and type rules), site (contact email)
       utils/         formatPrice, formatDate, date maths, phone numbers and WhatsApp links,
-                     preparePhoto (shrinks photos before upload), watchForever, ...
+                     preparePhoto (shrinks photos before upload), watchForever, storedRef (choices
+                     remembered on this device), ...
 backend/
   supabaseClient.js  The one connection to Supabase (address and key from .env.local)
   <module>/          One service file per table, e.g. parts/partListingService.js and
