@@ -99,7 +99,11 @@ const shownVendors = computed(() =>
           <strong>{{ option.label }}</strong>
           <small>{{ option.summary }}</small>
           <small v-if="!loading" class="car-services__count">
-            {{ countIn(option.value) }} {{ countIn(option.value) === 1 ? 'vendor' : 'vendors' }}
+            {{
+              t(countIn(option.value) === 1 ? '{count} vendor' : '{count} vendors', {
+                count: countIn(option.value),
+              })
+            }}
           </small>
         </span>
       </button>

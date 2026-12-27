@@ -19,7 +19,7 @@ const model = computed(
 <template>
   <CardMedia
     :monogram="part.chassis || part.brand"
-    :badge="part.grade.replace(t('Auction grade'), t('Grade'))"
+    :badge="part.grade.replace('Auction grade', t('Grade'))"
   >
     <PartRender :name="model" />
   </CardMedia>

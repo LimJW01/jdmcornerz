@@ -30,7 +30,7 @@ defineProps({
         </span>
         <span class="review-list__score">
           <StarRating :value="review.rating" />
-          <small>{{ RATING_WORDS[review.rating - 1] }}</small>
+          <small>{{ t(RATING_WORDS[review.rating - 1]) }}</small>
         </span>
       </div>
       <p v-if="review.comment" class="review-list__comment">{{ review.comment }}</p>

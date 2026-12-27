@@ -496,6 +496,7 @@ onBeforeUnmount(() => {
 
 .hero__control--key span {
   width: min-content;
+  word-break: keep-all; /* Chinese stays on one line */
   margin-right: 8px;
 }
 

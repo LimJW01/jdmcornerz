@@ -6,7 +6,7 @@
   "Could not load your application. Please try again later.": "无法加载你的申请。请稍后再试。",
   "Your business is registered": "你的商家已注册",
   "Open dashboard": "打开工作台",
-  "This account is a {business}.": "此账户为{business}。",
+  "This account is a {business}.": "此账号为{business}。",
   "sent {date}": "{date} 提交",
   "Thank you! We are checking your details and will decide within 1–2 working days.": "谢谢！我们正在核对你的资料，会在 1–2 个工作日内决定。",
   "Reason: {note}": "原因：{note}",
@@ -26,12 +26,12 @@
   "Business phone number": "商家电话号码",
   "So nearby drivers can find you": "方便附近的车主找到你",
   "e.g. Cheras": "例如：Cheras",
-  "What customers should know about you": "顾客应该了解的信息",
+  "What customers should know about you": "客户应该了解的信息",
   "About your business (optional)": "关于你的商家（选填）",
   "What you are known for, how long you have been running, opening hours...": "你的特色、经营年数、营业时间…",
   "We check your SSM number and signboard before approving. This usually takes 1–2 working days.": "批准前我们会核对你的 SSM 号码和招牌，通常需要 1–2 个工作日。",
   "We check your SSM number before approving. This usually takes 1–2 working days.": "批准前我们会核对你的 SSM 号码，通常需要 1–2 个工作日。",
   "Send application": "提交申请",
-  "No business linked to this account": "此账户尚未关联商家",
+  "No business linked to this account": "此账号尚未关联商家",
   "Register your business, and once it is approved you can answer bookings and edit your page here.": "注册你的商家，审核通过后，你就可以在这里回复预约并编辑页面。"
 }
