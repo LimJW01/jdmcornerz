@@ -67,7 +67,7 @@ function submitProposal() {
       Mark as completed
     </BaseButton>
     <BaseButton
-      variant="ghost"
+      variant="plain"
       :disabled="busy"
       :aria-expanded="showProposal"
       @click="showProposal = !showProposal"
@@ -76,7 +76,7 @@ function submitProposal() {
     </BaseButton>
     <BaseButton
       v-if="booking.status === 'pending'"
-      variant="ghost"
+      variant="plain"
       :disabled="busy"
       @click="emit('decline', note.trim())"
     >
@@ -85,6 +85,7 @@ function submitProposal() {
     <CancelWithMessage
       v-else
       label="Cancel booking"
+      variant="plain"
       :busy="busy"
       @cancel="(message) => emit('decline', message)"
     />
@@ -98,12 +99,11 @@ function submitProposal() {
 </template>
 
 <style scoped>
-/* These buttons sit in a card footer, which already has the right spacing. */
 .actions {
-  flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
 }
 
 label {

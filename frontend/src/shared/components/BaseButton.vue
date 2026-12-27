@@ -2,7 +2,11 @@
 import { RouterLink } from 'vue-router'
 
 defineProps({
-  variant: { type: String, default: 'primary', validator: (v) => ['primary', 'ghost'].includes(v) },
+  variant: {
+    type: String,
+    default: 'primary',
+    validator: (v) => ['primary', 'ghost', 'plain'].includes(v),
+  },
   // Use type="submit" for the button that sends a form.
   type: { type: String, default: 'button' },
   // Give it a page of this site (`to`) or an outside address (`href`) and it becomes a link that
@@ -159,5 +163,24 @@ defineProps({
 
 .base-button--ghost:hover:not(:disabled)::before {
   background: var(--color-surface-alt);
+}
+
+/* Quiet button: only underlined words, for choices next to a main button. */
+.base-button--plain {
+  padding-inline: 0;
+  background: none;
+  clip-path: none;
+  color: var(--color-text);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.base-button--plain::after {
+  content: none;
+}
+
+.base-button--plain:hover:not(:disabled) {
+  text-decoration-thickness: 2px;
 }
 </style>

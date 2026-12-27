@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import NoBusinessYet from '@/modules/business/components/NoBusinessYet.vue'
-import BookingCard from '@/modules/workshops/components/BookingCard.vue'
-import WorkshopBookingActions from '@/modules/workshops/components/WorkshopBookingActions.vue'
+import WorkshopDay from '@/modules/workshops/components/WorkshopDay.vue'
+import WorkshopJob from '@/modules/workshops/components/WorkshopJob.vue'
+import WorkshopWeek from '@/modules/workshops/components/WorkshopWeek.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
@@ -14,18 +15,14 @@ import { useAppointments } from '@/modules/notifications/composables/useAppointm
 import { useReloadOnNotification } from '@/modules/notifications/composables/useReloadOnNotification'
 import { askConfirm } from '@/shared/composables/useConfirm'
 import { useRowAction } from '@/shared/composables/useRowAction'
-import { BOOKING_DASHBOARD_GROUPS } from '@/modules/workshops/constants/bookings'
-import {
-  completeBooking,
-  confirmBooking,
-  declineBooking,
-  fetchWorkshopBookings,
-  proposeNewTime,
-} from '@backend/workshops/bookingService'
+import { fetchWorkshopBookings } from '@backend/workshops/bookingService'
 import { fetchWorkshopOf, leaveWorkshop } from '@backend/workshops/workshopWorkerService'
-import { groupByStatus, replaceById } from '@/shared/utils/collections'
+import { replaceById } from '@/shared/utils/collections'
+import { addDays, todayIsoDate } from '@/shared/utils/dates'
+import { formatDate } from '@/shared/utils/format'
 
-// Where a workshop's manager answers its bookings, and its workers see them.
+// Where a workshop's manager answers its bookings, and its workers see them: the week at a glance,
+// one day slot by slot, and next to it whatever needs an answer.
 
 const router = useRouter()
 const { user } = useAuth()
@@ -47,12 +44,50 @@ useReloadOnNotification(reload)
 
 const isManager = computed(() => dashboard.value.workshop?.managerId === user.value?.id)
 
-const groups = computed(() => groupByStatus(dashboard.value.bookings, BOOKING_DASHBOARD_GROUPS))
+const today = todayIsoDate()
+const week = Array.from({ length: 7 }, (_, index) => addDays(today, index))
+const day = ref(today)
 
-// Each action returns the updated booking, which then replaces the old one in the list.
-const { busyId, run } = useRowAction((updated) => {
-  dashboard.value.bookings = replaceById(dashboard.value.bookings, updated)
+const withStatus = (...statuses) =>
+  dashboard.value.bookings.filter((booking) => statuses.includes(booking.status))
+
+const requests = computed(() => withStatus('pending'))
+const jobsToday = computed(() => withStatus('confirmed').filter((b) => b.preferredDate === today))
+const closed = computed(() => withStatus('completed', 'declined', 'cancelled').reverse())
+
+// The lists under the requests. One with nothing in it is left out.
+const otherLists = computed(() =>
+  [
+    {
+      title: 'Overdue',
+      hint: 'The day has passed, but these are not marked as completed yet.',
+      items: withStatus('confirmed').filter((b) => b.preferredDate < today),
+    },
+    { title: 'Waiting for the customer', items: withStatus('rescheduled') },
+    {
+      title: 'After this week',
+      items: withStatus('confirmed').filter((b) => b.preferredDate > week.at(-1)),
+    },
+  ].filter((list) => list.items.length),
+)
+
+const todayTitle = new Date(`${today}T00:00:00`).toLocaleDateString('en-MY', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
 })
+
+const countOf = (count, noun) => `${count || 'no'} ${noun}${count === 1 ? '' : 's'}`
+const summary = computed(
+  () =>
+    `${dashboard.value.workshop.name} has ${countOf(jobsToday.value.length, 'job')} to do today ` +
+    `and ${countOf(requests.value.length, 'new request')}.`,
+)
+
+function handleUpdated(booking) {
+  dashboard.value.bookings = replaceById(dashboard.value.bookings, booking)
+  if (booking.status !== 'completed') reloadAppointments() // the number in the top bar
+}
 
 // For a worker.
 const { busyId: leavingId, run: runLeave } = useRowAction(() => {
@@ -84,11 +119,13 @@ async function handleLeave() {
     <template v-else>
       <div class="page-header">
         <div>
-          <h1>{{ isManager ? 'Booking requests' : 'Bookings' }}</h1>
-          <p class="page-subtitle">{{ dashboard.workshop.name }}</p>
+          <h1>{{ todayTitle }}</h1>
+          <p class="page-subtitle">{{ summary }}</p>
         </div>
         <div class="button-row">
-          <BaseButton v-if="isManager" :to="{ name: 'edit-workshop' }">Edit your page</BaseButton>
+          <BaseButton v-if="isManager" :to="{ name: 'edit-workshop' }" variant="ghost">
+            Edit your page
+          </BaseButton>
           <BaseButton
             :to="{ name: 'workshop-detail', params: { id: dashboard.workshop.id } }"
             variant="ghost"
@@ -114,50 +151,158 @@ async function handleLeave() {
       <EmptyState v-if="!dashboard.bookings.length" :icon="Inbox" title="No booking requests yet">
         New requests from customers will appear here.
       </EmptyState>
-      <section v-for="group in groups" v-else :key="group.title" class="list-group">
-        <h2 class="section-title">{{ group.title }} ({{ group.items.length }})</h2>
-        <p v-if="!group.items.length" class="form-hint">{{ group.emptyText }}</p>
-        <p v-else-if="group.hint" class="form-hint">{{ group.hint }}</p>
-        <div class="card-grid">
-          <BookingCard
-            v-for="booking in group.items"
-            :key="booking.id"
-            :booking="booking"
-            audience="workshop"
-          >
-            <template
-              v-if="isManager && ['pending', 'confirmed'].includes(booking.status)"
-              #actions
-            >
-              <WorkshopBookingActions
+      <template v-else>
+        <div class="dashboard">
+          <section class="dashboard__requests">
+            <h2 class="section-title">
+              {{ isManager ? 'Needs your answer' : 'New requests' }}
+              <span v-if="requests.length">{{ requests.length }}</span>
+            </h2>
+            <p v-if="!requests.length" class="form-hint">No new requests right now.</p>
+            <WorkshopJob
+              v-for="booking in requests"
+              :key="booking.id"
+              class="surface-card dashboard__request"
+              :booking="booking"
+              :can-answer="isManager"
+              show-date
+              @updated="handleUpdated"
+            />
+          </section>
+
+          <WorkshopWeek
+            v-model="day"
+            class="dashboard__week"
+            :days="week"
+            :bookings="dashboard.bookings"
+          />
+
+          <section class="dashboard__day">
+            <h2 class="section-title">
+              {{ day === today ? 'Jobs today' : `Jobs on ${formatDate(day)}` }}
+            </h2>
+            <WorkshopDay
+              :day="day"
+              :bookings="dashboard.bookings"
+              :can-answer="isManager"
+              @updated="handleUpdated"
+            />
+          </section>
+
+          <div class="dashboard__others">
+            <section v-for="list in otherLists" :key="list.title" class="list-group">
+              <h2 class="section-title">{{ list.title }}</h2>
+              <p v-if="list.hint" class="form-hint">{{ list.hint }}</p>
+              <WorkshopJob
+                v-for="booking in list.items"
+                :key="booking.id"
+                class="dashboard__row"
                 :booking="booking"
-                :busy="busyId === booking.id"
-                @confirm="
-                  (note) =>
-                    run(booking, () => confirmBooking(booking.id, note), 'Booking confirmed')
-                "
-                @decline="
-                  (note) =>
-                    run(
-                      booking,
-                      () => declineBooking(booking.id, note),
-                      'The customer has been told',
-                    )
-                "
-                @propose="
-                  (proposal) =>
-                    run(
-                      booking,
-                      () => proposeNewTime(booking.id, proposal),
-                      'New time sent to the customer',
-                    )
-                "
-                @complete="run(booking, () => completeBooking(booking.id), 'Marked as completed')"
+                :can-answer="isManager"
+                show-date
+                @updated="handleUpdated"
               />
-            </template>
-          </BookingCard>
+            </section>
+          </div>
         </div>
-      </section>
+
+        <details v-if="closed.length" class="dashboard__closed">
+          <summary>Done and closed ({{ closed.length }})</summary>
+          <div class="card-grid">
+            <WorkshopJob
+              v-for="booking in closed"
+              :key="booking.id"
+              class="dashboard__row"
+              :booking="booking"
+              show-date
+            />
+          </div>
+        </details>
+      </template>
     </template>
   </section>
 </template>
+
+<style scoped>
+/* The week across the top; under it the chosen day on the left, what needs attention on the right.
+   On smaller screens the requests come first, then the week and the day. */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+  grid-template-areas:
+    'week week'
+    'day requests'
+    'day others';
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(var(--space-6), 4vw, 56px);
+  margin-top: var(--space-4);
+}
+
+.dashboard__requests {
+  grid-area: requests;
+}
+
+.dashboard__week {
+  grid-area: week;
+}
+
+.dashboard__day {
+  grid-area: day;
+}
+
+.dashboard__others {
+  grid-area: others;
+}
+
+.dashboard__requests,
+.dashboard__day {
+  margin-top: var(--space-8);
+}
+
+.dashboard .section-title {
+  margin-bottom: var(--space-4);
+  font-size: 22px;
+}
+
+.dashboard__requests .section-title span {
+  color: var(--color-accent);
+}
+
+.dashboard__request {
+  padding: var(--space-4);
+  border-color: var(--color-text);
+}
+
+.dashboard__request + .dashboard__request {
+  margin-top: var(--space-3);
+}
+
+.dashboard__row {
+  align-content: start;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.dashboard__closed {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.dashboard__closed .card-grid {
+  row-gap: 0;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'requests' 'week' 'day' 'others';
+    grid-template-rows: none;
+  }
+
+  .dashboard__requests {
+    margin: 0 0 var(--space-8);
+  }
+}
+</style>

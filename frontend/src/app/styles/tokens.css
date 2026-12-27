@@ -48,6 +48,7 @@
 
   /* Status colours, and the soft tint behind a success message */
   --color-amber: #7d4f12;
+  --color-waiting: #d9962b; /* a lit amber light: a time someone waits for */
   --color-success: #1f6b43;
   --color-success-soft: #e7f1eb;
   --color-star: var(--color-text);

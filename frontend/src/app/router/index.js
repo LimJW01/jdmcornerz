@@ -330,7 +330,7 @@ const PAGE_TITLES = {
   'my-bookings': 'My bookings',
   'saved-items': 'Saved',
   'account-settings': 'Account settings',
-  'workshop-dashboard': 'Booking requests',
+  'workshop-dashboard': 'Dashboard',
   'edit-workshop': 'Edit your page',
   'workshop-workers': 'Workers',
   'join-workshop': 'Join a workshop',

@@ -8,6 +8,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 defineProps({
   label: { type: String, required: true },
   busy: { type: Boolean, default: false },
+  variant: { type: String, default: 'ghost' }, // the look of the closed button, see BaseButton
 })
 
 const emit = defineEmits(['cancel'])
@@ -17,7 +18,7 @@ const message = ref('')
 </script>
 
 <template>
-  <BaseButton v-if="!open" variant="ghost" :disabled="busy" @click="open = true">
+  <BaseButton v-if="!open" :variant="variant" :disabled="busy" @click="open = true">
     {{ label }}
   </BaseButton>
   <form v-else class="cancel-with-message" @submit.prevent="emit('cancel', message.trim())">

@@ -1,0 +1,173 @@
+<script setup>
+import { computed } from 'vue'
+import { MessageCircle, Phone } from 'lucide-vue-next'
+import StatusBadge from '@/shared/components/StatusBadge.vue'
+import WorkshopBookingActions from '@/modules/workshops/components/WorkshopBookingActions.vue'
+import { useRowAction } from '@/shared/composables/useRowAction'
+import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
+import { formatDate, formatTimeOfDay } from '@/shared/utils/format'
+import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
+import {
+  completeBooking,
+  confirmBooking,
+  declineBooking,
+  proposeNewTime,
+} from '@backend/workshops/bookingService'
+
+// One booking as the workshop sees it: the car first, then whose it is and what it needs. With
+// `can-answer` (the manager) it has the buttons to answer it, and announces "updated" with the new
+// version of the booking after each change.
+const props = defineProps({
+  booking: { type: Object, required: true },
+  canAnswer: { type: Boolean, default: false },
+  showDate: { type: Boolean, default: false }, // where the list does not already say when
+})
+
+const emit = defineEmits(['updated'])
+
+const { busyId, run } = useRowAction((updated) => emit('updated', updated))
+
+const when = computed(
+  () =>
+    `${formatDate(props.booking.preferredDate)}, ${formatTimeOfDay(props.booking.preferredTime)}`,
+)
+
+const whatsAppLink = computed(() => {
+  const { contactPhone, customerName, carName } = props.booking
+  return toWhatsAppLink(
+    contactPhone,
+    `Hi ${customerName}, this is about your ${carName} booking on ${when.value}.`,
+  )
+})
+</script>
+
+<template>
+  <article class="workshop-job">
+    <p v-if="showDate" class="workshop-job__when">{{ when }}</p>
+    <header class="workshop-job__head">
+      <div class="workshop-job__names">
+        <h3>{{ booking.carName }}</h3>
+        <p>{{ booking.customerName }}</p>
+      </div>
+      <div class="workshop-job__contact">
+        <a
+          :href="toTelLink(booking.contactPhone)"
+          :aria-label="`Call ${booking.customerName}, ${booking.contactPhone}`"
+          :title="booking.contactPhone"
+        >
+          <Phone :size="17" />
+        </a>
+        <a
+          :href="whatsAppLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="`WhatsApp ${booking.customerName}`"
+          title="WhatsApp"
+        >
+          <MessageCircle :size="17" />
+        </a>
+      </div>
+    </header>
+
+    <p class="workshop-job__problem">{{ booking.problem }}</p>
+    <p v-if="booking.status === 'rescheduled'" class="workshop-job__note">
+      <span>New time suggested</span>
+      {{ formatDate(booking.proposedDate) }}, {{ formatTimeOfDay(booking.proposedTime) }}
+    </p>
+    <p v-if="booking.workshopNote" class="workshop-job__note">
+      <span>Note to the customer</span> {{ booking.workshopNote }}
+    </p>
+
+    <StatusBadge
+      v-if="['completed', 'declined', 'cancelled'].includes(booking.status)"
+      v-bind="BOOKING_STATUS[booking.status]"
+    />
+    <WorkshopBookingActions
+      v-else-if="canAnswer && booking.status !== 'rescheduled'"
+      :booking="booking"
+      :busy="busyId !== null"
+      @confirm="(note) => run(booking, () => confirmBooking(booking.id, note), 'Booking confirmed')"
+      @decline="
+        (note) => run(booking, () => declineBooking(booking.id, note), 'The customer has been told')
+      "
+      @propose="
+        (proposal) =>
+          run(booking, () => proposeNewTime(booking.id, proposal), 'New time sent to the customer')
+      "
+      @complete="run(booking, () => completeBooking(booking.id), 'Marked as completed')"
+    />
+  </article>
+</template>
+
+<style scoped>
+.workshop-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.workshop-job p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.workshop-job__when {
+  font-weight: 600;
+}
+
+.workshop-job__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.workshop-job__names {
+  min-width: 0;
+}
+
+.workshop-job h3 {
+  margin: 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.workshop-job__names p {
+  color: var(--color-text-muted);
+}
+
+.workshop-job__contact {
+  display: flex;
+  gap: 6px;
+}
+
+/* big enough to tap with a thumb */
+.workshop-job__contact a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.workshop-job__contact a:hover {
+  border-color: var(--color-text);
+}
+
+.workshop-job__problem {
+  max-width: 64ch;
+}
+
+.workshop-job .workshop-job__note {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  font-size: 14px;
+}
+
+.workshop-job__note span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+</style>

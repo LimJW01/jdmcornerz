@@ -171,12 +171,7 @@ async function handleCancelAppointment(appointment) {
       <section v-for="section in sections" :key="section.title" class="list-group">
         <h2 class="section-title">{{ section.title }} ({{ section.bookings.length }})</h2>
         <div class="card-grid">
-          <BookingCard
-            v-for="booking in section.bookings"
-            :key="booking.id"
-            :booking="booking"
-            audience="customer"
-          >
+          <BookingCard v-for="booking in section.bookings" :key="booking.id" :booking="booking">
             <template #actions>
               <BaseButton
                 v-if="booking.status === 'rescheduled'"
