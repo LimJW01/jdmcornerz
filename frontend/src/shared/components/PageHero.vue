@@ -4,7 +4,8 @@ import LegendCar from '@/shared/art/LegendCar.vue'
 import { sectionCar } from '@/shared/art/legendCars'
 
 // The opening of a main section: its title on a dark stage from edge to edge, with the
-// section's car drawn in light (LegendCar.vue). The default slot is for a button.
+// section's car drawn in light (LegendCar.vue). The default slot is for a button, or a
+// button-row.
 //   <PageHero title="Cars for sale" subtitle="From private sellers and dealers.">...</PageHero>
 defineProps({
   title: { type: String, required: true },
@@ -61,7 +62,8 @@ const model = sectionCar(useRoute().path)
   font-size: 17px;
 }
 
-.page-hero__words > :slotted(.base-button) {
+.page-hero__words > :slotted(.base-button),
+.page-hero__words > :slotted(.button-row) {
   margin-top: var(--space-6);
 }
 

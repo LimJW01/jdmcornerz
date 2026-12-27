@@ -4,7 +4,7 @@ import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { RATING_WORDS } from '@/modules/reviews/constants/reviews'
 import { formatDate, toInitials } from '@/shared/utils/format'
 
-// The list of verified reviews on a workshop, rental car, service or listing page.
+// The list of verified reviews on a workshop, service or listing page.
 
 defineProps({
   reviews: { type: Array, required: true },

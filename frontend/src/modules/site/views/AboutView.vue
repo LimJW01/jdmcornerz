@@ -30,7 +30,7 @@ const PROBLEMS = [
 const FEATURES = [
   {
     title: 'Verified reviews',
-    text: 'Only people who really booked, rented or bought something can review it.',
+    text: 'Only people who really booked or bought something can review it.',
   },
   {
     title: 'Online bookings',
@@ -49,8 +49,12 @@ const FEATURES = [
     text: 'Private sellers and dealers post cars with photos and contact details.',
   },
   {
+    title: 'Find my car',
+    text: 'Say which car you want and get a notification when a match is posted.',
+  },
+  {
     title: 'Car rentals',
-    text: 'Rent a JDM car from its owner, or earn from yours. Offers welcome.',
+    text: 'Licensed car rental companies. You book with them directly.',
   },
   {
     title: 'Car services',

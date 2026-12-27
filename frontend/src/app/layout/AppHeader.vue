@@ -66,7 +66,7 @@ const dashboardLink = computed(() => ({
 }))
 
 // Links in the middle of the bar. A workshop gets its own work first (`count`: requests to answer),
-// without the pages for finding a workshop, a rental car or a car service. Someone who works at a
+// without the pages for finding a workshop, a rental company or a car service. Someone who works at a
 // workshop gets its dashboard next to the usual pages.
 const mainLinks = computed(() =>
   isWorkshop.value
@@ -84,7 +84,7 @@ const mainLinks = computed(() =>
         { label: 'Workshops', to: { name: 'workshops' }, icon: Wrench },
         PARTS,
         CARS,
-        { label: 'Rentals', to: { name: 'rental-cars' }, icon: KeyRound },
+        { label: 'Rentals', to: { name: 'car-rentals' }, icon: KeyRound },
         { label: 'Services', to: { name: 'car-services' }, icon: ClipboardCheck },
         MEETS,
       ],
@@ -102,8 +102,8 @@ const accountLinks = computed(() => {
       { label: 'My Garage', to: { name: 'garage' }, icon: Warehouse },
       { label: 'My Bookings', to: { name: 'my-bookings' }, icon: CalendarCheck },
       { label: 'My Quotes', to: { name: 'my-quote-requests' }, icon: MessagesSquare },
+      { label: 'Find My Car', to: { name: 'wanted-cars' }, icon: CarFront },
     )
-    links.push({ label: 'My Rentals', to: { name: 'my-rentals' }, icon: KeyRound })
   }
   links.push({ label: 'Saved', to: { name: 'saved-items' }, icon: Heart })
   if (role.value === 'service') {

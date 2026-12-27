@@ -1,4 +1,4 @@
-import { CalendarDays, CarFront, Cog, KeyRound } from 'lucide-vue-next'
+import { CalendarDays, CarFront, Cog } from 'lucide-vue-next'
 import { PHOTO_BUCKETS } from '@backend/shared/storageBuckets'
 import { formatDateTime, formatPrice } from '@/shared/utils/format'
 
@@ -20,14 +20,6 @@ export const REPORT_KINDS = {
     routeName: 'part-listing-detail',
     bucket: PHOTO_BUCKETS.parts,
     describe: (part) => [formatPrice(part.price), part.sellerName, part.contactPhone],
-  },
-  rental: {
-    noun: 'car',
-    label: 'Car for rent',
-    icon: KeyRound,
-    routeName: 'rental-car-detail',
-    bucket: PHOTO_BUCKETS.cars,
-    describe: (car) => [`${formatPrice(car.dailyRate)} a day`, car.ownerName, car.contactPhone],
   },
   meet: {
     noun: 'meet',

@@ -1,4 +1,4 @@
-import { KeyRound, ShieldCheck, Store, Wrench } from 'lucide-vue-next'
+import { ShieldCheck, Store, Wrench } from 'lucide-vue-next'
 import { SITE_TEAM_NAME } from '@/modules/reviews/constants/reviews'
 import { sellerType } from '@/modules/reviews/constants/sellers'
 
@@ -28,19 +28,6 @@ export function listedByWorkshop(workshop) {
 
 export function listedByServiceVendor(vendor) {
   return managedBy(vendor, 'Vendor', Store)
-}
-
-// A rental car is rated itself (by the people who rented it).
-export function listedByRentalCar(car) {
-  return {
-    name: car.ownerName,
-    label: 'Car owner',
-
-    icon: KeyRound,
-    rating: car.rating,
-    reviewCount: car.reviewCount,
-    memberSince: car.listedBy?.memberSince ?? null,
-  }
 }
 
 // Parts and cars for sale show the seller's rating from the buyers they confirmed.

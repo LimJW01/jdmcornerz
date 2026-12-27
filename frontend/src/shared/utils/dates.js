@@ -46,12 +46,6 @@ export function combineDateAndTime(isoDate, time) {
   return new Date(`${isoDate}T${time}:00`)
 }
 
-// How many days a rental from one moment to another is charged: every started 24 hours counts.
-// (The database counts the same way.)
-export function chargedDays(start, end) {
-  return Math.ceil((end - start) / MS_PER_DAY)
-}
-
 // The time of day of a timestamp as "21:00", in the visitor's own time zone.
 export function toTimeOfDay(timestamp) {
   const date = new Date(timestamp)

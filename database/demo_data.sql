@@ -140,12 +140,15 @@ from car, (values
 ) as s(days_ago, description, mileage_km, cost, workshop_name);
 
 
--- ---------- Cars for rent (yours, so you can see requests arrive from other accounts) ----------
-insert into public.rental_cars (owner_name, contact_phone, title, brand, model, chassis, year, transmission, seats, state, pickup_area, daily_rate, deposit, min_days, daily_km_limit, description) values
-  ('Haziq Rahman', '+60 12-000 0002', 'Honda Civic Type R FK8, the weekend toy',     'Honda',   'Civic Type R', 'FK8', 2019, 'manual',    4, 'Selangor',     'Petaling Jaya, near Paradigm Mall', 450, 1500, 1, 250,  'Stock K20C1 with Michelin PS4S. Full tank to full tank. No track days, no smoking. Licence held for at least 3 years.'),
-  ('Aaron Chong',  '+60 12-000 0003', 'Toyota GR86, sharp and road legal',          'Toyota',  'GR86',         'ZN8', 2023, 'manual',    4, 'Kuala Lumpur', 'Bangsar, near the LRT',             380, 1000, 2, 300,  'Perfect for a Genting touge morning. Comes with a dashcam. Return it washed or pay RM 30.'),
-  ('Legend Imports KL', '+60 3-0000 0001', 'Toyota Alphard for weddings and family trips', 'Toyota', 'Alphard', 'AH30', 2018, 'automatic', 7, 'Johor', 'Johor Bahru, near the CIQ', 520, 1000, 1, null, 'Pilot seats, power doors, very clean. Driver available on request at extra cost.'),
-  ('Nurul Huda',   '+60 12-000 0004', 'Perodua Myvi GT, cheap and cheerful daily',  'Perodua', 'Myvi',         '',    2014, 'manual',    5, 'Penang',       'Bayan Lepas, airport pick-up',       90,  200, 3, null, 'Great on fuel. Airport pick-up and drop-off at no extra cost.');
+-- ---------- Partner links (made-up companies; example.com leads nowhere) ----------
+insert into public.partners (kind, name, website, areas, description, licence_number, price_from) values
+  ('rentals', 'Klang Valley Sports Rentals', 'https://example.com/klang-valley-sports', 'Kuala Lumpur, Selangor', 'GR86, Civic Type R and Swift Sport by the day, with insurance included.', 'SAMPLE-001', 280),
+  ('rentals', 'Island Car Hire Penang',      'https://example.com/island-car-hire',     'Penang, Kedah',          'Everyday cars and MPVs, with airport pick-up.',                          'SAMPLE-002', 95),
+  ('cars',    'Sample Car Marketplace',      'https://example.com/car-marketplace',     'All of Malaysia',        'Thousands of used cars from dealers around the country.',                '',           null);
+
+
+-- ---------- A car you want to buy (the sample cars are your own, so they do not show as matches) ----------
+insert into public.wanted_cars (brand, model, max_price) values ('Honda', 'Integra DC2', 150000);
 
 
 -- ---------- Car service vendors (made-up businesses; real companies are only linked, never listed) ----------

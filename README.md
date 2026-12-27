@@ -1,7 +1,7 @@
 # JDM Cornerz
 
 A one-stop website for JDM car owners in Malaysia: find trusted workshops and book a service,
-read verified reviews, find half-cut and used parts, buy, sell or rent JDM cars, book car services
+read verified reviews, find half-cut and used parts, buy and sell JDM cars, find a licensed car rental company, book car services
 (towing, road tax, insurance...) and join meets.
 
 Status: **prototype**. All data is made-up sample data.
@@ -47,7 +47,7 @@ live:
 | `deploy/` + `.github/workflows/` | The **Go live** button and automatic updates of the live site                             | On GitHub (GitHub Actions)                                    |
 
 Inside `frontend/` and `backend/`, everything for one feature sits in one **module** folder with
-the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/rentals/`:
+the same name on both sides, e.g. `frontend/src/modules/parts/` and `backend/parts/`:
 
 | Module          | Feature                                                                                                               |
 | --------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -56,12 +56,12 @@ the same name on both sides, e.g. `frontend/src/modules/rentals/` and `backend/r
 | `business`      | "Register my business" (become a workshop, dealer or car service)                                                     |
 | `workshops`     | Workshops, booking them, time slots, My bookings, job quotes, the workshop dashboard, page editor and workers |
 | `parts`         | Half-cut and used parts for sale, and part alerts for a chassis code                                                  |
-| `cars`          | Cars for sale                                                                                                         |
-| `rentals`       | Cars for rent, rental requests and offers, My rentals                                                                 |
+| `cars`          | Cars for sale, and wanted cars ("Find my car" with alerts)                                                            |
+| `partners`      | Links to partner companies: the Rentals page, and marketplaces on the Cars page                                       |
 | `carServices`   | Road tax, insurance, inspection, JPJ runner and towing vendors and appointments, the vendor dashboard and page editor |
 | `meets`         | Car meets and events                                                                                                  |
 | `garage`        | My garage: cars, service log, road tax and insurance renewals and reminders                                           |
-| `reports`       | "Report this ..." on every car, part, rental car and meet                                                             |
+| `reports`       | "Report this ..." on every car, part and meet                                                                         |
 | `reviews`       | Verified ratings for every feature, "Listed by", the seller's contact box, and "I bought this" for parts and cars     |
 | `notifications` | The bell and the appointments shortcut (B key) in the top bar                                                         |
 | `saved`         | The heart button and the Saved page                                                                                   |
@@ -128,8 +128,8 @@ frontend/
                      preparePhoto (shrinks photos before upload), watchForever, ...
 backend/
   supabaseClient.js  The one connection to Supabase (address and key from .env.local)
-  <module>/          One service file per table, e.g. rentals/rentalCarService.js and
-                     rentals/rentalBookingService.js: the only code that reads and writes it
+  <module>/          One service file per table, e.g. parts/partListingService.js and
+                     parts/partAlertService.js: the only code that reads and writes it
   shared/            photoService (uploading photos), errorReportService (the problem log),
                      storageBuckets (where photos are kept), memberProfileService (the "Listed by"
                      card of members), refusals (the database's own "no" in plain words)
@@ -147,7 +147,7 @@ docs/                ROADMAP (plan), DATABASE (map of the tables), TROUBLESHOOTI
 ```
 
 In code, `@/` means `frontend/src/` and `@backend/` means `backend/`, e.g.
-`import { fetchRentalCars } from '@backend/rentals/rentalCarService'`. The backend never imports
+`import { fetchPartListings } from '@backend/parts/partListingService'`. The backend never imports
 from the frontend, so it can be moved or replaced on its own. The settings (`vite.config.js`,
 `package.json`, `.env.local`) stay at the top of the project, and `npm run build` still puts the
 finished site in `dist/`, so hosting settings do not change.

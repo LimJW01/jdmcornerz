@@ -1,4 +1,4 @@
-// What a car can be: choices used wherever a car is sold, rented, repaired or looked for.
+// What a car can be: choices used wherever a car is sold, repaired or looked for.
 
 // Car brands sold or driven in Malaysia, grouped by the brand's home country (Japan first,
 // as this is a JDM site, then Malaysia, then A to Z, and "Other" last). Brands are A to Z inside

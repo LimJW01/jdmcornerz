@@ -8,13 +8,11 @@ import { useAppointments } from '@/modules/notifications/composables/useAppointm
 import { useDropdown } from '@/shared/composables/useDropdown'
 import { BOOKING_STATUS } from '@/modules/workshops/constants/bookings'
 import { SERVICE_APPOINTMENT_STATUS } from '@/modules/carServices/constants/carServices'
-import { RENTAL_BOOKING_STATUS } from '@/modules/rentals/constants/rentals'
 import { formatTimeOfDay } from '@/shared/utils/format'
 
 // The calendar button in the top bar: a quick look at appointments from any page, without going
-// through the menu. Workshops (and their workers) and service vendors see the requests sent to them, owners the rental
-// requests for their cars, and everyone their own bookings, rental trips and car service
-// appointments. The count is what needs an answer. Pressing B opens it too.
+// through the menu. Workshops (and their workers) and service vendors see the requests
+// sent to them, and everyone their own bookings and car service appointments. The count is what needs an answer. Pressing B opens it too.
 
 const SHOWN_PER_SECTION = 4
 const SHORTCUT_KEY = 'b'
@@ -27,8 +25,6 @@ const {
   isWorker,
   myUpcoming,
   workshopQueue,
-  rentalQueue,
-  upcomingTrips,
   upcomingServices,
   vendor,
   vendorQueue,
@@ -72,18 +68,6 @@ function serviceRow(booking, title, to) {
   }
 }
 
-function rentalRow(booking, title, to) {
-  const { weekday, time } = dayParts(booking.pickupAt)
-  return {
-    id: booking.id,
-    to,
-    date: booking.pickupAt,
-    title,
-    details: `${weekday}, ${time} · ${booking.days} ${booking.days === 1 ? 'day' : 'days'}`,
-    status: RENTAL_BOOKING_STATUS[booking.status],
-  }
-}
-
 function serviceVisitRow(appointment, title, to) {
   const { weekday, time } = dayParts(appointment.appointmentAt)
   return {
@@ -99,11 +83,9 @@ function serviceVisitRow(appointment, title, to) {
 const DASHBOARD = { name: 'workshop-dashboard' }
 const SERVICE_DASHBOARD = { name: 'service-dashboard' }
 const MY_BOOKINGS = { name: 'my-bookings' }
-const RENTAL_REQUESTS = { name: 'my-rentals', query: { tab: 'requests' } }
-const RENTAL_TRIPS = { name: 'my-rentals', query: { tab: 'trips' } }
 
-// The sections of the menu. The workshop and service sections show for whoever runs one, the rental
-// ones when they have something; "My bookings" always shows, with a way to find a workshop when it
+// The sections of the menu. The workshop and service sections show for whoever runs one, the
+// car services one when there is an appointment; "My bookings" always shows, with a way to find a workshop when it
 // is empty (a workshop only sees it when it booked something itself).
 const NO_REQUESTS = 'No requests waiting. New ones appear here straight away.'
 const sections = computed(() =>
@@ -129,25 +111,6 @@ const sections = computed(() =>
         ...serviceVisitRow(a, a.customerName, SERVICE_DASHBOARD),
         highlighted: a.status === 'pending',
       })),
-    },
-    rentalQueue.value.length && {
-      key: 'rental-requests',
-      title: 'Rental requests',
-      link: RENTAL_REQUESTS,
-      linkLabel: 'Answer',
-      rows: rentalQueue.value.map((b) => ({
-        ...rentalRow(b, `${b.renterName} · ${b.car.title}`, RENTAL_REQUESTS),
-        highlighted: b.status === 'pending',
-      })),
-    },
-    upcomingTrips.value.length && {
-      key: 'rental-trips',
-      title: 'My rental trips',
-      link: RENTAL_TRIPS,
-      linkLabel: 'View all',
-      rows: upcomingTrips.value.map((b) =>
-        rentalRow(b, b.car?.title ?? 'Rental car', RENTAL_TRIPS),
-      ),
     },
     upcomingServices.value.length && {
       key: 'car-services',

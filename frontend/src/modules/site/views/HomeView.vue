@@ -44,9 +44,9 @@ const SECTIONS = [
     stat: 'cars',
   },
   {
-    to: { name: 'rental-cars' },
+    to: { name: 'car-rentals' },
     title: 'Car rentals',
-    text: 'Rent a JDM car from its owner, or make an offer on the price.',
+    text: 'Licensed rental companies, booked on their own website.',
     part: 'rental',
   },
   {

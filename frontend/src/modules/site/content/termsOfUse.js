@@ -3,7 +3,7 @@
 
 export const TERMS_OF_USE = {
   title: 'Terms of Use',
-  updated: '2026-12-24',
+  updated: '2026-12-27',
   related: { route: 'privacy', title: 'Privacy Policy' },
   intro:
     'These terms are the rules for using JDM Cornerz. By creating an account or using the site, ' +
@@ -14,7 +14,7 @@ export const TERMS_OF_USE = {
       heading: 'What JDM Cornerz is',
       paragraphs: [
         'JDM Cornerz is a meeting place: it helps car owners find workshops, car services, parts, ' +
-          'cars to buy or rent, and meets, and contact each other. We are not a party to any sale, ' +
+          'cars to buy, car rental companies and meets, and contact each other. We are not a party to any sale, ' +
           'repair, rental, service or meet. Deals are made, and paid, directly between the people ' +
           'involved.',
       ],
@@ -32,7 +32,7 @@ export const TERMS_OF_USE = {
       id: 'listings',
       heading: 'Posting listings and meets',
       points: [
-        'Only list cars and parts you own or are allowed to sell or rent out, and describe them honestly, including any damage.',
+        'Only list cars and parts you own or are allowed to sell, and describe them honestly, including any damage.',
         'Only post meets that are really happening, and update or remove them when plans change.',
         'Use your own photos, and show the real price.',
         'Do not post stolen goods, illegal items, or anything unrelated to cars.',
@@ -41,12 +41,11 @@ export const TERMS_OF_USE = {
     },
     {
       id: 'rentals',
-      heading: 'Renting a car',
-      points: [
-        'Owners: make sure your road tax and insurance allow the car to be rented out, and that it is safe to drive.',
-        'Renters: hold a valid driving licence, follow the owner’s rules, and return the car on time and in the same condition.',
-        'Agree on the deposit, fuel, damage and insurance before pick-up, and photograph the car together.',
-        'Cancel in good time if your plans change, so the other side can make new ones.',
+      heading: 'Car rentals and partner websites',
+      paragraphs: [
+        'Rentals and some cars for sale are offered by partner companies on their own websites. You ' +
+          'book, pay and get insurance with them, under their terms. We do not rent out cars, and we ' +
+          'are not a party to that agreement.',
       ],
     },
     {
@@ -70,8 +69,8 @@ export const TERMS_OF_USE = {
       id: 'reviews',
       heading: 'Reviews',
       paragraphs: [
-        'You can review a workshop or car service after a completed booking, a rental car after your ' +
-          'trip, and a seller after they confirm your purchase. Reviews must be honest and about ' +
+        'You can review a workshop or car service after a completed booking, and ' +
+          'a seller after they confirm your purchase. Reviews must be honest and about ' +
           'your own experience. Do not post insults, personal details or fake reviews.',
       ],
     },

@@ -4,11 +4,11 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
+  CarFront,
   ClipboardCheck,
   Flag,
   Handshake,
   Heart,
-  KeyRound,
   MessagesSquare,
   ShoppingBag,
   Sparkles,
@@ -31,9 +31,6 @@ const NOTIFICATION_KINDS = {
   application_new: Store,
   application_decided: BadgeCheck,
   listing_reported: Flag,
-  rental_request: KeyRound,
-  rental_update: KeyRound,
-  rental_cancelled: KeyRound,
   service_request: ClipboardCheck,
   service_update: ClipboardCheck,
   service_cancelled: ClipboardCheck,
@@ -42,6 +39,7 @@ const NOTIFICATION_KINDS = {
   part_alert: BellPlus,
   quote_request: MessagesSquare,
   quote_new: MessagesSquare,
+  wanted_car: CarFront,
 }
 
 export function notificationIcon(kind) {

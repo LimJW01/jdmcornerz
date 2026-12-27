@@ -5,7 +5,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import ListedBy from '@/modules/reviews/components/ListedBy.vue'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
 
-// The "Seller" box on a car or part page ("Owner" for a rental car, "Vendor" for a service): who
+// The "Seller" box on a car or part page ("Vendor" for a service): who
 // listed it and how they are rated, and buttons to WhatsApp or call them.
 // `lister`: what <ListedBy> shows, see modules/reviews/utils/listedBy.js.
 // `itemTitle` is used to start the WhatsApp message, e.g. "Hi, I'm interested in your <title>".

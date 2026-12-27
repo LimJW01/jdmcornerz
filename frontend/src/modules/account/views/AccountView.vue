@@ -128,8 +128,8 @@ async function handleDeleteAccount() {
         <h2>Delete account</h2>
         <p>
           Deletes your account and everything you added: your garage, bookings, reviews, listings
-          and rental cars with their photos, meets, saved items and part alerts. If you run a
-          business here, its page is removed too, and customers with a booking are told.
+          with their photos, meets, saved items, part alerts and wanted cars. If you run a business
+          here, its page is removed too, and customers with a booking are told.
         </p>
         <BaseButton variant="ghost" :loading="deleting" @click="handleDeleteAccount">
           Delete my account

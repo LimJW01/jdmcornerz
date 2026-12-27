@@ -9,7 +9,7 @@ import { REPORT_KINDS, reportReasonLabel } from '@/modules/reports/constants/rep
 import { getPhotoUrl } from '@backend/shared/photoService'
 import { formatDate } from '@/shared/utils/format'
 
-// One report on the admin page, with the reported car, part, rental car or meet.
+// One report on the admin page, with the reported car, part or meet.
 // The admin can remove it, or dismiss the report if nothing is wrong.
 const props = defineProps({
   report: { type: Object, required: true },

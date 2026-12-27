@@ -7,7 +7,7 @@ import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { RATING_WORDS, VERIFIED_REVIEW_NOTES } from '@/modules/reviews/constants/reviews'
 import { formatReviewCount } from '@/shared/utils/format'
 
-// The reviews section of a workshop, rental car, service or listing page: the average score,
+// The reviews section of a workshop, service or listing page: the average score,
 // a bar for each number of stars, who may review, and the reviews themselves.
 const props = defineProps({
   reviews: { type: Array, required: true },

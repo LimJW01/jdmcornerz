@@ -7,7 +7,7 @@ import StarRating from '@/modules/reviews/components/StarRating.vue'
 import { showToast } from '@/shared/composables/useToast'
 import { REVIEW_KINDS } from '@/modules/reviews/constants/reviews'
 
-// The review area on something finished (a completed booking, an ended rental, a completed
+// The review area on something finished (a completed booking, a completed
 // appointment, a confirmed purchase): a "Rate ..." button, or the member's own review.
 defineProps({
   kind: { type: String, required: true },

@@ -1,22 +1,21 @@
 import { supabase } from '@backend/supabaseClient'
 
-// Verified reviews of workshops, rental cars, car services and sellers. The kind of review
-// (workshop, rental, service or purchase) matches the "kind" column of the reviews table:
+// Verified reviews of workshops, car services and sellers. The kind of review
+// (workshop, service or purchase) matches the "kind" column of the reviews table:
 //   source   what was used: the database checks it is the reviewer's and it is finished
 //   subject  what the review rates, used to list a page's reviews
 const REVIEW_COLUMNS_BY_KIND = {
   workshop: { source: 'booking_id', subject: 'workshop_id' },
-  rental: { source: 'rental_booking_id', subject: 'rental_car_id' },
   service: { source: 'service_appointment_id', subject: 'service_vendor_id' },
   purchase: { source: 'listing_purchase_id', subject: 'reviewee_id' },
 }
 
 const REVIEW_COLUMNS =
-  'id, kind, booking_id, rental_booking_id, service_appointment_id, listing_purchase_id, ' +
+  'id, kind, booking_id, service_appointment_id, listing_purchase_id, ' +
   'reviewer_name, rating, comment, created_at'
 
 // Convert database names (snake_case) to the names used in the rest of the site (camelCase).
-// `sourceId` is the booking, rental, appointment or purchase the review was written for.
+// `sourceId` is the booking, appointment or purchase the review was written for.
 function toReview(row) {
   return {
     id: row.id,
@@ -29,8 +28,8 @@ function toReview(row) {
   }
 }
 
-// The reviews of one workshop, rental car, service vendor or seller, newest first (public).
-//   fetchReviews('rental', carId)    fetchReviews('purchase', sellerUserId)
+// The reviews of one workshop, service vendor or seller, newest first (public).
+//   fetchReviews('workshop', workshopId)    fetchReviews('purchase', sellerUserId)
 export async function fetchReviews(kind, subjectId) {
   const { data, error } = await supabase
     .from('reviews')
@@ -48,11 +47,12 @@ export async function fetchMyReviews(userId) {
     .from('reviews')
     .select(REVIEW_COLUMNS)
     .eq('user_id', userId)
+    .neq('kind', 'rental') // from when members rented out their own cars
   if (error) throw error
   return data.map(toReview)
 }
 
-// The review a list of my reviews holds for one booking, rental, appointment or purchase, or null.
+// The review a list of my reviews holds for one booking, appointment or purchase, or null.
 export function findReview(reviews, kind, sourceId) {
   return reviews.find((review) => review.kind === kind && review.sourceId === sourceId) ?? null
 }

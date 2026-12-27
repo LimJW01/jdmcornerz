@@ -5,7 +5,7 @@
 
 export const PRIVACY_POLICY = {
   title: 'Privacy Policy',
-  updated: '2026-12-26',
+  updated: '2026-12-27',
   related: { route: 'terms', title: 'Terms of Use' },
   intro:
     'JDM Cornerz ("we") respects your privacy. This policy explains what personal data we collect, ' +
@@ -18,15 +18,14 @@ export const PRIVACY_POLICY = {
       points: [
         'Account details: your name, email address and password (the password is stored encrypted and we cannot read it).',
         'Your phone number, if you save it in your account settings to fill in forms for you.',
-        'Things you post: cars and parts for sale, cars for rent and meets, with their photos, prices, descriptions, and the name and phone number you enter. We remove hidden details from photos, such as where they were taken.',
+        'Things you post: cars and parts for sale and meets, with their photos, prices, descriptions, and the name and phone number you enter. We remove hidden details from photos, such as where they were taken.',
         'Workshop bookings: the car, what it needs, the date and time, your name and phone number.',
         'Quote requests: the car, what it needs, your state and the photos you add.',
         'Car service appointments (towing, road tax, insurance...): the car and its number plate, the date and time, your name and phone number and, when the service needs them, where the car is and the name of your insurer.',
-        'Rentals: the car, dates, price or offer, your name, phone number and message.',
         'Purchases you tell us about, reviews you write, and reports you send.',
         'Business applications: business name, SSM registration number, phone number and location.',
         'Your garage: your cars, service records, costs, and road tax and insurance dates.',
-        'What you save, the meets you say you are going to, your part alerts and your notifications.',
+        'What you save, the meets you say you are going to, your part alerts, the cars you want to buy and your notifications.',
         'Problem reports: when a page breaks, we record the error, the page, your type of browser and, if you are logged in, your account.',
       ],
     },
@@ -35,8 +34,8 @@ export const PRIVACY_POLICY = {
       heading: 'Why we use it',
       points: [
         'To run your account and keep you logged in.',
-        'To show your listings to buyers and renters, and send your requests to the workshop, vendor or car owner.',
-        'To tell you about your bookings, listings, reminders and part alerts.',
+        'To show your listings to buyers, and send your requests to the workshop or vendor.',
+        'To tell you about your bookings, listings, reminders, part alerts and wanted cars.',
         'To verify workshops and dealers before they get a verified badge.',
         'To keep the site safe, for example by reviewing reports of scams or fake listings.',
         'To find and fix problems with the site.',
@@ -49,11 +48,11 @@ export const PRIVACY_POLICY = {
       points: [
         'Everyone: the name and phone number on a listing you post, so people can contact you. Do not post a number you want to keep private.',
         'Everyone: the reviews you write, with the name from that booking or purchase, and on your listings your name, rating and the month you joined.',
-        'The workshop, service vendor or car owner you book: the details you entered for that booking. At a workshop, its workers can see them too.',
+        'The workshop or service vendor you book: the details you entered for that booking. At a workshop, its workers can see them too.',
         'Workshops on JDM Cornerz: your quote requests, without your name or phone number until you book one.',
         'The seller, when you say you bought something: your name. The organiser of a meet: your name, when you say you are going. Others only see how many people are going.',
         'The workshop you work at: your name, once you join with its invite.',
-        'Only you: your garage, saved items, part alerts and notifications.',
+        'Only you: your garage, saved items, part alerts, wanted cars and notifications.',
         'Our admins: business applications, reports, problem reports, and appointments with vendors that we answer for.',
       ],
     },
@@ -73,8 +72,8 @@ export const PRIVACY_POLICY = {
         'We do not use advertising or tracking cookies. Your browser only stores what the site needs: ' +
           'your login session (so you stay logged in), your choice of light or dark mode, and small ' +
           'notes such as whether you closed the “Get set up” box.',
-        'Links to WhatsApp, Google Maps, Google Calendar and official renewal sites open those ' +
-          'services, which have their own privacy policies.',
+        'Links to WhatsApp, Google Maps, Google Calendar, official renewal sites, and our car rental ' +
+          'and marketplace partners open those services, which have their own privacy policies.',
       ],
     },
     {

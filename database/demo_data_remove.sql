@@ -54,7 +54,11 @@ where title in (
   'Rotary Sunday Breakfast'
 );
 
--- Cars for rent (their rental requests are removed with them)
+-- Partner links and wanted cars
+delete from public.partners where website like 'https://example.com/%';
+delete from public.wanted_cars where brand = 'Honda' and model = 'Integra DC2' and max_price = 150000;
+
+-- Cars for rent, from an earlier version of the sample data (their rental requests are removed with them)
 delete from public.rental_cars
 where title in (
   'Honda Civic Type R FK8, the weekend toy',

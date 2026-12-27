@@ -11,7 +11,7 @@ import { reportListing } from '@backend/reports/listingReportService'
 import { reportError } from '@backend/shared/errorReportService'
 
 // "Report this car": a small link that opens a form, so members can warn the admins about a car,
-// part, rental car or meet that looks wrong.
+// part or meet that looks wrong.
 //   <ReportForm kind="part" :item-id="part.id" />
 const props = defineProps({
   kind: { type: String, required: true, validator: (v) => v in REPORT_KINDS },

@@ -5,6 +5,7 @@ import BusinessApplicationCard from '@/modules/admin/components/BusinessApplicat
 import ErrorReportList from '@/modules/admin/components/ErrorReportList.vue'
 import ListingReportCard from '@/modules/admin/components/ListingReportCard.vue'
 import ServiceAppointmentList from '@/modules/carServices/components/ServiceAppointmentList.vue'
+import PartnerManager from '@/modules/partners/components/PartnerManager.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import { askConfirm } from '@/shared/composables/useConfirm'
@@ -24,7 +25,7 @@ import {
 import { replaceById } from '@/shared/utils/collections'
 
 // The admin page: approve or reject businesses, handle reports, answer car service
-// appointments for vendors without a manager of their own, and read the problem log (errors from
+// appointments for vendors without a manager of their own, manage the partner links, and read the problem log (errors from
 // visitors' devices).
 // Only admins can open it; the database also refuses these actions for anyone else.
 
@@ -117,8 +118,8 @@ async function handleRemoveReported(report) {
     <div>
       <h1>Admin</h1>
       <p class="page-subtitle">
-        Approve businesses, handle reported listings, answer service appointments, and check the
-        problem log.
+        Approve businesses, handle reported listings, answer service appointments, manage partners,
+        and check the problem log.
       </p>
     </div>
 
@@ -185,7 +186,7 @@ async function handleRemoveReported(report) {
         />
       </div>
       <EmptyState v-else :icon="Flag" title="No open reports">
-        When a member reports a car, part, rental car or meet, it will appear here.
+        When a member reports a car, part or meet, it will appear here.
       </EmptyState>
     </section>
 
@@ -209,6 +210,12 @@ async function handleRemoveReported(report) {
       <EmptyState v-else :icon="CalendarClock" title="No open appointments">
         Bookings with vendors that have no account of their own appear here for you to answer.
       </EmptyState>
+    </section>
+
+    <!-- Companies the Rentals and Cars pages link to -->
+    <section>
+      <h2 class="section-title">Partners</h2>
+      <PartnerManager />
     </section>
 
     <!-- Problem log: unexpected errors from visitors' devices -->

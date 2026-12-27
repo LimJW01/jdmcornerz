@@ -5,8 +5,8 @@ import BaseCard from '@/shared/components/BaseCard.vue'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import { toTelLink, toWhatsAppLink } from '@/shared/utils/phone'
 
-// The card for anything booked for a date and time: workshop bookings, car service appointments
-// and rentals. The date in big numbers, how far along it is (e.g. Requested > Confirmed > Done) as
+// The card for anything booked for a date and time: workshop bookings and car service
+// appointments. The date in big numbers, how far along it is (e.g. Requested > Confirmed > Done) as
 // a row of lights, then the details.
 //
 //   date      "2026-11-06" or a timestamp

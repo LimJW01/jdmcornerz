@@ -1,4 +1,4 @@
-// Shared rules for listing photos (cars for sale, parts and rental cars).
+// Shared rules for listing photos (cars for sale and parts).
 
 export const MAX_PHOTOS = 8
 export const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']

@@ -33,6 +33,7 @@ erDiagram
   part_listings ||--o{ listing_reports : "reported in"
   rental_cars ||--o{ listing_reports : "reported in"
   car_meets ||--o{ listing_reports : "reported in"
+  auth_users ||--o{ wanted_cars : "wants to buy"
   auth_users ||--o{ part_listings : sells
   auth_users ||--o{ part_alerts : "wants parts for"
   part_listings ||--o{ listing_purchases : "bought in"
@@ -69,17 +70,18 @@ without a name.
 | `bookings` | Service requests from owners to workshops | `backend/workshops/bookingService.js` |
 | `quote_requests` | Jobs owners want a price for (photos in `car-photos`), without their name or phone. Open for new quotes for 14 days | `backend/workshops/quoteRequestService.js` |
 | `workshop_quotes` | Each workshop's price for a quote request; `chosen` is the one that was booked | `backend/workshops/workshopQuoteService.js` |
-| `reviews` | Verified reviews of workshops, rental cars, car services and sellers: one per completed booking, ended rental, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
+| `reviews` | Verified reviews of workshops, car services and sellers: one per completed booking, completed appointment or confirmed purchase (`kind` says which; `reviewee_id` is who is rated) | `backend/reviews/reviewService.js` |
 | `listing_purchases` | "I bought this": a buyer says they bought a part or car, the seller confirms (the listing becomes sold), then the buyer can rate the seller | `backend/reviews/listingPurchaseService.js` |
 | `car_listings` | Cars for sale (photos in the `car-photos` bucket) | `backend/cars/carListingService.js` |
-| `listing_reports` | Reports of a car, part, rental car or meet (exactly one of the four) | `backend/reports/listingReportService.js` |
+| `wanted_cars` | Cars members want to buy, at most 20 each | `backend/cars/wantedCarService.js` |
+| `listing_reports` | Reports of a car, part or meet (exactly one of them) | `backend/reports/listingReportService.js` |
 | `part_listings` | Half-cut and used parts for sale (photos in `part-photos`) | `backend/parts/partListingService.js` |
 | `part_alerts` | Chassis codes a member wants parts for, at most 20 each | `backend/parts/partAlertService.js` |
 | `garage_cars` | Each owner's cars with road tax, insurance and service dates | `backend/garage/garageCarService.js` |
 | `garage_service_records` | Each garage car's service log | `backend/garage/garageServiceRecordService.js` |
 | `garage_renewals` | Each garage car's road tax and insurance renewals | `backend/garage/garageRenewalService.js` |
-| `rental_cars` | Cars offered for rent (photos in `car-photos`) | `backend/rentals/rentalCarService.js` |
-| `rental_bookings` | Rental requests and offers, accepted or rejected by the owner | `backend/rentals/rentalBookingService.js` |
+| `partners` | Companies the site links to: licensed car rental companies and marketplaces with more cars for sale. Added by admins | `backend/partners/partnerService.js` |
+| `rental_cars`, `rental_bookings` | From when members rented out their own cars. The site no longer uses them and nothing new can be added | none |
 | `service_vendors` | Towing, road tax, insurance, inspection and JPJ runner businesses; without a `manager_id` the admins answer for them | `backend/carServices/serviceVendorService.js` |
 | `service_appointments` | Appointments with those vendors; a tow can be claimed from insurance | `backend/carServices/serviceAppointmentService.js` |
 | `car_meets` | Car meets, touge runs, track days and shows; `going_count` is kept by a trigger | `backend/meets/carMeetService.js` |
@@ -112,7 +114,7 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `check_photo_paths` | triggers on `car_listings`, `part_listings`, `rental_cars`, `business_applications`, `quote_requests` | A listing can only show photos from its owner's own folder |
 | `require_application_photo`, `check_workshop_photos` | triggers on `business_applications`, `workshops` | A workshop always has a photo of its shopfront, from its manager's own folder |
 | `count_meet_attendees` | trigger on `car_meet_attendees` | Keeps `car_meets.going_count` right |
-| `limit_part_alerts` / `limit_error_reports` | triggers on `part_alerts`, `error_reports` | At most 20 alerts per person; at most 200 problem reports per hour, kept for 90 days |
+| `limit_part_alerts` / `limit_wanted_cars` / `limit_error_reports` | triggers on `part_alerts`, `wanted_cars`, `error_reports` | At most 20 alerts and 20 wanted cars per person; at most 200 problem reports per hour, kept for 90 days |
 | `set_listing_defaults` | trigger on `car_listings` | Sets dealer / private seller and the 60-day expiry |
 | `set_review_details` | trigger on `reviews` | Only allows a review after a completed booking or appointment, an ended rental or a confirmed purchase, never of yourself; fills in what is rated, who is rated and the reviewer's name |
 | `refresh_review_ratings` | trigger on `reviews` | Recalculates the rating and review count of the workshop, rental car or service vendor |
@@ -128,6 +130,9 @@ the numbers on the home page, and `savedItemService.js` reads the saved cars, pa
 | `reject_overlapping_rental_requests` | trigger on `rental_bookings` | Accepting one request declines the other waiting ones for the same time |
 | `rental_bookings_no_overlap` | rule on `rental_bookings` | Two accepted rentals of the same car can never overlap |
 | `rental_car_booked_times(car_id)` | function | When a car is already booked, without saying who booked it |
+| `is_wanted_car(wanted, ...)` | function | The one place that decides if a car is what someone wants. Takes the car's details one by one, so a partner's cars can be checked with it too |
+| `wanted_car_matches(id)` | function | The cars for sale now that match one of your wanted cars |
+| `notify_wanted_cars` | trigger on `car_listings` | Tells members when a car they want is posted, or changes so that it matches (e.g. a lower price) |
 | `set_service_appointment_details` | trigger on `service_appointments` | Checks the time (a tow can be as soon as possible), the location for a tow, the insurer for a claim, and copies the vendor's price |
 | `enforce_service_appointment_update` | trigger on `service_appointments` | Vendor (or admin) confirms, declines (also after confirming) or completes; customer cancels while it waits, or before the time once confirmed |
 | `can_manage_service_vendor(id)` | function | True for the vendor's manager and for admins |

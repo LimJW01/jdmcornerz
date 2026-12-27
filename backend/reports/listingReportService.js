@@ -10,10 +10,9 @@ import {
   deletePartListing,
   toPartListing,
 } from '@backend/parts/partListingService'
-import { RENTAL_CAR_COLUMNS, deleteRentalCar, toRentalCar } from '@backend/rentals/rentalCarService'
 
 // Reports of suspicious listings (the listing_reports table). Each report is about one thing of
-// one kind: a car for sale, a part, a car for rent or a meet. Members report, admins handle them.
+// one kind: a car for sale, a part or a meet. Members report, admins handle them.
 const KINDS = {
   car: {
     column: 'car_listing_id',
@@ -28,13 +27,6 @@ const KINDS = {
     columns: PART_LISTING_COLUMNS,
     toItem: toPartListing,
     remove: deletePartListing,
-  },
-  rental: {
-    column: 'rental_car_id',
-    table: 'rental_cars',
-    columns: RENTAL_CAR_COLUMNS,
-    toItem: toRentalCar,
-    remove: deleteRentalCar,
   },
   meet: {
     column: 'car_meet_id',
@@ -66,6 +58,7 @@ export async function fetchListingReports() {
   const { data, error } = await supabase
     .from('listing_reports')
     .select(`id, reason, details, created_at, ${items.join(', ')}`)
+    .is('rental_car_id', null) // from when members rented out their own cars
     .order('created_at', { ascending: false })
   if (error) throw error
   return data.map((row) => {

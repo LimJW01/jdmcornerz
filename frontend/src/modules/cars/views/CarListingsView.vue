@@ -10,6 +10,7 @@ import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import PageHero from '@/shared/components/PageHero.vue'
 import ResultsBar from '@/shared/components/ResultsBar.vue'
 import CarListingCard from '@/modules/cars/components/CarListingCard.vue'
+import MoreCarsFromPartners from '@/modules/partners/components/MoreCarsFromPartners.vue'
 import { useAsyncData } from '@/shared/composables/useAsyncData'
 import { useListFilters } from '@/shared/composables/useListFilters'
 import { CAR_LISTING_SORTS } from '@/modules/cars/constants/cars'
@@ -54,6 +55,17 @@ const filteredCars = computed(() => {
   )
   return applySort(matches)
 })
+
+// "Find my car", filled in with what is being looked for here.
+const wantedCarRoute = computed(() => ({
+  name: 'wanted-cars',
+  query: {
+    brand: filters.brand || undefined,
+    model: filters.search.trim() || undefined,
+    state: filters.state || undefined,
+    maxPrice: filters.maxPrice ?? undefined,
+  },
+}))
 </script>
 
 <template>
@@ -62,7 +74,10 @@ const filteredCars = computed(() => {
       title="Cars for sale"
       subtitle="JDM cars from private sellers and dealers across Malaysia."
     >
-      <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
+      <div class="button-row">
+        <BaseButton :to="{ name: 'new-car-listing' }">Sell your car</BaseButton>
+        <BaseButton :to="wantedCarRoute" variant="ghost">Find my car</BaseButton>
+      </div>
     </PageHero>
 
     <div class="filter-row">
@@ -96,7 +111,10 @@ const filteredCars = computed(() => {
         <CarListingCard v-for="car in filteredCars" :key="car.id" :car="car" />
       </div>
       <EmptyState v-else-if="cars.length" :icon="SearchX" title="No matching cars">
-        Try a different search, or clear some filters.
+        Try a different search, or let us tell you when one is posted.
+        <template #actions>
+          <BaseButton :to="wantedCarRoute">Tell me when one is posted</BaseButton>
+        </template>
       </EmptyState>
       <EmptyState v-else :icon="CarFront" title="No cars for sale yet">
         Be the first to list your JDM car. It is free and takes a few minutes.
@@ -105,5 +123,7 @@ const filteredCars = computed(() => {
         </template>
       </EmptyState>
     </template>
+
+    <MoreCarsFromPartners />
   </section>
 </template>

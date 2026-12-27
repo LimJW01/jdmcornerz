@@ -6,13 +6,14 @@
 |---|---|---|
 | Who can sell cars? | Individuals and dealers | Listings carry a seller type (individual or dealer). Dealers can later get a verified badge. |
 | Who manages bookings? | Workshops, on our website | Workshops need their own accounts and a simple dashboard to confirm, reschedule or decline. |
+| Who can rent out cars? | Only licensed companies | The Rentals page links to partner companies; booking and paying happens on their website. |
 | Pricing | Free first, charge later | Build no payment features now. Keep user "plans" in mind so charging can be added later without a rewrite. |
 
 ## Account types (roles)
 
 - **Owner**: a normal user. Has a garage, books appointments, writes reviews, buys or sells a car.
 - **Workshop**: edits its own page, receives and answers bookings. Its menus start with the dashboard
-  and leave out the car-owner pages (My garage, My bookings, My rentals); logging in opens the dashboard.
+  and leave out the car-owner pages (My garage, My bookings); logging in opens the dashboard.
 - **Worker**: an owner who joined a workshop with an invite link from its manager (Workers page). Sees that
   workshop's bookings on a Dashboard tab, but cannot answer them. Not a role: a row in `workshop_workers`.
 - **Dealer**: posts many car listings (later: verified badge).
@@ -45,7 +46,9 @@ One person can be an owner and also sell a car. A business account is requested 
 15. **Step 14** Businesses edit their own page, car services register themselves, reports for every kind
     of listing, part alerts, and photos made smaller before upload. (done)
 16. **Step 15** Job quotes: owners describe a job once, workshops send a price, the owner books one. (done)
-17. **Step 16** Deploy online.
+17. **Step 16** Partner links (licensed rental companies and car marketplaces, replacing rentals between
+    members), and wanted cars with alerts. (done)
+18. **Step 17** Deploy online.
 
 ## Before launch checklist
 
@@ -63,6 +66,8 @@ One person can be an owner and also sell a car. A business account is requested 
 ## Later (not now)
 
 - Escrow payments, listing fees, subscriptions, commission
+- Cars from partner marketplaces in our own lists and alerts, once each has agreed in writing (never copy
+  them without permission)
 - Auction-sheet check, chassis/VIN lookup
 - Price guide, community forum
 - Reminder emails or phone notifications for road tax, insurance and services

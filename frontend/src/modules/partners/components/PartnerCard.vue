@@ -1,0 +1,37 @@
+<script setup>
+import { BadgeCheck, ExternalLink, MapPin } from 'lucide-vue-next'
+import BaseButton from '@/shared/components/BaseButton.vue'
+import BaseCard from '@/shared/components/BaseCard.vue'
+import { formatPrice } from '@/shared/utils/format'
+
+// A partner company, with a button to its own website. The "actions" slot replaces that button
+// (used on the admin page).
+defineProps({
+  partner: { type: Object, required: true },
+})
+</script>
+
+<template>
+  <BaseCard>
+    <h3 class="card-title">{{ partner.name }}</h3>
+    <div class="card-meta">
+      <span><MapPin :size="13" /> {{ partner.areas }}</span>
+      <span v-if="partner.licenceNumber">
+        <BadgeCheck :size="14" /> Licence {{ partner.licenceNumber }}
+      </span>
+    </div>
+    <p v-if="partner.description" class="seller-text">{{ partner.description }}</p>
+    <span v-if="partner.priceFrom" class="price">
+      <small>From</small> {{ formatPrice(partner.priceFrom) }} <small>a day</small>
+    </span>
+
+    <template #footer>
+      <slot name="actions">
+        <BaseButton :href="partner.website" target="_blank" rel="noopener">
+          {{ partner.kind === 'rentals' ? 'Book on their website' : 'See their cars' }}
+          <ExternalLink :size="15" />
+        </BaseButton>
+      </slot>
+    </template>
+  </BaseCard>
+</template>

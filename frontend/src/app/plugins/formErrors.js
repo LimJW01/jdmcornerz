@@ -51,6 +51,8 @@ function messageFor(field) {
   if (validity.typeMismatch && field.type === 'email') {
     return 'Please enter a valid email address, e.g. name@gmail.com.'
   }
+  // a field with its own format (a web address, a car model) explains it in its title
+  if (field.title && (validity.patternMismatch || validity.typeMismatch)) return field.title
   return field.validationMessage // custom messages, and anything rarer, in the field's own words
 }
 

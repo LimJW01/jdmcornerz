@@ -7,7 +7,7 @@ import { reportError } from '@backend/shared/errorReportService'
 import { createReview } from '@backend/reviews/reviewService'
 
 // Choosing stars and writing a comment for something the member used.
-//   <ReviewForm kind="rental" :source-id="booking.id" @saved="..." @cancel="..." />
+//   <ReviewForm kind="workshop" :source-id="booking.id" @saved="..." @cancel="..." />
 // `kind` and `sourceId`: see modules/reviews/constants/reviews.js.
 const props = defineProps({
   kind: { type: String, required: true },
